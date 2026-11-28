@@ -1,11 +1,9 @@
 {
  "exceptions": {
-  "phenazopyridine": "ruled 2026-11-28: the Pyridium label, unapproved drug other"
+  "phenazopyridine": "ruled 2026-11-28: the Pyridium label, unapproved drug other",
+  "phenibut": "ruled 2026-10-18: prescription in Latvia"
  },
  "not_counted": {
-  "alprazolam": [
-   "the Xanax label (no product on it is marketed today)"
-  ],
   "atomoxetine": [
    "the Strattera label (no product on it is marketed today)"
   ],
@@ -42,9 +40,6 @@
   ],
   "phenazopyridine": [
    "the Pyridium label (marketed as unapproved drug other, not under a marketing authorisation)"
-  ],
-  "pregabalin": [
-   "the Lyrica label (no product on it is marketed today)"
   ],
   "zinc-oxide": [
    "the Vusion label (no product on it is marketed today)",
@@ -308,7 +303,7 @@
   "pentobarbital": "prescription",
   "pethidine": "prescription",
   "phenazopyridine": "unapproved",
-  "phenibut": "prescription",
+  "phenibut": "national",
   "phenobarbital": "prescription",
   "phentermine": "prescription",
   "phenylephrine": "both",
@@ -421,7 +416,6 @@
   "nefopam": "no over-the-counter or prescription basis in the record",
   "nitrazepam": "no over-the-counter or prescription basis in the record",
   "oxymetholone": "no over-the-counter or prescription basis in the record",
-  "phenibut": "no over-the-counter or prescription basis in the record",
   "piracetam": "no over-the-counter or prescription basis in the record",
   "rilmenidine": "no over-the-counter or prescription basis in the record",
   "secobarbital": "no over-the-counter or prescription basis in the record",

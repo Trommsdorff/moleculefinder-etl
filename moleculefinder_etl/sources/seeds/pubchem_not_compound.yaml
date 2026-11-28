@@ -1,0 +1,20 @@
+# Numbers a record carries as its PubChem CID that are NOT a PubChem compound (trust review 4's first full read,
+# 2026-11-28; brief ../../../TRUST-5B-SOURCE-FINDINGS-PROMPT.md, section 2). The record keeps the number as its key
+# (the catalog, the database and the drawing guard key on it), but the page links no PubChem compound
+# (`pubchem_compound: false` on the record; the web hides the link, the dataset's pubchem_cid is empty, the source
+# review asks PubChem nothing for it). Its other sources (Wikidata, the regulator, the label) are kept.
+#
+#   number   the number the record carries (the build stops if the record's cid is no longer this number: read it again)
+#   is       what the number truly is, read from PubChem's own data
+#   how      how the record came to carry it
+#   link     what the page links instead, and why
+#   read     the date PubChem and the upstream source were read
+#
+# A new entry is read from PubChem's PUG REST (compound and substance) and the upstream source, never from memory.
+
+pembrolizumab:
+  number: 254741536
+  is: "A PubChem SUBSTANCE id (SID 254741536, version 13), deposited by KEGG (KEGG DRUG D10574: \"Pembrolizumab (USAN)\", \"Keytruda (TN)\"). PubChem holds no compound of that number: PUG REST's compound properties answer an empty row (no formula, no InChIKey). An antibody has no compound record."
+  how: "The 2026-09-A tranche (scope_b_core.csv, row 732) took the number from Wikidata's PubChem CID (P662) on Q13896859, which records 254741536 under both PubChem CID (P662) and PubChem SID (P2153)."
+  link: "None. The substance record is KEGG's deposit, and KEGG is not a source the registry lets be displayed (sources/registry.py has no entry: an unregistered depositor fails closed). Wikidata, Drugs@FDA (BLA 125514) and the Keytruda label stay."
+  read: "2026-11-28"

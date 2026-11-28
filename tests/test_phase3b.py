@@ -165,6 +165,8 @@ def test_the_new_lines_are_curated_and_long_enough_to_be_the_description():
 def test_approvals_compile_on_the_catalog():
     recs = [{"slug": s} for s in CARE] + [{"slug": s} for s in
                                           ("orforglipron", "meldonium", "phenibut", "clenbuterol", "clostebol", "flunitrazepam",
-                                           "titanium-dioxide", "octinoxate", "oxybenzone")]   # the last three: 2026-12-care
+                                           "titanium-dioxide", "octinoxate", "oxybenzone",   # 2026-12-care
+                                           # the source check's nine, six recorded (2026-11-28)
+                                           "bromazepam", "cortisone", "metamizole", "rilmenidine", "tianeptine", "trimetazidine")]
     relationships.attach_approvals(recs)
     assert all(r.get("approval") for r in recs)

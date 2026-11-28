@@ -305,12 +305,19 @@ anyone knew why; levonorgestrel's LD50, detached by PubChem on 2026-11-21).
   PubChem's compound page, the FDA's application overview, the host's own data is asked; MHRA's pages are built in the
   browser, any address the same bytes, so an MHRA address is "not read"; a page answering scripts with a "Request
   Access" page or a browser check is "not read", never "answers"); the pages read live give no source address the
-  review does not know of; 2 the labels are still marketed (the set id answers; the version on the page is the current
-  one; some package is still marketed: no marketing end date in the past on every package, so a date still to come is
-  marketed today, and a label whose every package has an end date to come is listed); 3 the approvals are current (the
+  review does not know of; 2 the labels are still marketed (the set id answers; some package is still marketed: no
+  marketing end date in the past on every package, so a date still to come is marketed today, and a label whose every
+  package has an end date to come is listed; **tuned 2026-11-28**, `../TRUST-5B-SOURCE-FINDINGS-PROMPT.md` section 1:
+  some packages ended is only counted in the report body, normal for a marketed product; an older version on the page
+  is a finding only when DailyMed published a newer one, by its version history
+  `services/v2/spls/<setid>/history.json`, before the day the last weekly refresh finished, read from the Mac job's
+  `week-*` files, `--state`; a newer one published since is listed in the body); 3 the approvals are current (the
   licence or recorded application in the Drugs@FDA data file with a product not discontinued, the EMA's file for a
-  central authorisation, the label for a label, the monograph order answering); 4 the values still match (PubChem's
-  formula, weight and title; the hazard label's signal word, pictograms and codes; the LD50 the page shows; the
+  central authorisation, the label for a label, the monograph order answering; a licence marked discontinued in
+  `licences_discontinued.yaml` is no basis and is not reported again); 4 the values still match (PubChem's formula and
+  weight, and its identity: the CID's InChIKey is the record's, an empty answer "not read"; PubChem's title is not
+  checked since 2026-11-28, a label PubChem chooses and changes; the hazard label's signal word, pictograms and codes;
+  the LD50 the page shows; the
   Wikidata description), each difference said to be held or not by the weekly run (the LD50 hold, the Wikidata age
   rule's ledger or an item edited under 7 days ago, the snapshot guard's "chemical compound" rule); 5 every displayed
   value has its kind and a registered, displayable source, none BLOCKED (licence_gate's own walk over every record and

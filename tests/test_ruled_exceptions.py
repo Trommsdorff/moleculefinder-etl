@@ -122,8 +122,11 @@ def test_the_committed_record_carries_the_fourth_line_and_the_labels_own_words()
     assert st["exception"]["label"]["category"] == "unapproved drug other"
     assert st["exception"]["label"]["setid"] == PYRIDIUM
     assert facts.record_status(r) == "unapproved"
-    for slug in ("phenibut", "flunitrazepam"):                     # their pages are unchanged by the exception's record
-        assert rec(slug)["medicine_status"]["status"] == "prescription" and rec(slug)["medicine_status"]["unsettled"]
+    # flunitrazepam's page is unchanged by the exception's record; phenibut's says only what its Latvian record supports
+    # since 2026-11-28 (the fifth outcome, brief TRUST-5B-SOURCE-FINDINGS-PROMPT.md section 3)
+    assert rec("flunitrazepam")["medicine_status"]["status"] == "prescription" and rec("flunitrazepam")["medicine_status"]["unsettled"]
+    assert rec("phenibut")["medicine_status"]["status"] == "national"
+    assert facts.record_status(rec("phenibut")) == "national: prescription in Latvia"
 
 
 def test_the_review_does_not_accept_the_fourth_line_without_a_recorded_exception():

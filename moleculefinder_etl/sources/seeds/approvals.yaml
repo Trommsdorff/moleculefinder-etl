@@ -25,11 +25,20 @@ meldonium:
 
 phenibut:
   regulator: State Agency of Medicines of Latvia
-  basis: Latvian national licence; stays live exactly as meldonium qualifies (Garrett ruling, 2026-10-18). Not to be raised again.
+  product: Noofen (Olpha, AS)
+  application: registration 98-0294 (Noofen 250 mg tablets)
+  authorised: "1998-10-14"
+  basis: 'Latvian national licence (national procedure, "Nacionālā reģistrācijas procedūra"), read 2026-11-28 from the State Agency of Medicines of Latvia''s own medicines register (its export HumanProducts.xml, owner "State Agency of Medicines of Latvia", data updated 28.11.2026; published on data.gov.lv under CC0 1.0): Noofen 250 mg tablets, registration 98-0294, holder Olpha, AS, Latvia, active substance Phenibutum, status 1 ("authorisation valid"), on the register (prd_removed 0), legal status "Pr.", which the register''s page shows as "Recepšu zāles (Pr.)", a prescription medicine. Three more Noofen authorisations are valid and on prescription the same way: 11-0504 (250 mg capsules), 14-0141 (500 mg capsules), 17-0230 (100 mg powder for oral solution). Garrett''s ruling of 2026-10-18 stands (not to be raised again).'
+  source: https://dati.zva.gov.lv/zalu-registrs/info/98-0294
   exception:   # a ruled exception (see the note above phenazopyridine below): the source review's check 3 does not report it
     ruled: "2026-10-18"
     by: Garrett (the approved-medicine rule's ruling; CLAUDE.md "Phenibut and flunitrazepam stay")
-    why: Stays live on its Latvian national licence, which no regulator's data file the review reads can confirm. Not to be raised again.
+    why: Stays live on its Latvian national licence (Noofen, registration 98-0294, read 2026-11-28 from the Latvian register), which no regulator's data file the review reads can confirm. Not to be raised again.
+    # 2026-11-28 (brief TRUST-5B-SOURCE-FINDINGS-PROMPT.md section 3): the status line says only what the record supports,
+    # naming the country: "A prescription medicine in Latvia." (transform/medicine_status.py, the fifth outcome).
+    marketed: national
+    country: Latvia
+    supply: prescription
 
 clenbuterol:
   regulator: National regulators of EU member states
@@ -53,6 +62,64 @@ flunitrazepam:
     ruled: "2026-10-18"
     by: Garrett (the approved-medicine rule's ruling; CLAUDE.md "Phenibut and flunitrazepam stay")
     why: Stays live on its Italian national licence (AIFA), read by hand on 2026-10-18; not to be raised again.
+
+# ── The source check's nine (2026-11-28, brief ../../../TRUST-5B-SOURCE-FINDINGS-PROMPT.md section 3). Each page stood on
+# the approved-medicine rule with nothing in its record to check. Each authorisation below was read on 2026-11-28 in the
+# regulator's OWN register, never a secondary site, and its words are quoted:
+#   ANSM (France), Base de données publique des médicaments, https://base-donnees-publique.medicaments.gouv.fr/
+#     (files CIS_bdpm.txt, CIS_COMPO_bdpm.txt, CIS_CPD_bdpm.txt and the product page; terms: "Vous êtes libres de :
+#     Reproduire, diffuser, redistribuer et exploiter les données", naming the source and its update date; the site's
+#     contents are under Licence Ouverte etalab-2.0).
+#   AIFA (Italy), Banca Dati Farmaci, api.aifa.gov.it (as for flunitrazepam; AIFA's open data are CC BY 4.0, "con
+#     l'obbligo di citare la fonte").
+#   ZVA (Latvia), the medicines register, dati.zva.gov.lv (phenibut above; CC0 1.0 on data.gov.lv).
+# The licence answer on each page is MoleculeFinder's own sentence citing the register (a curated value); no register text
+# is reproduced. AMOBARBITAL, SECOBARBITAL and OXYMETHOLONE: no current authorisation found in Drugs@FDA (every
+# secobarbital and oxymetholone product Discontinued; no amobarbital product), DailyMed, ANSM, AEMPS (CIMA), AIFA, ZVA or
+# the EMA's Article 57 list; MHRA not readable by a script. STOPPED: nothing recorded, their pages unchanged; Garrett
+# rules (an exception with a true line, or removal).
+bromazepam:
+  regulator: French medicines agency (ANSM)
+  product: Lexomil (Cheplapharm Arzneimittel)
+  application: CIS 66796142 (Lexomil 6 mg scored tablets)
+  authorised: "1988-05-06"
+  basis: 'French national licence (procédure nationale), read 2026-11-28 from ANSM''s Base de données publique des médicaments: LEXOMIL 6 mg, comprimé quadrisécable, CIS 66796142, holder CHEPLAPHARM ARZNEIMITTEL (ALLEMAGNE), active substance BROMAZÉPAM, "Autorisation active", "Commercialisée", authorised 06/05/1988; prescription conditions "liste I" and "prescription limitée à 12 semaines" (prescription only). Spain''s register (AEMPS, CIMA) also lists LEXATIN 1,5 mg (nregistro 53560) authorised and marketed, "Medicamento Sujeto A Prescripción Médica".'
+  source: https://base-donnees-publique.medicaments.gouv.fr/medicament/66796142/extrait
+cortisone:
+  regulator: Italian Medicines Agency (AIFA)
+  product: Cortone Acetato (Teofarma)
+  application: AIC 004561015 (Cortone Acetato 25 mg tablets)
+  authorised: "1959-04-03"
+  basis: 'Italian national licence for cortisone acetate, read 2026-11-28 from AIFA''s medicines database: CORTONE ACETATO 25 mg compresse, AIC 004561015, holder TEOFARMA S.R.L., active substance CORTISONE ACETATO (ATC H02AB10), administrative status "AUTORIZZATA", marketed (flagCommercio 1), not revoked or suspended, supply class RR "Soggetto a Prescrizione Medica" (prescription only); authorised 3 April 1959 (the database gives 1959-04-02T23:00 UTC). Every Drugs@FDA cortisone acetate product is Discontinued.'
+  source: https://api.aifa.gov.it/aifa-bdf-eif-be/1.0.0/formadosaggio/ricerca?query=cortisone
+metamizole:
+  regulator: Italian Medicines Agency (AIFA)
+  product: Novalgina (Opella Healthcare Italy)
+  application: AIC 008679033 (Novalgina 500 mg/ml oral drops)
+  authorised: "1976-05-15"
+  basis: 'Italian national licence for metamizole sodium, read 2026-11-28 from AIFA''s medicines database: NOVALGINA 500 mg/ml gocce orali, soluzione, AIC 008679033, holder OPELLA HEALTHCARE ITALY S.R.L., active substance METAMIZOLO SODICO MONOIDRATO, administrative status "AUTORIZZATA", marketed (flagCommercio 1), not revoked or suspended, supply class RR "Soggetto a Prescrizione Medica" (prescription only); authorised 15 May 1976 (the database gives 1976-05-14T23:00 UTC). Spain''s register (AEMPS, CIMA) also lists NOLOTIL 575 mg (nregistro 47633, metamizole magnesium) authorised and marketed, on prescription.'
+  source: https://api.aifa.gov.it/aifa-bdf-eif-be/1.0.0/formadosaggio/ricerca?query=metamizolo
+rilmenidine:
+  regulator: French medicines agency (ANSM)
+  product: Hyperium (Les Laboratoires Servier)
+  application: CIS 67541600 (Hyperium 1 mg tablets)
+  authorised: "1987-04-23"
+  basis: 'French national licence (procédure nationale), read 2026-11-28 from ANSM''s Base de données publique des médicaments: HYPERIUM 1 mg, comprimé, CIS 67541600, holder LES LABORATOIRES SERVIER, active substance RILMÉNIDINE (dihydrogénophosphate), "Autorisation active", "Commercialisée", authorised 23/04/1987; prescription condition "liste I" (prescription only).'
+  source: https://base-donnees-publique.medicaments.gouv.fr/medicament/67541600/extrait
+tianeptine:
+  regulator: French medicines agency (ANSM)
+  product: Stablon (Les Laboratoires Servier)
+  application: CIS 65411280 (Stablon 12.5 mg coated tablets)
+  authorised: "1987-02-06"
+  basis: 'French national licence (procédure nationale), read 2026-11-28 from ANSM''s Base de données publique des médicaments: STABLON 12,5 mg, comprimé enrobé, CIS 65411280, holder LES LABORATOIRES SERVIER, active substance TIANEPTINE SODIQUE, "Autorisation active", "Commercialisée", authorised 06/02/1987; prescription conditions "liste I", "prescription limitée à 4 semaines", "prescription en toutes lettres sur ordonnance sécurisée" (prescription only, on a secure prescription form). Spain''s register (AEMPS, CIMA) also lists ZINOSAL 12,5 mg (nregistro 78980) authorised and marketed, on prescription.'
+  source: https://base-donnees-publique.medicaments.gouv.fr/medicament/65411280/extrait
+trimetazidine:
+  regulator: French medicines agency (ANSM)
+  product: Vastarel (Les Laboratoires Servier)
+  application: CIS 62611660 (Vastarel 35 mg modified-release tablets)
+  authorised: "2001-08-06"
+  basis: 'French national licence (procédure nationale), read 2026-11-28 from ANSM''s Base de données publique des médicaments: VASTAREL 35 mg, comprimé pelliculé à libération modifiée, CIS 62611660, holder LES LABORATOIRES SERVIER, active substance DICHLORHYDRATE DE TRIMÉTAZIDINE, "Autorisation active", "Commercialisée", authorised 06/08/2001; prescription conditions "liste I" and "prescription réservée aux spécialistes et services CARDIOLOGIE" (prescription only). Spain''s register (AEMPS, CIMA) also lists IDAPTAN 20 mg (nregistro 56704) and Italy''s (AIFA) VASTAREL (AIC 027511029), each authorised and marketed, on prescription.'
+  source: https://base-donnees-publique.medicaments.gouv.fr/medicament/62611660/extrait
 
 # ── RULED EXCEPTIONS (one place). An `exception:` on an entry records a molecule Garrett ruled stays live although
 # the approved-medicine rule's check cannot confirm a current authorisation from a regulator's data file: phenibut and

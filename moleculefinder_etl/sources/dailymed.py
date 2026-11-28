@@ -364,8 +364,10 @@ def parse_routes(xml: bytes) -> list[dict]:
 def parse_marketing(xml: bytes) -> list[dict]:
     """Each product the SPL describes, with its marketing category and status, in document order:
     ``[{"product": "Percocet", "category": "ANDA", "code": "C73584", "application": "ANDA040330",
-    "status": "active"}]``. A part of a kit is not a product of its own here. A product with no
-    approval element has category ``""``; one with no marketing act has status ``""``."""
+    "status": "active", "end": ""}]``. A part of a kit is not a product of its own here. A product with no
+    approval element has category ``""``; one with no marketing act has status ``""``. ``end`` is the
+    marketing act's end date (YYYYMMDD) when the label states one, else ``""`` (2026-11-28: the weekly
+    summary's "labels ending" section reads it)."""
     root = ET.fromstring(xml)
     out: list[dict] = []
     for subj in root.iter(f"{_NS}subject"):
@@ -374,7 +376,7 @@ def parse_marketing(xml: bytes) -> list[dict]:
             continue
         inner = mp.find(f"{_NS}manufacturedProduct")
         name = _text(inner.find(f"{_NS}name")) if inner is not None else ""
-        category = code = application = status = ""
+        category = code = application = status = end = ""
         for so in mp.findall(f"{_NS}subjectOf"):
             ap = so.find(f"{_NS}approval")
             if ap is not None and not category:
@@ -387,9 +389,12 @@ def parse_marketing(xml: bytes) -> list[dict]:
             if ma is not None and not status:
                 st = ma.find(f"{_NS}statusCode")
                 status = ((st.get("code") or "") if st is not None else "").lower()
+                hi = ma.find(f"{_NS}effectiveTime/{_NS}high")
+                end = ((hi.get("value") or "") if hi is not None else "")[:8]
         if not (name or category or status):
             continue
-        out.append({"product": name, "category": category, "code": code, "application": application, "status": status})
+        out.append({"product": name, "category": category, "code": code, "application": application, "status": status,
+                    "end": end})
     return out
 
 
@@ -446,10 +451,11 @@ def fetch_routes(setid: str) -> dict | None:
 
 def fetch_marketing(setid: str) -> dict | None:
     """One label's products with their marketing category and status, with the version they were read
-    at: ``{"version": 66, "products": [...]}``. None for a 404."""
+    at: ``{"version": 66, "products": [...], "ends": True}``. None for a 404. ``ends`` marks a reading whose products
+    carry their marketing end dates (read since 2026-11-28; an older reading is read again by the weekly run)."""
     xml = _get_xml(setid)
     if xml is None:
         return None
     version = ET.fromstring(xml).find(f"{_NS}versionNumber")
     v = version.get("value") if version is not None else None
-    return {"version": int(v) if v and v.isdigit() else None, "products": parse_marketing(xml)}
+    return {"version": int(v) if v and v.isdigit() else None, "products": parse_marketing(xml), "ends": True}

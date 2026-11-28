@@ -39,6 +39,13 @@ THE RULE
   3 reports it the next morning. The weekly run never stops for it. A molecule with no basis and no recorded exception
   is unsettled, as before. Its ``is_otc`` is left as it is.
 
+* **The fifth outcome, "national"** (2026-11-28, brief ../TRUST-5B-SOURCE-FINDINGS-PROMPT.md section 3): ONLY for a
+  ruled exception recorded as ``marketed: national`` with its ``country`` and ``supply`` (approvals.yaml; today phenibut,
+  Latvia, prescription), whose licence record names its register's address. Its page says only what the record
+  supports, naming the country ("A prescription medicine in Latvia."), and its evidence is the licence record. If the
+  record gains an over-the-counter or prescription basis, or its licence has no register address, it falls back to
+  unsettled (its group's line), logged and reported, as the fourth does.
+
 ``is_otc`` follows the rule: for every medicine and every molecule on the OTC list it is True exactly when the
 over-the-counter side holds.
 """
@@ -76,6 +83,14 @@ class StatusError(SystemExit):
 
 
 UNAPPROVED = "unapproved"          # the fourth outcome: a ruled exception marketed with no authorisation
+NATIONAL = "national"              # the fifth: a ruled exception licensed in one country's register (phenibut, Latvia)
+
+
+def national_evidence(ex: dict, rec: dict) -> dict:
+    """The fifth outcome's evidence: the country, the supply status its register states, and the licence record."""
+    a = rec.get("approval") or {}
+    lic = {k: a.get(k) for k in ("regulator", "product", "application", "authorised", "source") if a.get(k)}
+    return {"ruled": ex.get("ruled"), "by": ex.get("by"), "country": ex["country"], "supply": ex["supply"], "licence": lic}
 
 
 def exception_evidence(slug: str, ex: dict, rec: dict, labels: dict[str, dict],
@@ -120,6 +135,8 @@ def licence_side(approval: dict | None) -> tuple[str | None, dict | None]:
     prescription, or an FDA OTC monograph (approvals.yaml). Anything else (the EMA, the MHRA, a national
     register, a ruling) records no status: (None, None)."""
     a = approval or {}
+    if a.get("discontinued"):
+        return None, None                 # the Drugs@FDA data file lists it as discontinued (licences_discontinued.yaml)
     basis = a.get("basis") or ""
     application = a.get("application") or ""
     if a.get("register") == DRUGS_AT_FDA:
@@ -257,7 +274,9 @@ def attach(molecules: list[dict], products: list[dict], marketing: Callable[[str
     (StatusError) on an OTC-list entry with no over-the-counter basis, or a status_bases.yaml entry for an unknown slug.
     Returns the run's report: each medicine's status, the unsettled, and the labels that did not count."""
     recorded, unsettled = load_recorded(path)
-    unapproved = {s: e for s, e in relationships.ruled_exceptions().items() if e.get("marketed") == UNAPPROVED}
+    exceptions = relationships.ruled_exceptions()
+    unapproved = {s: e for s, e in exceptions.items() if e.get("marketed") == UNAPPROVED}
+    national = {s: e for s, e in exceptions.items() if e.get("marketed") == NATIONAL}
     labels = {p["slug"]: p for p in products}
     by_slug = {m["slug"]: m for m in molecules}
     unknown = sorted(s for s in [*recorded, *unsettled] if s not in by_slug)
@@ -290,6 +309,17 @@ def attach(molecules: list[dict], products: list[dict], marketing: Callable[[str
             log.warning("  status: the ruled exception %s is NOT given the fourth line: %s", slug, why)
             report["exceptions"][slug] = f"NOT APPLIED: {why}"
             unsettled = {**unsettled, slug: f"A ruled exception (approvals.yaml) whose label no longer supports its line: {why}"}
+        if slug in national and medicine:
+            if status is None and (m.get("approval") or {}).get("source"):
+                ev = national_evidence(national[slug], m)
+                m["medicine_status"] = {"status": NATIONAL, "otc": [], "prescription": [], "national": ev}
+                report["status"][slug] = NATIONAL
+                report["exceptions"][slug] = f"ruled {ev['ruled']}: {ev['supply']} in {ev['country']}"
+                continue                               # is_otc left as it is
+            why = f"it now has a basis ({status}): read the exception again" if status else "its licence names no register address"
+            log.warning("  status: the ruled exception %s is NOT given the fifth line: %s", slug, why)
+            report["exceptions"][slug] = f"NOT APPLIED: {why}"
+            unsettled = {**unsettled, slug: f"A ruled exception (approvals.yaml) whose record no longer supports its line: {why}"}
         if on_list and not sides["otc"] and slug not in unsettled:
             no_basis.append(slug)
         if medicine:
@@ -313,10 +343,11 @@ def attach(molecules: list[dict], products: list[dict], marketing: Callable[[str
             "monograph, a current OTC label under an NDA, ANDA or monograph, or one recorded in status_bases.yaml): "
             + ", ".join(sorted(no_basis)) + ". Record the basis, move the entry under uses_only:, or name it under "
             "unsettled: in status_bases.yaml.")
-    counts = {k: sum(1 for v in report["status"].values() if v == k) for k in ("otc", "prescription", "both", UNAPPROVED)}
-    log.info("  status: %d medicine(s): %d over the counter, %d prescription, %d both, %d sold without approval "
-             "(ruled exceptions: %s); %d unsettled (%s); %d label(s) not counted", len(report["status"]), counts["otc"],
-             counts["prescription"], counts["both"], counts[UNAPPROVED], ", ".join(sorted(report["exceptions"])) or "none",
+    counts = {k: sum(1 for v in report["status"].values() if v == k) for k in ("otc", "prescription", "both", UNAPPROVED, NATIONAL)}
+    log.info("  status: %d medicine(s): %d over the counter, %d prescription, %d both, %d sold without approval, %d licensed "
+             "in one country (ruled exceptions: %s); %d unsettled (%s); %d label(s) not counted", len(report["status"]),
+             counts["otc"], counts["prescription"], counts["both"], counts[UNAPPROVED], counts[NATIONAL],
+             ", ".join(sorted(report["exceptions"])) or "none",
              len(report["unsettled"]), ", ".join(sorted(report["unsettled"])) or "none",
              sum(len(v) for v in report["not_counted"].values()))
     return report

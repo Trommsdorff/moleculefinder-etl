@@ -17,7 +17,7 @@ from moleculefinder_etl.config import SNAPSHOTS
 from moleculefinder_etl.transform import relationships
 
 # The hand rulings that carry no regulator URL (Garrett's rulings of 2026-10-18; kept as they are).
-HAND_WITHOUT_SOURCE = {"meldonium", "phenibut", "clenbuterol", "clostebol"}
+HAND_WITHOUT_SOURCE = {"meldonium", "clenbuterol", "clostebol"}   # phenibut has its Latvian register page since 2026-11-28
 
 
 def _seed():
@@ -63,8 +63,10 @@ def test_every_medicine_has_a_record_or_is_listed_by_name():
     header = L.LICENCES_YAML.read_text().split("\n\n", 1)[0]
     listed = set(re.findall(r"^#   (.+)$", header.split("in none of the three", 1)[1], re.MULTILINE))
     for m in meds:
-        has = m["slug"] in seed or m["slug"] in hand
-        assert has != (m["title"] in listed), m["slug"]
+        # A medicine none of the three registers holds is listed by name; since 2026-11-28 (the source check's nine) it
+        # may also carry a hand-recorded national licence (approvals.yaml), which the generated header does not know of.
+        assert (m["slug"] in seed or m["slug"] in hand or m["title"] in listed), m["slug"]
+        assert not (m["slug"] in seed and m["title"] in listed), m["slug"]
     assert set(seed) <= {m["slug"] for m in meds}            # medicines only
     assert not (set(seed) & hand)                           # the hand rulings are not re-recorded
 
@@ -77,7 +79,9 @@ def test_the_hand_rulings_are_untouched():
             "aluminum-zirconium-octachlorohydrex-gly", "aluminum-zirconium-trichlorohydrex-gly"}
     # The 2026-12-care tranche (2026-11-15): three more sunscreen actives, each in M020.10 (checked 2026-11-15).
     care |= {"titanium-dioxide", "octinoxate", "oxybenzone"}
-    assert set(hand) == {"orforglipron", "meldonium", "phenibut", "clenbuterol", "clostebol", "flunitrazepam"} | care
+    # The source check's nine (2026-11-28): six national licences read from the regulators' own registers.
+    national = {"bromazepam", "cortisone", "metamizole", "rilmenidine", "tianeptine", "trimetazidine"}
+    assert set(hand) == {"orforglipron", "meldonium", "phenibut", "clenbuterol", "clostebol", "flunitrazepam"} | care | national
     recs = [{"slug": m["slug"], "scope_bucket": m.get("scope_bucket")} for m in L.load_catalog()]
     relationships.attach_approvals(recs)
     relationships.attach_licences(recs)

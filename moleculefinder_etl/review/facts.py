@@ -1029,7 +1029,9 @@ def check_licence(rv: Review, slug: str, page: Page) -> None:
     r = rv.truth.recs.get(slug) or {}
     text = page.body.text()
     appr = r.get("approval") or {}
-    m = re.search(r"([A-Z][\w ,()-]+?) licen[sc]es? \S.{0,80}? for human use", text) or \
+    # A licence the Drugs@FDA data file lists as discontinued (2026-11-28, licences_discontinued.yaml) reads "approved ...".
+    verb = r"approved" if appr.get("discontinued") else r"licen[sc]es?"
+    m = re.search(rf"([A-Z][\w ,()-]+?) {verb} \S.{{0,80}}? for human use", text) or \
         re.search(r"under the ([A-Z][\w ]+?)'s OTC Monograph", text)
     if appr or m:
         same = bool(m and appr and (appr.get("regulator") or "").lower() in m.group(0).lower())
@@ -1043,14 +1045,17 @@ def check_licence(rv: Review, slug: str, page: Page) -> None:
     both = bool(re.search(r"Sold over the counter in some products and on prescription in others", text))
     # The fourth (2026-11-28, Garrett's ruling D): a ruled exception marketed unapproved (approvals.yaml exception:).
     unapproved = bool(re.search(r"Sold in the United States without FDA approval", text))
-    if otc or rx or both or unapproved:
-        said = "unapproved" if unapproved else "both" if both else "otc" if otc else "prescription"
+    # The fifth (2026-11-28): a ruled exception licensed in one country, "A prescription medicine in Latvia."
+    nat = re.search(r"An? (prescription|over the counter) medicine in ([A-Z][\w ]+?)\.", text)
+    if otc or rx or both or unapproved or nat:
+        said = ("national: " + f"{nat.group(1)} in {nat.group(2)}" if nat else "unapproved" if unapproved else
+                "both" if both else "otc" if otc else "prescription")
         want = record_status(r)
         words = {"both": "both ways", "otc": "over the counter", "prescription": "prescription",
                  "unapproved": "sold without FDA approval", None: "nothing"}
         rv.check("status", "molecule page status line", "the status rule on the record", slug, page.path,
                  None if said == want else "two different values",
-                 f"the page says {words[said]}, the record's evidence says {words.get(want, want)}")
+                 f"the page says {words.get(said, said)}, the record's evidence says {words.get(want, want)}")
 
 
 def record_status(r: dict) -> str | None:
@@ -1069,6 +1074,13 @@ def record_status(r: dict) -> str | None:
         ok = ex.get("marketed") == medicine_status.UNAPPROVED and (st.get("exception") or {}).get("label") \
             and not (st.get("otc") or st.get("prescription"))
         return medicine_status.UNAPPROVED if ok else "unapproved (but no ruled exception records it)"
+    if st.get("status") == medicine_status.NATIONAL:
+        # only a ruled exception recorded as marketed national, its country and supply as the record carries them
+        ex = relationships.ruled_exceptions().get(r.get("slug") or "") or {}
+        n = st.get("national") or {}
+        ok = ex.get("marketed") == medicine_status.NATIONAL and n.get("country") == ex.get("country") \
+            and n.get("supply") == ex.get("supply") and not (st.get("otc") or st.get("prescription"))
+        return f"national: {n.get('supply')} in {n.get('country')}" if ok else "national (but no ruled exception records it)"
     decided = medicine_status.decide(st.get("otc") or [], st.get("prescription") or [])
     return decided if decided == st.get("status") else f"{st.get('status')} (but its evidence says {decided})"
 
