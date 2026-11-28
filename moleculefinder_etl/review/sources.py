@@ -1282,6 +1282,12 @@ def run(snap: Path = SNAP, out: Path = DEFAULT_OUT, day: dt.date | None = None, 
     started = time.monotonic()
     out.mkdir(parents=True, exist_ok=True)
     net = net or Net()
+    # The site read (--site: the live site, or a local build of a branch) has the site's own pace and budget, whatever
+    # its address (2026-11-28: a local build on localhost fell under the default budget of 60 and read 60 pages).
+    site_host = urllib.parse.urlparse(site).netloc.lower()
+    if site_host and site_host not in HOSTS:
+        net.hosts.setdefault(site_host, HOSTS["moleculefinder.com"])
+        net.budget.setdefault(site_host, BUDGET["moleculefinder.com"])
     rv = Review()
     S = load_snapshot(snap)
     recs, prods = S["recs"], S["products"]

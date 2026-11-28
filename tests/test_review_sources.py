@@ -436,3 +436,12 @@ def test_the_review_only_reads():
 def test_cli_names_the_review():
     cli = (ROOT / "moleculefinder_etl" / "cli.py").read_text()
     assert '"review", "sources"' in cli and "review_sources.main" in cli
+
+
+def test_a_local_site_gets_the_sites_own_pace_and_budget(tmp_path, monkeypatch):
+    n = net({})
+    monkeypatch.setattr(S, "load_snapshot", lambda snap: (_ for _ in ()).throw(RuntimeError("stop after the setup")))
+    with pytest.raises(RuntimeError):
+        S.run(out=tmp_path, net=n, site="http://localhost:3917", full=False, day=dt.date(2026, 11, 28))
+    assert n.budget["localhost:3917"] == S.BUDGET["moleculefinder.com"]
+    assert n.hosts["localhost:3917"] == S.HOSTS["moleculefinder.com"]
