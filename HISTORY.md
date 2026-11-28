@@ -2,7 +2,8 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
-## Trust review 4, the source check (2026-11-28, `main` `9a5bb83`, merged, NOT pushed)
+## Trust review 4, the source check (2026-11-28, `main` `9a5bb83`, merged and PUSHED, `6b683cc`)
+DEPLOYED 2026-11-28 (Garrett pushed ETL `4367013..6b683cc` and web `5efd4e5..1eb2e9d`, about 10:31 Eastern; Vercel deployment `8131620458` Production success 15:33 UTC; `ci / verify` green on `1eb2e9d`; the deploy smoke **34/34 PASS**; IndexNow 356 accepted, audit exact (1,748); live: `/findings/opengraph-image` 200 image/png, /m/phenazopyridine says "Sold in the United States without FDA approval.").
 Brief `../TRUST-5-SOURCE-CHECK-PROMPT.md`. Branch `trust-sources-2026-11` (`e8a4102`) merged `--no-ff`. Runbook `docs/MAC-TRUST-REVIEWS.md` section 7.
 - **`mfetl review sources`** (`review/sources.py`, read-only): seven checks (links answer; DailyMed labels still marketed;
   approvals current in the Drugs@FDA and EMA data files; PubChem formula, weight, title, hazard label and LD50 and the

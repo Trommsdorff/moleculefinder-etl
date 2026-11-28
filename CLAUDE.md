@@ -21,7 +21,7 @@ Public ETL for MoleculeFinder: PubChem, Wikidata, DailyMed and hand seeds to **a
 - **Findings** (`transform/findings.py`): `findings/` rebuilt each run, summary "Findings".
 - **Trust reviews** (read-only, `mfetl review <name>`; Mac `scripts/mac/trust-review.sh <name>`; runbook
   `docs/MAC-TRUST-REVIEWS.md`): 3 `drawings` 06:30 ET; 2 `facts` 06:45, all Tue; 5 `findings` 06:55
-  (`review/pitched_numbers.yaml`); 4 `sources` 08:15, all Tue (its own paced requests; merged 11-28). Ruled exceptions
+  (`review/pitched_numbers.yaml`); 4 `sources` 08:15, all Tue (its own paced requests; pushed 11-28). Ruled exceptions
   to the approved-medicine rule: approvals.yaml `exception:` only. Allowlists, differences: a ruling only.
 - **Deferred:** monthly tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon stays gated on `/dashboard`.
 
