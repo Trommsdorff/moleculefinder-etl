@@ -21,7 +21,7 @@ Public ETL for MoleculeFinder: PubChem, Wikidata, DailyMed and hand seeds to **a
 - **Findings** (`transform/findings.py`): `findings/` rebuilt each run, summary "Findings".
 - **Trust reviews** (read-only, `mfetl review <name>`; Mac `scripts/mac/trust-review.sh <name>`; runbook
   `docs/MAC-TRUST-REVIEWS.md`): 3 `drawings` 06:30 ET; 2 `facts` 06:45, all Tue; 5 `findings` 06:55
-  (`review/pitched_numbers.yaml`); 4 `sources` 08:15, all Tue (its own paced requests; pushed 11-28). Ruled exceptions
+  (`review/pitched_numbers.yaml`); 4 `sources` 08:15, all Tue (tuned 11-28). Ruled exceptions
   to the approved-medicine rule: approvals.yaml `exception:` only. Allowlists, differences: a ruling only.
 - **Deferred:** monthly tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon stays gated on `/dashboard`.
 
@@ -141,7 +141,7 @@ Fresh setup elsewhere: `uv sync --frozen --extra dev`; `mfetl seed --target 200`
   rows and to pages already live. Rows that fail go to `sources/seeds/deferred_rows.csv` (held for good,
   `tests/test_deferred_rows.py`); rows let in under a ruling carry their basis in `sources/seeds/approvals.yaml`.
   **Phenibut and flunitrazepam stay** (and phenazopyridine, 2026-11-28, sold unapproved): ruled exceptions, approvals.yaml
-  `exception:`. Do not raise them again. No recreational-drug row, ever (Garrett, 2026-10-18).
+  `exception:` (phenibut's line names Latvia). Do not raise them again. No recreational-drug row, ever (Garrett, 2026-10-18).
   A live page removed under the rule answers 410 (web `lib/gone.ts`).
 - **A label ingredient is matched to a molecule by CODE only (UNII), never by name** (Garrett's ruling, trust run 3: fix
   the matching, never soften the line). A molecule shown as "not yet" that is one: add the code to
