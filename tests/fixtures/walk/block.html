@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fixture</title><style>body{margin:0;font:16px/1.4 sans-serif} main{padding:8px}</style></head><body><main><h1>Block</h1><p>Sends the events and loads the analytics as the live site does.</p>
+<script src="/_vercel/insights/script.js"></script><script src="/0123456789abcdef/script.js"></script>
+<script>navigator.sendBeacon('/api/e', JSON.stringify({name: 'pageview', path: '/block'}));
+fetch('/api/e', {method: 'POST', body: JSON.stringify({name: 'hook_interaction'})}).catch(() => {});
+fetch('/0123456789abcdef/view', {method: 'POST', body: '{}'}).catch(() => {});
+fetch('/anything', {method: 'POST', body: '{}'}).catch(() => {});
+document.querySelector('main').insertAdjacentHTML('beforeend', '<button class="share" onclick="navigator.sendBeacon(\'/api/e\', JSON.stringify({name: \'share\'}))">Share</button>');</script></main></body></html>
