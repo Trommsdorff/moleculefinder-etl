@@ -2,11 +2,12 @@
 
 The plan: `../TRUST-REVIEWS-PLAN.md` (eight reviews, agreed with Garrett 2026-11-27). Review 1, the deploy smoke, lives
 in the web repo (`scripts/deploy-smoke.mjs`, run by `smoke.yml` after every production deploy). This runbook covers
-the reviews that run on the Mac mini. Today that is four: **review 3, drawing truth** (built 2026-11-27, brief
+the reviews that run on the Mac mini. Today that is five: **review 3, drawing truth** (built 2026-11-27, brief
 `../TRUST-2-DRAWING-TRUTH-PROMPT.md`; sections 1 to 3), **review 2, one fact on every surface** (built 2026-11-27,
 brief `../TRUST-3-ONE-FACT-PROMPT.md`; section 5), **review 5, findings arithmetic** (built 2026-11-28, brief
 `../TRUST-4-FINDINGS-ARITHMETIC-PROMPT.md`; section 6) and **review 4, the source check** (built 2026-11-28, brief
-`../TRUST-5-SOURCE-CHECK-PROMPT.md`; section 7). All run from one script (section 4).
+`../TRUST-5-SOURCE-CHECK-PROMPT.md`; section 7) and **review 6, the reader walk** (built 2026-11-28, brief
+`../TRUST-6-READER-WALK-PROMPT.md`; section 8). All run from one script (section 4).
 
 ## 1. What the drawing-truth review is
 
@@ -96,6 +97,7 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
 | `facts` | `com.137finder.moleculefinder.trust-facts` | daily 06:45 Eastern | `trust-facts.lock` | `facts-last-run.json` | 60 min (sample about 1; Tuesday's full read: section 5) |
 | `findings` | `com.137finder.moleculefinder.trust-findings` | daily 06:55 Eastern | `trust-findings.lock` | `findings-last-run.json` | 30 min (it takes about half a minute) |
 | `sources` | `com.137finder.moleculefinder.trust-sources` | daily 08:15 Eastern | `trust-sources.lock` | `sources-last-run.json` | 60 min (sample about 2; Tuesday's full read: section 7) |
+| `walk` | `com.137finder.moleculefinder.trust-walk` | daily 07:05 and Tuesday 09:00 Eastern | `trust-walk.lock` | `walk-last-run.json` | 60 min (daily about 6, its budget 25; Tuesday's larger read stops itself at 50: section 8) |
 
 - **When:** after Monday's 03:10 refresh, clear of the 07:50 news slot, on no other job's minute (the LaunchAgents
   were read 2026-11-27 and again 2026-11-28: nothing else at 06:30, 06:45 or 06:55). The findings review at 06:55
@@ -121,7 +123,7 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
 ### Install, reload, check, run now
 
 ```bash
-for r in drawings facts findings sources; do
+for r in drawings facts findings sources walk; do
   cp ~/137/moleculefinder/moleculefinder-etl/scripts/mac/com.137finder.moleculefinder.trust-$r.plist ~/Library/LaunchAgents/
   launchctl bootout gui/$(id -u)/com.137finder.moleculefinder.trust-$r 2>/dev/null
   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-$r.plist
@@ -131,7 +133,8 @@ launchctl kickstart gui/$(id -u)/com.137finder.moleculefinder.trust-facts       
 ```
 
 By hand: `scripts/mac/trust-review.sh facts --full` (the Tuesday read, any day), `--sample` (the day's sample, even on
-a Tuesday); `scripts/mac/trust-review.sh drawings --no-live`; `scripts/mac/trust-review.sh findings` (it takes no option); `scripts/mac/trust-review.sh sources --full` or `--sample`. To stop one for good: `launchctl bootout
+a Tuesday); `scripts/mac/trust-review.sh drawings --no-live`; `scripts/mac/trust-review.sh findings` (it takes no option); `scripts/mac/trust-review.sh sources --full` or `--sample`; `scripts/mac/trust-review.sh walk --full` (the Tuesday
+larger read, any day), `--sample` or `--no-browser`. To stop one for good: `launchctl bootout
 gui/$(id -u)/com.137finder.moleculefinder.trust-<review>` and remove the installed plist.
 
 ## 5. One fact, every surface (review 2)
@@ -341,3 +344,76 @@ anyone knew why; levonorgestrel's LD50, detached by PubChem on 2026-11-21).
   reviews, after Monday's 03:10 refresh (and its retries at :10 past the even hours, which it waits for). See HISTORY.md
   (2026-11-28) for the measured Tuesday full read: how long it takes and how many requests it makes per host.
 
+## 8. The reader walk (review 6)
+
+The other reviews read facts and data. This one opens LIVE pages the way a reader does, in a browser with scripts
+running, at **375 px** (a phone: mobile viewport, touch) and **1280 px** (a laptop), and looks: a table wider than the
+screen, a drawing that does not paint, a search box that finds nothing, a placeholder never filled in, a name cut off
+mid-word ("Magnesium diglyci.", live until 2026-11-27), and the copy rules on the text the browser finally shows.
+
+- **Code:** `moleculefinder_etl/review/walk.py` (its docstring is the method), `review/walk_probe.js` (what the browser
+  measures on a page: it only reads), `review/walk_rules.yaml` (the banned advice and dosing phrases, each with the rule
+  it breaks, and the excuses, each a ruling: none today). Tests: `tests/test_review_walk.py` (fixture pages in
+  `tests/fixtures/walk/`, one per check that must be found and a clean one that must not, served by a local server that
+  counts every hit), `tests/test_mac_trust.py`.
+- **By hand:** `./.venv/bin/python3 -m moleculefinder_etl.review.walk` (= `mfetl review walk`; `--full` the larger read,
+  `--sample` the daily read, `--no-browser` the text checks only, `--sample-size N`, `--date`, `--out`, `--snapshot`,
+  `--site`, `--browser`). Run it as the module, clear of Monday's refresh (section 5's caution). The dev environment
+  needs the extra: `uv pip install --python .venv/bin/python3 playwright==1.64.1 pyee==14.0.0 greenlet==3.5.6`.
+- **The browser and its driver.** Brave, already on this Mac (`/Applications/Brave Browser.app`, Chromium 158 on
+  2026-11-28), headless, through **Playwright for Python 1.64.1**: the optional extra `walk` in `pyproject.toml`, pinned
+  in `uv.lock` (with `greenlet` 3.5.6 and `pyee` 14.0.0) under the lock's own `exclude-newer` cutoff (2026-11-09), so it
+  is not the newest release. About 145 MB installed (its own Node driver). Playwright's browser download is not used.
+  **The Mac job's Python is its own:** `~/Library/Application Support/MoleculeFinder/walk-venv`, which the script brings
+  up to date each run with `uv sync --frozen --no-dev --extra walk --no-install-project`; the weekly job's `venv` is
+  never touched (its Monday sync is exact and asks for no extra). If that environment cannot be built, or no browser
+  starts, the walk still reads the served HTML of every page and runs the text checks, and **its verdict says, in plain
+  words, that pixels were not checked**. Brave updates itself; if an update ever breaks the driver the verdict says so
+  the same way (`the browser would not start: ...`).
+- **Nothing reaches Garrett's numbers.** Every request the browser makes passes through the walk's router. A request to
+  the site's event beacon `/api/e` (the pageview every page sends, a share, a part chosen), to Vercel's analytics
+  (`/_vercel/...`, and the randomised first-party path its script is served from, `/<16 hex>/script.js`, which is
+  where moleculefinder.com's Vercel Analytics lives today), any beacon and any request that is not a GET or HEAD is
+  answered inside the browser (an empty 204, or an empty script) and never sent. The report counts them by reason and
+  by event name, and counts every response to such an address that came from a real server address (it must be 0).
+  The test proves it against a local server counting every hit. Service workers are blocked. A headless browser has no
+  share sheet, so the walk stands in for it (`navigator.share` resolves at once), and the page's share event is then
+  built, seen and answered in the browser.
+- **Which pages.** The pinned set (`PINNED`: 44 addresses, one or more of every family and variant, each with its
+  reason, listed in every report; including a blank page running `embed.js`, and the not-found page, which must answer
+  404) plus a sample drawn by a seed made from the date (`moleculefinder-walk-<date>`), two of each family and the rest
+  by size: **60 a day**, and on **Tuesdays from 08:30 the larger read** (`SAMPLE_FULL`, sized from the run measured
+  2026-11-28: see HISTORY.md; the report says what share of the sitemap it is). A page it could not load, or did not
+  reach before the read's time ran out, is "not read", never fine. Its own budget: the daily read starts no page after
+  25 minutes (it takes about 6), the larger read none after 50.
+- **The checks** (the brief's numbering, at both widths where they apply): 1 sideways overflow (scroll width against
+  the viewport; the innermost element reaching past it that no scrolling box holds, by a selector a person can find);
+  2 drawings paint (a drawn molecule's SVG with a real size inside its panel; at 1280 px the page turns to its 3D model
+  by itself, which passes there; a "No single structure" page shows its panel and no drawing; a repeat unit its figure
+  and linkage layer; /vs both sides; pinned: each part chip lights its own part); 3 the 3D model (pinned: the control
+  where the record has a model and none where it has not; pressed at 375 px it loads with no error, the 2D drawing
+  showing until then); 4 machinery (console and script errors; the site's own files answering 4xx/5xx or failing; a
+  page blank until scripts run); 5 things that work (pinned: search finds caffeine; the findings tables' filter narrows
+  the rows and "Showing N of M" together; /vs names both sides; share builds a share event; embed.js draws a card);
+  6 leftovers (undefined, NaN, null, [object Object], an unreplaced token, a doubled word, a space before a full stop, an
+  empty heading, an empty cell in a column that promises a value, a heading or "N more" over a list of another length);
+  7 cut-off text (a word broken across two lines; an ellipsis over text that cannot be reached; a name shown with "..."
+  where the record's is longer); 8 the copy rules (no em or en dash; `walk_rules.yaml`; a claim word only where
+  `claims_allowed.yaml` covers the line, its origin said: a record's description, a legal page, or the site's own text;
+  the completeness rule; no ranking; no dose calculator), with names, formulas, quotations and product names left out
+  (the docstring says how); 9 basics (one H1, alt text, named links, no link from a pinned page to a 404 or 410: each
+  address HEAD once); 10 dates (a relative date in the server's HTML; a "refreshed" date unlike the home page's). The
+  copy checks count a text once per page (the same words at both widths).
+- **Screenshots:** `trust-reports/walk-shots/<date>/`: for every page at both widths a full-page JPEG (half size at
+  1280 px: the map) and strips 1,200 px tall at full size, each with an amber bar burned into its top (address, width,
+  strip N of M, date) and the same in its file name (`m_caffeine__375px__strip-02-of-05.jpg`). A visual finding names its
+  strip. A page taller than 30 strips is shot to that height and the report lists it. **Kept 8 days: each run deletes the
+  date folders older than that, and nothing else.** About 1 MB a page at both widths (see HISTORY.md for a day's size).
+- **The report:** `trust-reports/walk-<date>.md` and `.json` (the first line is the verdict: classes, findings and
+  pages, pages walked at each width, pages not read, whether pixels were checked and with which browser, and events and
+  analytics sent, which must say 0); each class with its counts per width over the pages checked at that width, up to
+  ten cases with the selector, the text and the strip, the change since the last run and the fix; not read; the block's
+  counts; checked by check and width; screenshots; timing; the pinned set and the day's sample. A class on two
+  consecutive runs goes to `QUEUE.md` once, prefixed `walk:`. The heartbeat is `trust-reports/walk-last-run.json`.
+- **When:** 07:05 Eastern, after the findings review, ending well before the 07:50 news job; Tuesdays also at 09:00,
+  after the source check's Tuesday read (08:15, about 10 minutes), ending before 10:00. Never on another job's minute.
