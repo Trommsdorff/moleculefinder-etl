@@ -400,3 +400,40 @@ def test_the_rules_file():
     assert hit("ask-your-doctor", "Ask your doctor whether it suits you.")
     assert hit("recommended-dose", "the recommended dose is two tablets")
     assert hit("safe-to", "It is safe to take with food.")
+
+
+# ── corrections after the first real runs (2026-11-28) ─────────────────────────────────────────────────────────────
+def _read(path: str, **probe) -> dict:
+    base = {"vw": 375, "scrollWidth": 375, "overflow": [], "drawings": [], "panel": None, "model": None, "blocks": [],
+            "h1": ["A page"], "emptyHeadings": [], "imgsNoAlt": [], "svgNoName": [], "emptyLinks": [], "emptyCells": [],
+            "listCounts": [], "brokenWords": [], "ellipsis": [], "inputs": [], "mainText": 0}
+    return {"path": path, "width": 375, "probe": {**base, **probe}, "served": None}
+
+
+def test_a_comparison_of_a_molecule_over_120_heavy_atoms_has_no_drawings_by_ruling(tmp_path):
+    snap = _snapshot(tmp_path)
+    for slug, f in (("big", "C187H291N45O59"), ("small", "C4H11N5")):
+        (snap / "molecules" / f"{slug}.json").write_text(json.dumps({"slug": slug, "title": slug.title(),
+                                                                       "structure_svg": "<svg/>", "molecular_formula": f}))
+    truth, rules = walk.Truth(snap), walk.load_rules()
+    assert walk.heavy_atoms("C187H291N45O59") == 291 and walk.heavy_atoms(None) == 0
+    rv = walk.Review()
+    walk.check_page(rv, _read("/vs/big-vs-small"), truth, rules, [], set(), set(), True)
+    assert not [f for f in rv.findings if f["check"] == "drawing"]          # Garrett's 2026-11-14 ruling: none drawn
+    rv = walk.Review()
+    walk.check_page(rv, _read("/vs/small-vs-drawn"), truth, rules, [], set(), set(), True)
+    assert [f["shape"] for f in rv.findings if f["check"] == "drawing"] == ["a comparison shows fewer drawings than it has"]
+
+
+def test_claims_split_where_two_elements_meet_and_names_match_in_any_case(tmp_path):
+    snap = _snapshot(tmp_path)
+    (snap / "molecules" / "kit.json").write_text(json.dumps({"slug": "kit", "title": "Kit",
+                                                              "categories": [{"slug": "first-aid-kit", "name": "First aid kit"}]}))
+    truth, rules = walk.Truth(snap), walk.load_rules()
+    blocks = [{"sel": "h1", "text": "In first aid kit", "free": "In first aid kit"},
+              {"sel": "p", "text": "Found in soda.Saccharin was the first artificial sweetener.",
+               "free": "Found in soda.Saccharin was the first artificial sweetener."}]
+    line = walk.skel("Saccharin was the first artificial sweetener, discovered by accident in 1879.")
+    rv = walk.Review()
+    walk.check_copy(rv, "/m/kit", 375, blocks, truth, rules, [line], set())
+    assert rv.findings == []                    # a list's name in lower case; a covered line after a joined sentence

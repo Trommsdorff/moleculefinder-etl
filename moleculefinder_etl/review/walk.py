@@ -841,7 +841,9 @@ _SPACE_STOP = re.compile(r"[A-Za-z0-9)\]] \.(?:\s|$)")
 _DASH = re.compile(r"[—–]")
 _ELLIPSIS = re.compile(r"(\w{2,})(?:…|\.\.\.)")
 _QUOTED = re.compile(r"\"[^\"]{1,200}\"|“[^”]{1,200}”")
-_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(“])")
+# a sentence ends at . ! or ? before a capital, with or without a space (two elements' text can meet with none:
+# "...tabletop sweetener.Saccharin was the first...")
+_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(“])|(?<=[a-z0-9)][.!?])(?=[A-Z][a-z])")
 _RELATIVE = re.compile(r"\b(?:\d+|a|an|one|two|three|four|five|six|seven|few) (?:seconds?|minutes?|hours?|days?|weeks?|months?|years?) ago\b"
                        r"|\byesterday\b|\bjust now\b|\blast (?:week|month)\b", re.IGNORECASE)
 _DATE = r"((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4})"
@@ -852,10 +854,22 @@ _COMPLETE = re.compile(r"\b(?:" + "|".join(re.escape(p) for p in claims_mod.COMP
 _CALC_INPUT = re.compile(r"\b(weight|kg|lbs?|pounds|body|age|dose|mg|how many|cups)\b", re.IGNORECASE)
 
 
+PAIR_MAX_HEAVY_ATOMS = 120         # web lib/vs-page.ts PAIR_MAX_HEAVY_ATOMS (= lib/molecule-page.ts PARTS_MAX_HEAVY_ATOMS)
+
+
+def heavy_atoms(formula: str | None) -> int:
+    """Every atom but hydrogen in a flat formula (PubChem writes them flat): 0 when there is none."""
+    return sum(int(n or 1) for el, n in re.findall(r"([A-Z][a-z]?)(\d*)", formula or "") if el not in ("H", "D", "T"))
+
+
 def mask_names(free: str, truth: Truth) -> str:
+    """Every name the snapshot carries that holds a claim word, matched whatever its case (a list's name is
+    lower case in running text: "In first aid kit"), and the text between quotation marks."""
+    low = free.lower()
     for n in truth.claim_names:
-        if n in free:
-            free = free.replace(n, " ∎ ")
+        if n.lower() in low:
+            free = re.sub(re.escape(n), " ∎ ", free, flags=re.IGNORECASE)
+            low = free.lower()
     return _QUOTED.sub(" ∎ ", free)
 
 
@@ -954,7 +968,11 @@ def check_page(rv: Review, read: dict, truth: Truth, rules: dict, allowed: list[
         if path.startswith("/vs/") and "-vs-" in path:
             rv.saw("drawing", width)
             a, b = path[4:].split("-vs-", 1)
-            want = sum(1 for s in (a, b) if s in truth.recs and (truth.recs[s].get("structure_svg") or truth.recs[s].get("structure_repeat_unit")))
+            # a pair with a molecule over PAIR_MAX_HEAVY_ATOMS heavy atoms is drawn with nothing (Garrett, 2026-11-14;
+            # web lib/vs-page.ts drawsPair): its title, answer line and table open the page
+            drawn = all(heavy_atoms(truth.recs.get(s, {}).get("molecular_formula")) <= PAIR_MAX_HEAVY_ATOMS for s in (a, b))
+            want = 0 if not drawn else sum(1 for s in (a, b) if s in truth.recs and (
+                truth.recs[s].get("structure_svg") or truth.recs[s].get("structure_repeat_unit")))
             got = [d for d in draws if d["kind"] == "pair" and d["visible"] and d["w"] >= 40 and d["h"] >= 40]
             if len(got) < want:
                 rv.add("drawing", "a comparison shows fewer drawings than it has", path, width, ".vfig",
