@@ -128,7 +128,8 @@ DAILY_BUDGET_S = 25 * 60           # the 07:05 read must end before 07:35 (the 0
 LARGER_BUDGET_S = 50 * 60          # the Tuesday read, started 09:00, must end inside the hour: it stops starting pages here
 SHOTS_KEEP_DAYS = 8
 STRIP_H = 1200
-LABEL_H = 34
+LABEL_H = 34                       # the label bar, one line; LABEL_LINE more for each further line
+LABEL_LINE = 20
 MAX_STRIPS = 30
 CHUNK_H = 8000                     # a tall page is shot in pieces this tall (the browser's own limit is near 16,384)
 NAV_TIMEOUT_MS = 45_000
@@ -704,17 +705,25 @@ def strip_name(path: str, width: int, k: int, n: int) -> str:
 
 
 def label_strip(img, address: str, width: int, k: int, n: int, day: dt.date):
-    """The strip with a bar burned into its top: the address, the width and the strip's number."""
+    """The strip with a bar burned into its top: the address, the width and the strip's number. On one line where it
+    fits; at a phone's width on two (the address, then the width, the strip and the date), so nothing is cut off."""
     from PIL import Image, ImageDraw, ImageFont
-    out = Image.new("RGB", (img.width, img.height + LABEL_H), (233, 162, 59))
-    out.paste(img, (0, LABEL_H))
-    d = ImageDraw.Draw(out)
     try:
         font = ImageFont.load_default(size=15)
     except TypeError:                              # an older Pillow: the bitmap font
         font = ImageFont.load_default()
-    text = f"{address}  |  {width} px  |  strip {k} of {n}  |  {day.isoformat()}"
-    d.text((8, 8), text, fill=(14, 34, 51), font=font)
+    rest = f"{width} px  |  strip {k} of {n}  |  {day.isoformat()}"
+    one = f"{address}  |  {rest}"
+    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    lines = [one] if probe.textlength(one, font=font) <= img.width - 16 else [address, rest]
+    while len(lines[0]) > 8 and probe.textlength(lines[0], font=font) > img.width - 16:
+        lines[0] = "..." + lines[0][4:]            # an address longer than the strip keeps its end (the page's name)
+    height = LABEL_H + LABEL_LINE * (len(lines) - 1)
+    out = Image.new("RGB", (img.width, img.height + height), (233, 162, 59))
+    out.paste(img, (0, height))
+    d = ImageDraw.Draw(out)
+    for i, line in enumerate(lines):
+        d.text((8, 8 + i * LABEL_LINE), line, fill=(14, 34, 51), font=font)
     return out
 
 
