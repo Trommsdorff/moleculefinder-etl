@@ -290,14 +290,21 @@ def test_strip_names_and_the_burned_label():
     from PIL import Image
     assert walk.strip_name("/m/caffeine", 375, 2, 5) == "m_caffeine__375px__strip-02-of-05.jpg"
     assert walk.strip_name("/", 1280, 1, 1) == "home__1280px__strip-01-of-01.jpg"
+    img = Image.new("RGB", (1280, 100), (255, 255, 255))
+    out = walk.label_strip(img, "moleculefinder.com/m/caffeine", 1280, 2, 5, DAY)
+    assert out.size == (1280, 100 + walk.LABEL_H)                    # one line at a laptop's width
+    phone = walk.label_strip(Image.new("RGB", (375, 100), (255, 255, 255)),
+                             "moleculefinder.com/m/aluminum-zirconium-tetrachlorohydrex-gly", 375, 1, 2, DAY)
+    assert phone.size == (375, 100 + walk.LABEL_H + walk.LABEL_LINE)  # two lines at a phone's: nothing cut off
     img = Image.new("RGB", (375, 100), (255, 255, 255))
     out = walk.label_strip(img, "moleculefinder.com/m/caffeine", 375, 2, 5, DAY)
-    assert out.size == (375, 100 + walk.LABEL_H)
-    bar = out.crop((0, 0, 375, walk.LABEL_H))
+    h = out.height - 100
+    assert h in (walk.LABEL_H, walk.LABEL_H + walk.LABEL_LINE)
+    bar = out.crop((0, 0, 375, h))
     colours = Counter(zip(*[iter(bar.tobytes())] * 3))
     assert colours.most_common(1)[0][0] == (233, 162, 59)             # the amber bar
     assert len(colours) > 2                                            # with the label's text burned into it
-    assert out.getpixel((10, walk.LABEL_H + 10)) == (255, 255, 255)    # the page below, untouched
+    assert out.getpixel((10, h + 10)) == (255, 255, 255)               # the page below, untouched
 
 
 def test_old_shots_are_cleared_after_eight_days(tmp_path):
