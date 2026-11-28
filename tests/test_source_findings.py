@@ -71,12 +71,12 @@ def test_both_keep_their_labels_and_lose_only_the_discontinued_application(slug,
 
 
 # ── the nine and phenibut (section 3) ────────────────────────────────────────────────────────────────────────────────
-RECORDED = {"bromazepam": ("French National Agency for Medicines and Health Products Safety (ANSM)", "CIS 66796142"),
+RECORDED = {"bromazepam": ("French medicines agency (ANSM)", "CIS 66796142"),
             "cortisone": ("Italian Medicines Agency (AIFA)", "AIC 004561015"),
             "metamizole": ("Italian Medicines Agency (AIFA)", "AIC 008679033"),
-            "rilmenidine": ("French National Agency for Medicines and Health Products Safety (ANSM)", "CIS 67541600"),
-            "tianeptine": ("French National Agency for Medicines and Health Products Safety (ANSM)", "CIS 65411280"),
-            "trimetazidine": ("French National Agency for Medicines and Health Products Safety (ANSM)", "CIS 62611660")}
+            "rilmenidine": ("French medicines agency (ANSM)", "CIS 67541600"),
+            "tianeptine": ("French medicines agency (ANSM)", "CIS 65411280"),
+            "trimetazidine": ("French medicines agency (ANSM)", "CIS 62611660")}
 STOPPED = ("amobarbital", "secobarbital", "oxymetholone")      # no current authorisation found: Garrett rules
 
 

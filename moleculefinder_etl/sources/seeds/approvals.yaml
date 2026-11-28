@@ -79,7 +79,7 @@ flunitrazepam:
 # the EMA's Article 57 list; MHRA not readable by a script. STOPPED: nothing recorded, their pages unchanged; Garrett
 # rules (an exception with a true line, or removal).
 bromazepam:
-  regulator: French National Agency for Medicines and Health Products Safety (ANSM)
+  regulator: French medicines agency (ANSM)
   product: Lexomil (Cheplapharm Arzneimittel)
   application: CIS 66796142 (Lexomil 6 mg scored tablets)
   authorised: "1988-05-06"
@@ -100,21 +100,21 @@ metamizole:
   basis: 'Italian national licence for metamizole sodium, read 2026-11-28 from AIFA''s medicines database: NOVALGINA 500 mg/ml gocce orali, soluzione, AIC 008679033, holder OPELLA HEALTHCARE ITALY S.R.L., active substance METAMIZOLO SODICO MONOIDRATO, administrative status "AUTORIZZATA", marketed (flagCommercio 1), not revoked or suspended, supply class RR "Soggetto a Prescrizione Medica" (prescription only); authorised 15 May 1976 (the database gives 1976-05-14T23:00 UTC). Spain''s register (AEMPS, CIMA) also lists NOLOTIL 575 mg (nregistro 47633, metamizole magnesium) authorised and marketed, on prescription.'
   source: https://api.aifa.gov.it/aifa-bdf-eif-be/1.0.0/formadosaggio/ricerca?query=metamizolo
 rilmenidine:
-  regulator: French National Agency for Medicines and Health Products Safety (ANSM)
+  regulator: French medicines agency (ANSM)
   product: Hyperium (Les Laboratoires Servier)
   application: CIS 67541600 (Hyperium 1 mg tablets)
   authorised: "1987-04-23"
   basis: 'French national licence (procédure nationale), read 2026-11-28 from ANSM''s Base de données publique des médicaments: HYPERIUM 1 mg, comprimé, CIS 67541600, holder LES LABORATOIRES SERVIER, active substance RILMÉNIDINE (dihydrogénophosphate), "Autorisation active", "Commercialisée", authorised 23/04/1987; prescription condition "liste I" (prescription only).'
   source: https://base-donnees-publique.medicaments.gouv.fr/medicament/67541600/extrait
 tianeptine:
-  regulator: French National Agency for Medicines and Health Products Safety (ANSM)
+  regulator: French medicines agency (ANSM)
   product: Stablon (Les Laboratoires Servier)
   application: CIS 65411280 (Stablon 12.5 mg coated tablets)
   authorised: "1987-02-06"
   basis: 'French national licence (procédure nationale), read 2026-11-28 from ANSM''s Base de données publique des médicaments: STABLON 12,5 mg, comprimé enrobé, CIS 65411280, holder LES LABORATOIRES SERVIER, active substance TIANEPTINE SODIQUE, "Autorisation active", "Commercialisée", authorised 06/02/1987; prescription conditions "liste I", "prescription limitée à 4 semaines", "prescription en toutes lettres sur ordonnance sécurisée" (prescription only, on a secure prescription form). Spain''s register (AEMPS, CIMA) also lists ZINOSAL 12,5 mg (nregistro 78980) authorised and marketed, on prescription.'
   source: https://base-donnees-publique.medicaments.gouv.fr/medicament/65411280/extrait
 trimetazidine:
-  regulator: French National Agency for Medicines and Health Products Safety (ANSM)
+  regulator: French medicines agency (ANSM)
   product: Vastarel (Les Laboratoires Servier)
   application: CIS 62611660 (Vastarel 35 mg modified-release tablets)
   authorised: "2001-08-06"
