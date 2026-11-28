@@ -1,0 +1,67 @@
+# The reader walk's copy rules on what the browser shows (trust review 6, review/walk.py; brief
+# ../TRUST-6-READER-WALK-PROMPT.md, check 8). ONE file: every banned phrase with the rule it breaks, and every
+# excuse with its ruling. The house rules themselves are in the folder CLAUDE.md ("Copy"): no advice and no dosing; a
+# door page answers "what is in it and how does it work", never "is it bad for you"; safety is the LD50 with species,
+# route and chemical form and the hazard label with attribution; no safest or deadliest rankings; no personal dose
+# calculators.
+#
+# `phrases`: each a regular expression (Python, matched without regard to case, on word boundaries you write), the
+# rule it breaks (`advice`, `dosing`, `safety verdict`, `ranking`, `calculator`) and a line saying why. They are matched
+# on the text a reader sees, with names, formulas, quotations and product names left out (walk.py says how).
+#
+# `excused`: a phrase found on a page that is allowed to stand, ONLY on a ruling: a quoted label or regulation the page
+# reproduces in its own words. Each entry names the page (`page`), the words found (`text`, a part of the line), the
+# phrase id (`phrase`), who ruled and when (`ruled`), and why. An entry never excuses another page or another phrase.
+# Add one only on a ruling (Garrett, or Cowork with his word), never to make a finding go away. Today: none.
+
+phrases:
+  you-should:
+    re: '\byou should\b'
+    rule: advice
+    why: "Tells the reader what to do."
+  you-can-take:
+    re: '\b(?:you can|you may|you could) (?:safely |also )?take\b|\bsafely (?:take|use)\b'
+    rule: advice
+    why: "Tells the reader what they may do with a medicine or chemical."
+  take-amount:
+    re: '\btake (?:up to |no more than |about )?\d[\d.,]*\s*(?:mg|mcg|µg|g|ml|mL|grams?|milligrams?|tablets?|capsules?|pills?|drops?)\b'
+    rule: dosing
+    why: "An amount to take is a dose."
+  amount-a-day:
+    re: '\b\d[\d.,]*\s*(?:mg|mcg|µg|g|ml|mL|grams?|milligrams?|tablets?|capsules?)\s+(?:a|per|each)\s+day\b'
+    rule: dosing
+    why: "An amount a day is a dose."
+  recommended-dose:
+    re: '\b(?:the |a )?(?:recommended|usual|typical|maximum|safe|daily|starting) (?:daily )?(?:dose|dosage|intake|amount to take)\b'
+    rule: dosing
+    why: "Names a dose."
+  dosage:
+    re: '\bdosage\b|\bdosing\b|\bhow much (?:to take|should)\b'
+    rule: dosing
+    why: "Talks about how much to take."
+  safe-to:
+    re: '\b(?:safe|unsafe|dangerous) (?:to|for you to) (?:take|use|eat|drink|swallow|consume|breathe)\b'
+    rule: safety verdict
+    why: "A safety verdict; the site gives the LD50 and the hazard label with their sources instead."
+  is-it-safe:
+    re: '\bis (?:it|this|that) (?:safe|bad for you|good for you|dangerous)\b|\bsafe for (?:you|children|kids|pregnan)'
+    rule: safety verdict
+    why: "Answers \"is it bad for you\", which a door page never does."
+  ask-your-doctor:
+    re: '\b(?:ask|talk to|check with|consult|see) (?:your|a) (?:doctor|pharmacist|physician|healthcare provider|health care provider)\b'
+    rule: advice
+    why: "Medical advice, however kindly meant."
+  do-not-take:
+    re: '(?<!\bwe )(?<!\bWe )(?<!\bthey )(?:\bdo not|\bdon''t|\bnever) (?:take|use|exceed|mix|combine)\b'
+    rule: advice
+    why: "An instruction to the reader."
+  safest-deadliest:
+    re: '\b(?:safest|deadliest|most (?:toxic|dangerous|poisonous|lethal|deadly)|least (?:toxic|dangerous|safe)|most harmful)\b'
+    rule: ranking
+    why: "No safest or deadliest rankings."
+  your-weight:
+    re: '\b(?:your (?:body )?weight|enter your|how many (?:cups|cans|bottles|tablets|pills)[^.]{0,40}(?:kill|harm|hurt|poison))\b'
+    rule: calculator
+    why: "A personal dose calculator asks for the reader's own weight or counts what would harm them."
+
+excused: []

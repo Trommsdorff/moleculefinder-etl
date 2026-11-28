@@ -16,6 +16,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 db = ["psycopg[binary]>=3.2"]   # `mfetl migrate` only; the weekly run does not need it
+walk = ["playwright==1.64.1"]   # `mfetl review walk` only (trust review 6): drives the Mac's own Brave; no browser download
 
 [project.scripts]
 mfetl = "moleculefinder_etl.cli:main"

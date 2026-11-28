@@ -36,10 +36,10 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="mfetl", description="MoleculeFinder ETL")
     p.add_argument("stage", choices=[*STAGES, "migrate", "sync-inputs", "licences", "dataset", "zenodo", "mirrors", "review"],
                    help="pipeline stage to run")
-    p.add_argument("review_what", nargs="?", choices=["drawings", "facts", "findings", "sources"], default=None,
+    p.add_argument("review_what", nargs="?", choices=["drawings", "facts", "findings", "sources", "walk"], default=None,
                    help="review: which trust review (drawings: moleculefinder_etl/review/drawings.py; facts: "
                         "moleculefinder_etl/review/facts.py; findings: moleculefinder_etl/review/findings.py; sources: "
-                        "moleculefinder_etl/review/sources.py)")
+                        "moleculefinder_etl/review/sources.py; walk: moleculefinder_etl/review/walk.py)")
     p.add_argument("--target", type=int, default=None, help="canon size (default from env)")
     p.add_argument("--apply", action="store_true", help="migrate: apply pending migrations (default: list them)")
     p.add_argument("--version", dest="dataset_version", default=None,
@@ -81,13 +81,17 @@ def main(argv: list[str] | None = None) -> int:
         # Trust review 4, the source check (read-only; `mfetl review sources --help`). No database key.
         from .review import sources as review_sources
         return review_sources.main(argv[2:])
+    if argv[:2] == ["review", "walk"]:
+        # Trust review 6, the reader walk (read-only; `mfetl review walk --help`). No database key, no event sent.
+        from .review import walk as review_walk
+        return review_walk.main(argv[2:])
     if argv[:2] == ["review", "facts"]:
         # Trust review 2, one fact on every surface (read-only; `mfetl review facts --help`). No database key.
         from .review import facts as review_facts
         return review_facts.main(argv[2:])
     args = p.parse_args(argv)
     if args.stage == "review":
-        p.error("review: name the review (`mfetl review drawings`, `mfetl review facts`, `mfetl review findings` or `mfetl review sources`)")
+        p.error("review: name the review (`mfetl review drawings`, `mfetl review facts`, `mfetl review findings`, `mfetl review sources` or `mfetl review walk`)")
 
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(levelname)s %(name)s: %(message)s")

@@ -10,6 +10,12 @@
 #             the 07:50 news job: every source a page cites still says it (DailyMed, Drugs@FDA, the EMA, PubChem,
 #             Wikidata, the dataset's mirrors, the door photographs); on Tuesdays everything. Its requests to those
 #             sources are its own, paced per host, one per address, within a per-run budget per host
+#   walk      review 6, the reader walk (2026-11-28; brief ../TRUST-6-READER-WALK-PROMPT.md), daily 07:05 Eastern (about
+#             6 minutes; its own budget stops it by 07:30, before the 07:50 news slot) and Tuesdays 09:00 (the larger
+#             read, its own budget ends it inside the hour): live pages in a headless browser (the Mac's Brave, through
+#             Playwright) at 375 and 1280 px, with every event and analytics request answered inside the browser and
+#             never sent; screenshots in trust-reports/walk-shots/<date>/ (8 days kept, the job clears older ones).
+#             Its Python is its own environment (walk-venv, the lock's `walk` extra), never the weekly job's
 #
 # WHAT IT DOES: runs `python -m moleculefinder_etl.review.<review>`, which reads the snapshot main holds, the seeds and
 # pages of the live site, and writes its report to ~/137/moleculefinder/trust-reports/ (<review>-<date>.md and .json,
@@ -42,6 +48,8 @@
 #          scripts/mac/trust-review.sh facts --full        read every sitemap address (the Tuesday read), any day
 #          scripts/mac/trust-review.sh facts --sample      the pinned set and the day's sample, even on a Tuesday
 #          scripts/mac/trust-review.sh sources --full      the source check's Tuesday read, any day (--sample likewise)
+#          scripts/mac/trust-review.sh walk --full         the walk's Tuesday larger read, any day (--sample: the daily
+#                                                          read even on a Tuesday after 08:30; --no-browser: text only)
 #          scripts/mac/trust-review.sh <review> --out DIR  write the report elsewhere (a test)
 set -uo pipefail
 
@@ -52,6 +60,8 @@ LOG_DIR="${MF_TRUST_LOG_DIR:-$HOME/Library/Logs/MoleculeFinder}"
 OUT="${MF_TRUST_OUT:-$MF/trust-reports}"
 CHECKOUT="$STATE_DIR/trust-checkout"                       # this job's own clone of origin/main
 VENV="$STATE_DIR/venv"                                     # the weekly job's uv.lock environment (rdkit, yaml)
+WALK_VENV="$STATE_DIR/walk-venv"                           # the walk's own: the same lock plus its `walk` extra
+PY_BASE="/opt/homebrew/opt/python@3.12/bin/python3.12"     # the weekly job's base Python (weekly-refresh.sh)
 ETL_URL="https://github.com/Trommsdorff/moleculefinder-etl.git"
 REVIEW="${1:-}"; shift || true
 case "$REVIEW" in
@@ -59,7 +69,8 @@ case "$REVIEW" in
   facts)    NEXT_START="06:45 tomorrow"; LIMIT_SECONDS=3600 ;;   # a few minutes; the Tuesday full read about 10
   findings) NEXT_START="06:55 tomorrow"; LIMIT_SECONDS=1800 ;;   # about half a minute; stopped at 30
   sources)  NEXT_START="08:15 tomorrow"; LIMIT_SECONDS=3600 ;;   # about two minutes; the Tuesday full read about 10
-  *) echo "usage: trust-review.sh drawings|facts|findings|sources [options]" >&2; exit 2 ;;
+  walk)     NEXT_START="the next 07:05"; LIMIT_SECONDS=3600 ;;  # about 6 minutes; Tuesday's 09:00 read stops itself by 50
+  *) echo "usage: trust-review.sh drawings|facts|findings|sources|walk [options]" >&2; exit 2 ;;
 esac
 LOCK="$STATE_DIR/trust-$REVIEW.lock"                       # this job's alone
 WEEKLY_LOCK="$STATE_DIR/running.lock"                      # weekly-refresh.sh
@@ -77,7 +88,8 @@ export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="credential.helper" GIT_CONFIG_VALUE_
 LIVE=(); while [ $# -gt 0 ]; do
   case "$1" in
     --no-live) [ "$REVIEW" = drawings ] || { echo "--no-live is the drawing review's" >&2; exit 2; }; LIVE=(--no-live) ;;
-    --full|--sample) case "$REVIEW" in facts|sources) ;; *) echo "$1 is the facts and sources reviews'" >&2; exit 2 ;; esac; LIVE=("$1") ;;
+    --full|--sample) case "$REVIEW" in facts|sources|walk) ;; *) echo "$1 is the facts, sources and walk reviews'" >&2; exit 2 ;; esac; LIVE=("$1") ;;
+    --no-browser) [ "$REVIEW" = walk ] || { echo "--no-browser is the walk's" >&2; exit 2; }; LIVE=(--no-browser) ;;
     --out) OUT="${2:?--out needs a folder}"; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
@@ -174,10 +186,23 @@ say "code and snapshot: $REF $(git -C "$CHECKOUT" log -1 --format='%h %cd %s' --
 CACHE_ARG=(); [ "$REVIEW" = sources ] && CACHE_ARG=(--cache "$STATE_DIR/trust-sources-cache")   # its own cache, never the build's
 [ -x "$VENV/bin/python" ] || fail "no Python environment at $(echo "$VENV" | tilde) (the weekly job builds it from uv.lock)"
 cd "$CHECKOUT" || fail "cannot enter the checkout"
+PY="$VENV/bin/python"
+if [ "$REVIEW" = walk ]; then
+  # The walk's own environment: the same uv.lock with its `walk` extra (Playwright), beside the weekly job's and never
+  # it (the weekly sync is exact and would remove an extra it does not ask for). Built or brought up to date here; if
+  # that fails the walk runs in the weekly environment, finds no Playwright, and its verdict says pixels were not checked.
+  if /usr/bin/perl -e 'alarm shift; exec @ARGV' 600 env UV_PROJECT_ENVIRONMENT="$WALK_VENV" \
+       uv sync --quiet --frozen --no-dev --extra walk --no-install-project --python "$PY_BASE"; then
+    PY="$WALK_VENV/bin/python"
+    say "the walk's environment: $(echo "$WALK_VENV" | tilde) ($("$PY" -c 'import importlib.metadata as m; print("Playwright", m.version("playwright"))' 2>/dev/null))"
+  else
+    say "WARNING: the walk's environment could not be built: running without a browser (pixels will not be checked)"
+  fi
+fi
 say "── the review: python -m moleculefinder_etl.review.$REVIEW ${LIVE[*]:-} --out $(echo "$OUT" | tilde)"
 env SUPABASE_URL= SUPABASE_SERVICE_KEY= SUPABASE_DB_URL= PYTHONDONTWRITEBYTECODE=1 \
   /usr/bin/perl -e 'alarm shift; exec @ARGV' "$LIMIT_SECONDS" \
-  "$VENV/bin/python" -m "moleculefinder_etl.review.$REVIEW" ${LIVE[@]+"${LIVE[@]}"} ${CACHE_ARG[@]+"${CACHE_ARG[@]}"} --out "$OUT" &
+  "$PY" -m "moleculefinder_etl.review.$REVIEW" ${LIVE[@]+"${LIVE[@]}"} ${CACHE_ARG[@]+"${CACHE_ARG[@]}"} --out "$OUT" &
 pid=$!; wait "$pid"; rc=$?
 git -C "$CHECKOUT" clean -fdxq
 case "$rc" in

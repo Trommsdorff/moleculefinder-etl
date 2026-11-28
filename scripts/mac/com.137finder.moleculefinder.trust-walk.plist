@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- MoleculeFinder's reader walk on the Mac mini (trust review 6, 2026-11-28; docs/MAC-TRUST-REVIEWS.md section 8;
+     brief ../TRUST-6-READER-WALK-PROMPT.md).
+     Source of truth: moleculefinder-etl/scripts/mac/com.137finder.moleculefinder.trust-walk.plist; the installed
+     copy is ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-walk.plist.
+     It runs ORIGIN/MAIN's scripts/mac/trust-review.sh (shared by the trust reviews) with the argument `walk`, from the
+     job's own clone of the public repository (fetched here, then copied beside the state files as
+     trust-review-walk.sh), as the other reviews do. Until origin/main's copy of the script names `walk` (before
+     Garrett's push of the branch that added it) it takes the interactive repository's local main's copy, read only.
+     Fires every day at 07:05 Eastern: after the findings review (06:55, about half a minute) and the other two morning
+     reviews (06:30, 06:45); the daily read takes about 6 minutes and its own budget stops it starting pages after 25,
+     so it ends before 07:35, well ahead of the 07:50 news job. And on Tuesdays at 09:00 Eastern, the larger read
+     (the module reads a Tuesday start from 08:30 as that read): after the source check's Tuesday full read (08:15,
+     about 10 minutes), its own budget stops it starting pages after 50 minutes so it ends before 10:00, hours clear
+     of the 13:50 news slot. On no other job's minute (~/Library/LaunchAgents read 2026-11-28: MoleculeFinder weekly
+     Monday 03:10 and its retries at :10, news :50, trust 06:30, 06:45, 06:55, 08:15; PolitiFinder 05:10 and 08:30;
+     ThePatentFinder 07:30 Sunday and Tuesday to Thursday, 11:00, 12:15, 15:15 and others; JudicialFinder :20;
+     nothing at 07:05 or 09:00). The script waits for the weekly refresh or the news job if one is running.
+     launchd, not cron: a start missed while the Mac slept fires once at the next wake. It only reads and sends no
+     event or analytics request (each is answered inside the browser), so a late or a manual run (launchctl
+     kickstart) is harmless. The fetch uses no credential helper and gives up after 60 s.
+     A change here takes effect only when the installed copy is replaced and the agent reloaded (the runbook says how). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.137finder.moleculefinder.trust-walk</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>R=/Users/garrettpoe/137/moleculefinder/moleculefinder-etl; D="/Users/garrettpoe/Library/Application Support/MoleculeFinder"; C="$D/trust-checkout"; S=scripts/mac/trust-review.sh; F="$D/trust-review-walk.sh"; mkdir -p "$D"; export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1; if [ -d "$C/.git" ]; then /usr/bin/perl -e 'alarm 60; exec @ARGV' /opt/homebrew/bin/git -c credential.helper= -C "$C" fetch --quiet --depth 1 --no-tags origin +refs/heads/main:refs/remotes/origin/main 2&gt;/dev/null; fi; { /opt/homebrew/bin/git -C "$C" show origin/main:$S 2&gt;/dev/null | /usr/bin/grep -q "^ *walk)" &amp;&amp; /opt/homebrew/bin/git -C "$C" show origin/main:$S || /opt/homebrew/bin/git -C "$R" show main:$S; } &gt; "$F.tmp" &amp;&amp; [ -s "$F.tmp" ] &amp;&amp; mv "$F.tmp" "$F"; rm -f "$F.tmp"; exec /bin/bash "$F" walk</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>5</integer></dict>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
+  </array>
+  <key>ExitTimeOut</key><integer>30</integer>
+  <key>StandardOutPath</key><string>/Users/garrettpoe/Library/Logs/MoleculeFinder/launchd-trust-walk.log</string>
+  <key>StandardErrorPath</key><string>/Users/garrettpoe/Library/Logs/MoleculeFinder/launchd-trust-walk.log</string>
+</dict>
+</plist>

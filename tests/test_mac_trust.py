@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "mac" / "trust-review.sh"
 WEEKLY = ROOT / "scripts" / "mac" / "weekly-refresh.sh"
 JOBS = {"drawings": {"Hour": 6, "Minute": 30}, "facts": {"Hour": 6, "Minute": 45}, "findings": {"Hour": 6, "Minute": 55},
-        "sources": {"Hour": 8, "Minute": 15}}
+        "sources": {"Hour": 8, "Minute": 15},
+        "walk": [{"Hour": 7, "Minute": 5}, {"Weekday": 2, "Hour": 9, "Minute": 0}]}
 
 
 def _code(text: str) -> str:
@@ -69,7 +70,8 @@ def test_the_source_job_runs_after_the_news_job_and_takes_origin_mains_script_on
 def test_the_review_runs_as_a_module_the_weekly_build_check_never_matches():
     m = re.search(r"pgrep -f '([^']+)'", WEEKLY.read_text())
     assert m, "the weekly refresh's check for another build moved"
-    run = next(line for line in CODE.splitlines() if "/bin/python\" -m " in line)
+    run = next(line for line in CODE.splitlines() if '" -m "moleculefinder_etl.review.' in line)
+    assert run.lstrip().startswith('"$PY" -m') and 'PY="$VENV/bin/python"' in CODE and 'PY="$WALK_VENV/bin/python"' in CODE
     assert '-m "moleculefinder_etl.review.$REVIEW"' in run
     for review in JOBS:
         assert not re.search(m.group(1), run.replace("$REVIEW", review))
@@ -116,3 +118,39 @@ def test_a_job_that_holds_the_mac_past_the_wait_means_did_not_run(tmp_path, revi
     assert not (state / "trust-checkout").exists()                       # it fetched nothing
     log = next(logs.glob(f"trust-{review}-*.log")).read_text()
     assert "DID NOT RUN" in log
+
+
+def test_the_walk_runs_daily_before_the_news_slot_and_its_tuesday_read_inside_the_hour():
+    from moleculefinder_etl.review import walk
+    daily, tuesday = JOBS["walk"]
+    at = daily["Hour"] * 60 + daily["Minute"]
+    assert at > JOBS["findings"]["Hour"] * 60 + JOBS["findings"]["Minute"]            # after the findings review
+    assert at + walk.DAILY_BUDGET_S / 60 + 5 <= 7 * 60 + 35                            # it ends before 07:35
+    t = tuesday["Hour"] * 60 + tuesday["Minute"]
+    assert tuesday["Weekday"] == 2 and t >= JOBS["sources"]["Hour"] * 60 + JOBS["sources"]["Minute"] + 30
+    assert t + walk.LARGER_BUDGET_S / 60 + 10 <= 13 * 60 + 50 - 15                    # far from the 13:50 news slot
+    assert walk.LARGER_BUDGET_S + 6 * 60 <= 3600                                       # the script's hour, with room
+    assert walk.FULL_READ_FROM.hour * 60 + walk.FULL_READ_FROM.minute < t             # the 09:00 start is the larger read
+    assert at < walk.FULL_READ_FROM.hour * 60 + walk.FULL_READ_FROM.minute           # the 07:05 start is the daily one
+    cmd = plistlib.loads((ROOT / "scripts" / "mac" / "com.137finder.moleculefinder.trust-walk.plist").read_bytes())["ProgramArguments"][-1]
+    assert 'grep -q "^ *walk)"' in cmd
+
+
+def test_the_walk_has_its_own_environment_never_the_weekly_jobs():
+    assert 'WALK_VENV="$STATE_DIR/walk-venv"' in CODE
+    sync = next(line for line in CODE.splitlines() if "uv sync" in line)
+    assert "--frozen" in sync and "--extra walk" in sync and "--no-dev" in sync
+    assert 'UV_PROJECT_ENVIRONMENT="$WALK_VENV"' in "\n".join(CODE.splitlines()[CODE.splitlines().index(sync) - 1:CODE.splitlines().index(sync) + 1])
+    assert 'UV_PROJECT_ENVIRONMENT="$VENV"' not in CODE                               # the weekly job's, never touched
+    weekly_sync = next(line for line in WEEKLY.read_text().splitlines() if "uv sync" in line)
+    assert "--extra" not in weekly_sync                                               # Monday installs no browser driver
+
+
+def test_the_lock_pins_the_walks_driver_as_an_extra_only():
+    lock = (ROOT / "uv.lock").read_text()
+    assert 'exclude-newer = "2026-11-09T14:51:00Z"' in lock                          # the lock's cutoff kept
+    assert re.search(r'name = "playwright"\nversion = "1\.64\.1"', lock)
+    pyproject = (ROOT / "pyproject.toml").read_text()
+    assert 'walk = ["playwright==1.64.1"]' in pyproject
+    deps = pyproject.split("dependencies = [", 1)[1].split("]", 1)[0]
+    assert "playwright" not in deps                                                   # never a main dependency
