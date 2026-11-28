@@ -104,7 +104,7 @@ def test_parse_marketing_reads_each_products_category_and_status():
       <subjectOf><marketingAct><code code="C53292"/><statusCode code="active"/></marketingAct></subjectOf>
     </manufacturedProduct></subject></section></component></structuredBody></component></document>"""
     assert dailymed.parse_marketing(xml) == [{"product": "Pyridium", "category": "UNAPPROVED DRUG OTHER", "code": "C73627",
-                                              "application": "unapproved drug other", "status": "active"}]
+                                              "application": "unapproved drug other", "status": "active", "end": ""}]
 
 
 # ── the sixteen, by name, from the committed snapshot ────────────────────────────────────────────────────────────

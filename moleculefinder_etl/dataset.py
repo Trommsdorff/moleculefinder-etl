@@ -383,7 +383,7 @@ def molecule_row(m: dict, tox_sources: list[str]) -> dict[str, Any]:
     return {
         "slug": m["slug"],
         "name": m["title"],
-        "pubchem_cid": cid if isinstance(cid, int) and cid > 0 else None,
+        "pubchem_cid": cid if isinstance(cid, int) and cid > 0 and m.get("pubchem_compound") is not False else None,
         "wikidata_qid": m.get("wikidata_qid"),
         "wikipedia_title": m.get("wikipedia_title"),
         "molecular_formula": m.get("molecular_formula"),

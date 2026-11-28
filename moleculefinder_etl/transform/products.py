@@ -82,6 +82,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 from collections import Counter
 from pathlib import Path
@@ -356,6 +357,34 @@ def _marketing_read(setid: str, version: int | None) -> bool:
     return isinstance(seen, int) and isinstance(version, int) and seen >= version
 
 
+def _marketing_has_ends(setid: str) -> bool:
+    hit = cache.read_json(_marketing_path(setid), PRODUCTS_CACHE_TTL_DAYS)
+    value = hit.value if hit is not None else None
+    return isinstance(value, dict) and (bool(value.get("missing")) or value.get("ends") is True)
+
+
+def ending_labels(products: list[dict]) -> tuple[list[dict], list[str]]:
+    """(the live DailyMed labels whose every package has a marketing end date, the labels whose end dates are not read)
+    for the weekly summary (2026-11-28, brief ../../TRUST-5B-SOURCE-FINDINGS-PROMPT.md section 4). Each ending label:
+    ``{"slug", "name", "setid", "first", "last"}`` (YYYY-MM-DD), the last being when its last package ends. From the
+    marketing reading in the cache; nothing is fetched."""
+    ending, unread = [], []
+    for p in sorted(products, key=lambda x: x["slug"]):
+        src = p.get("source") or {}
+        if src.get("type") != "dailymed" or not src.get("setid"):
+            continue
+        hit = cache.read_json(_marketing_path(src["setid"]), PRODUCTS_CACHE_TTL_DAYS)
+        value = hit.value if hit is not None else None
+        if not isinstance(value, dict) or value.get("missing") or value.get("ends") is not True:
+            unread.append(p["slug"])
+            continue
+        ends = [str(x.get("end") or "") for x in value.get("products") or []]
+        if ends and all(ends):
+            iso = sorted(f"{e[:4]}-{e[4:6]}-{e[6:8]}" for e in ends)
+            ending.append({"slug": p["slug"], "name": p.get("name"), "setid": src["setid"], "first": iso[0], "last": iso[-1]})
+    return ending, unread
+
+
 def is_drug_label(doc_type: str | None) -> bool:
     """A HUMAN OTC DRUG LABEL or a HUMAN PRESCRIPTION DRUG LABEL (any case)."""
     t = (doc_type or "").upper()
@@ -430,7 +459,7 @@ def read_props(cids) -> dict[int, dict]:
 
 def warm(seed: list[dict], cids: list[int], fetch_uniis, fetch_props=None,
          fetch_parents=None, fetch_table=None, fetch_cid_parents=None, fetch_routes=None,
-         fetch_marketing=None) -> dict[str, int]:
+         fetch_marketing=None, read_ends: bool | None = None) -> dict[str, int]:
     """Fetch whatever the product pages need that the cache does not hold fresh: each seeded
     DailyMed label, the seeded Wikidata items' parts, the FDA's UNII table (``fetch_table``,
     default ``fda_unii.warm``; a test passes ``lambda: None`` for no table), every molecule's UNII
@@ -470,6 +499,9 @@ def warm(seed: list[dict], cids: list[int], fetch_uniis, fetch_props=None,
     # evidence for a side of a molecule's status only under an NDA, ANDA, BLA or OTC monograph with its
     # marketing active (transform/medicine_status.py). Read once per edition, like the routes.
     fetch_marketing = fetch_marketing or dailymed.fetch_marketing
+    # The weekly run (MFETL_WEEKLY=1) also reads again a label whose reading predates the end dates (2026-11-28), once:
+    # its summary says which live labels have an end date on every package. A pinned build never does.
+    read_ends = (os.environ.get("MFETL_WEEKLY") == "1") if read_ends is None else read_ends
     fetched_marketing = 0
     for p in seed:
         if p["source"] != "dailymed":
@@ -477,7 +509,7 @@ def warm(seed: list[dict], cids: list[int], fetch_uniis, fetch_props=None,
         label = spl_cached(p["item"])
         if not label or label.get("missing") or not is_drug_label(label.get("doc_type")):
             continue
-        if not _marketing_read(p["item"], label.get("version")):
+        if not _marketing_read(p["item"], label.get("version")) or (read_ends and not _marketing_has_ends(p["item"])):
             got = fetch_marketing(p["item"])
             cache.write_json(_marketing_path(p["item"]), got if got is not None else {"missing": True})
             fetched_marketing += 1

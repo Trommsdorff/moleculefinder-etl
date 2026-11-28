@@ -28,6 +28,7 @@ from __future__ import annotations
 import csv
 import logging
 import re
+from pathlib import Path
 
 import yaml
 
@@ -43,6 +44,7 @@ WHY_IT_MATTERS_YAML = SEEDS_DIR / "why_it_matters.yaml"
 BRANDS_YAML = SEEDS_DIR / "brands.yaml"
 APPROVALS_YAML = SEEDS_DIR / "approvals.yaml"
 LICENCES_YAML = SEEDS_DIR / "licences.yaml"
+LICENCES_DISCONTINUED_YAML = SEEDS_DIR / "licences_discontinued.yaml"
 ODOR_THRESHOLDS_YAML = SEEDS_DIR / "odor_thresholds.yaml"
 SWEETNESS_YAML = SEEDS_DIR / "sweetness.yaml"
 OTC_ALLOWLIST_YAML = SEEDS_DIR / "otc_allowlist.yaml"
@@ -434,7 +436,10 @@ _LICENCE_FIELDS = ("regulator", "register", "product", "application", "authorise
                    "combination", "basis", "source", "read")
 _LICENCE_REQUIRED = ("regulator", "register", "basis", "source", "read")
 # A licence record's source is the regulator's own site, never news or Wikipedia (run B2).
-REGULATOR_HOSTS = ("fda.gov", "ema.europa.eu", "mhra.gov.uk", "aifa.gov.it")
+# 2026-11-28 (brief ../TRUST-5B-SOURCE-FINDINGS-PROMPT.md section 3), each with its terms read and recorded in approvals.yaml:
+# ANSM's Base de données publique des médicaments (France; Licence Ouverte etalab-2.0) and the State Agency of Medicines of
+# Latvia's register (CC0 1.0 on data.gov.lv). An approvals.yaml `source` must be one of these too.
+REGULATOR_HOSTS = ("fda.gov", "ema.europa.eu", "mhra.gov.uk", "aifa.gov.it", "medicaments.gouv.fr", "zva.gov.lv")
 
 
 def is_regulator_url(url: str) -> bool:
@@ -465,8 +470,13 @@ def load_approvals() -> dict:
 #                           then says so, from the label below: transform/medicine_status.py, the fourth outcome)
 #   label: {product, setid, version, category, read}   (with `marketed: unapproved`: the DailyMed label it is sold under,
 #                           and its marketing category quoted exactly as the label states it)
+#   marketed: national, country: <country>, supply: prescription | over the counter   (2026-11-28, phenibut: an
+#                           exception licensed in ONE country's register, its supply status as that register states it;
+#                           its page's line names the country, "A prescription medicine in Latvia.": the fifth outcome.
+#                           Only on an entry whose licence names its regulator and its register's address, `source`.)
 # The approved-medicine rule, the status rule and the source review's check 3 (review/sources.py) all read this.
-_EXCEPTION_FIELDS = {"ruled", "by", "why", "marketed", "label"}
+_EXCEPTION_FIELDS = {"ruled", "by", "why", "marketed", "label", "country", "supply"}
+NATIONAL_SUPPLY = ("prescription", "over the counter")
 _EXCEPTION_LABEL_FIELDS = {"product", "setid", "version", "category", "read"}
 
 
@@ -489,8 +499,15 @@ def ruled_exceptions() -> dict[str, dict]:
             problems.append(f"{slug}: exception needs {missing}")
         if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(ex.get("ruled") or "")):
             problems.append(f"{slug}: exception's ruled must be YYYY-MM-DD")
-        if ex.get("marketed") not in (None, "unapproved"):
-            problems.append(f"{slug}: exception's marketed may only be 'unapproved'")
+        if ex.get("marketed") not in (None, "unapproved", "national"):
+            problems.append(f"{slug}: exception's marketed may only be 'unapproved' or 'national'")
+        if ex.get("marketed") == "national":
+            if not ex.get("country") or ex.get("supply") not in NATIONAL_SUPPLY:
+                problems.append(f"{slug}: an exception marketed national names its country and its supply {NATIONAL_SUPPLY}")
+            if not ((entry or {}).get("regulator") and (entry or {}).get("source")):
+                problems.append(f"{slug}: an exception marketed national needs its licence's regulator and register address")
+        elif ex.get("country") or ex.get("supply"):
+            problems.append(f"{slug}: only an exception marketed national names a country and a supply")
         lab = ex.get("label")
         if ex.get("marketed") == "unapproved":
             if not isinstance(lab, dict) or set(lab) != _EXCEPTION_LABEL_FIELDS or not all(lab.get(k) for k in _EXCEPTION_LABEL_FIELDS):
@@ -529,9 +546,47 @@ def attach_approvals(molecules: list[dict]) -> None:
             errors.append(f"{slug}: unknown field(s) {extra}")
         if not entry.get("regulator") or not entry.get("basis"):
             errors.append(f"{slug}: needs a regulator and a basis")
+        if entry.get("source") and not is_regulator_url(entry["source"]):
+            errors.append(f"{slug}: source is not a regulator's own site: {entry['source']}")
         by_slug[slug]["approval"] = {k: str(entry[k]) for k in _APPROVAL_FIELDS if entry.get(k)}
     if errors:
         raise SystemExit("approvals compile failed:\n  " + "\n  ".join(errors))
+
+
+PUBCHEM_NOT_COMPOUND_YAML = SEEDS_DIR / "pubchem_not_compound.yaml"
+_NOT_COMPOUND_FIELDS = {"number", "is", "how", "link", "read"}
+
+
+def attach_pubchem_not_compound(molecules: list[dict], path: Path | None = None) -> list[str]:
+    """``rec['pubchem_compound'] = False`` for each record pubchem_not_compound.yaml names (2026-11-28: pembrolizumab's
+    number is a PubChem substance id). The page then links no PubChem compound and the dataset's pubchem_cid is empty;
+    the record keeps the number as its key. Every other record is left without the field. Stops the build on an
+    unknown slug, an unknown or missing field, or a record whose cid is no longer the number recorded (read it again).
+    Returns the slugs marked."""
+    path = path or PUBCHEM_NOT_COMPOUND_YAML
+    if not path.exists():
+        return []
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    by_slug = {m["slug"]: m for m in molecules}
+    errors, marked = [], []
+    for slug, e in data.items():
+        e = e or {}
+        rec = by_slug.get(slug)
+        extra, missing = sorted(set(e) - _NOT_COMPOUND_FIELDS), sorted(k for k in _NOT_COMPOUND_FIELDS if not e.get(k))
+        if rec is None:
+            errors.append(f"{slug}: unknown slug")
+            continue
+        if extra or missing:
+            errors.append(f"{slug}: unknown field(s) {extra}, missing {missing}")
+            continue
+        if rec.get("cid") != e["number"]:
+            errors.append(f"{slug}: the record's cid is {rec.get('cid')}, not {e['number']}: read it again")
+            continue
+        rec["pubchem_compound"] = False
+        marked.append(str(slug))
+    if errors:
+        raise SystemExit("pubchem_not_compound.yaml refused:\n  " + "\n  ".join(errors))
+    return marked
 
 
 def attach_licences(molecules: list[dict]) -> None:
@@ -567,6 +622,42 @@ def attach_licences(molecules: list[dict]) -> None:
                            for k in _LICENCE_FIELDS if entry.get(k)}
     if errors:
         raise SystemExit("licences compile failed:\n  " + "\n  ".join(errors))
+
+
+_DISCONTINUED_FIELDS = {"application", "products", "read", "source"}
+
+
+def attach_discontinued(molecules: list[dict], path: Path | None = None) -> list[str]:
+    """Mark a licence record whose application the Drugs@FDA data file lists as discontinued (licences_discontinued.yaml,
+    2026-11-28: ivermectin NDA 050742, sulfamethoxazole NDA 017377): ``approval['discontinued'] = {products, read,
+    source}``. The status rule then does not count it and the page says it is discontinued. Runs after attach_licences.
+    Stops the build on an unknown slug, a bad field, or a record whose application is not the one recorded (read it
+    again). Returns the slugs marked."""
+    path = path or LICENCES_DISCONTINUED_YAML
+    if not path.exists():
+        return []
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    by_slug = {m["slug"]: m for m in molecules}
+    errors, marked = [], []
+    for slug, e in data.items():
+        e = e or {}
+        a = (by_slug.get(slug) or {}).get("approval") or {}
+        extra, missing = sorted(set(e) - _DISCONTINUED_FIELDS), sorted(k for k in _DISCONTINUED_FIELDS if not e.get(k))
+        if slug not in by_slug:
+            errors.append(f"{slug}: unknown slug")
+        elif extra or missing:
+            errors.append(f"{slug}: unknown field(s) {extra}, missing {missing}")
+        elif a.get("register") != "Drugs@FDA" or a.get("application") != e["application"]:
+            errors.append(f"{slug}: its licence record is {a.get('register')} {a.get('application')}, not Drugs@FDA "
+                          f"{e['application']}: read it again")
+        elif not is_regulator_url(e["source"]) or not re.fullmatch(r"\d{4}-\d\d-\d\d", str(e["read"])):
+            errors.append(f"{slug}: source must be the FDA's own site and read a date (YYYY-MM-DD)")
+        else:
+            a["discontinued"] = {"products": str(e["products"]), "read": str(e["read"]), "source": str(e["source"])}
+            marked.append(str(slug))
+    if errors:
+        raise SystemExit("licences_discontinued.yaml refused:\n  " + "\n  ".join(errors))
+    return marked
 
 
 def attach_brands(molecules: list[dict]) -> None:

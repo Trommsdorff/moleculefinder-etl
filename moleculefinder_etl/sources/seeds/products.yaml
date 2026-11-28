@@ -262,7 +262,7 @@ products:
   - {slug: ludens-throat-drops, name: "Luden's Throat Drops", kind: medicine, dailymed: adfb248a-96bb-4742-9df6-c47edccdd671}
   - {slug: lumigan, name: "Lumigan", kind: medicine, dailymed: a5e67c75-db88-4372-bb07-c8dd15c97631}
   - {slug: lunesta, name: "Lunesta", kind: medicine, dailymed: 3821f4b7-a3c8-4920-ba80-18aa96532c09}
-  - {slug: lyrica, name: "Lyrica", kind: medicine, dailymed: 60185c88-ecfd-46f9-adb9-b97c6b00a553}
+  - {slug: lyrica, name: "Lyrica", kind: medicine, dailymed: d4734e7d-5079-455e-8ff5-8f4539c998a9}
   - {slug: maxalt, name: "Maxalt", kind: medicine, dailymed: 007b4644-e0e7-4863-9ae3-fe09676b3f5f}
   - {slug: maxidex, name: "Maxidex", kind: medicine, dailymed: 35e47fcd-e020-43e5-8322-41f8060d220d}
   - {slug: medrol, name: "Medrol", kind: medicine, dailymed: 39d5270b-d957-4821-93d6-501b7b9f02d4}
@@ -406,7 +406,7 @@ products:
   - {slug: wellbutrin-xl, name: "Wellbutrin XL", kind: medicine, dailymed: a435da9d-f6e8-4ddc-897d-8cd2bf777b21}
   - {slug: womens-rogaine-foam, name: "Women's Rogaine Foam", kind: medicine, dailymed: 4d328537-b7f5-43cc-9837-c5a0c6c390f8}
   - {slug: xalatan, name: "Xalatan", kind: medicine, dailymed: a98595b3-9f47-48e0-b18d-550a2095f264}
-  - {slug: xanax, name: "Xanax", kind: medicine, dailymed: 388e249d-b9b6-44c3-9f8f-880eced0239f}
+  - {slug: xanax, name: "Xanax", kind: medicine, dailymed: bb5cf72e-3a41-41a8-9a38-80f974eca33f}
   - {slug: xarelto, name: "Xarelto", kind: medicine, dailymed: 10db92f9-2300-4a80-836b-673e1ae91610}
   - {slug: xifaxan, name: "Xifaxan", kind: medicine, dailymed: c5e8e2fd-7087-4b78-9181-cc259c0be2f1}
   - {slug: xylocaine, name: "Xylocaine", kind: medicine, dailymed: 14b55cf9-f7cd-4bb4-a7c5-aba61abadef1}

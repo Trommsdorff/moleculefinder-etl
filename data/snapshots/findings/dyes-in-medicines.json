@@ -3980,11 +3980,11 @@
    "slug": "lyrica",
    "name": "Lyrica",
    "class": "prescription",
-   "labeler": "Parke-Davis Div of Pfizer Inc",
-   "setid": "60185c88-ecfd-46f9-adb9-b97c6b00a553",
-   "version": 59,
-   "effective": "20200615",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60185c88-ecfd-46f9-adb9-b97c6b00a553",
+   "labeler": "Viatris Specialty LLC",
+   "setid": "d4734e7d-5079-455e-8ff5-8f4539c998a9",
+   "version": 18,
+   "effective": "20250415",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d4734e7d-5079-455e-8ff5-8f4539c998a9",
    "routes": [
     "ORAL"
    ],
@@ -7333,11 +7333,11 @@
    "slug": "xanax",
    "name": "Xanax",
    "class": "prescription",
-   "labeler": "PHARMACIA & UPJOHN COMPANY LLC",
-   "setid": "388e249d-b9b6-44c3-9f8f-880eced0239f",
-   "version": 30,
-   "effective": "20230118",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=388e249d-b9b6-44c3-9f8f-880eced0239f",
+   "labeler": "Viatris Specialty LLC",
+   "setid": "bb5cf72e-3a41-41a8-9a38-80f974eca33f",
+   "version": 5,
+   "effective": "20240415",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb5cf72e-3a41-41a8-9a38-80f974eca33f",
    "routes": [
     "ORAL"
    ],

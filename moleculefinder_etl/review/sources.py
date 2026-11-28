@@ -35,10 +35,14 @@ THE CHECKS (the brief's numbering; each finding goes in a named CLASS: the check
                        Access" page with no API is "not read", never "answers". The pages read live are also checked to
                        give no source address the review does not know of.
  2. labels marketed    every DailyMed label behind a live /whats-in page (and so every label in the findings): its set
-                       id still answers (DailyMed's own SPL by set id), the version on the page is the current one or
-                       the difference is listed, and some product on it is still marketed (no marketing end date in the
-                       past on every package). "A live page rests on a label that has ended or gone" is reported the
-                       FIRST run it is seen and queued at once.
+                       id still answers (DailyMed's own SPL by set id), and some product on it is still marketed (no
+                       marketing end date in the past on every package). "A live page rests on a label that has ended
+                       or gone" is reported the FIRST run it is seen and queued at once. A label whose every package has
+                       an end date to come is listed. Tuned 2026-11-28 (brief ../TRUST-5B-SOURCE-FINDINGS-PROMPT.md):
+                       some packages ended is only counted in the report body (normal for a marketed product); an older
+                       version on the page is a finding only when DailyMed published a newer one before the day the
+                       last weekly refresh finished (its version history; the Mac job's week files), so the refresh
+                       had its chance and did not take it.
  3. approvals current  for every medicine the page states a status for or that relies on the approved-medicine rule: the
                        recorded basis still exists and is not discontinued, read from the regulator's own data file
                        (Drugs@FDA's for an application, the EMA's medicines file for a central authorisation, the label
@@ -48,7 +52,9 @@ THE CHECKS (the brief's numbering; each finding goes in a named CLASS: the check
                        (approvals.yaml ``exception:``, read through relationships.ruled_exceptions: phenibut and
                        flunitrazepam, 2026-10-18; phenazopyridine, 2026-11-28) are never that class: they are listed
                        with their ruling, and an exception marketed unapproved has its label read for what its line says.
- 4. value matches      PubChem's formula, weight and title for the record's CID (one batched request per 100 CIDs);
+ 4. value matches      PubChem's formula and weight for the record's CID, and its identity: the CID's InChIKey is the
+                       record's (one batched request per 100 CIDs; PubChem's title is not checked, a label it chooses
+                       and changes; tuned 2026-11-28);
                        the hazard label's signal word, pictograms and statements (PUG-View, the ETL's own parser); the
                        LD50 the page shows still on the record it cites (PUG-View Toxicity, the ETL's own parser); the
                        Wikidata description the page shows. A difference is "upstream changed", with old and new, and
@@ -104,6 +110,7 @@ SNAP = ROOT / "data" / "snapshots"
 SEED_DIR = ROOT / "data" / "seed"
 DEFAULT_OUT = ROOT.parent / "trust-reports"
 DEFAULT_CACHE = Path.home() / "Library" / "Application Support" / "MoleculeFinder" / "trust-sources-cache"
+DEFAULT_STATE = Path.home() / "Library" / "Application Support" / "MoleculeFinder"   # the weekly job's week-* files
 DEFAULT_WEB = next((p for p in (Path.home() / "137" / "moleculefinder" / "moleculefinder-web", ROOT.parent / "moleculefinder-web")
                     if p.is_dir()), ROOT.parent / "moleculefinder-web")
 SITE = "https://moleculefinder.com"
@@ -133,13 +140,14 @@ BUDGET = {"pubchem.ncbi.nlm.nih.gov": 1500, "dailymed.nlm.nih.gov": 1000, "www.w
           "moleculefinder.com": 1600}
 DEFAULT_BUDGET = 60
 
-PUG_PROPS = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cids}/property/MolecularFormula,MolecularWeight,Title/JSON"
+PUG_PROPS = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cids}/property/MolecularFormula,MolecularWeight,InChIKey/JSON"
 PUG_VIEW = "https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/{cid}/JSON?heading={heading}"
 PUBCHEM_PAGE = "https://pubchem.ncbi.nlm.nih.gov/compound/{cid}"
 WIKIDATA_API = ("https://www.wikidata.org/w/api.php?action=wbgetentities&ids={ids}&props=descriptions%7Cinfo"
                 "&languages=en&format=json&maxlag=5")
 WIKIDATA_PAGE = "https://www.wikidata.org/wiki/{qid}"
 DAILYMED_PAGE = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}"
+SPL_HISTORY = "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/{setid}/history.json"
 DOI = "https://doi.org/{doi}"
 
 # The pinned set: each with the reason it is read every day.
@@ -363,7 +371,10 @@ def is_dailymed(p: dict) -> bool:
 
 
 def has_pubchem(r: dict) -> bool:
-    return isinstance(r.get("cid"), int) and r["cid"] > 0 and not r.get("hand_model")
+    """The page links a PubChem compound: a real CID, not a hand model, and not a number found not to be a compound
+    (``pubchem_compound: false``, sources/seeds/pubchem_not_compound.yaml; pembrolizumab, 2026-11-28)."""
+    return (isinstance(r.get("cid"), int) and r["cid"] > 0 and not r.get("hand_model")
+            and r.get("pubchem_compound") is not False)
 
 
 def page_addresses(r: dict) -> dict[str, str]:
@@ -440,9 +451,18 @@ def marketed_today(prod: dict, today: str) -> bool:
 
 
 def check_labels(rv: Review, labels: dict[str, dict], spl: dict[str, Resp], page: dict[str, Resp], today: str,
-                 in_findings: set[str]) -> dict:
-    """Check 2 over the labels read. ``spl``: set id -> the SPL answer; ``page``: set id -> the drugInfo HEAD."""
-    out = {"read": 0, "not_read": 0, "facts": {}}
+                 in_findings: set[str], history=None, last_weekly: dt.datetime | None = None) -> dict:
+    """Check 2 over the labels read. ``spl``: set id -> the SPL answer; ``page``: set id -> the drugInfo HEAD;
+    ``history``: set id -> DailyMed's version history answer (asked only for a label whose page cites an older version);
+    ``last_weekly``: when the last weekly refresh finished (``last_weekly_finish``).
+
+    Tuned 2026-11-28 (brief ../TRUST-5B-SOURCE-FINDINGS-PROMPT.md, section 1; Cowork's ruling with Garrett's word):
+    * some packages on a label ended while others are marketed is normal for a marketed product: NOT a class, only
+      counted and listed in the report body (``out["some_ended"]``);
+    * a page citing an older version is a finding only when the weekly refresh had its chance and did not take it: the
+      first version newer than the page's was published on DailyMed BEFORE the day the last weekly run finished. A newer
+      version published since is listed in the body (Monday reads it)."""
+    out = {"read": 0, "not_read": 0, "facts": {}, "some_ended": [], "newer_since_weekly": []}
     for slug, p in sorted(labels.items()):
         src = p["source"]
         setid, url = src["setid"], src.get("url") or DAILYMED_PAGE.format(setid=src["setid"])
@@ -473,15 +493,10 @@ def check_labels(rv: Review, labels: dict[str, dict], spl: dict[str, Resp], page
                  "every product on the label has a marketing end date to come" if live and len(ending) and
                  all(x.get("end") for x in live) else None,
                  f"marketing ends {', '.join(ending)} (still marketed today)")
-        rv.check("labels", "a label's version", slug, tag,
-                 None if f["version"] == src.get("version") else "the page cites an older version",
-                 f"the page: version {src.get('version')} ({src.get('effective')}); DailyMed today: version "
-                 f"{f['version']} ({f['effective']})")
+        check_version(rv, slug, tag, url, src, f, history, last_weekly, out)
+        rv.compared[("labels", "a label's products")] += 1
         if live and len(live) < len(f["products"]):
-            rv.check("labels", "a label's products", slug, tag, "some products on the label have ended",
-                     f"{len(f['products']) - len(live)} of {len(f['products'])} product(s) no longer marketed")
-        else:
-            rv.compared[("labels", "a label's products")] += 1
+            out["some_ended"].append(f"{tag}: {len(f['products']) - len(live)} of {len(f['products'])} product(s) no longer marketed")
         pg = page.get(setid)
         if pg is not None:
             if pg.why:
@@ -491,6 +506,65 @@ def check_labels(rv: Review, labels: dict[str, dict], spl: dict[str, Resp], page
                          None if pg.status == 200 else "the link does not answer",
                          f"{url}: HTTP {pg.status}" + (" (DailyMed sends an unknown set id to its search)" if pg.status in (301, 302) else ""))
     return out
+
+
+def published_dates(resp: Resp | None) -> dict[int, dt.date] | None:
+    """{version: the day DailyMed published it} from the SPL history answer, or None when it was not read."""
+    if resp is None or resp.why or resp.status != 200:
+        return None
+    try:
+        rows = (resp.json().get("data") or {}).get("history") or []
+        return {int(h["spl_version"]): dt.datetime.strptime(h["published_date"], "%b %d, %Y").date() for h in rows}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def check_version(rv: Review, slug: str, tag: str, url: str, src: dict, f: dict, history, last_weekly, out: dict) -> None:
+    shown, now = src.get("version"), f["version"]
+    if now == shown:
+        rv.check("labels", "a label's version", slug, tag, None)
+        return
+    words = f"the page: version {shown} ({src.get('effective')}); DailyMed today: version {now} ({f['effective']})"
+    if not (isinstance(shown, int) and isinstance(now, int) and now > shown):
+        rv.check("labels", "a label's version", slug, tag, "the page cites a version DailyMed does not show", words)
+        return
+    dates = published_dates(history(src["setid"]) if history else None)
+    if dates is None:
+        rv.not_read("labels", "a label's version", slug, url, "DailyMed's version history was not read, so whether the "
+                    f"weekly refresh has had the newer version is not known ({words})")
+        return
+    newer = sorted((v, d) for v, d in dates.items() if v > shown)
+    if not newer:
+        rv.not_read("labels", "a label's version", slug, url, f"DailyMed's version history lists no version after {shown} ({words})")
+        return
+    if last_weekly is None:
+        rv.not_read("labels", "a label's version", slug, url, f"when the last weekly refresh finished is not known ({words})")
+        return
+    first_v, first_d = newer[0]
+    had = first_d < last_weekly.date()
+    words += (f"; version {first_v} was published {first_d.isoformat()}, the last weekly refresh finished "
+              f"{last_weekly.isoformat(timespec='minutes')}")
+    rv.check("labels", "a label's version", slug, tag,
+             "the weekly refresh had a newer version and did not take it" if had else None, words)
+    if not had:
+        out["newer_since_weekly"].append(f"{tag}: {words} (Monday's refresh reads it)")
+
+
+def last_weekly_finish(state_dir: Path) -> dt.datetime | None:
+    """When the last weekly refresh finished: the newest ``success <UTC time>`` line in the Mac job's week files
+    (scripts/mac/weekly-refresh.sh writes ``week-<ISO week>`` in its state folder). None when there is none."""
+    best = None
+    for p in sorted(state_dir.glob("week-*")) if state_dir.is_dir() else []:
+        try:
+            lines = p.read_text().splitlines()
+        except OSError:
+            continue
+        for ln in lines:
+            m = re.match(r"success (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)", ln)
+            if m:
+                t = dt.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.UTC)
+                best = t if best is None or t > best else best
+    return best
 
 
 # ── the regulators' data files ──────────────────────────────────────────────────────────────────────────────────────
@@ -549,7 +623,9 @@ def check_approvals(rv: Review, recs: dict[str, dict], chosen: list[str], fda: d
         out["medicines"] += 1
         bases: list[tuple[str, str, str]] = []           # (what, state, words)
         reg = appr.get("register") or ""
-        if reg == "Drugs@FDA":
+        if appr.get("discontinued"):
+            pass                                          # recorded as discontinued (licences_discontinued.yaml): no basis
+        elif reg == "Drugs@FDA":
             s, w = fda_state(fda, appr.get("application"))
             bases.append(("its licence record (Drugs@FDA)", s, w))
         elif reg == "European Medicines Agency":
@@ -622,6 +698,14 @@ def check_approvals(rv: Review, recs: dict[str, dict], chosen: list[str], fda: d
                 rv.check("exception", "a ruled exception's status line", slug, f"/m/{slug}",
                          None if shown == medicine_status.UNAPPROVED else "the record does not carry the exception's line",
                          f"the record's status is {shown!r}")
+            elif ex.get("marketed") == medicine_status.NATIONAL:
+                shown = (st or {}).get("status")
+                n = (st or {}).get("national") or {}
+                rv.check("exception", "a ruled exception's status line", slug, f"/m/{slug}",
+                         None if shown == medicine_status.NATIONAL and n.get("country") == ex.get("country")
+                         and n.get("supply") == ex.get("supply") else "the record does not carry the exception's line",
+                         f"the record's status is {shown!r} ({n.get('supply')} in {n.get('country')}); the exception records "
+                         f"{ex.get('supply')} in {ex.get('country')}")
             continue
         if any_current:
             out["current"] += 1
@@ -642,12 +726,6 @@ def check_approvals(rv: Review, recs: dict[str, dict], chosen: list[str], fda: d
 
 
 # ── PubChem and Wikidata: the values ────────────────────────────────────────────────────────────────────────────────
-def record_names(r: dict) -> set[str]:
-    names = {r.get("title"), r.get("preferred_name"), r.get("iupac_name"), r.get("wikipedia_title")}
-    names |= set(r.get("synonyms") or []) | set(r.get("display_synonyms") or []) | set(r.get("wikidata_names") or [])
-    return {str(n).strip().casefold() for n in names if n}
-
-
 def check_props(rv: Review, recs: dict, props: dict[int, dict], unread: dict[int, str]) -> None:
     for slug, r in sorted(recs.items()):
         cid = r["cid"]
@@ -673,10 +751,18 @@ def check_props(rv: Review, recs: dict, props: dict[int, dict], unread: dict[int
                 same = False
             rv.check("values", "PubChem's weight", slug, where, None if same else "the weight changed",
                      f"shipped {r['molecular_weight']}, PubChem today {p.get('MolecularWeight')}")
-        title = (p.get("Title") or "").strip()
-        rv.check("values", "PubChem's title", slug, where,
-                 None if title.casefold() in record_names(r) else "PubChem's title is not a name the record carries",
-                 f"PubChem today titles CID {cid} {title!r}; the record's first PubChem name is {(r.get('synonyms') or [''])[0]!r}")
+        # PubChem's identity (tuned 2026-11-28, brief ../TRUST-5B-SOURCE-FINDINGS-PROMPT.md section 1): a title is a
+        # label PubChem chooses and changes, so it is not checked. What matters is that the CID the page links is the
+        # record's compound: its InChIKey equals the record's. A record with no InChIKey is held to its formula (the
+        # check above); one with neither, to the CID resolving (check 1). An empty answer is "not read".
+        if r.get("inchikey"):
+            ik = (p.get("InChIKey") or "").strip()
+            if not ik:
+                rv.not_read("values", "PubChem's identity", slug, url, f"PUG REST gave no InChIKey for CID {cid}")
+            else:
+                rv.check("values", "PubChem's identity", slug, where,
+                         None if ik == r["inchikey"] else "the CID's InChIKey is not the record's",
+                         f"CID {cid}: PubChem today {ik}, the record {r['inchikey']}")
 
 
 def check_ghs(rv: Review, slug: str, r: dict, resp: Resp | None) -> None:
@@ -1189,7 +1275,7 @@ def choose(S: dict, day: dt.date, full: bool) -> tuple[list[str], list[str]]:
 
 def run(snap: Path = SNAP, out: Path = DEFAULT_OUT, day: dt.date | None = None, net: Net | None = None, site: str = SITE,
         full: bool | None = None, cache_dir: Path = DEFAULT_CACHE, web: Path = DEFAULT_WEB, seed_dir: Path = SEED_DIR,
-        now: dt.datetime | None = None) -> dict:
+        now: dt.datetime | None = None, state_dir: Path = DEFAULT_STATE) -> dict:
     day = day or dt.date.today()
     now = now or dt.datetime.now(dt.UTC)
     full = is_full_read(day) if full is None else full
@@ -1324,7 +1410,9 @@ def run(snap: Path = SNAP, out: Path = DEFAULT_OUT, day: dt.date | None = None, 
         if p not in pages:
             rv.not_read("kinds", "a live page", p, SITE + p, r.why or f"HTTP {r.status}")
     # ── the checks ──
-    lab = check_labels(rv, label_set, spl, dm_page, today, findings_labels)
+    last_weekly = last_weekly_finish(state_dir)
+    lab = check_labels(rv, label_set, spl, dm_page, today, findings_labels,
+                       history=lambda sid: net.get(SPL_HISTORY.format(setid=sid)), last_weekly=last_weekly)
     for sid in sorted(extra_setids):
         r = spl.get(sid)
         if r is not None and not r.why and r.status == 200:
@@ -1411,6 +1499,12 @@ def run(snap: Path = SNAP, out: Path = DEFAULT_OUT, day: dt.date | None = None, 
         "DailyMed labels": f"{len(label_set):,} of {n_dm:,} DailyMed labels behind live /whats-in pages read ({lab['read']:,} answered, "
                            f"{lab['not_read']:,} not read; {len(findings_labels & set(label_set)):,} of the {len(findings_labels):,} in the findings). "
                            f"The other {len(prods) - n_dm:,} of the {len(prods):,} label pages are curated or Wikidata lists, with no label to check",
+        "labels with some products ended (information, not a finding: normal for a marketed product)":
+            f"{len(lab['some_ended']):,}" + (": " + "; ".join(lab["some_ended"]) if lab["some_ended"] else ""),
+        "labels with a newer version published since the last weekly refresh (Monday reads it; not a finding)":
+            f"{len(lab['newer_since_weekly']):,}" + (": " + "; ".join(lab["newer_since_weekly"]) if lab["newer_since_weekly"] else ""),
+        "the last weekly refresh finished": (last_weekly.isoformat(timespec="minutes") if last_weekly
+                                             else f"not known (no week file in {state_dir})"),
         "DailyMed label pages (drugInfo, HEAD)": f"{len(dm_page):,}" + ("" if full else " (the chosen labels; the evidence labels are read through the SPL only)"),
         "medicines": f"{appr['medicines']:,} of {n_med:,} read for check 3: {appr['current']:,} with a basis confirmed current, "
                      f"{appr['not_read']:,} with none confirmed and one not read, {len(appr['exceptions']):,} ruled exceptions",
@@ -1447,6 +1541,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--date", type=dt.date.fromisoformat, default=None, help="the run's date (default: today)")
     p.add_argument("--site", default=SITE, help="the site to read (default: the live site)")
     p.add_argument("--cache", type=Path, default=DEFAULT_CACHE, help="the review's own cache for the regulators' data files")
+    p.add_argument("--state", type=Path, default=DEFAULT_STATE, help="the weekly job's state folder (its week-* files)")
     p.add_argument("--web", type=Path, default=DEFAULT_WEB, help="the web repository (its local main is read for the photographs)")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--full", action="store_true", help="read everything (the Tuesday read), any day")
@@ -1459,6 +1554,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         data = run(snap=a.snapshot, out=a.out, day=a.date, site=a.site.rstrip("/"), cache_dir=a.cache, web=a.web,
+                   state_dir=a.state,
                    full=True if a.full else False if a.sample else None)
     except Exception as e:                          # noqa: BLE001 (could not run: say why, exit non-zero)
         why = f"{type(e).__name__}: {e}"

@@ -211,6 +211,35 @@ def _report_findings(found: dict | None, before: dict[str, str | None]) -> None:
                 fh.write("\n")
 
 
+def _report_labels_ending(published: list[dict], in_findings: set[str]) -> None:
+    """The live labels whose every package has a marketing end date, and when the last one ends (2026-11-28, brief
+    ../TRUST-5B-SOURCE-FINDINGS-PROMPT.md section 4: Xanax, Jantoven and Lyrica, in the findings, ending 2026-12-31 were
+    first seen by a review). A log line each, and a section of every Monday's summary, "none" included. Words only."""
+    ending, unread = products.ending_labels(published)
+    lines = [f"/whats-in/{e['slug']} ({e['name']}){' (in the findings)' if e['slug'] in in_findings else ''}: every package "
+             f"has an end date; the last ends {e['last']}" + (f" (the first {e['first']})" if e["first"] != e["last"] else "")
+             for e in sorted(ending, key=lambda e: (e["last"], e["slug"]))]
+    log.info("  labels ending: %d live label(s) with an end date on every package; %d label(s) whose end dates are not read",
+             len(ending), len(unread))
+    for line in lines:
+        log.info("  ending: %s", line)
+    if weekly_run():
+        summary = summary_path()
+        if summary:
+            with open(summary, "a", encoding="utf-8") as f:
+                f.write(f"### Labels ending ({len(ending)})\n\n"
+                        "Live /whats-in/ pages whose DailyMed label has a marketing end date on every package (still "
+                        "marketed until then): find the successor label before the last date "
+                        "(the source review's runbook, docs/MAC-TRUST-REVIEWS.md section 7).\n\n")
+                f.writelines(f"- {line}\n" for line in lines)
+                if not lines:
+                    f.write("- None.\n")
+                if unread:
+                    f.write(f"- End dates not read for {len(unread)} label(s): {', '.join(unread[:20])}"
+                            f"{', ...' if len(unread) > 20 else ''}.\n")
+                f.write("\n")
+
+
 def _report_presence_unmarked(unmarked: list[dict]) -> None:
     """Wikidata ingredient rows with no presence mark (build plan everyday chemistry, phase 1): one log
     line each, the committed ``data/seed/presence_unmarked.json``, and on GitHub Actions a notice and a
@@ -498,6 +527,7 @@ def stage_transform(settings: Settings) -> list[dict]:
     # Licence records read from the regulators' own registers (licences.yaml, run B2); the hand
     # rulings above win. Reads the committed file only: no request.
     relationships.attach_licences(kept)
+    log.info("  licences: discontinued in Drugs@FDA, kept and marked: %s", ", ".join(relationships.attach_discontinued(kept)) or "none")
     # Odor detection thresholds for the "Most pungent" (stinkiest) leaderboard.
     relationships.attach_odor_thresholds(kept)
     # Relative sweetness, every value with a named source (sweetness.yaml, SEO run 1). Before the
@@ -534,6 +564,9 @@ def stage_transform(settings: Settings) -> list[dict]:
     # The title's parenthetical: the Wikidata label where it differs from the title, else a
     # name on the synonym line that the description itself uses. After the description.
     assemble.attach_title_synonyms(kept, {int(r["cid"]): r.get("wikidata_label") for r in canon})
+    # 2026-11-28: a number a record carries as its CID that is not a PubChem compound (pembrolizumab's is a substance
+    # id): the page links no PubChem compound (sources/seeds/pubchem_not_compound.yaml).
+    log.info("  pubchem: no compound link for %s", ", ".join(relationships.attach_pubchem_not_compound(kept)) or "none")
     # Phase 5A (2026-11-12): the parts of each molecule as amber layers under its ONE shipped
     # drawing, placed at atom positions read from that drawing, and the repeat units of starch and
     # cellulose. Carried forward by key; nothing redraws a shipped structure (transform/drawings.py).
@@ -729,6 +762,10 @@ def stage_export(settings: Settings) -> Path:
                                           for d in door_data["doors"]))
     _log_featured()
     _report_findings(found, before)
+    if staged is not None:
+        in_findings = {lb.get("slug") for lb in ((found or {}).get(findings.DYES_FINDING) or {}).get("labels") or []
+                       if isinstance(lb, dict)}
+        _report_labels_ending(staged, in_findings)
     return path
 
 

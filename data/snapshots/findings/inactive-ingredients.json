@@ -3434,6 +3434,28 @@
    "shown": false
   },
   {
+   "id": "code-3980jih2sw",
+   "kind": "code",
+   "name": "Sodium phosphate, monobasic, unspecified form",
+   "phrase": "sodium phosphate, monobasic, unspecified form",
+   "note": null,
+   "codes": [
+    {
+     "unii": "3980JIH2SW",
+     "member": "sodium phosphate, monobasic, unspecified form",
+     "gsrs_name": "SODIUM PHOSPHATE, MONOBASIC, UNSPECIFIED FORM",
+     "gsrs_status": null,
+     "labels": 3
+    }
+   ],
+   "molecules": [],
+   "labels": 3,
+   "otc": 1,
+   "prescription": 2,
+   "by_mouth": 2,
+   "shown": false
+  },
+  {
    "id": "code-chi530446x",
    "kind": "code",
    "name": "Vanillin",
@@ -4179,28 +4201,6 @@
    "otc": 0,
    "prescription": 2,
    "by_mouth": 0,
-   "shown": false
-  },
-  {
-   "id": "code-3980jih2sw",
-   "kind": "code",
-   "name": "Sodium phosphate, monobasic, unspecified form",
-   "phrase": "sodium phosphate, monobasic, unspecified form",
-   "note": null,
-   "codes": [
-    {
-     "unii": "3980JIH2SW",
-     "member": "sodium phosphate, monobasic, unspecified form",
-     "gsrs_name": "SODIUM PHOSPHATE, MONOBASIC, UNSPECIFIED FORM",
-     "gsrs_status": null,
-     "labels": 2
-    }
-   ],
-   "molecules": [],
-   "labels": 2,
-   "otc": 1,
-   "prescription": 1,
-   "by_mouth": 1,
    "shown": false
   },
   {
@@ -13610,17 +13610,18 @@
    "slug": "lyrica",
    "name": "Lyrica",
    "class": "prescription",
-   "labeler": "Parke-Davis Div of Pfizer Inc",
-   "setid": "60185c88-ecfd-46f9-adb9-b97c6b00a553",
-   "version": 59,
-   "effective": "20200615",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60185c88-ecfd-46f9-adb9-b97c6b00a553",
+   "labeler": "Viatris Specialty LLC",
+   "setid": "d4734e7d-5079-455e-8ff5-8f4539c998a9",
+   "version": 18,
+   "effective": "20250415",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d4734e7d-5079-455e-8ff5-8f4539c998a9",
    "routes": [
     "ORAL"
    ],
    "taken": "oral",
    "groups": [
     "code-368gb5141j",
+    "code-3980jih2sw",
     "code-46n107b71o",
     "code-96k6uq3zd4",
     "code-a2i8c7hi9t",
@@ -13644,6 +13645,7 @@
     "22ADO53M6F",
     "2G86QN327L",
     "368GB5141J",
+    "3980JIH2SW",
     "46N107B71O",
     "6DC9Q167V3",
     "7SEV7J4R1U",
@@ -18607,11 +18609,11 @@
    "slug": "xanax",
    "name": "Xanax",
    "class": "prescription",
-   "labeler": "PHARMACIA & UPJOHN COMPANY LLC",
-   "setid": "388e249d-b9b6-44c3-9f8f-880eced0239f",
-   "version": 30,
-   "effective": "20230118",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=388e249d-b9b6-44c3-9f8f-880eced0239f",
+   "labeler": "Viatris Specialty LLC",
+   "setid": "bb5cf72e-3a41-41a8-9a38-80f974eca33f",
+   "version": 5,
+   "effective": "20240415",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb5cf72e-3a41-41a8-9a38-80f974eca33f",
    "routes": [
     "ORAL"
    ],

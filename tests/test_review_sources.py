@@ -144,8 +144,17 @@ def test_a_label_with_every_package_ended_is_found_at_once_and_one_still_markete
     assert ("gone", "ended", "every product on the label has ended") in got
     assert ("gone", "gone", "the set id no longer answers") in got
     assert not any(f["check"] == "gone" and f["subject"] == "live" for f in rv.findings)
-    assert ("labels", "live", "some products on the label have ended") in got
+    # some packages ended while others are marketed: not a class (2026-11-28), only listed in the report body
+    assert not any(f["subject"] == "live" for f in rv.findings)
     assert "gone" in S.IMMEDIATE
+
+
+def test_some_packages_ended_is_only_counted_in_the_body():
+    rv = S.Review()
+    out = S.check_labels(rv, {"live": label("live", B)},
+                         {B: S.Resp(200, {}, spl(3, [("completed", "2001", "20250101"), ("active", "2001", "")]))}, {}, TODAY, set())
+    assert rv.findings == [] and out["some_ended"] == ["/whats-in/live: 1 of 2 product(s) no longer marketed"]
+    assert rv.compared[("labels", "a label's products")] == 1
 
 
 def test_a_package_whose_end_date_is_still_to_come_is_marketed_today():
@@ -155,11 +164,48 @@ def test_a_package_whose_end_date_is_still_to_come_is_marketed_today():
     assert S.marketed_today({"status": "active", "end": ""}, TODAY)
 
 
-def test_a_newer_label_version_is_listed():
+def _history(*rows: tuple[int, str]) -> S.Resp:
+    return S.Resp(200, {}, json.dumps({"data": {"history": [{"spl_version": v, "published_date": d} for v, d in rows]}}).encode())
+
+
+WEEKLY = dt.datetime(2026, 11, 23, 8, 29, 56, tzinfo=dt.UTC)
+
+
+def test_an_older_version_is_a_finding_only_when_the_weekly_refresh_had_the_newer_one():
+    newer = {A: S.Resp(200, {}, spl(4, [("active", "2001", "")]))}
+    # version 4 published before the day the refresh finished: the refresh had its chance
     rv = S.Review()
-    S.check_labels(rv, {"x": label("x", A, version=3)}, {A: S.Resp(200, {}, spl(4, [("active", "2001", "")]))}, {}, TODAY, set())
-    f = _classes(rv)[("labels", "the page cites an older version")]
-    assert "version 3" in f["detail"] and "version 4" in f["detail"]
+    S.check_labels(rv, {"x": label("x", A, version=3)}, newer, {}, TODAY, set(),
+                   history=lambda sid: _history((4, "Nov 20, 2026"), (3, "Jan 02, 2026")), last_weekly=WEEKLY)
+    f = _classes(rv)[("labels", "the weekly refresh had a newer version and did not take it")]
+    assert "version 3" in f["detail"] and "version 4 was published 2026-11-20" in f["detail"]
+    # published the day of the refresh or after it: Monday reads it; listed, not a finding
+    for day in ("Nov 23, 2026", "Nov 26, 2026"):
+        rv = S.Review()
+        out = S.check_labels(rv, {"x": label("x", A, version=3)}, newer, {}, TODAY, set(),
+                             history=lambda sid, d=day: _history((4, d)), last_weekly=WEEKLY)
+        assert rv.findings == [] and len(out["newer_since_weekly"]) == 1
+    # the first newer version counts: 4 before the refresh, 5 after it, is still a lag
+    rv = S.Review()
+    S.check_labels(rv, {"x": label("x", A, version=3)}, {A: S.Resp(200, {}, spl(5, [("active", "2001", "")]))}, {}, TODAY,
+                   set(), history=lambda sid: _history((5, "Nov 26, 2026"), (4, "Nov 01, 2026")), last_weekly=WEEKLY)
+    assert ("labels", "the weekly refresh had a newer version and did not take it") in _classes(rv)
+
+
+def test_an_older_version_with_no_history_or_no_weekly_record_is_not_read():
+    newer = {A: S.Resp(200, {}, spl(4, [("active", "2001", "")]))}
+    for hist, weekly in ((lambda sid: S.Resp(0, {}, b"", "unreachable"), WEEKLY), (lambda sid: _history((4, "Nov 01, 2026")), None)):
+        rv = S.Review()
+        S.check_labels(rv, {"x": label("x", A, version=3)}, newer, {}, TODAY, set(), history=hist, last_weekly=weekly)
+        assert rv.findings == [] and [u["surface"] for u in rv.unread] == ["a label's version"]
+
+
+def test_the_last_weekly_finish_is_read_from_the_week_files(tmp_path):
+    (tmp_path / "week-2026-W47").write_text("attempt 2026-11-16T08:10:00Z x\nsuccess 2026-11-16T09:00:00Z published\n")
+    (tmp_path / "week-2026-W48").write_text("attempt 2026-11-23T08:10:08Z x\nsuccess 2026-11-23T08:29:56Z published: ETL ad2d868\n")
+    (tmp_path / "week-2026-W49").write_text("attempt 2026-11-30T08:10:00Z x\n")          # a run that has not finished
+    assert S.last_weekly_finish(tmp_path) == WEEKLY
+    assert S.last_weekly_finish(tmp_path / "nowhere") is None
 
 
 # ── check 3: approvals ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -268,16 +314,34 @@ def test_a_link_answering_404_is_found_one_answering_is_not_and_a_request_access
 
 def test_pubchem_and_wikidata_addresses_are_checked_through_their_own_data():
     recs = {"good": {"slug": "good", "cid": 1, "molecular_formula": "H2O", "molecular_weight": 18.015, "title": "Water",
-                     "synonyms": ["Water"]},
+                     "synonyms": ["Water"], "inchikey": "XLYOFNOQVPJJNP-UHFFFAOYSA-N"},
             "lost": {"slug": "lost", "cid": 2, "molecular_formula": "CO2", "molecular_weight": 44.009, "title": "Carbon dioxide"}}
     rv = S.Review()
-    S.check_props(rv, recs, {1: {"CID": 1, "MolecularFormula": "H2O", "MolecularWeight": "18.015", "Title": "Water"},
-                             2: {"CID": 2}}, {})
+    S.check_props(rv, recs, {1: {"CID": 1, "MolecularFormula": "H2O", "MolecularWeight": "18.015", "Title": "Oxidane",
+                                 "InChIKey": "XLYOFNOQVPJJNP-UHFFFAOYSA-N"}, 2: {"CID": 2}}, {})
+    # PubChem's title is not checked (2026-11-28): "Oxidane" is no finding
     assert {(f["subject"], f["shape"]) for f in rv.findings} == {("lost", "the record no longer answers")}
     rv = S.Review()
     wd = {"a": {"slug": "a", "wikidata_qid": "Q1"}, "b": {"slug": "b", "wikidata_qid": "Q2"}}
     S.check_wikidata(rv, wd, {"Q1": {"id": "Q1"}, "Q2": {"id": "Q2", "missing": ""}}, {}, set(), dt.datetime.now(dt.UTC))
     assert [(f["subject"], f["shape"]) for f in rv.findings] == [("b", "the item no longer exists")]
+
+
+def test_a_cid_whose_inchikey_is_not_the_records_is_found_and_an_empty_answer_is_not_read():
+    rec = {"slug": "x", "cid": 5, "molecular_formula": "C2H6O", "molecular_weight": 46.07, "inchikey": "LFQSCWFLJHTTHZ-UHFFFAOYSA-N"}
+    rv = S.Review()
+    S.check_props(rv, {"x": rec}, {5: {"CID": 5, "MolecularFormula": "C2H6O", "MolecularWeight": "46.07",
+                                       "InChIKey": "XLYOFNOQVPJJNP-UHFFFAOYSA-N"}}, {})
+    assert [(f["subject"], f["shape"]) for f in rv.findings] == [("x", "the CID's InChIKey is not the record's")]
+    rv = S.Review()
+    S.check_props(rv, {"x": rec}, {5: {"CID": 5, "MolecularFormula": "C2H6O", "MolecularWeight": "46.07"}}, {})
+    assert rv.findings == [] and [u["surface"] for u in rv.unread] == ["PubChem's identity"]
+
+
+def test_a_number_found_not_to_be_a_compound_is_not_asked_of_pubchem():
+    assert S.has_pubchem({"cid": 254741536})
+    assert not S.has_pubchem({"cid": 254741536, "pubchem_compound": False})
+    assert not S.has_pubchem({"cid": -5, "hand_model": True})
 
 
 # ── check 4: values ─────────────────────────────────────────────────────────────────────────────────────────────────
