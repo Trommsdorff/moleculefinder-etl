@@ -21,7 +21,8 @@ Public ETL for MoleculeFinder: PubChem, Wikidata, DailyMed and hand seeds to **a
 - **Findings** (`transform/findings.py`): `findings/` rebuilt each run, summary "Findings".
 - **Trust reviews** (read-only, `mfetl review <name>`; Mac `scripts/mac/trust-review.sh <name>`; runbook
   `docs/MAC-TRUST-REVIEWS.md`): 3 `drawings` 06:30 ET; 2 `facts` 06:45, all Tue; 5 `findings` 06:55
-  (`review/pitched_numbers.yaml`); 4 `sources` 08:15, all Tue (tuned 11-28). Ruled exceptions
+  (`review/pitched_numbers.yaml`); 4 `sources` 08:15, all Tue (tuned 11-28); 6 `walk` 07:05, Tue 09:00 the larger read
+  (headless Brave via Playwright, extra `walk`, own `walk-venv`; sends no event). Ruled exceptions
   to the approved-medicine rule: approvals.yaml `exception:` only. Allowlists, differences: a ruling only.
 - **Deferred:** monthly tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon stays gated on `/dashboard`.
 
@@ -58,9 +59,8 @@ then reproduces main, fetching only what is genuinely new. Without the sync, a p
 expires a cache entry and keeps main's `refreshed` date. `MFETL_INPUTS=refresh` is a one-off local data refresh, never a
 code build. **The build here is checked by running it twice: byte-identical, and no unexpected PubChem requests.**
 
-**On Garrett's machine `source .venv/bin/activate` silently gives you the WRONG python** (the venv's `activate` and the
-`mfetl` shebang still point at the old Dropbox path, so `python3` falls through to a build without rdkit). Call the venv's
-binaries directly:
+**On Garrett's machine `source .venv/bin/activate` gives the WRONG python** (an old Dropbox path; no rdkit). Call the
+venv's binaries directly:
 ```bash
 ./.venv/bin/python3 -m moleculefinder_etl.cli sync-inputs
 ./.venv/bin/python3 -m moleculefinder_etl.cli all       # = mfetl all
