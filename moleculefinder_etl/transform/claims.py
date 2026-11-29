@@ -59,7 +59,7 @@ BASES = {
     "held": "a comparison answer line, never edited by the sweep; listed for Garrett",
 }
 
-KINDS = ("why_it_matters", "editorial", "comparison", "answer", "door", "part")
+KINDS = ("why_it_matters", "editorial", "comparison", "answer", "door", "part", "featured")
 
 
 class ClaimError(SystemExit):
@@ -130,6 +130,13 @@ def corpus(seeds: Path = SEEDS_DIR, curated: Path = CURATED_DIR) -> list[tuple[s
         for slug, d in ((yaml.safe_load(none.read_text()) or {}).get("molecules") or {}).items():
             if isinstance((d or {}).get("line"), str) and d["line"].strip():
                 out.append(("part", f"none.{slug}.line", normalise(d["line"])))
+    # The molecule of the week's hooks (trust 6B, 2026-11-28): each week's line is the home page's and the archive's,
+    # and none was under the rule until the reader walk found "most Halloween candy". Kind `featured`, key week.<n>.
+    feat = seeds / "featured.yaml"
+    if feat.exists():
+        for w in ((yaml.safe_load(feat.read_text()) or {}).get("weeks") or []):
+            if isinstance((w or {}).get("hook"), str) and w["hook"].strip():
+                out.append(("featured", f"week.{w['week']}", normalise(w["hook"])))
     return out
 
 
@@ -180,9 +187,113 @@ def line_problems(lines=None, allowed=None) -> list[str]:
     return problems
 
 
+# ── The site's own words (trust 6B, 2026-11-28) ───────────────────────────────────────────────────────────
+# The build checked claim words in the curated data text above, but not in the web's own templates, static pages,
+# board names or notes: the rule had a hole exactly where the site talks about itself (the reader walk found it). Since
+# trust 6B ONE check reads every string a page shows: the web's built-page test (moleculefinder-web
+# lib/claims-built.test.ts, lib/claim-check.ts) on every built page, and the reader walk (review/walk.py) on the live
+# pages, both from the same file: snapshots/claims_allowed.json, which the export writes from THIS module and
+# claims_allowed.yaml. A line found on a page with a claim word must be (a) a curated line with an entry above, (b) a
+# `site:` entry (the line's own text, the pages it appears on, its basis, the ruling's date), or (c) in a `classes:`
+# class (the legal pages; text the page marks as quoted from a label); names and quotations are not claims.
+
+# The bases a `site:` entry may give: the corpus's own, and three for the site's words about itself.
+SITE_BASES = {
+    "rule": "a statement about how MoleculeFinder works, made true by the named test or standing rule (`check`)",
+    "practice": "states the site's own practice or its own use of words",
+    "computed": "computed from what the same page shows",
+    "ranking": "a ranking among the molecules on MoleculeFinder, and the same view says so (the completeness rule)",
+    "science": BASES["science"],
+    "history": BASES["history"],
+    "ordinary": BASES["ordinary"],
+}
+CLASSES = ("legal", "label_quote")
+# A `{...}` in a site entry's text stands for a name the page fills in ("Only on {product}'s label").
+_SLOT = re.compile(r"\{[a-z_]+\}")
+_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def load_site(path: Path = CLAIMS_ALLOWED) -> tuple[dict[str, dict], dict[str, dict]]:
+    """The `site:` entries and the `classes:` of claims_allowed.yaml."""
+    if not path.exists():
+        return {}, {}
+    data = yaml.safe_load(path.read_text()) or {}
+    return ({str(k): v or {} for k, v in (data.get("site") or {}).items()},
+            {str(k): v or {} for k, v in (data.get("classes") or {}).items()})
+
+
+def site_problems(site=None, classes=None) -> list[str]:
+    """Every way a `site:` entry or a class is malformed, one line each."""
+    if site is None or classes is None:
+        site, classes = load_site()
+    out: list[str] = []
+    for key, e in sorted(site.items()):
+        where = f"site {key}"
+        text = normalise(e.get("text"))
+        if not text:
+            out.append(f"{where}: no text (the line itself)")
+            continue
+        found = words_in(_SLOT.sub(" ", text))
+        if not found:
+            out.append(f"{where}: the text carries no claim word, so it needs no entry")
+        if sorted(e.get("words") or []) != found:
+            out.append(f"{where}: entry lists {sorted(e.get('words') or [])}, the text carries {found}")
+        pages = e.get("pages")
+        if not pages or not isinstance(pages, list) or not all(isinstance(p, str) and p.startswith("/") for p in pages):
+            out.append(f"{where}: `pages` must list the addresses it appears on (a trailing * for a family)")
+        if e.get("basis") not in SITE_BASES:
+            out.append(f"{where}: basis {e.get('basis')!r} is not one of {sorted(SITE_BASES)}")
+        if e.get("basis") == "rule" and not normalise(e.get("check")):
+            out.append(f"{where}: a rule basis must name the test or standing rule that makes it true (`check`)")
+        if not _DATE.match(str(e.get("ruled") or "")):
+            out.append(f"{where}: `ruled` must be the ruling's date (YYYY-MM-DD)")
+        if not normalise(e.get("why")):
+            out.append(f"{where}: no written reason (why)")
+    for key, c in sorted(classes.items()):
+        if key not in CLASSES:
+            out.append(f"classes {key}: not one of {list(CLASSES)}")
+        if not _DATE.match(str(c.get("ruled") or "")) or not normalise(c.get("why")):
+            out.append(f"classes {key}: needs `ruled` (YYYY-MM-DD) and `why`")
+    if "legal" in classes and not classes["legal"].get("pages"):
+        out.append("classes legal: `pages` must list the legal pages' addresses")
+    if "label_quote" in classes and not classes["label_quote"].get("marker"):
+        out.append("classes label_quote: `marker` must name the attribute the page puts on a label's own words")
+    return out
+
+
+def rendered(text: str) -> str:
+    """A curated line as a page prints it: an LD50 token is a figure and a Markdown link is its words."""
+    t = re.sub(r"\{ld50:[^}]*\}", " ", text or "")
+    return normalise(re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", t))
+
+
+def export_allowed(lines=None, allowed=None, site=None, classes=None) -> dict:
+    """snapshots/claims_allowed.json: what the built-page check and the walk read (deterministic, sorted)."""
+    lines = corpus() if lines is None else lines
+    allowed = load_allowed() if allowed is None else allowed
+    if site is None or classes is None:
+        site, classes = load_site()
+    covered = []
+    for kind, key, text in lines:
+        e = allowed.get((kind, key))
+        if e is not None and words_in(text):
+            covered.append({"kind": kind, "key": key, "words": sorted(e.get("words") or []),
+                            "basis": e.get("basis"), "text": rendered(text)})
+    covered.sort(key=lambda x: (x["kind"], x["key"]))
+    return {
+        "about": ("The claim rule's allowed lines (moleculefinder-etl sources/seeds/claims_allowed.yaml, written by "
+                  "transform/claims.py export_allowed). Read by the web's built-page claim check and the reader walk."),
+        "words": list(CLAIM_WORDS),
+        "lines": covered,
+        "site": [{"key": k, **{f: site[k][f] for f in ("text", "pages", "words", "basis", "check", "ruled", "why")
+                                 if f in site[k]}} for k in sorted(site)],
+        "classes": {k: classes[k] for k in sorted(classes)},
+    }
+
+
 def check_lines() -> None:
     """Stop the build on any problem (start of stage_transform; pytest runs the same)."""
-    problems = line_problems()
+    problems = line_problems() + site_problems()
     if problems:
         raise ClaimError("claim check failed (sources/seeds/claims_allowed.yaml):\n  " + "\n  ".join(problems))
 

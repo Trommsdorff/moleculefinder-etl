@@ -65,3 +65,14 @@ phrases:
     why: "A personal dose calculator asks for the reader's own weight or counts what would harm them."
 
 excused: []
+
+# `doubles`: a doubled word that is deliberate, ONLY on a ruling (check 6 finds every other). Each names the words, who
+# ruled and when, and why. Nothing else joins this list without a ruling (the brief TRUST-6B-WALK-FINDINGS-PROMPT.md).
+doubles:
+  - words: "vinegar vinegar"
+    ruled: "Cowork with Garrett's word, 2026-11-28"
+    why: "\"The sour molecule that makes vinegar vinegar\": acetic acid is what makes vinegar what it is (acetic acid's line, on /m/acetic-acid, /whats-in/fresh-bread and /whats-in/hot-sauce)."
+  - words: "agar agar"
+    ruled: "Cowork with Garrett's word, 2026-11-28"
+    why: "\"Agar, or agar agar\": agar-agar is the substance's other name (on /m/agar, /vs and /vs/agar-vs-gelatin)."
+

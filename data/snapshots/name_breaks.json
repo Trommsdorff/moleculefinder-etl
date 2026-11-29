@@ -1,0 +1,113 @@
+{
+ "about": "Declared break points for long chemical names (moleculefinder-etl sources/seeds/name_breaks.yaml): a row may break a name only before one of these letter offsets, shown as a hyphen.",
+ "words": {
+  "acetylglucosamine": [
+   6
+  ],
+  "butylhydroquinone": [
+   5
+  ],
+  "dehydroepiandrosterone": [
+   7,
+   10,
+   15
+  ],
+  "dexmethylphenidate": [
+   3,
+   9
+  ],
+  "dextroamphetamine": [
+   6
+  ],
+  "dihydrotestosterone": [
+   7
+  ],
+  "ethylenediaminetetraacetic": [
+   8,
+   15,
+   20
+  ],
+  "glycerophosphorylcholine": [
+   7,
+   17
+  ],
+  "homodihydrocapsaicin": [
+   4,
+   11
+  ],
+  "hydrochlorothiazide": [
+   5,
+   11
+  ],
+  "hydroxychloroquine": [
+   7
+  ],
+  "hydroxymethylfurfural": [
+   7,
+   13
+  ],
+  "hydroxytryptophan": [
+   7
+  ],
+  "levomethamphetamine": [
+   4,
+   8
+  ],
+  "medroxyprogesterone": [
+   7
+  ],
+  "methylprednisolone": [
+   6
+  ],
+  "methylsulfonylmethane": [
+   6,
+   14
+  ],
+  "monofluorophosphate": [
+   4,
+   10
+  ],
+  "nordihydrocapsaicin": [
+   3,
+   10
+  ],
+  "palmitoylethanolamide": [
+   9,
+   16
+  ],
+  "perfluorohexanesulfonic": [
+   9,
+   15
+  ],
+  "perfluorononanoic": [
+   9
+  ],
+  "perfluorooctanesulfonic": [
+   9,
+   15
+  ],
+  "perfluorooctanoic": [
+   9
+  ],
+  "sesquichlorohydrate": [
+   6,
+   12
+  ],
+  "tetrachlorohydrex": [
+   5,
+   11
+  ],
+  "tetrahydrocannabinol": [
+   5,
+   10
+  ],
+  "tetrahydrocannabinolic": [
+   5,
+   10
+  ],
+  "tetrahydrocannabivarin": [
+   5,
+   10
+  ]
+ }
+}

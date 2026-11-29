@@ -108,9 +108,11 @@
     }
     return body;
   };
-  const EXCLUDE = "q, cite, blockquote, code, kbd, samp, .mono, a[href^='/m/'], a[href^='/whats-in/'], a[href*='moleculefinder.com/m/'], [translate='no'], .formula, .meet__formula";
+  // [data-quote='label']: a label's own words, printed as the label's (claims_allowed.yaml `classes: label_quote`).
+  const EXCLUDE = "q, cite, blockquote, code, kbd, samp, .mono, a[href^='/m/'], a[href^='/whats-in/'], a[href*='moleculefinder.com/m/'], [translate='no'], .formula, .meet__formula, [data-quote='label']";
   const blocks = new Map();
   const words = [];
+  const softBreaks = [];
   const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
   let tn, nWords = 0;
   while ((tn = walker.nextNode())) {
@@ -129,29 +131,48 @@
     const t = tn.nodeValue;
     rec.text += t;
     rec.free += p.closest(EXCLUDE) ? " ∎ " : t;
-    // 7: each word (split at spaces, after a hyphen or slash, at a soft hyphen or zero-width space) must sit on one
-    //    line. A word whose pieces fall on two lines was broken in the middle by the layout.
+    // 7: each word (split at spaces and after a hyphen or slash) must sit on one line. A soft hyphen (U+00AD) stays
+    //    inside its word: a break there is reported with where it fell (softBreaks), and the review accepts it only at a
+    //    point name_breaks.json declares (trust 6B). A word whose pieces fall on two lines anywhere else was broken in
+    //    the middle by the layout (a zero-width space is no excuse since 6B).
     if (nWords < 30000 && (b.closest("main") || b.closest("header")) && !p.closest("code, pre, kbd, samp")) {
-      const re = /[^\s\-‐‑/­​]+[\-‐‑/­]?/g;
+      const re = /[^\s\-\u2010\u2011/]+[\-\u2010\u2011/]?/g;
       let m;
       while ((m = re.exec(t))) {
         nWords++;
-        if (m[0].length < 4) continue;
-        const range = document.createRange();
-        range.setStart(tn, m.index);
-        range.setEnd(tn, m.index + m[0].length);
-        const tops = [];
-        for (const rc of range.getClientRects()) {
-          if (rc.width < 1) continue;
-          if (!tops.some((y) => Math.abs(y - rc.top) < 4)) tops.push(rc.top);
+        if (m[0].replace(/\u00ad/g, "").length < 4) continue;
+        const tops = (a, z, last) => {
+          const range = document.createRange();
+          range.setStart(tn, m.index + a);
+          range.setEnd(tn, m.index + z);
+          const ys = [];
+          const rects = [...range.getClientRects()].filter((rc) => rc.width >= 1);
+          for (const rc of last ? rects.slice(-1) : rects) if (!ys.some((y) => Math.abs(y - rc.top) < 4)) ys.push(rc.top);
+          return ys;
+        };
+        if (tops(0, m[0].length, false).length < 2) continue;
+        // on two lines: find where, letter by letter (a drawn soft hyphen's rect sits with the next letter, so each
+        // letter's own rect is its last one)
+        const w = m[0], text = () => (b.innerText || "").trim().replace(/\s+/g, " ").slice(0, 120);
+        let prevY = null, letters = 0, afterShy = false, mid = false;
+        const at = [];
+        for (let k = 0; k < w.length; k++) {
+          if (w[k] === "\u00ad") { afterShy = true; continue; }
+          const y = tops(k, k + 1, true)[0];
+          if (y !== undefined && prevY !== null && Math.abs(y - prevY) >= 4) { if (afterShy) at.push(letters); else mid = true; }
+          if (y !== undefined) prevY = y;
+          letters++;
+          afterShy = false;
         }
-        if (tops.length > 1) words.push({ word: m[0], sel: sel(b), y: Y(b), text: (b.innerText || "").trim().replace(/\s+/g, " ").slice(0, 120) });
+        if (mid) words.push({ word: w.replace(/\u00ad/g, ""), sel: sel(b), y: Y(b), text: text() });
+        else if (at.length) softBreaks.push({ word: w.replace(/\u00ad/g, ""), at, sel: sel(b), y: Y(b), text: text() });
       }
     }
   }
   out.blocks = [...blocks.values()].map((r) => ({ ...r, text: r.text.replace(/\s+/g, " ").trim(),
                                                  free: r.free.replace(/\s+/g, " ").trim() }));
   out.brokenWords = words.slice(0, 40);
+  out.softBreaks = softBreaks.slice(0, 40);
 
   // 7: an ellipsis the layout added over text the reader cannot reach (text-overflow or a line clamp that cuts).
   out.ellipsis = [];

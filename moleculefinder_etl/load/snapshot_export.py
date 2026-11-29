@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Callable
 from ..config import SNAPSHOTS
 from ..sources import registry
-from ..transform import licence_gate, products_hold, roam_layout, relationships
+from ..transform import claims, licence_gate, name_breaks, products_hold, roam_layout, relationships
 from . import snapshot_guard
 
 # The snapshot's own date, for the "Data refreshed" line on every molecule page (feedback
@@ -33,6 +33,10 @@ PUBLISHED = products_hold.PUBLISHED
 # The source registry with each source's licence class and attribution (2026-10-23), so the site
 # names a value's source and prints the attribution its class asks for from one definition.
 SOURCES = "sources.json"
+# The copy rules the web's built-page check and the reader walk read (trust 6B, 2026-11-28): the claim rule's allowed
+# lines (transform/claims.export_allowed) and the declared break points of long names (transform/name_breaks).
+CLAIMS_ALLOWED = "claims_allowed.json"
+NAME_BREAKS = "name_breaks.json"
 
 
 def _prune(directory: Path, keep: set[str]) -> None:
@@ -136,6 +140,8 @@ def export(molecules: list[dict], leaderboards: dict[str, dict],
     # the prose is exported. Which pairs get a page is the web's lib/compare-pairs.ts.
     outputs[SNAPSHOTS / "comparisons.json"] = json.dumps(comparisons or {}, ensure_ascii=False)
     outputs[SNAPSHOTS / SOURCES] = json.dumps({"sources": registry.public_registry()}, ensure_ascii=False)
+    outputs[SNAPSHOTS / CLAIMS_ALLOWED] = json.dumps(claims.export_allowed(), ensure_ascii=False, indent=1) + "\n"
+    outputs[SNAPSHOTS / NAME_BREAKS] = json.dumps(name_breaks.compiled(), ensure_ascii=False, indent=1) + "\n"
 
     lb_index = []
     for slug, board in leaderboards.items():

@@ -325,7 +325,7 @@ comparison:
     why: "\"Prescription-only\" ranks nothing (UK and EU status)."}
   "melatonin/zolpidem": {words: ["only"], basis: ordinary, line: "d805562c82ce",
     why: "\"Prescription-only\" ranks nothing (UK and EU status)."}
-  "meloxicam/ibuprofen": {words: ["only"], basis: ordinary, line: "28d9e4964164",
+  "meloxicam/ibuprofen": {words: ["only"], basis: ordinary, line: "762dcfa63322",
     why: "\"Prescription only\" ranks nothing (US and UK status)."}
   "metformin/semaglutide": {words: ["first", "only"], basis: history, line: "7cb8d6701757",
     why: "NICE NG28 names metformin first-line; \"only slightly\" ranks nothing."}
@@ -395,3 +395,293 @@ part:
     why: "Standard carbohydrate chemistry: in water at room temperature D-fructose is almost entirely rings (under 1 percent the open keto chain), and the six-membered beta-D-fructopyranose is the largest share, about 70 percent, against under 30 percent for the two five-membered furanoses (the equilibrium composition of D-fructose in water; Angyal, Adv. Carbohydr. Chem. Biochem. 42, 1984). Garrett's wording, 2026-11-14."}
   "caffeine.carbonyl-oxygens.sentence": {words: ["only"], basis: ordinary, line: "3b667928ad47",
     why: "\"It can only accept them\" ranks nothing: with 0 donors (PubChem's count) a molecule can accept hydrogen bonds and not give them. The approved mockup's sentence, verbatim."}
+
+# The molecule of the week's hooks (featured.yaml; trust 6B, 2026-11-28): each week's line becomes the home page's and
+# the archive's, so it is held to the rule like any curated line. Week 44 ("most Halloween candy", a claim about how
+# common something is) and week 16 ("blocks most of the sun's ultraviolet light", true only of UV-B and UV-C) were
+# reworded instead, that day.
+featured:
+  "week.24": {words: ["most"], basis: science, line: "92454d7f07a7",
+    why: "Linalool is among the most used fragrance ingredients: it is present in 60 to 80 percent of perfumed hygiene products and cleaning agents (Letizia et al., Food Chem. Toxicol. 41, 2003, the RIFM monograph)."}
+  "week.29": {words: ["world's"], basis: science, line: "ea28cd373787",
+    why: "Over 99 percent of the vanillin made each year is synthetic, from guaiacol (petrochemical) or lignin (wood pulp); vanilla bean extract is under 1 percent (standard flavour chemistry; Gallage and Moller, Mol. Plant 8, 2015)."}
+  "week.32": {words: ["first"], basis: history, line: "47ebb230c132",
+    why: "Citrulline was first isolated from watermelon juice (Koga and Odake, 1914; named by Wada, 1930, from Citrullus). Datable history."}
+  "week.52": {words: ["most"], basis: science, line: "2b0420a023b3",
+    why: "Alpha-pinene is commonly described as the most widely distributed terpene in nature (standard chemistry; the same fact as alpha-pinene's own line above)."}
+
+# THE SITE'S OWN WORDS (trust 6B, 2026-11-28; transform/claims.py says how they are read). The build's claim check read
+# only the curated data text above; the web's templates, static pages, board names and notes were never read, and the
+# reader walk found claim words there. Since 6B one check reads every string a built page shows (the web's
+# lib/claims-built.test.ts) and the walk reads the same lines live; both read this file through the snapshot
+# (snapshots/claims_allowed.json). Each entry: the line itself (`text`; a {name} stands for a name the page fills in),
+# the pages it appears on (`pages`; a trailing * for a family), the claim words, the basis (transform/claims.SITE_BASES),
+# for a `rule` the test or standing rule that makes it true (`check`), the ruling's date and why. Rulings: Cowork with
+# Garrett's word, 2026-11-28 (the brief TRUST-6B-WALK-FINDINGS-PROMPT.md, section 5).
+site:
+  product-names-note:
+    text: "Product names are used only to name the product; MoleculeFinder makes no claim about it beyond its ingredient list."
+    pages: ["/whats-in/*"]
+    words: ["only"]
+    basis: practice
+    ruled: "2026-11-28"
+    why: "It states the site's own use of product names (the brief's ruling)."
+  product-names-note-pair:
+    text: "Product names are used only to name the products; MoleculeFinder makes no claim about either beyond its ingredient list."
+    pages: ["/whats-in/*"]
+    words: ["only"]
+    basis: practice
+    ruled: "2026-11-28"
+    why: "The same note on a comparison of two labels: the site's own use of product names."
+  only-on-label:
+    text: "Only on {product}'s label"
+    pages: ["/whats-in/*"]
+    words: ["only"]
+    basis: computed
+    ruled: "2026-11-28"
+    why: "A product comparison's heading over the ingredients one label lists and the other does not: computed from the two labels shown on that page (the brief's ruling)."
+  whats-in-gate:
+    text: "A product is listed only when three or more of its molecules are on MoleculeFinder."
+    pages: ["/whats-in"]
+    words: ["only"]
+    basis: rule
+    check: "The products gate: a /whats-in page exists only when MoleculeFinder holds three or more of its molecules (ETL transform/products.py; web lib/products.ts MIN_MOLECULES; verify-snapshot check 13)."
+    ruled: "2026-11-28"
+    why: "A statement about how the labels index works, made true by the gate."
+  whats-in-compare:
+    text: "Two labels' ingredient lists side by side: what each lists as active, what both list, what only one does."
+    pages: ["/whats-in"]
+    words: ["only"]
+    basis: computed
+    ruled: "2026-11-28"
+    why: "Describes the comparisons' own sections, each computed from the two labels shown."
+  pair-advil-motrin:
+    text: "Advil and Motrin IB both list ibuprofen as their only active ingredient; the labels share only gelatin and water among the inactive ingredients."
+    pages: ["/whats-in/advil-vs-motrin-ib"]
+    words: ["only"]
+    basis: computed
+    ruled: "2026-11-28"
+    why: "Computed from the two labels shown: each lists one active, ibuprofen; of Advil's 25 inactive ingredients and Motrin IB's 6, the two shared are gelatin and water (snapshot of 2026-11-23). It is the page's frozen description."
+  pair-prilosec-nexium:
+    text: "Prilosec OTC's active ingredient is omeprazole and Nexium 24HR's is esomeprazole; the two labels share most of their inactive ingredients."
+    pages: ["/whats-in/prilosec-otc-vs-nexium-24hr"]
+    words: ["most"]
+    basis: computed
+    ruled: "2026-11-28"
+    why: "Computed from the two labels shown: 14 of Prilosec OTC's 19 inactive ingredients and 14 of Nexium 24HR's 20 are on both (snapshot of 2026-11-23). It is the page's frozen description."
+  pair-tums-rolaids:
+    text: "Tums lists calcium carbonate as its only active ingredient, while Rolaids Advanced Soft Chews add magnesium hydroxide; both labels list sucrose and starch."
+    pages: ["/whats-in/tums-vs-rolaids-advanced-soft-chews"]
+    words: ["only"]
+    basis: computed
+    ruled: "2026-11-28"
+    why: "Computed from the two labels shown: Tums lists one active, calcium carbonate. It is the page's frozen description."
+  bread-ethanol-note:
+    text: "Made by the yeast as the dough rises; most bakes off."
+    pages: ["/whats-in/bread"]
+    words: ["most"]
+    basis: science
+    ruled: "2026-11-28"
+    why: "Ethanol from the dough's fermentation largely evaporates in the oven; a baked loaf keeps a small residue, well under the dough's (standard food science). The bread list's presence note (food_hubs.yaml)."
+  pfas-at-most:
+    text: "with at most one hydrogen"
+    pages: ["/whats-in/pfas", "/in/pfas"]
+    words: ["most"]
+    basis: ordinary
+    ruled: "2026-11-28"
+    why: "\"At most one\" is a limit in the PFAS definition the list is checked against; it ranks nothing."
+  board-most-pungent:
+    text: "Most pungent"
+    pages: ["/best", "/best/pungent", "/explore"]
+    words: ["most"]
+    basis: ranking
+    ruled: "2026-11-28"
+    why: "A board's name. Each of these views says the ranking is among the molecules on MoleculeFinder (/best's lede, the board's scope line, /explore's rankings line: web lib/board-scope.ts)."
+  board-most-searched:
+    text: "Most searched"
+    pages: ["/best", "/best/most-searched", "/explore"]
+    words: ["most"]
+    basis: ranking
+    ruled: "2026-11-28"
+    why: "A board's name, on the same terms as Most pungent."
+  board-line-most-searched:
+    text: "The most famous molecules in the canon, ranked by average monthly views of their English Wikipedia article."
+    pages: ["/best", "/best/most-searched"]
+    words: ["most"]
+    basis: ranking
+    ruled: "2026-11-28"
+    why: "The Most searched board's line (its frozen description): the canon is the molecules on MoleculeFinder, and the same view says the ranking is among them."
+  board-line-lightest:
+    text: "Ranked by molecular weight, smallest first: the simplest molecules in the canon, the gases and small acids most of everyday chemistry is built out of."
+    pages: ["/best", "/best/lightest"]
+    words: ["first", "most"]
+    basis: ranking
+    ruled: "2026-11-28"
+    why: "The Lightest board's line (its frozen description), allowed by the brief's ruling on the board lines where the view says the ranking is among the molecules on MoleculeFinder. \"Most of everyday chemistry\" is a claim about how common something is: listed for a rewording after the freeze (2026-12-08)."
+  about-kinds:
+    text: "Every displayed value says what kind of number it is (Measured, Calculated, Editorial or Reported) and names its source, so you always know how strong each claim is."
+    pages: ["/about"]
+    words: ["always"]
+    basis: rule
+    check: "The folder CLAUDE.md's data rule (every displayed value carries its kind and its source); web golden rule 2 (every value shows a ConfidenceChip); lib/notes.test.ts and lib/sources.test.ts."
+    ruled: "2026-11-28"
+    why: "A statement about how the site shows its values, made true by the rule and its tests."
+  methodology-determinism:
+    text: "Nothing is scraped from a source we are not free to use, and the whole site rebuilds from a committed snapshot, so the same inputs always produce the same pages."
+    pages: ["/about/methodology"]
+    words: ["always"]
+    basis: rule
+    check: "ETL tests/test_determinism.py (mfetl all twice from the same inputs is byte-identical) and the pinned build (mfetl sync-inputs); the pages are built from the committed snapshot alone (web golden rule 1)."
+    ruled: "2026-11-28"
+    why: "A statement about how the site is built."
+  methodology-depositors:
+    text: "PubChem also gathers other organizations' data, each under its own terms, and we use those only where the terms allow it:"
+    pages: ["/about/methodology"]
+    words: ["only"]
+    basis: rule
+    check: "The source-licence rule (folder CLAUDE.md; ETL golden rule 6): each PubChem depositor is its own source in sources/registry.py, an unregistered one fails closed, and transform/licence_gate.py refuses the export (tests/test_licence_gate.py, tests/test_registry.py)."
+    ruled: "2026-11-28"
+    why: "A statement about how the site uses PubChem's depositors."
+  methodology-ghs:
+    text: "MoleculeFinder combines them into one label per molecule: the most severe signal word, and every hazard statement and pictogram they report."
+    pages: ["/about/methodology"]
+    words: ["most"]
+    basis: rule
+    check: "ETL transform/ghs.py (the most severe signal word wins: Danger over Warning; the union of statements and pictograms), tests/test_ghs.py."
+    ruled: "2026-11-28"
+    why: "A statement about how the hazard label is combined; \"most severe\" ranks the sources' signal words, as the code does."
+  methodology-cc0:
+    text: "We use only the CC0 description text, never Wikipedia prose."
+    pages: ["/about/methodology"]
+    words: ["never", "only"]
+    basis: rule
+    check: "ETL golden rule 3 (descriptions are CC0 only: Wikidata's schema:description, never Wikipedia prose) and the source-licence rule (Wikipedia prose is share-alike, never displayed: sources/registry.py)."
+    ruled: "2026-11-28"
+    why: "A statement about which text the site uses."
+  methodology-unii:
+    text: "We match each ingredient to a MoleculeFinder molecule by its FDA ingredient code, using the FDA's own public list of those codes, never by name."
+    pages: ["/about/methodology"]
+    words: ["never"]
+    basis: rule
+    check: "The folder CLAUDE.md's data rule (a label ingredient is matched to a molecule by code only, UNII, never by name; Garrett's ruling, trust run 3); ETL tests/test_unii_matching.py and tests/test_unii_index.py."
+    ruled: "2026-11-28"
+    why: "A statement about how label ingredients are matched."
+  methodology-marks:
+    text: "We never guess a mark."
+    pages: ["/about/methodology"]
+    words: ["never"]
+    basis: rule
+    check: "ETL transform/presence.py: every mark comes from a seed row, a bad or missing one stops the build, and a new unmarked Wikidata row exports presence: null, never a guessed mark (tests/test_presence.py)."
+    ruled: "2026-11-28"
+    why: "A statement about how the presence marks are set."
+  marks-by-hand:
+    text: "Each mark is set by hand on our lists, never inferred; a label's ingredient is added by the maker."
+    pages: ["/m/*"]
+    words: ["never"]
+    basis: rule
+    check: "ETL transform/presence.py (marks only from the curated seeds; \"inferred\" in a note stops the build; tests/test_presence.py)."
+    ruled: "2026-11-28"
+    why: "The molecule page's note on its presence marks; the same rule as \"We never guess a mark.\""
+  marks-by-hand-vs:
+    text: "Each mark is set by hand on the list, never inferred."
+    pages: ["/vs/*"]
+    words: ["never"]
+    basis: rule
+    check: "ETL transform/presence.py (tests/test_presence.py), as above."
+    ruled: "2026-11-28"
+    why: "The /vs page's note on its presence marks."
+  methodology-firewall:
+    text: "We never ingest a license-restricted database."
+    pages: ["/about/methodology"]
+    words: ["never"]
+    basis: rule
+    check: "The folder CLAUDE.md's data rule (never ingest a BLOCKED source) and ETL golden rule 1: every attach goes through sources/registry.py assert_not_blocked() (tests/test_registry.py)."
+    ruled: "2026-11-28"
+    why: "A statement about which sources the pipeline reads."
+  methodology-licence-gate:
+    text: "Every source the pipeline reads carries its licence, and a value reaches a page only when its source's terms allow publishing it; the build stops if any value names a source that does not."
+    pages: ["/about/methodology"]
+    words: ["only"]
+    basis: rule
+    check: "The source-licence rule (ETL golden rule 6; transform/licence_gate.py; tests/test_licence_gate.py) and web lib/sources.test.ts."
+    ruled: "2026-11-28"
+    why: "A statement about how the site publishes values."
+  methodology-demand:
+    text: "The set of molecules is led by demand: the most-looked-up molecules come first, alongside a hand-picked marquee tier of the ones behind everyday life."
+    pages: ["/about/methodology"]
+    words: ["first", "most"]
+    basis: rule
+    check: "ETL stage_seed: the canon is the marquee names and curated CIDs plus Wikidata notability, ranked by Wikipedia pageviews (pipeline.stage_seed, data/seed/canon.parquet; tests/test_scope_b_canon.py)."
+    ruled: "2026-11-28"
+    why: "A statement about how the catalog was chosen."
+  methodology-stages:
+    text: "The library grows in stages, the quality core first, so pages stay rich and cross-linked rather than thin."
+    pages: ["/about/methodology"]
+    words: ["first"]
+    basis: practice
+    ruled: "2026-11-28"
+    why: "The site's own practice: the scope-B core (scope_b_core.csv) was built first and monthly tranches follow (the folder CLAUDE.md, Deferred)."
+  doi-latest:
+    text: "That DOI always points to the latest version."
+    pages: ["/classroom", "/about/methodology"]
+    words: ["always"]
+    basis: rule
+    check: "It is the Zenodo concept DOI (web lib/dataset.ts names only the concept DOI), and trust review 4 (ETL review/sources.py, check 6) checks every day that it resolves to Zenodo's latest version, the one the repository records."
+    ruled: "2026-11-28"
+    why: "The brief's ruling."
+  labeling-register:
+    text: "The register is always named as the source."
+    pages: ["/about/labeling"]
+    words: ["always"]
+    basis: rule
+    check: "Web lib/notes.test.ts (\"prints a reported value only with the register or regulator named as its source\")."
+    ruled: "2026-11-28"
+    why: "A statement about how a Reported value is shown."
+  motw-order:
+    text: "The newest week comes first."
+    pages: ["/molecule-of-the-week"]
+    words: ["first"]
+    basis: ordinary
+    ruled: "2026-11-28"
+    why: "The archive's order; it ranks nothing."
+  parts-by-rule:
+    text: "Each part is found by a chemical pattern, never picked by hand atom by atom; its words say where they come from."
+    pages: ["/m/*"]
+    words: ["never"]
+    basis: rule
+    check: "The ETL's data rule: parts are SMARTS rules (structure_parts.yaml), never atom numbers, and a part with no label is never shown (transform/drawings.py; the drawing guard)."
+    ruled: "2026-11-28"
+    why: "The molecule page's note on its structure parts."
+  model-on-phone:
+    text: "Loaded after the page has painted, and on a phone only when you ask for it; the 2D drawing shows until it arrives."
+    pages: ["/m/*"]
+    words: ["only"]
+    basis: rule
+    check: "The reader walk's check 3 (ETL review/walk.py): at 375 px the model loads only when its control is pressed, and the 2D drawing shows until then."
+    ruled: "2026-11-28"
+    why: "The molecule page's note on its 3D model."
+  vs-answers-note:
+    text: "The first is the pair's answer line; the others are read off the table above."
+    pages: ["/vs/*"]
+    words: ["first"]
+    basis: ordinary
+    ruled: "2026-11-28"
+    why: "\"The first\" is the first of the questions shown; it ranks nothing."
+  editorial-note:
+    text: "Its first sentence follows the introduction; the whole note is under Read more."
+    pages: ["/m/*"]
+    words: ["first"]
+    basis: ordinary
+    ruled: "2026-11-28"
+    why: "\"Its first sentence\" is positional; it ranks nothing."
+
+# Classes: text excused as a whole, with the reason (the brief's rulings, 2026-11-28).
+classes:
+  legal:
+    pages: ["/legal/*"]
+    ruled: "2026-11-28"
+    why: "Legal text (terms, privacy, DMCA): words like \"only\", \"always\" and \"never\" there state the terms of use and the site's data practices (\"for informational purposes only\", \"Always verify against the primary source\"), not claims about molecules. Reviewed as legal text, not line by line."
+  label_quote:
+    marker: 'data-quote="label"'
+    ruled: "2026-11-28"
+    why: "A label's own words, printed as the label's (\"Purpose on the label: First aid antiseptic\"): the page marks them (web components/RoleLine.tsx) and they are the maker's text, not MoleculeFinder's claim."
