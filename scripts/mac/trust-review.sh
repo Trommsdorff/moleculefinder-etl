@@ -16,6 +16,12 @@
 #             Playwright) at 375 and 1280 px, with every event and analytics request answered inside the browser and
 #             never sent; screenshots in trust-reports/walk-shots/<date>/ (8 days kept, the job clears older ones).
 #             Its Python is its own environment (walk-venv, the lock's `walk` extra), never the weekly job's
+#   mail      trust step 4, the one morning email (2026-11-29; brief ../TRUST-7-MORNING-EMAIL-PROMPT.md), 08:45 Eastern daily
+#             and 09:50 on Tuesdays (after the walk's larger read and the source check's full read): reads the other
+#             reviews' heartbeats and reports and QUEUE.md, and sends ONE email through Resend. It does NOT wait for the
+#             weekly refresh or the news job (it only reads text files; a refresh still running is reported as such). The
+#             key (RESEND_API_KEY) and the recipient are read from the interactive repository's gitignored .env by this
+#             step alone; no key, or Resend refusing, writes NOT SENT and the email's text into trust-reports/, exit 0
 #
 # WHAT IT DOES: runs `python -m moleculefinder_etl.review.<review>`, which reads the snapshot main holds, the seeds and
 # pages of the live site, and writes its report to ~/137/moleculefinder/trust-reports/ (<review>-<date>.md and .json,
@@ -70,7 +76,8 @@ case "$REVIEW" in
   findings) NEXT_START="06:55 tomorrow"; LIMIT_SECONDS=1800 ;;   # about half a minute; stopped at 30
   sources)  NEXT_START="08:15 tomorrow"; LIMIT_SECONDS=3600 ;;   # about two minutes; the Tuesday full read about 10
   walk)     NEXT_START="the next 07:05"; LIMIT_SECONDS=3600 ;;  # about 6 minutes; Tuesday's 09:00 read stops itself by 50
-  *) echo "usage: trust-review.sh drawings|facts|findings|sources|walk [options]" >&2; exit 2 ;;
+  mail)     NEXT_START="08:45 tomorrow"; LIMIT_SECONDS=5400 ;;   # seconds to build and send; up to an hour more only to wait for a review still running
+  *) echo "usage: trust-review.sh drawings|facts|findings|sources|walk|mail [options]" >&2; exit 2 ;;
 esac
 LOCK="$STATE_DIR/trust-$REVIEW.lock"                       # this job's alone
 WEEKLY_LOCK="$STATE_DIR/running.lock"                      # weekly-refresh.sh
@@ -90,6 +97,7 @@ LIVE=(); while [ $# -gt 0 ]; do
     --no-live) [ "$REVIEW" = drawings ] || { echo "--no-live is the drawing review's" >&2; exit 2; }; LIVE=(--no-live) ;;
     --full|--sample) case "$REVIEW" in facts|sources|walk) ;; *) echo "$1 is the facts, sources and walk reviews'" >&2; exit 2 ;; esac; LIVE=("$1") ;;
     --no-browser) [ "$REVIEW" = walk ] || { echo "--no-browser is the walk's" >&2; exit 2; }; LIVE=(--no-browser) ;;
+    --dry-run) [ "$REVIEW" = mail ] || { echo "--dry-run is the morning email's" >&2; exit 2; }; LIVE=(--dry-run) ;;
     --out) OUT="${2:?--out needs a folder}"; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
@@ -140,8 +148,9 @@ say "MoleculeFinder trust review: $REVIEW, host $(hostname -s), pid $$"
 for v in $(compgen -e); do case "$v" in MFETL_*|SUPABASE_*|GITHUB_*) unset "$v" ;; esac; done
 
 # ── wait for the weekly refresh and the news job (never alongside either; up to an hour) ──
+# The morning email never waits: it reads text files, so it runs now and reports a job still running as still running.
 waited=0
-while :; do
+while [ "$REVIEW" != mail ]; do
   busy=""
   wpid=$(cat "$WEEKLY_LOCK/pid" 2>/dev/null || true); alive "$wpid" && busy="the weekly refresh (pid $wpid)"
   npid=$(cat "$NEWS_LOCK/pid" 2>/dev/null || true); alive "$npid" && busy="${busy:+$busy and }the news job (pid $npid)"
@@ -184,6 +193,8 @@ say "code and snapshot: $REF $(git -C "$CHECKOUT" log -1 --format='%h %cd %s' --
 
 # ── the review (read only; no database key; not through mfetl) ──
 CACHE_ARG=(); [ "$REVIEW" = sources ] && CACHE_ARG=(--cache "$STATE_DIR/trust-sources-cache")   # its own cache, never the build's
+# the morning email: its key file is the interactive repository's .env (the job's own clone has none), read by this step alone
+[ "$REVIEW" = mail ] && CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR")
 [ -x "$VENV/bin/python" ] || fail "no Python environment at $(echo "$VENV" | tilde) (the weekly job builds it from uv.lock)"
 cd "$CHECKOUT" || fail "cannot enter the checkout"
 PY="$VENV/bin/python"
@@ -206,7 +217,9 @@ env SUPABASE_URL= SUPABASE_SERVICE_KEY= SUPABASE_DB_URL= PYTHONDONTWRITEBYTECODE
 pid=$!; wait "$pid"; rc=$?
 git -C "$CHECKOUT" clean -fdxq
 case "$rc" in
-  0) RAN=1; say "the review ran: $(head -1 "$OUT/$REVIEW-$(date +%F).md" 2>/dev/null)" ;;
+  0) RAN=1
+     if [ "$REVIEW" = mail ]; then say "the morning email: $(grep -m1 '"verdict"' "$OUT/mail-last-run.json" 2>/dev/null | cut -c1-200)"
+     else say "the review ran: $(head -1 "$OUT/$REVIEW-$(date +%F).md" 2>/dev/null)"; fi ;;
   2) RAN=1; say "the review could not run (its heartbeat says why)"; exit 2 ;;
   *) fail "the review stopped with exit $rc$([ "$rc" = 142 ] && echo " (over $LIMIT_SECONDS s)")" ;;
 esac
