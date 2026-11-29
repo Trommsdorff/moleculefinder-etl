@@ -2,7 +2,7 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
-## The walk findings, trust 6B (2026-11-28 to 11-29; branch `walk-findings-2026-11`, merged to `main`, NOT PUSHED)
+## The walk findings, trust 6B (2026-11-28 to 11-29; branch `walk-findings-2026-11`, merged to `main`, DEPLOYED 2026-11-29, deployment 8151970690)
 Brief `../TRUST-6B-WALK-FINDINGS-PROMPT.md`. The full record, with every count, the rewritten and reworded lines and what is held for the freeze, is in the folder's `../HISTORY.md` ("The walk findings, trust 6B").
 - **This repo:** `transform/claims.py` (`site_problems`, `export_allowed`, kind `featured`), `transform/name_breaks.py`, `load/snapshot_export.py` (`claims_allowed.json`, `name_breaks.json`), seeds `claims_allowed.yaml` (`featured:`, `site:`, `classes:`), `name_breaks.yaml`, `comparisons.yaml` (two sentences), `featured.yaml` (two hooks); `review/walk.py`, `walk_probe.js`, `walk_rules.yaml` (`doubles`); tests `test_claims_site.py`, `test_review_walk.py` (+ fixture `soft.html`), `test_copy_sweep.py`; runbook `docs/MAC-TRUST-REVIEWS.md` section 8.
 
