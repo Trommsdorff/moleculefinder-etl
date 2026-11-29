@@ -96,11 +96,12 @@ def _snapshot(tmp: Path) -> Path:
         (snap / "molecules" / f"{slug}.json").write_text(json.dumps({"slug": slug, "title": slug.title(), **extra}))
     (snap / "meta.json").write_text(json.dumps({"refreshed": "2026-11-23"}))
     (snap / "products.json").write_text(json.dumps({"first-response": {"name": "First Response"}}))
+    (snap / "name_breaks.json").write_text(json.dumps({"words": {"ethylenediaminetetraacetic": [8, 15, 20]}}))
     return snap
 
 
 PAGES = ["/", "/clean", "/overflow", "/m/drawn", "/m/panel", "/m/nomodel", "/machinery", "/blank", "/works",
-         "/leftovers", "/cutoff", "/copy", "/basics", "/dates", "/block"]
+         "/leftovers", "/cutoff", "/copy", "/basics", "/dates", "/block", "/soft"]
 ACTIONS = {"/m/drawn": {"parts": (375,)}, "/m/nomodel": {"model": (375,)},
            "/works": {"search": (1280,), "filter": (1280,), "share": (375,)}, "/block": {"share": (375,)}}
 
@@ -188,6 +189,22 @@ def test_6_leftovers(walked):
     counts = [f for c in walked[0]["classes"].values() for f in c["cases"]
               if f["path"] == "/leftovers" and f["shape"] == "a count over a list that shows another number"]
     assert {"'3 molecules' says 3, the list shows 2", "'2 more' says 2, the list shows 1"} <= {f["detail"] for f in counts if f["width"] == 375}
+
+
+@needs_browser
+def test_7_a_break_at_a_declared_soft_hyphen_is_fine_and_any_other_is_a_finding(walked):
+    # trust 6B: ethylene-diamine-tetra-acetic is declared (name_breaks.json); "Ethylenedi-aminetetra-acetic" is not
+    cases = [f for c in walked[0]["classes"].values() for f in c["cases"] if f["path"] == "/soft" and f["check"] == "cutoff"]
+    shown = [(f["width"], f["shape"], f["detail"], f["where"]) for f in cases]
+    assert cases and all(f["shape"] == "a word broken at a soft hyphen nothing declares" for f in cases), shown
+    assert all("Ethylenediaminetetraacetic" in f["detail"] and "#undeclared" in f["where"] for f in cases)
+
+
+@needs_browser
+def test_6_a_ruled_double_is_not_a_finding_and_any_other_is(walked):
+    doubles = [f for c in walked[0]["classes"].values() for f in c["cases"]
+               if f["path"] == "/soft" and f["shape"] == "a doubled word"]
+    assert doubles and all("The the" in f["detail"] for f in doubles)
 
 
 @needs_browser
@@ -444,3 +461,68 @@ def test_claims_split_where_two_elements_meet_and_names_match_in_any_case(tmp_pa
     rv = walk.Review()
     walk.check_copy(rv, "/m/kit", 375, blocks, truth, rules, [line], set())
     assert rv.findings == []                    # a list's name in lower case; a covered line after a joined sentence
+
+
+# ── trust 6B (2026-11-28): one claim file, the legal class, ruled doubles, declared breaks ───────────────────────────
+def _claims_snap(tmp_path) -> Path:
+    snap = _snapshot(tmp_path)
+    (snap / walk.CLAIMS_FILE).write_text(json.dumps({
+        "lines": [{"kind": "answer", "key": "a/b", "text": "Hydrogen peroxide breaks down into only water and oxygen."}],
+        "site": [{"key": "only-on", "text": "Only on {product}'s label", "pages": ["/whats-in/*"], "words": ["only"],
+                  "basis": "computed", "ruled": "2026-11-28", "why": "computed"}],
+        "classes": {"legal": {"pages": ["/legal/*"], "ruled": "2026-11-28", "why": "legal text"}}}))
+    return snap
+
+
+def _copy(snap, path, text):
+    truth, rules = walk.Truth(snap), walk.load_rules(snap=snap)
+    rv = walk.Review()
+    walk.check_copy(rv, path, 375, [{"sel": "p", "text": text, "free": text}], truth, rules,
+                    walk.allowed_claim_lines(snap), set())
+    return [f["shape"] for f in rv.findings]
+
+
+def test_the_walk_reads_the_same_claim_file_as_the_site(tmp_path):
+    snap = _claims_snap(tmp_path)
+    assert walk.allowed_claim_lines(snap) == [walk.skel("Hydrogen peroxide breaks down into only water and oxygen.")]
+    # a site entry, on its own pages only, a name filling its slot
+    assert _copy(snap, "/whats-in/advil-vs-aleve", "Only on Advil's label") == []
+    assert _copy(snap, "/m/caffeine", "Only on Advil's label") != []
+    # a curated line run together with a card's title (no full stop between): the letters around the word decide
+    assert _copy(snap, "/vs", "Hydrogen peroxide vs Sodium hypochlorite Hydrogen peroxide breaks down into only water") == []
+    assert _copy(snap, "/vs", "The only molecule anyone needs") != []
+
+
+def test_the_legal_pages_are_excused_as_a_class_but_the_dash_rule_holds(tmp_path):
+    snap = _claims_snap(tmp_path)
+    assert _copy(snap, "/legal/terms", "It is provided for informational purposes only; do not use it to break the law.") == []
+    assert _copy(snap, "/legal/terms", "Terms — the short form.") == ["an em or en dash"]
+    assert _copy(snap, "/about", "We only do this.") != []
+
+
+def test_a_ruled_double_and_any_other(tmp_path):
+    snap = _snapshot(tmp_path)
+    truth, rules = walk.Truth(snap), walk.load_rules(snap=snap)
+    assert set(rules["doubles"]) == {"vinegar vinegar", "agar agar"}
+    assert all(d["ruled"] and d["why"] for d in rules["doubles"].values())
+    rv = walk.Review()
+    text = "The sour molecule that makes vinegar vinegar. Agar, or agar agar, sets. Explore the The smell after rain world."
+    walk.check_page(rv, _read("/m/x", blocks=[{"sel": "p", "text": text, "free": text}]), truth, rules, [], set(), set(), True)
+    doubles = [f["detail"] for f in rv.findings if f["shape"] == "a doubled word"]
+    assert len(doubles) == 1 and "the The smell" in doubles[0]
+
+
+def test_a_soft_hyphen_break_counts_only_where_declared():
+    breaks = {"ethylenediaminetetraacetic": [8, 15, 20]}
+    assert walk.soft_break_declared("Ethylenediaminetetraacetic", [8, 20], breaks)
+    assert walk.soft_break_declared("(Ethylenediaminetetraacetic", [9], breaks)       # punctuation before the word
+    assert not walk.soft_break_declared("Ethylenediaminetetraacetic", [10], breaks)
+    assert not walk.soft_break_declared("Perfluorooctanoic", [9], breaks)              # nothing declared for it
+
+
+def test_the_probe_leaves_out_what_the_page_marks_as_a_label_quote():
+    cf = walk.claim_file()
+    marker = (cf.get("classes") or {}).get("label_quote", {}).get("marker")
+    if marker:                                    # the snapshot carries it once exported (trust 6B)
+        name, value = marker.split("=")
+        assert f"[{name}='{value.strip(chr(34))}']" in walk.PROBE

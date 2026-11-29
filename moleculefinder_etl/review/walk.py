@@ -55,10 +55,12 @@ THE CHECKS (the brief's numbering; each finding goes in a named CLASS, the check
                   the share control builds a share event (seen in the browser, answered before it is sent); the embed
                   script draws a card on a blank page.
  6. leftovers     "undefined", "NaN", "null", "[object Object]", an unreplaced token ("{ld50:", "${", "{{"), a doubled
-                  word, a space before a full stop, an empty heading, an empty table cell where the column promises a
+                  word (but a ruled one: ``walk_rules.yaml`` ``doubles``), a space before a full stop, an empty heading, an empty table cell where the column promises a
                   value, a heading or "N more" that says it has N items over a list that shows another number.
  7. cut-off       a word broken across two lines (its pieces on two line boxes: the "diglyci." shape; a break after a
-                  hyphen or slash, at a soft hyphen or a zero-width space is not one), an ellipsis the layout added
+                  hyphen or slash is not one, nor one at a soft hyphen the snapshot's name_breaks.json declares; a break
+                  at any other soft hyphen is its own finding, and a zero-width space excuses nothing: trust 6B), an
+                  ellipsis the layout added
                   over text the reader cannot reach (text-overflow or a line clamp that cuts), a name shown with "..."
                   or "…" where the record's name is longer.
  8. copy rules    on the text the browser shows, every page: no em or en dash; no advice and no dosing (``walk_rules.yaml``
@@ -69,8 +71,12 @@ THE CHECKS (the brief's numbering; each finding goes in a named CLASS, the check
                   molecule or label page, a formula, ``q``, ``cite``, ``blockquote`` or ``code``, and the text between
                   quotation marks; and every name the snapshot carries that itself holds a claim word (a molecule's
                   title, preferred name, brands, Wikidata names; a label's product name and brand) is masked before
-                  the words are matched. A claim word is covered when the words around it (its sentence, letters only)
-                  are part of a curated line with an entry (claims.corpus and claims_allowed.yaml); one that is not is
+                  the words are matched, and so are words the page marks as a label's own (``[data-quote='label']``).
+                  The allowed lines are the SAME file the web's built-page claim check reads, the snapshot's
+                  claims_allowed.json (trust 6B): a claim word is covered when the words around it (its sentence,
+                  letters only; or the 15 letters either side) are part of a curated line with an entry, or a `site:`
+                  entry for that page matches it; the legal pages are excused as a class (their claim words and
+                  advice phrases are the terms of use; the dash rule still holds). One that is not is
                   said to come from a record's description (Wikidata's, not under the build's claim check) or from the
                   site's own text.
  9. basics        exactly one H1; every image has alt text (an svg with role img has a name); no link with empty text;
@@ -345,22 +351,57 @@ def skel(text: str) -> str:
     return re.sub(r"[^a-z]", "", (text or "").lower())
 
 
-def allowed_claim_lines() -> list[str]:
-    """The skeleton of every curated line that carries a claim word and has an entry in claims_allowed.yaml."""
+CLAIMS_FILE = "claims_allowed.json"        # the ETL export writes it (transform/claims.export_allowed); the web reads it too
+NAME_BREAKS_FILE = "name_breaks.json"      # the ETL export writes it (transform/name_breaks); the web renders it
+
+
+def claim_file(snap: Path = SNAP) -> dict:
+    """The claim rule's allowed lines, the site's own entries and the classes: the SAME file the web's built-page claim
+    check reads (snapshots/claims_allowed.json, trust 6B), so the site and its checker cannot disagree. A snapshot
+    written before 6B has none: then the curated lines come from the corpus and there are no site entries."""
+    f = snap / CLAIMS_FILE
+    if f.exists():
+        return json.loads(f.read_text())
     allowed = claims_mod.load_allowed()
+    lines = [{"kind": k, "key": key, "text": claims_mod.rendered(t)} for k, key, t in claims_mod.corpus()
+             if (k, key) in allowed and claims_mod.words_in(t)]
+    return {"lines": lines, "site": [], "classes": {}}
+
+
+def allowed_claim_lines(snap: Path = SNAP) -> list[str]:
+    """The skeleton of every curated line that carries a claim word and has an entry in claims_allowed.yaml."""
+    return [skel(x["text"]) for x in claim_file(snap)["lines"]]
+
+
+def flat(text: str) -> str:
+    """Lower case words separated by single spaces: the shape a `site:` entry is matched in (web lib/claim-check.ts)."""
+    t = re.sub(r"[’']", " ", (text or "").lower())
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z ]+", " ", t)).strip()
+
+
+def site_entries(cf: dict) -> list[dict]:
+    """Each `site:` entry with its pattern: the text's words, a {name} standing for one or more words."""
     out = []
-    for kind, key, text in claims_mod.corpus():
-        if (kind, key) in allowed and claims_mod.words_in(text):
-            t = re.sub(r"\{ld50:[^}]*\}", " ", text)
-            t = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", t)
-            out.append(skel(t))
+    for e in cf.get("site") or []:
+        parts = [re.escape(flat(p)) for p in re.split(r"\{[a-z_]+\}", e["text"])]
+        out.append({**e, "rx": re.compile(r"(?:^| )" + r"(?: ?[a-z ]+? ?)".join(parts) + r"(?: |$)"),
+                    "skel": skel(re.sub(r"\{[a-z_]+\}", " ", e["text"]))})
     return out
 
 
-def load_rules(path: Path = RULES) -> dict:
+def page_matches(path: str, patterns) -> bool:
+    return any(path.startswith(p[:-1]) if p.endswith("*") else path == p for p in patterns or [])
+
+
+def load_rules(path: Path = RULES, snap: Path = SNAP) -> dict:
     d = yaml.safe_load(path.read_text()) or {}
     phrases = {k: {**v, "rx": re.compile(v["re"], re.IGNORECASE)} for k, v in (d.get("phrases") or {}).items()}
-    return {"phrases": phrases, "excused": d.get("excused") or []}
+    cf = claim_file(snap)
+    breaks = snap / NAME_BREAKS_FILE
+    return {"phrases": phrases, "excused": d.get("excused") or [],
+            "doubles": {flat(x["words"]): x for x in d.get("doubles") or []},
+            "site": site_entries(cf), "classes": cf.get("classes") or {},
+            "name_breaks": (json.loads(breaks.read_text()).get("words") or {}) if breaks.exists() else {}}
 
 
 # ── the browser ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -882,11 +923,40 @@ def mask_names(free: str, truth: Truth) -> str:
     return _QUOTED.sub(" ∎ ", free)
 
 
+CONTEXT = 15   # letters either side of a claim word that must lie in a curated line (web lib/claim-check.ts, the same)
+
+
+def in_line(piece: str, allowed: list[str]) -> bool:
+    """Is this piece part of a curated line with an entry? Its letters appear in the line; or, where the page runs the
+    line together with the text beside it, the 30 letters around each claim word do (the web's check, the same rule)."""
+    sk = skel(piece)
+    if len(sk) >= 12 and any(sk in line for line in allowed):
+        return True
+    low = piece.lower()
+    for m in claims_mod.CLAIM_RE.finditer(low):
+        at, w = len(skel(low[:m.start()])), len(skel(m.group(0)))
+        ok = False
+        for left, right in ((CONTEXT, CONTEXT), (0, 2 * CONTEXT), (2 * CONTEXT, 0)):
+            if at - left < 0 or at + w + right > len(sk):
+                continue
+            win = sk[at - left:at + w + right]
+            if any(win in line for line in allowed):
+                ok = True
+                break
+        if not ok:
+            return False
+    return bool(claims_mod.CLAIM_RE.search(low))
+
+
 def check_copy(rv: Review, path: str, width, blocks: list[dict], truth: Truth, rules: dict, allowed: list[str],
                counted: set) -> None:
     """Check 8 on the blocks a reader sees. ``counted`` keeps one finding per (page, text) across the two widths: the
     text is the same, the finding is the page's."""
     rv.saw("copy", width)
+    # The legal pages are excused as a class (claims_allowed.yaml `classes: legal`, the brief's ruling 2026-11-28):
+    # their claim words and their "do not" are the terms of use, not claims or advice. The dash rule still holds.
+    legal = page_matches(path, (rules.get("classes") or {}).get("legal", {}).get("pages"))
+    site = [e for e in rules.get("site") or [] if page_matches(path, e.get("pages"))]
     for b in blocks:
         text, free = b["text"], mask_names(b["free"], truth)
         key = (path, b["text"][:200])
@@ -897,7 +967,7 @@ def check_copy(rv: Review, path: str, width, blocks: list[dict], truth: Truth, r
             inside = not _DASH.search(free)
             found.append(("a dash in a name or quotation (data)" if inside else "an em or en dash",
                           text[max(0, m.start() - 50):m.end() + 50]))
-        for pid, ph in rules["phrases"].items():
+        for pid, ph in ({} if legal else rules["phrases"]).items():
             for m in ph["rx"].finditer(free):
                 if any(e.get("phrase") == pid and e.get("page") == path and e.get("text", "\0") in text for e in rules["excused"]):
                     continue
@@ -905,11 +975,16 @@ def check_copy(rv: Review, path: str, width, blocks: list[dict], truth: Truth, r
                               free[max(0, m.start() - 60):m.end() + 60]))
         for m in _COMPLETE.finditer(free):
             found.append(("the completeness rule", free[max(0, m.start() - 60):m.end() + 60]))
-        for sent in _SENT.split(free):
+        flat_text = flat(text)
+        for sent in ([] if legal else _SENT.split(free)):
             for m in claims_mod.CLAIM_RE.finditer(sent):
                 piece = next((p for p in sent.split("∎") if m.group(0) in p and claims_mod.CLAIM_RE.search(p)), sent)
                 sk = skel(piece)
-                if len(sk) >= 12 and any(sk in line for line in allowed):
+                if in_line(piece, allowed):
+                    continue
+                word = m.group(0).lower().replace("’", "'")
+                if any(word in e["words"] and e["rx"].search(flat_text)
+                       and (sk in e["skel"] or e["rx"].search(flat(piece))) for e in site):
                     continue
                 origin = ("on a legal page" if path.startswith("/legal") else
                           "in a record's description (Wikidata's; the build's claim check does not read descriptions)"
@@ -922,6 +997,15 @@ def check_copy(rv: Review, path: str, width, blocks: list[dict], truth: Truth, r
             counted.add(key)
         for shape, detail in found:
             rv.add("copy", shape, path, width, b["sel"], detail.strip())
+
+
+def soft_break_declared(token: str, at: list[int], breaks: dict) -> bool:
+    """A word the probe saw break across lines only at soft hyphens: is each break a declared one? ``at`` counts letters
+    from the start of the token (soft hyphens not counted); the token may carry punctuation either side."""
+    lead = len(token) - len(token.lstrip("([{\"'“‘"))
+    word = re.sub(r"[^A-Za-z]", "", token).lower()
+    declared = set(breaks.get(word) or [])
+    return bool(declared) and all((a - lead) in declared for a in at)
 
 
 def check_page(rv: Review, read: dict, truth: Truth, rules: dict, allowed: list[str], home_dates: set[str],
@@ -1064,6 +1148,8 @@ def check_page(rv: Review, read: dict, truth: Truth, rules: dict, allowed: list[
         for m in _DOUBLED.finditer(t):
             if m.group(1).lower() in _DOUBLED_OK and m.group(1).lower() != "is":
                 continue
+            if flat(m.group(0)) in (rules.get("doubles") or {}):      # a ruled double ("agar agar"): walk_rules.yaml
+                continue
             rv.add("leftover", "a doubled word", path, width, b["sel"], t[max(0, m.start() - 50):m.end() + 50], S(b.get("y")))
         for m in _SPACE_STOP.finditer(t):
             rv.add("leftover", "a space before a full stop", path, width, b["sel"], t[max(0, m.start() - 50):m.end() + 20], S(b.get("y")))
@@ -1080,6 +1166,11 @@ def check_page(rv: Review, read: dict, truth: Truth, rules: dict, allowed: list[
     rv.saw("cutoff", width)
     for w in pr.get("brokenWords") or []:
         rv.add("cutoff", "a word broken across two lines", path, width, w["sel"], f"{w['word']!r} in {w['text']!r}", S(w.get("y")))
+    # A break at a soft hyphen is fine only at a point name_breaks.json declares (trust 6B): any other is a finding.
+    for w in pr.get("softBreaks") or []:
+        if not soft_break_declared(w["word"], w["at"], rules.get("name_breaks") or {}):
+            rv.add("cutoff", "a word broken at a soft hyphen nothing declares", path, width, w["sel"],
+                   f"{w['word']!r} broken before letter {w['at']} in {w['text']!r}", S(w.get("y")))
     for e in pr.get("ellipsis") or []:
         rv.add("cutoff", "an ellipsis over text the reader cannot reach", path, width, e["sel"], e["text"], S(e.get("y")))
     for b in blocks:
@@ -1369,8 +1460,8 @@ def run(out: Path = DEFAULT_OUT, snap: Path = SNAP, day: dt.date | None = None, 
     pinned = PINNED if pinned is None else pinned
     get = get or http_get
     truth = Truth(snap)
-    rules = load_rules()
-    allowed = allowed_claim_lines()
+    rules = load_rules(snap=snap)
+    allowed = allowed_claim_lines(snap)
     out.mkdir(parents=True, exist_ok=True)
     shots = shots or out / "walk-shots"
     removed = clear_old_shots(shots, day)

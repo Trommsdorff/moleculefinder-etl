@@ -1,0 +1,43 @@
+# Where a long chemical name may break across two lines (trust 6B, 2026-11-28; the brief's section 2).
+#
+# A molecule title or a card's name is never broken: it is set just small enough to fit its column (the web's
+# lib/text-fit.ts). A name inside a table or list row cannot shrink without hurting the row, so there a break is allowed,
+# but ONLY at a point declared here, and the reader sees a hyphen where it breaks: the web renders each declared point as
+# a soft hyphen (U+00AD) wherever it shows a name in a row (lib/name-breaks.ts). The reader walk treats a break at a
+# declared soft hyphen as fine and any other break inside a word as a finding (review/walk.py, check 7).
+#
+# One line per word: the word (any case where it appears) and its break points as hyphens, at the joins of the parts
+# a chemist reads the name in (ethylene-diamine-tetra-acetic). Removing the hyphens must give the word back exactly;
+# every part is at least three letters (transform/name_breaks.py checks both). Written for every piece of 17 letters
+# or more in the catalog's titles on 2026-11-28 (a row's name column holds about 22 letters at 1280 px); a longer
+# new name that breaks is the walk's to find, and its line is added here.
+words:
+  ethylenediaminetetraacetic: ethylene-diamine-tetra-acetic
+  glycerophosphorylcholine: glycero-phosphoryl-choline
+  perfluorohexanesulfonic: perfluoro-hexane-sulfonic
+  perfluorooctanesulfonic: perfluoro-octane-sulfonic
+  dehydroepiandrosterone: dehydro-epi-andro-sterone
+  tetrahydrocannabinolic: tetra-hydro-cannabinolic
+  tetrahydrocannabivarin: tetra-hydro-cannabivarin
+  methylsulfonylmethane: methyl-sulfonyl-methane
+  palmitoylethanolamide: palmitoyl-ethanol-amide
+  hydroxymethylfurfural: hydroxy-methyl-furfural
+  tetrahydrocannabinol: tetra-hydro-cannabinol
+  homodihydrocapsaicin: homo-dihydro-capsaicin
+  medroxyprogesterone: medroxy-progesterone
+  hydrochlorothiazide: hydro-chloro-thiazide
+  monofluorophosphate: mono-fluoro-phosphate
+  nordihydrocapsaicin: nor-dihydro-capsaicin
+  dihydrotestosterone: dihydro-testosterone
+  sesquichlorohydrate: sesqui-chloro-hydrate
+  levomethamphetamine: levo-meth-amphetamine
+  dexmethylphenidate: dex-methyl-phenidate
+  methylprednisolone: methyl-prednisolone
+  hydroxychloroquine: hydroxy-chloroquine
+  hydroxytryptophan: hydroxy-tryptophan
+  butylhydroquinone: butyl-hydroquinone
+  acetylglucosamine: acetyl-glucosamine
+  perfluorooctanoic: perfluoro-octanoic
+  perfluorononanoic: perfluoro-nonanoic
+  tetrachlorohydrex: tetra-chloro-hydrex
+  dextroamphetamine: dextro-amphetamine

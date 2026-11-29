@@ -76,7 +76,7 @@ weeks:
     hook: "Pollen season: the itching, sneezing and runny nose of hay fever are histamine at work, released by the body's own immune cells."
   - week: 16          # 2027-04-19, Earth Day is Thursday 2027-04-22
     slug: ozone
-    hook: "Earth Day week: high in the sky ozone blocks most of the sun's ultraviolet light, while at ground level the same molecule is part of smog."
+    hook: "Earth Day week: high in the sky ozone absorbs the sun's harshest ultraviolet light, while at ground level the same molecule is part of smog."
   - week: 17          # 2027-04-26, mint is back in the garden
     slug: carvone
     hook: "Mint season in the garden: carvone comes in two mirror-image forms, and one smells of spearmint while the other smells of caraway."
@@ -167,7 +167,7 @@ weeks:
     hook: "Haunted-house season: a good scare releases adrenaline, the surge that readies the body for a burst of action."
   - week: 44          # 2026-10-26, HALLOWEEN CANDY (Halloween is Saturday 2026-10-31)
     slug: sucrose
-    hook: "Trick-or-treat week: most Halloween candy is built on sucrose, the table sugar every other sweetener is measured against."
+    hook: "Trick-or-treat week: candy corn, caramel and chocolate are built on sucrose, the table sugar every other sweetener is measured against."
   - week: 45          # 2026-11-02, US clocks went back Sunday 2026-11-01
     slug: melatonin
     hook: "Darker evenings are here: melatonin is the body's own nightfall signal, released as the light fades."

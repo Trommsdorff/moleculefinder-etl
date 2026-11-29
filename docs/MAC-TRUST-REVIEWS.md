@@ -353,7 +353,14 @@ mid-word ("Magnesium diglyci.", live until 2026-11-27), and the copy rules on th
 
 - **Code:** `moleculefinder_etl/review/walk.py` (its docstring is the method), `review/walk_probe.js` (what the browser
   measures on a page: it only reads), `review/walk_rules.yaml` (the banned advice and dosing phrases, each with the rule
-  it breaks, and the excuses, each a ruling: none today). Tests: `tests/test_review_walk.py` (fixture pages in
+  it breaks, the excuses, each a ruling: none today, and since trust 6B the `doubles`, a doubled word that is deliberate,
+  each a ruling: "vinegar vinegar" and "agar agar"). **The claim rule is read from the snapshot's `claims_allowed.json`**
+  (trust 6B, 2026-11-28), the SAME file the web's built-page claim check reads (web `lib/claims-built.test.ts`), written
+  by the export from `sources/seeds/claims_allowed.yaml`: the curated lines with an entry, the `site:` entries (the
+  site's own words: each its text, its pages, its basis and the ruling's date) and the `classes:` (the legal pages,
+  excused as a class, the dash rule aside; a label's own words, which the page marks `data-quote="label"`). A finding
+  there is fixed in that yaml (an entry with its basis, or a rewording), never in the walk. Declared break points for
+  long names come from the snapshot's `name_breaks.json` (seed `sources/seeds/name_breaks.yaml`). Tests: `tests/test_review_walk.py` (fixture pages in
   `tests/fixtures/walk/`, one per check that must be found and a clean one that must not, served by a local server that
   counts every hit), `tests/test_mac_trust.py`.
 - **By hand:** `./.venv/bin/python3 -m moleculefinder_etl.review.walk` (= `mfetl review walk`; `--full` the larger read,
@@ -397,7 +404,8 @@ mid-word ("Magnesium diglyci.", live until 2026-11-27), and the copy rules on th
   the rows and "Showing N of M" together; /vs names both sides; share builds a share event; embed.js draws a card);
   6 leftovers (undefined, NaN, null, [object Object], an unreplaced token, a doubled word, a space before a full stop, an
   empty heading, an empty cell in a column that promises a value, a heading or "N more" over a list of another length);
-  7 cut-off text (a word broken across two lines; an ellipsis over text that cannot be reached; a name shown with "..."
+  7 cut-off text (a word broken across two lines, where a break at a soft hyphen counts as fine only at a point
+  `name_breaks.json` declares and is otherwise its own finding; an ellipsis over text that cannot be reached; a name shown with "..."
   where the record's is longer); 8 the copy rules (no em or en dash; `walk_rules.yaml`; a claim word only where
   `claims_allowed.yaml` covers the line, its origin said: a record's description, a legal page, or the site's own text;
   the completeness rule; no ranking; no dose calculator), with names, formulas, quotations and product names left out
