@@ -303,6 +303,34 @@ def test_screenshots_and_strip_labels(walked):
     assert over["strip"] and over["strip"].startswith("overflow__")
 
 
+@needs_browser
+def test_the_page_text_is_saved_beside_the_strips_at_1280(walked):
+    """Review 7 (the chemistry read) takes a page's words from the walk: each page walked at 1280 px leaves its text."""
+    _, _, tmp = walked
+    folder = tmp / "out" / "walk-shots" / DAY.isoformat()
+    for page in PAGES:
+        if page == walk.EMBED_HOST:
+            continue
+        f = folder / walk.text_name(page)
+        assert f.exists(), page
+        d = json.loads(f.read_text())
+        assert d["address"] == page and d["width"] == 1280 and isinstance(d["visible"], list)
+    assert not list(folder.glob("*__375px__text.json"))
+
+
+def test_page_text_visible_and_notes():
+    probe = {"blocks": [{"text": "Site name", "chrome": True, "inMain": False},
+                        {"tag": "h1", "heading": True, "text": "Caffeine", "chrome": False, "inMain": True},
+                        {"tag": "p", "heading": False, "text": "A  bitter\nmolecule.", "chrome": False, "inMain": True}]}
+    served = ("<html><body><header>Site name</header><main><h1>Caffeine</h1><p>A bitter molecule.</p>"
+              "<details><summary>Sources and notes</summary><p>LD50 from PubChem.</p></details></main></body></html>")
+    t = walk.page_text(probe, served)
+    assert [b["text"] for b in t["visible"]] == ["Caffeine", "A bitter molecule."]
+    assert t["visible"][0]["heading"] is True
+    assert "LD50 from PubChem." in t["notes"] and "Caffeine" not in t["notes"]
+    assert walk.page_text(probe, "")["notes"] == []
+
+
 def test_strip_names_and_the_burned_label():
     from PIL import Image
     assert walk.strip_name("/m/caffeine", 375, 2, 5) == "m_caffeine__375px__strip-02-of-05.jpg"

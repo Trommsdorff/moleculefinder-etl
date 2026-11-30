@@ -3,7 +3,8 @@
 Six reviews write reports into a folder nobody opens. Garrett's rule for his jobs is that a skipped step must be as
 visible as a failed one, so every morning ONE plain email says, for every step, whether it ran and what it found: the
 last deploy's smoke, on Mondays the weekly refresh, then drawings, facts, findings, the reader walk and the source
-check. It reads the heartbeats (``<review>-last-run.json``) and today's reports (``<review>-<date>.json``) in the
+check, and on the day after it runs (Wednesday) the weekly chemistry read (review 7), whose SURE findings are listed under
+what needs a person. It reads the heartbeats (``<review>-last-run.json``) and today's reports (``<review>-<date>.json``) in the
 reports folder, ``QUEUE.md``, the weekly job's state and summary files, and (read only, through ``gh``) the web repo's
 latest ``smoke`` run. It writes only ``mail-last-run.json`` and ``mail-<date>.txt`` into the reports folder.
 
@@ -280,6 +281,29 @@ def labels_ending(log_dir: Path, log_path: str) -> str:
     return f"Labels ending ({n}): {shown}" + (f" and {n - 4} more" if n > 4 else "")
 
 
+CHEMISTRY_DAY = 1                   # the weekly chemistry read (review 7) runs Tuesdays 10:30, after the 09:50 email
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+def chemistry_line(out: Path, day: dt.date) -> dict | None:
+    """The weekly chemistry read, on the day after it runs (Wednesday): its verdict and its SURE findings, or DID NOT RUN
+    and why. None on the other days (no line). A read run by hand on another day is reported the next morning too."""
+    y = day - dt.timedelta(days=1)
+    hb = _read_json(out / "chemistry-last-run.json")
+    hb_day = _iso_day(hb.get("time")) if isinstance(hb, dict) else None
+    when = WEEKDAYS[y.weekday()]
+    if hb_day == y:
+        if hb.get("state") == "ran":
+            sure = [str(x) for x in hb.get("sure") or []]
+            return {"state": "ran", "text": f"weekly chemistry read, {when}: {_verdict(hb.get('verdict') or '')}", "sure": sure}
+        why = hb.get("reason") or hb.get("verdict") or "no reason recorded"
+        return {"state": "did not run", "text": f"weekly chemistry read, {when}: DID NOT RUN: {_short(why, 200)}", "sure": []}
+    if y.weekday() != CHEMISTRY_DAY:
+        return None
+    last = f"the last one was {hb_day.isoformat()}" if hb_day else "no heartbeat file (chemistry-last-run.json) was ever written"
+    return {"state": "did not run", "text": f"weekly chemistry read, Tuesday: DID NOT RUN: no run recorded on Tuesday; {last}", "sure": []}
+
+
 def queue_items(out: Path, day: dt.date) -> tuple[list[dict], str | None]:
     """The lines of QUEUE.md not ticked: opened date, review, title, days open. (items, why it could not be read)"""
     try:
@@ -355,6 +379,9 @@ def gather(out: Path, state_dir: Path, log_dir: Path, day: dt.date, smoke=None) 
         elif s["state"] == "did not run":
             s["twice"] = not ran_yesterday(out, name, day)
         steps.append(s)
+    chem = chemistry_line(out, day)
+    if chem is not None:
+        steps.append({"key": "chemistry", "label": "weekly chemistry read", "kind": "chemistry", **chem})
     queue, queue_err = queue_items(out, day)
     return {"day": day, "steps": steps, "smoke": smoke_r, "weekly": weekly, "queue": queue, "queue_err": queue_err,
             "held": held_count(out.parent)}
@@ -371,6 +398,16 @@ def needs_person(g: dict) -> list[tuple[int, str]]:
                             + ". It was told to people outside; Cowork needs to look today."))
             for a in s.get("alarms", []):
                 out.append((RANK_GONE_SOURCE, f"A source is gone: {_short(a, 120)}. A live page may rest on something that no longer exists."))
+    for s in g["steps"]:
+        if s["kind"] == "chemistry" and s["state"] == "ran" and s.get("sure"):
+            sure = s["sure"]
+            out += [(RANK_NEW, f"Chemistry read, SURE (queued; Cowork checks it before anything changes): {_short(x, 170)}")
+                    for x in sure[:6]]
+            if len(sure) > 6:
+                out.append((RANK_NEW, f"Chemistry read: {len(sure) - 6} more SURE findings, in the chemistry report"))
+        if s["kind"] == "chemistry" and s["state"] == "did not run":
+            why = _short(s["text"].split("DID NOT RUN: ", 1)[-1], 160)
+            out.append((RANK_NOT_RUN, f"The weekly chemistry read did not run ({why}). It runs again next Tuesday."))
     if g["smoke"]["state"] == "fail":
         out.append((RANK_FAILED, f"The last deploy's smoke FAILED: {g['smoke']['text']}. The site may be serving something wrong."))
     if g["weekly"] and g["weekly"]["state"] in ("failed", "did not run"):
@@ -394,7 +431,7 @@ def needs_person(g: dict) -> list[tuple[int, str]]:
 def worst_state(g: dict) -> tuple[int, str]:
     """(rank, the words the subject carries): the worst state wins."""
     np = needs_person(g)
-    n_not_run = sum(1 for s in g["steps"] if s["kind"] == "review" and s["state"] == "did not run")
+    n_not_run = sum(1 for s in g["steps"] if s["kind"] in ("review", "chemistry") and s["state"] == "did not run")
     states = {r for r, _ in np}
     if RANK_PITCHED in states:
         return RANK_PITCHED, "A PITCHED NUMBER MOVED"
@@ -409,8 +446,14 @@ def worst_state(g: dict) -> tuple[int, str]:
     if g["smoke"]["state"] == "unread":
         return RANK_SMOKE_UNREAD, "the deploy smoke COULD NOT BE READ"
     new = sum(len(s.get("new", [])) for s in g["steps"])
+    chem = sum(len(s.get("sure") or []) for s in g["steps"] if s["kind"] == "chemistry" and s["state"] == "ran")
+    words = []
     if new:
-        return RANK_NEW, f"{new} new finding class{'es' if new != 1 else ''}"
+        words.append(f"{new} new finding class{'es' if new != 1 else ''}")
+    if chem:
+        words.append(f"{chem} SURE chemistry finding{'s' if chem != 1 else ''}")
+    if words:
+        return RANK_NEW, " and ".join(words)
     return RANK_CLEAR, "all clear"
 
 
@@ -428,6 +471,8 @@ def _step_line(s: dict) -> str:
         return "smoke    " + ("could not be read: " + s["reason"] if s["state"] == "unread" else s["text"])
     if s["kind"] == "weekly":
         return "weekly   " + s["text"]
+    if s["kind"] == "chemistry":
+        return "chem     " + s["text"]
     label = f"{s['label']:<12}"
     if s["state"] == "ran":
         extra = ""

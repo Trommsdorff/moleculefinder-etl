@@ -55,6 +55,7 @@ def world(tmp_path):
         for day in (TUE, WED):
             report(out, name, day)
         heartbeat(out, name, WED)
+    heartbeat(out, "chemistry", TUE, at="11:20", verdict="VERDICT: 38 of 38 pages read, 38 clean; findings: 0 SURE, 0 CHECK; agent failures: 0.")
     report(out, "findings", WED, pitched=[{"figure": "headline", "value": 112, "of": 300, "live": 112, "live_of": 300, "holds": True}])
     (out / "QUEUE.md").write_text("# Trust reviews: the queue\n\nOne line per class.\n\n")
     (tmp_path / mail.FREEZE_FILE).write_text("# held\n\n## Ruled\n- one\n  more words\n- two\n\n## DECIDE\n- three\n")
@@ -171,7 +172,9 @@ def test_weekly_refresh_has_its_line_on_mondays_only(world):
     mon = mail.render(gather(world, day=MON))[1]
     assert "weekly   ran, published at 03:29: ETL abc1234, web PR #17 merged and live (Wikidata held 39, products held 1, LD50s held 1)" in mon
     assert "Labels ending (3): jantoven 2026-12-30, vusion 2026-12-31, zinc-sheer 2027-04-15" in mon
-    assert "weekly" not in mail.render(gather(world, day=WED))[1].replace("weekly refresh", "")
+    wed = mail.render(gather(world, day=WED))[1]
+    assert "weekly" not in wed.replace("weekly refresh", "").replace("weekly chemistry read", "")
+    assert "weekly   " not in wed
 
 
 def test_weekly_refresh_with_no_attempt_or_no_success_is_loud(world):
@@ -563,3 +566,42 @@ def test_the_module_runs_as_the_shell_script_runs_it():
 def test_mfetl_review_mail_is_wired():
     r = subprocess.run([sys.executable, "-m", "moleculefinder_etl.cli", "review", "mail", "--help"], capture_output=True, text=True, cwd=ROOT, check=False)
     assert r.returncode == 0 and "morning email" in r.stdout.lower() or "--dry-run" in r.stdout
+
+
+# ── the weekly chemistry read (review 7): one line on the day after it runs ──────────────────────────────────────
+def test_the_chemistry_read_has_a_line_the_day_after_it_runs(world):
+    text = mail.render(gather(world))[1]
+    line = next(ln for ln in text.splitlines() if "weekly chemistry read, Tuesday:" in ln)
+    assert "38 of 38 pages read, 38 clean" in line and "VERDICT" not in line
+    assert mail.subject_of(gather(world)) == "MoleculeFinder reviews 2026-12-02: all clear"
+
+
+def test_no_chemistry_line_on_other_days(world):
+    g = mail.gather(world["out"], world["state"], world["logs"], TUE, PASS)
+    assert not any(s["kind"] == "chemistry" for s in g["steps"])
+    assert "chemistry" not in mail.render(g)[1]
+
+
+def test_the_chemistry_read_that_did_not_run_says_so(world):
+    (world["out"] / "chemistry-last-run.json").unlink()
+    g = gather(world)
+    text = mail.render(g)[1]
+    assert "weekly chemistry read, Tuesday: DID NOT RUN: no run recorded on Tuesday" in text
+    assert "The weekly chemistry read did not run" in text
+    assert "1 review DID NOT RUN" in mail.subject_of(g)
+    heartbeat(world["out"], "chemistry", TUE, state="did not run", at="12:30",
+              reason="the weekly refresh (pid 1) still running after 120 min of waiting")
+    text = mail.render(gather(world))[1]
+    assert "weekly chemistry read, Tuesday: DID NOT RUN: the weekly refresh (pid 1) still running after 120 min" in text
+
+
+def test_the_chemistry_reads_sure_findings_need_a_person(world):
+    heartbeat(world["out"], "chemistry", TUE, at="11:20", verdict="VERDICT: 38 of 38 pages read, 36 clean; findings: 2 SURE",
+              sure=["/m/tungsten-carbide: FACT: it is a ceramic compound, not an alloy", "/m/shellac: DRAWING: an acid it is not made of"])
+    g = gather(world)
+    subject, text, _ = mail.render(g)
+    assert subject == "MoleculeFinder reviews 2026-12-02: 2 SURE chemistry findings"
+    need = text.split("STEPS (")[0]
+    assert "NEEDS A PERSON TODAY" in need and "/m/tungsten-carbide: FACT: it is a ceramic compound, not an alloy" in need
+    assert "/m/shellac: DRAWING" in need
+    assert not mail.DASHES.search(text)
