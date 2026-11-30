@@ -124,7 +124,9 @@ def test_every_bonded_drawing_has_proven_positions_but_four(sweep):
 # cyanides 60 degrees apart).
 READ_ALONE_FAILS = {"chlorophyll-a", "chromium-iii-picolinate", "cisplatin", "liraglutide", "potassium-permanganate",
                     "sodium-ferrocyanide", "sucralfate",
-                    "magnesium-glycinate"}     # 2026-11-27: drawn with its metal's bonds, as chromium picolinate
+                    "magnesium-glycinate",     # 2026-11-27: drawn with its metal's bonds, as chromium picolinate
+                    "dimenhydrinate"}          # 2026-11-30: drawn as its ions (structure_display.yaml salts); its charge
+                                               # labels are proven like cisplatin's bonds, by being byte-identical
 
 
 def test_the_reading_alone_agrees_with_rdkit_wherever_the_truth_is_known(sweep):

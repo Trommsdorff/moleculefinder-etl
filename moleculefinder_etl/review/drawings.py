@@ -319,6 +319,7 @@ def _seeds():
         "none": assemble._none_seed(),
         "display": assemble._display_seed(),
         "metal": assemble._metal_bonds_seed(),
+        "salts": assemble._salts_seed(),         # the chemistry findings (2026-11-30): a salt drawn as its ions
         "units": drawings.load_repeat_seed(),
         "parts": drawings.load_parts_seed(),
         "notes": assemble._notes_seed(),          # the drawing-findings pass (2026-11-27): a true drawing's note
@@ -521,7 +522,7 @@ def check_classification(rv: Review, recs: dict) -> None:
 def check_seeds(rv: Review, recs: dict, seeds: dict) -> None:
     from ..transform import assemble, structures
 
-    n = sum(len(seeds.get(k) or {}) for k in ("none", "display", "metal", "units", "notes")) \
+    n = sum(len(seeds.get(k) or {}) for k in ("none", "display", "metal", "salts", "units", "notes")) \
         + len(seeds["parts"].get("molecules") or {})
     rv.denom("seed", "seed entry", n, "seed entries")
 
@@ -547,7 +548,8 @@ def check_seeds(rv: Review, recs: dict, seeds: dict) -> None:
         if r.get("structure_svg") or r.get("has_3d"):
             rv.find("seed", "structure_none.yaml", "the record still has a drawing or a 3D model", slug)
     for kind, table in (("structure_display.yaml molecules", seeds["display"]),
-                        ("structure_display.yaml metal_bonds", seeds["metal"])):
+                        ("structure_display.yaml metal_bonds", seeds["metal"]),
+                        ("structure_display.yaml salts", seeds.get("salts") or {})):
         for slug in table:
             r = recs.get(slug)
             if not r:
@@ -580,7 +582,7 @@ def check_seeds(rv: Review, recs: dict, seeds: dict) -> None:
                                r.get("structure_display"))
         if err:
             rv.find("seed", "structure_notes.yaml", "fails its build-time check", slug, err[:200])
-        elif norm((r.get("structure_note") or {}).get("line")) != norm(got["line"]):
+        elif norm((r.get("structure_note") or {}).get("line")) != norm((got or {}).get("line")):   # None: held
             rv.find("seed", "structure_notes.yaml", "the snapshot does not carry what the seed makes", slug)
     for slug in (seeds["parts"].get("molecules") or {}):
         if slug not in recs:
@@ -589,7 +591,8 @@ def check_seeds(rv: Review, recs: dict, seeds: dict) -> None:
     for slug, r in recs.items():
         if r.get("structure_none") and slug not in seeds["none"]:
             rv.find("seed", "structure_none.yaml", "the record carries a panel the seed no longer names", slug)
-        if r.get("structure_display") and slug not in seeds["display"] and slug not in seeds["metal"]:
+        if r.get("structure_display") and slug not in seeds["display"] and slug not in seeds["metal"] \
+                and slug not in (seeds.get("salts") or {}):
             rv.find("seed", "structure_display.yaml", "the record carries a display structure the seed no longer "
                     "names", slug)
         if r.get("structure_repeat_unit") and slug not in units:
@@ -643,6 +646,8 @@ def check_3d(rv: Review, recs: dict, seeds: dict) -> None:
             rv.find("3D", "3D model", "a 3D model on a no-structure panel page", slug)
         elif slug in seeds["metal"] or d.get("kind") == "metal_bonds":
             rv.find("3D", "3D model", "a 3D model on a metal-bonds page", slug)
+        elif slug in (seeds.get("salts") or {}) or d.get("kind") == "salt":
+            rv.find("3D", "3D model", "a 3D model on a salt drawn as its ions", slug)
         elif not r.get("structure_svg"):
             rv.find("3D", "3D model", "a 3D model on a page with no drawing", slug)
         elif d.get("model_cid"):
@@ -764,6 +769,8 @@ def pinned_pages(rv: Review, recs: dict, seeds: dict) -> dict[str, str]:
         out[slug] = "A sugar drawn as its ring (structure_display.yaml): the drawing and its notes line."
     for slug in seeds["metal"]:
         out[slug] = "A metal drawn with its bonds (structure_display.yaml metal_bonds): the drawing, the line, no 3D."
+    for slug in seeds.get("salts") or {}:
+        out[slug] = "A salt drawn as its ions (structure_display.yaml salts): the drawing, the line, no 3D."
     for slug in seeds["units"]:
         out[slug] = "A repeat unit (repeat_units.yaml): the unit's drawing and its words."
     for slug in seeds.get("notes") or {}:
@@ -794,12 +801,21 @@ def fetch_page(url: str) -> tuple[int, str]:
     raise OSError("unreachable")
 
 
+def _note_held(slug: str) -> bool:
+    """A structure note held for the 2026-12-08 release with its record (transform/canon.py FLUORINE_F2_HELD)."""
+    from ..transform.canon import FLUORINE_F2_HELD, HELD_NOTE_SLUGS
+    return FLUORINE_F2_HELD and slug in HELD_NOTE_SLUGS
+
+
 def seed_line(slug: str, seeds: dict) -> tuple[str, str] | None:
     """(which seed, the line the page must print) for a record a seed gives a notes line."""
     for kind, table in (("structure_none.yaml", seeds["none"]), ("structure_display.yaml", seeds["display"]),
-                        ("structure_display.yaml metal_bonds", seeds["metal"]), ("repeat_units.yaml", seeds["units"]),
+                        ("structure_display.yaml metal_bonds", seeds["metal"]),
+                        ("structure_display.yaml salts", seeds.get("salts") or {}), ("repeat_units.yaml", seeds["units"]),
                         ("structure_notes.yaml", seeds.get("notes") or {})):
         e = table.get(slug) or {}
+        if kind == "structure_notes.yaml" and e and _note_held(slug):
+            continue
         if e.get("line"):
             return kind, norm(e["line"])
     return None

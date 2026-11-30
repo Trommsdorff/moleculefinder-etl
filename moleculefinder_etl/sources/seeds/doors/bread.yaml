@@ -69,7 +69,7 @@ stops:
       - {molecule: thiamine, mark: {list: bread}, text: {why: thiamine, pin: "5bc349cd3742"}}
       - {molecule: niacin, mark: {list: bread}, text: {why: niacin, pin: "82defca3973d"}}
       - {molecule: folic-acid, mark: {list: bread}, text: {why: folic-acid, pin: "b8a81401fa6b"}}
-      - {molecule: iron, mark: {list: bread}, text: {why: iron, pin: "eaa945f22d15"}}
+      - {molecule: iron, mark: {list: bread}, text: {why: iron, pin: "ab0248bd467b"}}
     links: [{product: bread}]
 also: []
 where_next:

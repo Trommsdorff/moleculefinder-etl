@@ -1428,8 +1428,7 @@ sumatriptan/naratriptan:
     effect and lasts considerably longer, with a half-life around 6 hours against
     sumatriptan's 2.5. That makes naratriptan the one aimed at long or recurring attacks and
     sumatriptan the one aimed at speed. Naratriptan is also generally the better tolerated of
-    the two, with fewer reports of the chest tightness triptans are known for. Sumatriptan is
-    available over the counter in some countries and naratriptan mostly is not.
+    the two, with fewer reports of the chest tightness triptans are known for.
 
 # ── Fuels, fats and simple molecules ───────────────────────────────────────────
 oleic-acid/linoleic-acid:
@@ -1490,11 +1489,20 @@ benzene/toluene:
     paint thinner and permanent marker. Benzene's reported oral LD50 is {ld50:benzene}, a
     figure that understates how differently the two behave over long exposure.
 
+# The IARC sentence (the chemistry findings, 2026-11-30, finding 22, Cowork's correction): read on IARC's own pages
+# that day. Formaldehyde: Monographs Volume 100F (2012), https://publications.iarc.who.int/123, the formaldehyde
+# chapter: "Formaldehyde is carcinogenic to humans (Group 1)." Acetaldehyde with alcohol: Volume 100E (2012),
+# https://publications.iarc.who.int/122, "Consumption of alcoholic beverages": "Acetaldehyde associated with the
+# consumption of alcoholic beverages is carcinogenic to humans (Group 1)." Acetaldehyde itself: Volume 71 (1999),
+# https://publications.iarc.who.int/89, the acetaldehyde chapter: "Acetaldehyde is possibly carcinogenic to humans
+# (Group 2B)."
 formaldehyde/acetaldehyde:
   answer: "Formaldehyde is the simplest aldehyde, used in resins and embalming; acetaldehyde is what ethanol becomes in the body, long blamed for part of a hangover."
   text: >
-    Both are small aldehydes, both are reactive, and both are classified as carcinogenic to
-    humans, but they arrive by different routes. Formaldehyde is the simplest of all aldehydes
+    Both are small, reactive aldehydes, and they arrive by different routes. IARC classifies
+    formaldehyde as carcinogenic to humans (Group 1), acetaldehyde as possibly carcinogenic to
+    humans (Group 2B), and acetaldehyde associated with drinking alcohol as carcinogenic to
+    humans (Group 1). Formaldehyde is the simplest of all aldehydes
     at 30.03, used in resins, embalming fluid and disinfectants, and it cross-links proteins
     on contact, which is precisely what preservation and what irritation both are.
     Acetaldehyde at 44.05 is what ethanol becomes as the body breaks it down; it is long

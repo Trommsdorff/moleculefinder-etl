@@ -392,3 +392,27 @@ metal_bonds:
       C4H8MgN2O4, and its curated line ("Magnesium bound to two glycine molecules") both give two glycinates per
       magnesium. The bond rule as for the other entries: each carboxylate oxygen, charged negative in the record, shares
       a plain bond with the magnesium, so Mg2+ is drawn Mg; each neutral nitrogen gives a dative arrow.
+
+# ── salts: a proton transfer in a salt (the chemistry findings, 2026-11-30; TRUST-8B, finding 17) ──────────────────────
+# The third kind of entry. PubChem writes some salts as their neutral acid and base side by side, which reads as a loose
+# mixture. An entry here draws the salt as its ions: the proton on the base, the negative charge on the acid. Checked at
+# every build by structures.proton_transfer_problems: the record's formula and number of pieces; each `transfers` entry
+# {base, acid} (SMARTS whose first atom is, in the drawing, the protonated base atom and the deprotonated acid atom)
+# matches exactly one atom of each; no other charge; and moving each proton back gives exactly the record's own pieces,
+# canonical SMILES compared. No 3D model (has_3d false): PubChem's conformer would show the neutral pieces. The drawing,
+# its parts and its pairs are drawn from `smiles`; every identifier on the page stays the record's own.
+salts:
+  dimenhydrinate:
+    smiles: "CN1C2=C(C(=O)N(C1=O)C)[N-]C(=N2)Cl.C[NH+](C)CCOC(C1=CC=CC=C1)C2=CC=CC=C2"
+    transfers:
+      - {base: "[#7+;H1](-[CH3])(-[CH3])-[CH2]-[CH2]-O", acid: "[#7-]1:c(Cl):n:c:c:1"}
+    line: >-
+      Drawn as the salt it is: diphenhydramine with a proton on its nitrogen, beside 8-chlorotheophylline that has given
+      that proton up and carries the negative charge; PubChem's structure writes the two as neutral molecules.
+    from: >-
+      Written by hand from the record's SMILES (CID 10660): the N-H proton of 8-chlorotheophylline's five-membered ring
+      moved to diphenhydramine's dimethylamino nitrogen, nothing else changed.
+    basis: >-
+      Dimenhydrinate is a salt of two parts, one to one: diphenhydramine, a tertiary amine and the base, and
+      8-chlorotheophylline, whose N7-H is acidic. In the salt the amine nitrogen carries the proton (N+H) and
+      8-chlorotheophylline is its anion. The chemistry read of 2026-11-29 (finding 17), checked by Cowork.

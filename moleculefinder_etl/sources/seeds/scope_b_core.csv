@@ -664,7 +664,7 @@ rank,molecule,pubchem_cid,wikipedia_views_monthly,bucket,family,is_otc,dual_use,
 666,Dapagliflozin,9887712,17234,prescription-medicine,antidiabetic,,,,,2026-09-A
 667,Ethylene glycol,174,17222,everyday-chemistry,alcohol,,,,,2026-09-A
 668,Hydromorphone,5284570,17184,prescription-medicine,opioid,,,,,2026-09-A
-669,Fluorine,5360525,16809,element-material,element,,yes,,,2026-09-A
+669,Fluorine,24524,16809,element-material,element,,yes,,,2026-09-A
 670,Ketoconazole,3823,16760,otc-medicine,antifungal,yes,,,,2026-09-A
 671,Isotretinoin,5282379,16492,prescription-medicine,retinoid,,yes,,,2026-09-A
 672,Montelukast,5281040,16408,prescription-medicine,respiratory,,,,,2026-09-A

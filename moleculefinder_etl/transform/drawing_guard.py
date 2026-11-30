@@ -253,6 +253,9 @@ def _smiles_moved(rec: dict, old: dict) -> str:
     if disp.get("kind") == "metal_bonds":
         # The wrong-drawings pass (2026-11-26): PubChem's one-line structure with its metal's bonds drawn in.
         return f"its display structure changed (structure_display.yaml metal_bonds: drawn with the {disp['metal']} bonds)"
+    if disp.get("kind") == "salt":
+        # The chemistry findings (2026-11-30): a salt drawn as its ions, the proton moved from the acid to the base.
+        return "its display structure changed (structure_display.yaml salts: drawn as the salt's ions)"
     form = disp.get("form")
     return (f"its display structure changed (structure_display.yaml: drawn as {form})" if form
             else "its display structure was removed (structure_display.yaml)")

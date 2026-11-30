@@ -79,7 +79,7 @@ why_it_matters:
     why: "Anafranil, FDA December 1989, the first medicine approved for OCD in the US."}
   clonazepam: {words: ["most"], basis: science, line: "ce74dbd741fe",
     why: "Clonazepam's half-life (30 to 40 h) is longer than most benzodiazepines' (standard pharmacology)."}
-  copper: {words: ["first"], basis: history, line: "a8386dc14847",
+  copper: {words: ["first"], basis: history, line: "ac9f5301a8f7",
     why: "Copper smelting at Belovode, about 5000 BCE, among the earliest; \"one of the first\" (Radivojevic et al. 2010)."}
   cortisone: {words: ["first"], basis: history, line: "8c21aeb68c62",
     why: "Hench, Kendall and Reichstein, 1950 Nobel Prize: cortisone, the first steroid medicine."}
@@ -347,7 +347,7 @@ comparison:
     why: "Prozac, FDA 29 December 1987, the first SSRI approved in the US."}
   "starch/cellulose": {words: ["only"], basis: ordinary, line: "f6db0b36a7ac",
     why: "\"Only by hosting microbes\" ranks nothing."}
-  "sumatriptan/naratriptan": {words: ["first"], basis: history, line: "dd3b6c4d1e6b",
+  "sumatriptan/naratriptan": {words: ["first"], basis: history, line: "436285ec55c0",
     why: "Sumatriptan (1991) was the first triptan. Datable history."}
   "temazepam/zopiclone": {words: ["never"], basis: history, line: "dc0d4277541c",
     why: "Zopiclone has never been approved by the FDA; eszopiclone (Lunesta) was approved in 2004."}
