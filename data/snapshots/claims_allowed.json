@@ -164,7 +164,7 @@
     "only"
    ],
    "basis": "science",
-   "text": "The body removes that valine almost completely on first pass through the liver, so what circulates is aciclovir. The attachment exists purely to solve an absorption problem: aciclovir taken by mouth is poorly absorbed, and valaciclovir raises the amount that reaches the blood several fold. Both therefore work the same way, being activated only inside virus-infected cells by a viral enzyme and then jamming the viral DNA polymerase, which is what makes them so selective. Valaciclovir is the heavier molecule at 324.34 against 225.2 because of the added valine, and fewer doses are needed. Aciclovir's discovery won a share of the 1988 Nobel Prize in Medicine."
+   "text": "The body removes that valine almost completely on first pass through the liver, so what circulates is aciclovir. The attachment exists purely to solve an absorption problem: aciclovir taken by mouth is poorly absorbed, and valaciclovir raises the amount that reaches the blood several fold. Both therefore work the same way, being activated only inside virus-infected cells by a viral enzyme and then jamming the viral DNA polymerase, which is what makes them so selective. Valaciclovir is the heavier molecule at 324.34 against 225.2 because of the added valine, and more of it reaches the blood from the gut. Aciclovir's discovery won a share of the 1988 Nobel Prize in Medicine."
   },
   {
    "kind": "comparison",
@@ -273,7 +273,7 @@
     "most"
    ],
    "basis": "history",
-   "text": "Both are high-potency benzodiazepines with a triazolo or nitro group that sets them apart from the older members of the class, and both act on the same GABA-A receptor. Clonazepam lasts substantially longer, with a half-life in the range of 30 to 40 hours against alprazolam's 11, which is why it is used for seizure disorders and long-acting anxiety control where alprazolam is used for acute episodes. The shorter action of alprazolam is also why it is the more associated with between-dose rebound. Both are controlled substances in the US and in most of Europe. Clonazepam carries a nitro group and a chlorine at 315.7; alprazolam has the triazole ring at 308.8."
+   "text": "Both are high-potency benzodiazepines with a triazolo or nitro group that sets them apart from the older members of the class, and both act on the same GABA-A receptor. Clonazepam lasts substantially longer, with a half-life in the range of 30 to 40 hours against alprazolam's 11, which is why it is used for seizure disorders and long-acting anxiety control where alprazolam is used for acute episodes. The shorter action of alprazolam is also why it is the more associated with rebound as its effect wears off. Both are controlled substances in the US and in most of Europe. Clonazepam carries a nitro group and a chlorine at 315.7; alprazolam has the triazole ring at 308.8."
   },
   {
    "kind": "comparison",
@@ -493,7 +493,7 @@
     "only"
    ],
    "basis": "ordinary",
-   "text": "Both are NSAIDs, and meloxicam is dosed once a day where ibuprofen is dosed through the day. The structures are not close: meloxicam is an oxicam built on a thiazine ring with a sulfur-containing core, while ibuprofen is a small propionic acid on a benzene ring, and the weights differ accordingly at 351.4 against 206.28. Meloxicam is prescription only in the United States and the United Kingdom, where ibuprofen is sold over the counter, and that is the practical line between them. Both carry the class effects NSAIDs share, on the stomach lining and on the kidneys, and neither selectivity nor how long it acts removes those."
+   "text": "Both are NSAIDs, and meloxicam lasts long enough in the body to work through the day, where ibuprofen wears off in hours. The structures are not close: meloxicam is an oxicam built on a thiazine ring with a sulfur-containing core, while ibuprofen is a small propionic acid on a benzene ring, and the weights differ accordingly at 351.4 against 206.28. Meloxicam is prescription only in the United States and the United Kingdom, where ibuprofen is sold over the counter, and that is the practical line between them. Both carry the class effects NSAIDs share, on the stomach lining and on the kidneys, and neither selectivity nor how long it acts removes those."
   },
   {
    "kind": "comparison",
@@ -576,7 +576,7 @@
     "first"
    ],
    "basis": "history",
-   "text": "Both block the serotonin transporter. Fluoxetine carries a trifluoromethyl group and produces an active metabolite, norfluoxetine, that persists for a week or more, so its level falls very slowly when it stops. Sertraline carries two chlorines on a naphthalene core instead and clears in a day or two. That difference shapes how each behaves at the edges: fluoxetine is the more forgiving of a missed dose and the harder to stop cleanly, sertraline the reverse. Fluoxetine was the first SSRI approved in the United States, in 1987 as Prozac, and sertraline followed as Zoloft in 1991."
+   "text": "Both block the serotonin transporter. Fluoxetine carries a trifluoromethyl group and produces an active metabolite, norfluoxetine, that persists for a week or more, so its level falls very slowly when it stops. Sertraline carries two chlorines on a naphthalene core instead and clears in a day or two. That difference shapes how each behaves at the edges: fluoxetine leaves the body over weeks, sertraline over days, so fluoxetine is the harder to stop cleanly and sertraline the reverse. Fluoxetine was the first SSRI approved in the United States, in 1987 as Prozac, and sertraline followed as Zoloft in 1991."
   },
   {
    "kind": "comparison",

@@ -129,7 +129,7 @@ aspirin/ibuprofen:
     permanently, so its effect on platelets outlives the molecule in the blood, which is the
     basis of its use in cardiology. Ibuprofen binds and lets go, so its effect fades as it
     clears, with a half-life near 2 hours. Ibuprofen is also the more potent anti-inflammatory
-    at the doses people actually use, and it is the newer molecule by seventy years. Their reported oral LD50 values are {ld50:aspirin} and {ld50:ibuprofen}.
+    in ordinary use, and it is the newer molecule by seventy years. Their reported oral LD50 values are {ld50:aspirin} and {ld50:ibuprofen}.
 
 ibuprofen/naproxen:
   answer: "Ibuprofen and naproxen are both NSAIDs, but naproxen lasts far longer, with a half-life near 14 hours against about 2 for ibuprofen."
@@ -156,8 +156,8 @@ celecoxib/ibuprofen:
 meloxicam/ibuprofen:
   answer: "Meloxicam leans toward COX-2 and lingers in the body far longer than ibuprofen, and it is prescription only in most countries where ibuprofen is not."
   text: >
-    Both are NSAIDs, and meloxicam is dosed once a day where ibuprofen is dosed through the
-    day. The structures are not close: meloxicam is an oxicam built on a thiazine ring with a
+    Both are NSAIDs, and meloxicam lasts long enough in the body to work through the day,
+    where ibuprofen wears off in hours. The structures are not close: meloxicam is an oxicam built on a thiazine ring with a
     sulfur-containing core, while ibuprofen is a small propionic acid on a benzene ring, and
     the weights differ accordingly at 351.4 against 206.28. Meloxicam is prescription only in the United States and the United Kingdom, where ibuprofen is sold over the counter, and that is the practical line between them. Both carry
     the class effects NSAIDs share, on the stomach lining and on the kidneys, and neither
@@ -854,7 +854,7 @@ quercetin/epigallocatechin-gallate:
     chemical families. Quercetin is a flavonol with a flat, conjugated three-ring core and
     five hydroxyl groups, widespread in onions, apples, capers and tea. Epigallocatechin gallate is a flavan-3-ol from green tea specifically, much larger at 458.4 against 302.2, and its extra gallate ester adds a fourth ring carrying three more hydroxyl groups. EGCG
     is also the more unstable of the two, oxidising readily in warm water and in the gut,
-    which complicates dose comparisons between studies. Both bind proteins and metal ions
+    which complicates comparing studies. Both bind proteins and metal ions
     readily, which is part of why both interfere with the absorption of iron from a meal.
 
 capsaicin/piperine:
@@ -1021,8 +1021,8 @@ sertraline/fluoxetine:
     produces an active metabolite, norfluoxetine, that persists for a week or more, so its
     level falls very slowly when it stops. Sertraline carries two chlorines on a naphthalene
     core instead and clears in a day or two. That difference shapes how each behaves at the
-    edges: fluoxetine is the more forgiving of a missed dose and the harder to stop cleanly,
-    sertraline the reverse. Fluoxetine was the first SSRI approved in the United States, in 1987 as Prozac, and sertraline followed as Zoloft in 1991.
+    edges: fluoxetine leaves the body over weeks, sertraline over days, so fluoxetine is the harder
+    to stop cleanly and sertraline the reverse. Fluoxetine was the first SSRI approved in the United States, in 1987 as Prozac, and sertraline followed as Zoloft in 1991.
 
 sertraline/escitalopram:
   answer: "Both are SSRIs, but escitalopram is far more selective for the serotonin transporter, while sertraline also acts on the dopamine transporter."
@@ -1124,7 +1124,7 @@ clonazepam/alprazolam:
     lasts substantially longer, with a half-life in the range of 30 to 40 hours against
     alprazolam's 11, which is why it is used for seizure disorders and long-acting anxiety
     control where alprazolam is used for acute episodes. The shorter action of alprazolam is
-    also why it is the more associated with between-dose rebound. Both are controlled
+    also why it is the more associated with rebound as its effect wears off. Both are controlled
     substances in the US and in most of Europe. Clonazepam carries a nitro group and a
     chlorine at 315.7; alprazolam has the triazole ring at 308.8.
 
@@ -1339,7 +1339,7 @@ aciclovir/valaciclovir:
     reaches the blood several fold. Both therefore work the same way, being activated only
     inside virus-infected cells by a viral enzyme and then jamming the viral DNA polymerase,
     which is what makes them so selective. Valaciclovir is the heavier molecule at 324.34
-    against 225.2 because of the added valine, and fewer doses are needed. Aciclovir's
+    against 225.2 because of the added valine, and more of it reaches the blood from the gut. Aciclovir's
     discovery won a share of the 1988 Nobel Prize in Medicine.
 
 amoxicillin/azithromycin:
@@ -1350,9 +1350,9 @@ amoxicillin/azithromycin:
     bacterial cell wall construction, which is why it is inactivated by beta-lactamase enzymes
     and why it is often paired with clavulanic acid. Azithromycin is a macrolide, a large
     15-membered ring that binds the bacterial ribosome and stops protein synthesis.
-    Azithromycin accumulates inside tissue and clears very slowly, which is why a short course
-    keeps working for days after the last dose, while amoxicillin clears in hours and must be
-    taken repeatedly. Azithromycin is far the larger molecule at 749.0 against 365.4.
+    Azithromycin accumulates inside tissue and clears very slowly, which is why
+    azithromycin keeps working for days after a course ends, while amoxicillin clears in hours.
+    Azithromycin is far the larger molecule at 749.0 against 365.4.
     Penicillin allergy is the usual reason a prescriber reaches for one class over the other.
 
 doxycycline/azithromycin:
