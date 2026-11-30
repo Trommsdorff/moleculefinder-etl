@@ -2518,8 +2518,8 @@
    "class": "prescription",
    "labeler": "Takeda Pharmaceuticals America, Inc.",
    "setid": "9819f033-3bbe-442e-8e92-45fec77b237d",
-   "version": 40,
-   "effective": "20250217",
+   "version": 42,
+   "effective": "20261106",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9819f033-3bbe-442e-8e92-45fec77b237d",
    "routes": [
     "ORAL"
@@ -3515,8 +3515,8 @@
    "class": "prescription",
    "labeler": "UCB, Inc.",
    "setid": "3ca9df05-a506-4ec8-a4fe-320f1219ab21",
-   "version": 36,
-   "effective": "20260128",
+   "version": 37,
+   "effective": "20261123",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3ca9df05-a506-4ec8-a4fe-320f1219ab21",
    "routes": [
     "ORAL"
@@ -3724,7 +3724,7 @@
    "class": "prescription",
    "labeler": "Allergan, Inc.",
    "setid": "13bb8267-1cab-43e5-acae-55a4d957630a",
-   "version": 45,
+   "version": 47,
    "effective": "20231001",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=13bb8267-1cab-43e5-acae-55a4d957630a",
    "routes": [
@@ -4202,8 +4202,8 @@
    "class": "prescription",
    "labeler": "Eli Lilly and Company",
    "setid": "d2d7da5d-ad07-4228-955f-cf7e355c8cc0",
-   "version": 40,
-   "effective": "20260827",
+   "version": 41,
+   "effective": "20261116",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2d7da5d-ad07-4228-955f-cf7e355c8cc0",
    "routes": [
     "SUBCUTANEOUS"
@@ -4425,8 +4425,8 @@
    "class": "prescription",
    "labeler": "Viatris Specialty LLC",
    "setid": "97935fd9-1d4a-43b6-a5d9-de994591187b",
-   "version": 48,
-   "effective": "20260512",
+   "version": 49,
+   "effective": "20261115",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=97935fd9-1d4a-43b6-a5d9-de994591187b",
    "routes": [
     "ORAL"
@@ -5532,8 +5532,8 @@
    "class": "prescription",
    "labeler": "Janssen Pharmaceuticals, Inc.",
    "setid": "7e117c7e-02fc-4343-92a1-230061dfc5e0",
-   "version": 46,
-   "effective": "20261023",
+   "version": 47,
+   "effective": "20261123",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7e117c7e-02fc-4343-92a1-230061dfc5e0",
    "routes": [
     "ORAL"
@@ -5779,8 +5779,8 @@
    "class": "prescription",
    "labeler": "Organon LLC",
    "setid": "482dcc92-b47f-4ea6-854a-f5ac2aea7842",
-   "version": 5,
-   "effective": "20250430",
+   "version": 6,
+   "effective": "20261019",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=482dcc92-b47f-4ea6-854a-f5ac2aea7842",
    "routes": [
     "ORAL"
@@ -7423,8 +7423,8 @@
    "class": "otc",
    "labeler": "Chattem, Inc.",
    "setid": "8be45c2a-1eca-4a00-81b9-f7babdbdcd41",
-   "version": 14,
-   "effective": "20260311",
+   "version": 15,
+   "effective": "20261120",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8be45c2a-1eca-4a00-81b9-f7babdbdcd41",
    "routes": [
     "ORAL"
@@ -7518,8 +7518,8 @@
    "class": "prescription",
    "labeler": "Eli Lilly and Company",
    "setid": "487cd7e7-434c-4925-99fa-aa80b1cc776b",
-   "version": 40,
-   "effective": "20260828",
+   "version": 42,
+   "effective": "20261116",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b",
    "routes": [
     "SUBCUTANEOUS"
@@ -7802,8 +7802,8 @@
    "class": "otc",
    "labeler": "Kenvue Brands LLC",
    "setid": "b165db38-b302-4220-8627-77cb07bb078c",
-   "version": 25,
-   "effective": "20251010",
+   "version": 26,
+   "effective": "20261112",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b165db38-b302-4220-8627-77cb07bb078c",
    "routes": [
     "ORAL"
@@ -7838,8 +7838,8 @@
    "class": "prescription",
    "labeler": "Pharmacia & Upjohn Company LLC",
    "setid": "3e5e9975-6f36-42e4-ab46-0e75dda83592",
-   "version": 24,
-   "effective": "20260709",
+   "version": 25,
+   "effective": "20261125",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3e5e9975-6f36-42e4-ab46-0e75dda83592",
    "routes": [
     "INTRAVENOUS"
