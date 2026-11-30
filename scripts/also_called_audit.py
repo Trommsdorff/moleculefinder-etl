@@ -18,7 +18,6 @@ Report: ../trust-reports/also-called-audit-<date>.md and .json.
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import json
 import shutil
 import sys
@@ -27,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from moleculefinder_etl.review import chemistry as C  # noqa: E402
+from moleculefinder_etl.review import chemistry as C
 
 BATCH = 60                 # molecules a batch file
 FILES_PER_SESSION = 4      # batch files a session reads (about 240 molecules)
@@ -186,9 +185,9 @@ def main(argv=None) -> int:
            "etl_commit": C.shared.etl_commit()}
     (a.out / f"also-called-audit-{day}.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n")
     sure = [d for d in checked if d.get("sureness") == "SURE"]
-    lines = [f"VERDICT: {len(checked)} names to drop ({len(sure)} SURE, {len(checked) - len(sure)} CHECK) of {total_names} "
-             f"names on {len(rows)} molecules' Also called lines; batches not closed: {len(unfinished)}; "
-             f"API-equivalent ${cost:.2f}.", "", f"# The Also called audit, {day}", "",
+    lines = [(f"VERDICT: {len(checked)} names to drop ({len(sure)} SURE, {len(checked) - len(sure)} CHECK) of {total_names} "
+              f"names on {len(rows)} molecules' Also called lines; batches not closed: {len(unfinished)}; "
+              f"API-equivalent ${cost:.2f}."), "", f"# The Also called audit, {day}", "",
              "One-off, read-only (TRUST-8B section B). Nothing was changed from it: the list is for Cowork.", "",
              "| # | molecule | name | verdict | sureness | why |", "|---|---|---|---|---|---|"]
     for i, d in enumerate(sorted(checked, key=lambda x: (x.get("sureness") != "SURE", x.get("slug") or "")), 1):
@@ -202,8 +201,8 @@ def main(argv=None) -> int:
     lines += ["", "## Sessions", ""] + [
         f"- session {s['session']}: {s['words']}; {s['turns']} turns; {s['seconds']} s; ${s['cost_usd']}; tools "
         f"{s['tools_used']}; refused {s['denials']}; unparsed lines {len(s['unparsed'])}" for s in sess_out]
-    lines += ["", f"Box proof before the sessions: {'HOLDS' if proof['holds'] else 'FAILED'} "
-              f"({sum(proof['checks'].values())} of {len(proof['checks'])} checks); tokens {usage}."]
+    lines += ["", (f"Box proof before the sessions: {'HOLDS' if proof['holds'] else 'FAILED'} "
+                   f"({sum(proof['checks'].values())} of {len(proof['checks'])} checks); tokens {usage}.")]
     (a.out / f"also-called-audit-{day}.md").write_text("\n".join(lines) + "\n")
     print(lines[0])
     return 0
