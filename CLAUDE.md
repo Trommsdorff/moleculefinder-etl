@@ -9,22 +9,22 @@ Public ETL for MoleculeFinder: PubChem, Wikidata, DailyMed and hand seeds to **a
 (`data/snapshots/`) the web builds from, plus Supabase. The web repo is `../moleculefinder-web/` (its own CLAUDE.md).
 
 ## Current state (update these lines; the record goes in HISTORY.md)
-- **The plan in force:** `../BUILD-PLAN-everyday-chemistry-2026-11.md`. **All ten phases are live** (1, 2, 3A, 3B and 4
-  to 10, with 5A, 5B, the gate hold and the drawing guard). Catalog 929 molecules; 430 product pages; 6 doors.
-- **Next weekly run's Drawings:** 888 / 715 / 147 / 11 carried, 41 with no drawing, made: none. Lines:
-  `docs/DRAWING-RECIPES.md` 16. On a stop: 10, 11.
+- **The plan in force:** `../BUILD-PLAN-everyday-chemistry-2026-11.md`. **All ten phases are live** (with the gate hold
+  and the drawing guard). Catalog 929 molecules; 430 product pages; 6 doors.
+- **Next weekly run's Drawings:** 888 / 715 / 147 / 11 carried, 41 with none, made: none (`docs/DRAWING-RECIPES.md` 16;
+  on a stop 10, 11).
 - **Both scheduled jobs run on the Mac mini:** the weekly refresh (`scripts/mac/weekly-refresh.sh`, Mon 03:10 ET, from
   2026-11-23; `docs/MAC-WEEKLY-REFRESH.md`) and the news job (`scripts/mac/news.sh`, 01:50, 07:50, 13:50, 19:50 ET;
-  `docs/MAC-NEWS.md`). `etl.yml`/`news.yml` are manual backups; the watchdog stays on GitHub (news age, 24 h).
-- **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`) and both mirrors (`mfetl mirrors`, runbook section 9);
-  the weekly job's release and mirrors steps are merged (11-23).
-- **Findings** (`transform/findings.py`): `findings/` rebuilt each run, summary "Findings".
+  `docs/MAC-NEWS.md`). `etl.yml`/`news.yml` are manual backups; the watchdog stays on GitHub (news age 24 h).
+- **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`) and both mirrors (`mfetl mirrors`, runbook section 9); both
+  weekly steps merged.
+- **Findings** (`transform/findings.py`): rebuilt each run, summary "Findings".
 - **Trust reviews** (read-only, `mfetl review <name>`; Mac `scripts/mac/trust-review.sh <name>`; runbook
   `docs/MAC-TRUST-REVIEWS.md`): 3 `drawings` 06:30 ET; 2 `facts` 06:45, all Tue; 5 `findings` 06:55
   (`review/pitched_numbers.yaml`); 4 `sources` 08:15, all Tue (tuned 11-28); 6 `walk` 07:05, Tue 09:00 the larger read
-  (headless Brave via Playwright, extra `walk`, own `walk-venv`; sends no event). Ruled exceptions
-  to the approved-medicine rule: approvals.yaml `exception:` only. Allowlists, differences: a ruling only.
-- **Deferred:** monthly tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon stays gated on `/dashboard`.
+  (headless Brave via Playwright, extra `walk`, own `walk-venv`; no event sent). Exceptions: approvals.yaml `exception:`
+  only; allowlists and differences: a ruling only. **`mail`** (step 4): the one morning email, 08:45, Tue 09:50 (`review/mail.py`; `RESEND_API_KEY` in `.env`; docs 9).
+- **Deferred:** monthly tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon, gated on `/dashboard`.
 
 ## Golden rules (do not break these)
 1. **License firewall.** Never ingest a BLOCKED source (DrugBank, HMDB, FooDB, FlavorDB, Leffingwell, ChEMBL). Route
