@@ -21,7 +21,8 @@ SCRIPT = ROOT / "scripts" / "mac" / "trust-review.sh"
 WEEKLY = ROOT / "scripts" / "mac" / "weekly-refresh.sh"
 JOBS = {"drawings": {"Hour": 6, "Minute": 30}, "facts": {"Hour": 6, "Minute": 45}, "findings": {"Hour": 6, "Minute": 55},
         "sources": {"Hour": 8, "Minute": 15},
-        "walk": [{"Hour": 7, "Minute": 5}, {"Weekday": 2, "Hour": 9, "Minute": 0}]}
+        "walk": [{"Hour": 7, "Minute": 5}, {"Weekday": 2, "Hour": 9, "Minute": 0}],
+        "chemistry": [{"Weekday": 2, "Hour": 10, "Minute": 30}]}
 
 
 def _code(text: str) -> str:
@@ -154,3 +155,40 @@ def test_the_lock_pins_the_walks_driver_as_an_extra_only():
     assert 'walk = ["playwright==1.64.1"]' in pyproject
     deps = pyproject.split("dependencies = [", 1)[1].split("]", 1)[0]
     assert "playwright" not in deps                                                   # never a main dependency
+
+
+# ── the weekly chemistry read (review 7, 2026-11-29) ─────────────────────────────────────────────────────────────
+def test_the_chemistry_read_runs_tuesday_after_the_walks_larger_read_and_the_email_and_ends_before_the_news_slot():
+    from moleculefinder_etl.review import chemistry, mail, walk
+    (when,) = JOBS["chemistry"]
+    at = when["Hour"] * 60 + when["Minute"]
+    assert when["Weekday"] == 2                                                          # Tuesday, the day after the refresh
+    assert at >= 9 * 60 + walk.LARGER_BUDGET_S / 60 + 10                                 # after the walk's larger read
+    assert at > mail.SEND_TUESDAY.hour * 60 + mail.SEND_TUESDAY.minute                    # after the Tuesday email
+    assert at + chemistry.TIME_LIMIT_S / 60 + 15 <= 13 * 60 + 50 - 15                     # its session ends long before 13:50
+    assert chemistry.TIME_LIMIT_S + 15 * 60 <= 5400                                       # the script's limit holds it all
+    assert re.search(r"^\s*chemistry\) NEXT_START=\"next Tuesday 10:30\"; LIMIT_SECONDS=5400", CODE, re.MULTILINE)
+    cmd = plistlib.loads((ROOT / "scripts" / "mac" / "com.137finder.moleculefinder.trust-chemistry.plist").read_bytes())["ProgramArguments"][-1]
+    assert 'grep -q "^ *chemistry)"' in cmd
+
+
+def test_the_chemistry_read_waits_two_hours_and_for_every_other_review_too():
+    assert 'WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-7200}"' in CODE
+    assert "for other in drawings facts findings sources walk mail" in CODE
+    assert 'CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR" --claude "$CLAUDE_BIN")' in CODE
+    assert 'if [ "$REVIEW" = walk ] || [ "$REVIEW" = chemistry ]; then' in CODE           # the walk's Python (Playwright)
+
+
+def test_the_chemistry_read_waits_while_another_review_runs_then_did_not_run(tmp_path):
+    state, out, logs = tmp_path / "state", tmp_path / "out", tmp_path / "logs"
+    (state / "trust-walk.lock").mkdir(parents=True)
+    (state / "trust-walk.lock" / "pid").write_text(str(os.getpid()))    # the walk "runs"
+    env = {**os.environ, "MF_TRUST_STATE_DIR": str(state), "MF_TRUST_OUT": str(out), "MF_TRUST_LOG_DIR": str(logs),
+           "MF_TRUST_WAIT_SECONDS": "0", "MF_TRUST_POLL_SECONDS": "1"}
+    r = subprocess.run(["/bin/bash", str(SCRIPT), "chemistry"], env=env, capture_output=True, text=True, timeout=60, check=False)
+    assert r.returncode == 3
+    hb = json.loads((out / "chemistry-last-run.json").read_text())
+    assert hb["state"] == "did not run" and "the walk review" in hb["reason"] and "next Tuesday 10:30" in hb["reason"]
+    assert (state / "trust-walk.lock" / "pid").exists()
+    # the other reviews never wait for it: only the chemistry read reads the other reviews' locks
+    assert 'if [ "$REVIEW" = chemistry ]; then' in CODE and "trust-chemistry.lock" not in CODE

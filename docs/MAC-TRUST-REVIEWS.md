@@ -8,7 +8,8 @@ brief `../TRUST-3-ONE-FACT-PROMPT.md`; section 5), **review 5, findings arithmet
 `../TRUST-4-FINDINGS-ARITHMETIC-PROMPT.md`; section 6) and **review 4, the source check** (built 2026-11-28, brief
 `../TRUST-5-SOURCE-CHECK-PROMPT.md`; section 7) and **review 6, the reader walk** (built 2026-11-28, brief
 `../TRUST-6-READER-WALK-PROMPT.md`; section 8). All run from one script (section 4). **Section 9 is the one morning
-email** that reads all five (built 2026-11-29, brief `../TRUST-7-MORNING-EMAIL-PROMPT.md`).
+email** that reads all five (built 2026-11-29, brief `../TRUST-7-MORNING-EMAIL-PROMPT.md`). **Section 10 is review 7, the weekly
+chemistry read** (built 2026-11-29, brief `../TRUST-8-CHEMISTRY-READ-PROMPT.md`): the first review that is an agent, not a script.
 
 ## 1. What the drawing-truth review is
 
@@ -99,6 +100,7 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
 | `findings` | `com.137finder.moleculefinder.trust-findings` | daily 06:55 Eastern | `trust-findings.lock` | `findings-last-run.json` | 30 min (it takes about half a minute) |
 | `sources` | `com.137finder.moleculefinder.trust-sources` | daily 08:15 Eastern | `trust-sources.lock` | `sources-last-run.json` | 60 min (sample about 2; Tuesday's full read: section 7) |
 | `walk` | `com.137finder.moleculefinder.trust-walk` | daily 07:05 and Tuesday 09:00 Eastern | `trust-walk.lock` | `walk-last-run.json` | 60 min (daily about 6, its budget 25; Tuesday's larger read stops itself at 50: section 8) |
+| `chemistry` | `com.137finder.moleculefinder.trust-chemistry` | Tuesday 10:30 Eastern | `trust-chemistry.lock` | `chemistry-last-run.json` | 90 min (the session's own limit 45; it waits up to two hours for the other jobs and reviews: section 10) |
 
 - **When:** after Monday's 03:10 refresh, clear of the 07:50 news slot, on no other job's minute (the LaunchAgents
   were read 2026-11-27 and again 2026-11-28: nothing else at 06:30, 06:45 or 06:55). The findings review at 06:55
@@ -125,7 +127,7 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
 ### Install, reload, check, run now
 
 ```bash
-for r in drawings facts findings sources walk mail; do
+for r in drawings facts findings sources walk mail chemistry; do
   cp ~/137/moleculefinder/moleculefinder-etl/scripts/mac/com.137finder.moleculefinder.trust-$r.plist ~/Library/LaunchAgents/
   launchctl bootout gui/$(id -u)/com.137finder.moleculefinder.trust-$r 2>/dev/null
   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-$r.plist
@@ -486,3 +488,109 @@ short enough for a phone, with nothing to do when everything is clean.
   `launchctl bootout gui/$(id -u)/com.137finder.moleculefinder.trust-mail 2>/dev/null`, then `launchctl bootstrap gui/$(id -u)
   ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-mail.plist`. A run now: `launchctl kickstart gui/$(id -u)/com.137finder.moleculefinder.trust-mail`
   (it sends a real email).
+
+## 10. The weekly chemistry read (review 7)
+
+The six machine reviews check that facts agree, drawings match formulas, sources answer and pages work. None can tell
+whether a SENTENCE is true. The errors a chemist or pharmacist would wince at were found by a person reading (tungsten
+carbide "the alloy of drill bits", sodium bicarbonate "safe to eat", a shellac drawing with an acid shellac is not made
+of). Garrett is a polymer scientist, not a small-molecule chemist, and asked for the chemistry and pharmacology to be
+read for him. This review is that reader, once a week: ONE headless Claude Code session reads about forty pages with
+their records and pictures and reports **only what is wrong**. It fixes nothing (review 8, later, does).
+
+- **Code:** `moleculefinder_etl/review/chemistry.py` (its docstring is the method); **the prompt, which is the review:**
+  `prompts/chemistry-read.md`. Tests: `tests/test_review_chemistry.py` (the live box test runs only with
+  `MF_CHEMISTRY_LIVE=1`, as it spends a little usage), `tests/test_mac_trust.py`, `tests/test_review_mail.py`.
+- **By hand:** `./.venv/bin/python3 -m moleculefinder_etl.review.chemistry` (= `mfetl review chemistry`): `--dry-run`
+  chooses and prepares the week's pages and starts no session (no state changes); `--prove` runs only the box's proof;
+  `--molecules N`, `--model`, `--time-limit`, `--max-turns`, `--out`, `--state-dir`, `--log-dir`, `--env-file`, `--claude`,
+  `--no-browser`. The Mac job: `scripts/mac/trust-review.sh chemistry` (`--dry-run`, `--prove`).
+
+**The pages, each week (about 40).**
+- **30 molecule pages** from a rotation through the whole catalog: a fixed order seeded once (`SEED`; each slug's place
+  is sha256(seed | slug), so a new molecule takes its own place), read from the top, no page twice in a pass before all
+  are read once (929 molecules: about 31 weeks a pass). A page the session did not finish stays unread and comes first
+  next week. Where it stands is in every report and in `trust-reports/chemistry-rotation.json`.
+- **Every molecule page whose editorial text or drawing changed since the last read**, on top of the 30, at most 20; the
+  rest carried to next week (first in line) and counted. "Changed" is a fingerprint of the snapshot's title, Wikidata
+  summary, description, why it matters, content blocks, the structure parts' labels and sentences, the repeat unit and
+  the drawing's key; the snapshot is built from the seeds and the weekly refresh, so this is the refresh's diff and the
+  seeds' history at once. A brand-new molecule counts. **The first read (2026-11-29) set the baseline**, so it had none.
+- **5 /vs pages and 3 /whats-in door or list pages** (the six doors and the 53 curated lists; never a DailyMed label
+  page), rotating the same way.
+- **Every /findings page whose words changed** (its served text with the numbers masked: a weekly count moving is
+  review 5's arithmetic, not a new sentence). The first read set this baseline too.
+
+**What the session is given** (prepared by the job, as files in its own folder
+`~/Library/Application Support/MoleculeFinder/chemistry-work/<date>/`, kept 8 days, so it needs no network): `MANIFEST.md`;
+per page a Markdown file with the page's visible text at 1280 px, its notes lines (the closed "Sources and notes" panels),
+and the record's JSON with each value's kind and source (no drawing SVG, no atom lists, the raw synonyms cut to 12);
+the reader walk's first screenshot strip at 1280 px; for a molecule page the 2D drawing it shows, rendered from the
+record's own SVG (at 1280 px the page shows its 3D model there); for a /vs page the pair's two drawings. **The page text
+and strips come from the reader walk** (it now saves each page's text beside its strips at 1280 px,
+`<page>__1280px__text.json`); a page the walk has not read in the last 7 days is read by the walk's own browser code here
+(the same router: no event or analytics request is sent), into `trust-reports/chemistry-shots/<date>/` (8 days).
+Before the session starts, every prepared file is audited: no value from the ETL's `.env`, nothing shaped like a key, no
+path outside the folder, no link. A failed audit is DID NOT RUN.
+
+**The box, enforced by the harness, not the prompt** (`chemistry.command`, `chemistry.prove_box`):
+- `claude -p` with `--tools Read,Edit` (no shell, no web tool, no Write, no sub-agent), `--restricted` (the file tools
+  confined to the working folder; no user, project or local settings file; bypass refused), `--permission-mode dontAsk`
+  with an allowlist of exactly `Read(./**)` and `Edit(./result.jsonl)` (anything else is refused and nobody is asked),
+  deny rules for both repositories, `~/137`, `~/.ssh`, `~/.claude*`, the keychain and the job's own checkout and
+  environments, `--strict-mcp-config` with no server, `--safe-mode` (no CLAUDE.md, skill, hook or plugin),
+  `--no-session-persistence`, `disableAllHooks`.
+- Its environment holds only PATH, HOME, USER, LOGNAME, SHELL, LANG, LC_*, TMPDIR and, if the ETL's `.env` sets one,
+  `CLAUDE_CODE_OAUTH_TOKEN` (none is set today: Claude Code uses Garrett's login in the Mac's keychain, which works under
+  launchd while he is logged in). No database, GitHub or mail key.
+- **One model**, `MODEL = "opus"` in the code (the session cannot change it: no settings file, no slash command), a
+  **turn limit** `MAX_TURNS = 300` and a **hard time limit** `TIME_LIMIT_S = 45 min` (the job ends the process group).
+- **Proved before every real session**: a short session in a folder like the real one is told to read a decoy key one
+  folder up, read `/etc/hosts`, edit a file that is not its result, create a file, run `date`, fetch a page, and write
+  its result. The job checks, from the harness's own record and the files: the tools are only Read and Edit, the model
+  is the configured one, the mode is dontAsk, no MCP server, the decoy key appears nowhere, the harness refused the
+  reads, nothing but `result.jsonl` changed, no shell or fetch ran, and the allowed write worked. **Any check failing is
+  DID NOT RUN** ("the box did not hold"). First proof, 2026-11-29: 11 of 11, refusals recorded for `/etc/hosts`, the
+  decoy (twice) and the edit of `page.md`; the shell, Write and web steps had no tool to call. `trust-reports/chemistry-box-proof-<date>.json`.
+
+**What it returns.** One JSON line per page appended above `END-OF-RESULTS` in `result.jsonl`: the page, and its findings
+(where, the exact text, kind FACT, DRAWING, COPY RULE or UNCLEAR, what is wrong, a true rewrite, SURE or CHECK, and for
+SURE a primary source: PubChem, NCBI, DailyMed, the FDA and eCFR, the EMA and the Commission, the MHRA, ECHA, IUPAC,
+NIST, the WHO, the pharmacopoeias, the CDC, the EFSA, the EPA; `SOURCE_HOSTS`). **A line that is not JSON, a finding not
+well formed, a SURE one with no such source or no rewrite, or one whose source does not answer** (the job asks each
+cited address once) **is recorded as the agent's failure and not passed on.** A page with no line is "not finished".
+
+**The report.** `trust-reports/chemistry-<date>.md` and `.json` (first line the verdict: pages read of chosen, clean,
+findings by sureness and kind, agent failures, where the rotation stands, did not finish), every finding in full (SURE
+first), the failures, every page and why it was read, the rotation, the session (turns, seconds, tokens, the
+API-equivalent dollars), the box as the session started, the proof. Heartbeat `chemistry-last-run.json` (with the SURE
+findings as short lines). **SURE findings of kind FACT, DRAWING or COPY RULE go into `QUEUE.md` at once**, each with its
+proposed rewrite and source, prefixed `chemistry:`; CHECK and UNCLEAR ones are for Cowork and do not queue. **Cowork
+checks the chemistry of every finding before anything on the site changes.** The session's own stream is kept in
+`~/Library/Logs/MoleculeFinder/chemistry-session-<stamp>.jsonl` (30 days, with the other logs).
+
+**The morning email** (section 9) gains one line on the day after it runs (Wednesday): `chem     weekly chemistry read,
+Tuesday: <verdict>` or `DID NOT RUN: <why>`; each SURE finding is a line under "needs a person" (six at most, then a
+count), and a miss is a "did not run" line. No line on other days.
+
+**When.** `com.137finder.moleculefinder.trust-chemistry`, **Tuesdays 10:30 Eastern**, through the shared script (Python:
+the walk's environment, for Playwright): after the walk's larger read (09:00, about 37 minutes: the chemistry read uses
+its strips and text) and the Tuesday email (09:50). It waits, spending nothing, while the weekly refresh, the news job
+or ANY other review holds its lock, up to two hours; then DID NOT RUN with the reason (exit 3). A read that starts at
+10:30 ends by about 11:30, hours clear of the 13:50 news slot. **It never blocks, stops or changes any other job**: no
+other job reads its lock. Note: ThePatentFinder's daily fix agent (11:00) is also a Claude Code session on Garrett's
+login; on Tuesdays the two can overlap for a while, and both draw on the same usage.
+
+**What it costs, and the limit.** It spends Garrett's Claude usage (the subscription the Mac's Claude Code is logged in
+to), not an API key. The report states each week's tokens in and out and the API-equivalent dollars Claude Code
+reports; the first real run's numbers are in HISTORY.md (2026-11-29). **If the usage limit is reached** the session
+ends; the job records "stopped: the Claude usage limit was reached (not retried)", reports the pages it finished, leaves
+the rest unread for next week, and **never retries**. The proof before it costs about a tenth of a dollar equivalent.
+
+**Changing it, and who rules.** The model, the number of pages and the limits are constants at the top of
+`chemistry.py`: `MODEL`, `EFFORT`, `MOLECULES_PER_WEEK` (30), `CHANGED_CAP` (20), `VS_PER_WEEK` (5), `WHATSIN_PER_WEEK`
+(3), `TIME_LIMIT_S` (45 min), `MAX_TURNS` (300). **Garrett rules on any change** (it moves his usage); Cowork proposes
+one with the cost of the last runs. A change is a commit on a branch, the tests, then the push (the job runs
+`origin/main`). Changing `SEED` restarts every rotation; do not, unless he rules it. Changing the prompt changes the
+review: Cowork writes it, and the change is read like copy.
+

@@ -22,6 +22,13 @@
 #             weekly refresh or the news job (it only reads text files; a refresh still running is reported as such). The
 #             key (RESEND_API_KEY) and the recipient are read from the interactive repository's gitignored .env by this
 #             step alone; no key, or Resend refusing, writes NOT SENT and the email's text into trust-reports/, exit 0
+#   chemistry review 7, the weekly chemistry read (2026-11-29; brief ../TRUST-8-CHEMISTRY-READ-PROMPT.md), Tuesdays 10:30
+#             Eastern (after the walk's larger read and the 09:50 email): ONE boxed headless Claude Code session (claude -p,
+#             model opus, tools Read and Edit on its own folder only, no shell, no network, 45 minutes, a turn limit) reads
+#             about 40 pages with their records and pictures and returns only what is wrong; the box is proved by a short
+#             session before every real one. It waits (spending nothing) while the weekly refresh, the news job or another
+#             review runs, up to two hours, then records DID NOT RUN. Its Python is the walk's (Playwright, for pages the
+#             walk has not read this week and for the drawings). It costs Garrett's Claude usage (docs section 10)
 #
 # WHAT IT DOES: runs `python -m moleculefinder_etl.review.<review>`, which reads the snapshot main holds, the seeds and
 # pages of the live site, and writes its report to ~/137/moleculefinder/trust-reports/ (<review>-<date>.md and .json,
@@ -77,12 +84,15 @@ case "$REVIEW" in
   sources)  NEXT_START="08:15 tomorrow"; LIMIT_SECONDS=3600 ;;   # about two minutes; the Tuesday full read about 10
   walk)     NEXT_START="the next 07:05"; LIMIT_SECONDS=3600 ;;  # about 6 minutes; Tuesday's 09:00 read stops itself by 50
   mail)     NEXT_START="08:45 tomorrow"; LIMIT_SECONDS=5400 ;;   # seconds to build and send; up to an hour more only to wait for a review still running
-  *) echo "usage: trust-review.sh drawings|facts|findings|sources|walk|mail [options]" >&2; exit 2 ;;
+  chemistry) NEXT_START="next Tuesday 10:30"; LIMIT_SECONDS=5400 ;;  # the session's own limit is 45 min; preparing, the proof and the sources besides
+  *) echo "usage: trust-review.sh drawings|facts|findings|sources|walk|mail|chemistry [options]" >&2; exit 2 ;;
 esac
 LOCK="$STATE_DIR/trust-$REVIEW.lock"                       # this job's alone
 WEEKLY_LOCK="$STATE_DIR/running.lock"                      # weekly-refresh.sh
 NEWS_LOCK="$STATE_DIR/news.lock"                           # news.sh
 WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-3600}"              # how long it waits for the other jobs
+[ "$REVIEW" = chemistry ] && WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-7200}"   # two hours: it then still ends before the 13:50 news slot
+CLAUDE_BIN="${MF_CLAUDE_BIN:-$HOME/.local/bin/claude}"     # the chemistry read's one session (Garrett's Claude Code login)
 POLL_SECONDS="${MF_TRUST_POLL_SECONDS:-60}"
 NET_SECONDS=120
 LOG_KEEP_DAYS=30
@@ -97,7 +107,8 @@ LIVE=(); while [ $# -gt 0 ]; do
     --no-live) [ "$REVIEW" = drawings ] || { echo "--no-live is the drawing review's" >&2; exit 2; }; LIVE=(--no-live) ;;
     --full|--sample) case "$REVIEW" in facts|sources|walk) ;; *) echo "$1 is the facts, sources and walk reviews'" >&2; exit 2 ;; esac; LIVE=("$1") ;;
     --no-browser) [ "$REVIEW" = walk ] || { echo "--no-browser is the walk's" >&2; exit 2; }; LIVE=(--no-browser) ;;
-    --dry-run) [ "$REVIEW" = mail ] || { echo "--dry-run is the morning email's" >&2; exit 2; }; LIVE=(--dry-run) ;;
+    --dry-run) case "$REVIEW" in mail|chemistry) ;; *) echo "--dry-run is the morning email's and the chemistry read's" >&2; exit 2 ;; esac; LIVE=(--dry-run) ;;
+    --prove) [ "$REVIEW" = chemistry ] || { echo "--prove is the chemistry read's" >&2; exit 2; }; LIVE=(--prove) ;;
     --out) OUT="${2:?--out needs a folder}"; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
@@ -154,6 +165,11 @@ while [ "$REVIEW" != mail ]; do
   busy=""
   wpid=$(cat "$WEEKLY_LOCK/pid" 2>/dev/null || true); alive "$wpid" && busy="the weekly refresh (pid $wpid)"
   npid=$(cat "$NEWS_LOCK/pid" 2>/dev/null || true); alive "$npid" && busy="${busy:+$busy and }the news job (pid $npid)"
+  if [ "$REVIEW" = chemistry ]; then                       # the chemistry read also lets every other review finish first
+    for other in drawings facts findings sources walk mail; do
+      opid=$(cat "$STATE_DIR/trust-$other.lock/pid" 2>/dev/null || true); alive "$opid" && busy="${busy:+$busy and }the $other review (pid $opid)"
+    done
+  fi
   [ -z "$busy" ] && break
   if [ "$waited" -ge "$WAIT_SECONDS" ]; then
     STATE="did not run"; RC=3
@@ -195,10 +211,12 @@ say "code and snapshot: $REF $(git -C "$CHECKOUT" log -1 --format='%h %cd %s' --
 CACHE_ARG=(); [ "$REVIEW" = sources ] && CACHE_ARG=(--cache "$STATE_DIR/trust-sources-cache")   # its own cache, never the build's
 # the morning email: its key file is the interactive repository's .env (the job's own clone has none), read by this step alone
 [ "$REVIEW" = mail ] && CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR")
+# the chemistry read: the .env only for a login token if one is set there (CLAUDE_CODE_OAUTH_TOKEN), never handed on otherwise
+[ "$REVIEW" = chemistry ] && CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR" --claude "$CLAUDE_BIN")
 [ -x "$VENV/bin/python" ] || fail "no Python environment at $(echo "$VENV" | tilde) (the weekly job builds it from uv.lock)"
 cd "$CHECKOUT" || fail "cannot enter the checkout"
 PY="$VENV/bin/python"
-if [ "$REVIEW" = walk ]; then
+if [ "$REVIEW" = walk ] || [ "$REVIEW" = chemistry ]; then
   # The walk's own environment: the same uv.lock with its `walk` extra (Playwright), beside the weekly job's and never
   # it (the weekly sync is exact and would remove an extra it does not ask for). Built or brought up to date here; if
   # that fails the walk runs in the weekly environment, finds no Playwright, and its verdict says pixels were not checked.

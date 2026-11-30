@@ -88,7 +88,9 @@ SCREENSHOTS. Every page walked, at both widths: a full-page screenshot (JPEG) an
 ``STRIP_H`` px tall, each with a bar burned into its top naming the address, the width and the strip number, and the
 same in its file name (``<page>__<width>px__strip-NN-of-MM.jpg``). A visual finding names its strip. A page taller than
 ``MAX_STRIPS`` strips is shot to that height and the report says so. These are what the weekly chemistry read (review 7)
-and Cowork look at.
+and Cowork look at. At 1280 px the page's text is saved beside them (``<page>__1280px__text.json``: the visible text
+inside <main>, and the notes lines the served HTML holds that a reader opens by hand), kept as long as the strips: the
+chemistry read takes a page's words from there.
 """
 from __future__ import annotations
 
@@ -137,6 +139,7 @@ STRIP_H = 1200
 LABEL_H = 34                       # the label bar, one line; LABEL_LINE more for each further line
 LABEL_LINE = 20
 MAX_STRIPS = 30
+TEXT_WIDTH = 1280                  # the width whose page text is saved beside the strips (review 7 reads it)
 CHUNK_H = 8000                     # a tall page is shot in pieces this tall (the browser's own limit is near 16,384)
 NAV_TIMEOUT_MS = 45_000
 IDLE_TIMEOUT_MS = 8_000
@@ -585,6 +588,9 @@ class Walker:
                              svg: !!sr.querySelector('svg'), img: !!sr.querySelector('img'), html: sr.innerHTML.length, link: (sr.querySelector('a') || {}).href || null }; }""")
             if self.shots is not None:
                 out["shots"] = self.screenshot(page, path)
+                if self.width == TEXT_WIDTH and path != EMBED_HOST:
+                    out["text_file"] = save_text(self.shots / self.day.isoformat(), path, self.width, self.day,
+                                                 out["probe"], out.get("served") or "")
             out["actions"] = self.act(page, path, actions)
         except Exception as e:                     # noqa: BLE001 (a page it could not read is "not read", never fine)
             out["why"] = f"{type(e).__name__}: {str(e).splitlines()[0][:200]}"
@@ -739,6 +745,43 @@ class Walker:
 SHARE_SHEET = """(() => { if (!('share' in navigator)) return; window.__mfWalkShared = [];
   Object.defineProperty(navigator, 'share', { configurable: true, value: (d) => { window.__mfWalkShared.push(d || {});
     return Promise.resolve(); } }); })();"""
+
+
+def text_name(path: str, width: int = 1280) -> str:
+    return f"{shot_name(path)}__{width}px__text.json"
+
+
+def page_text(probe: dict, served: str) -> dict:
+    """What a reader sees of the page's own text (the probe's visible blocks inside <main>, in order, the header and
+    footer left out) and its notes lines: the text the served HTML holds inside <main> that the browser does not show
+    until a reader opens it (the closed "Sources and notes" panels). The weekly chemistry read (review 7) reads both."""
+    seen, visible = [], []
+    for b in probe.get("blocks") or []:
+        t = " ".join((b.get("text") or "").split())
+        if not t or b.get("chrome") or not b.get("inMain"):
+            continue
+        visible.append({"tag": b.get("tag"), "heading": bool(b.get("heading")), "text": t})
+        seen.append(t)
+    shown = " ".join(seen)
+    notes = []
+    if served:
+        try:
+            for b in html_probe(served).get("blocks") or []:
+                t = " ".join((b.get("text") or "").split())
+                if t and b.get("inMain") and not b.get("chrome") and t not in shown and t not in notes:
+                    notes.append(t)
+        except Exception:                              # noqa: BLE001, S110 (the visible text still stands)
+            pass
+    return {"visible": visible, "notes": notes}
+
+
+def save_text(folder: Path, path: str, width: int, day: dt.date, probe: dict, served: str) -> str:
+    """The page's text beside its strips (``<page>__1280px__text.json``), kept as long as the screenshots."""
+    folder.mkdir(parents=True, exist_ok=True)
+    name = text_name(path, width)
+    (folder / name).write_text(json.dumps({"address": path, "width": width, "date": day.isoformat(),
+                                           **page_text(probe, served)}, indent=1, ensure_ascii=False) + "\n")
+    return name
 
 
 def strip_name(path: str, width: int, k: int, n: int) -> str:
