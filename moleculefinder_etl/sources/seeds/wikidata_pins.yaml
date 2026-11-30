@@ -1,0 +1,9 @@
+# A PubChem CID whose Wikidata item is chosen by hand (transform/canon.py wikidata_pins; sources/wikidata.py
+# descriptions_for_cids). Wikidata maps an item to a CID by P662; where the CID that is the molecule is not the one the
+# item carries, the item is pinned here so its description, label and aliases stay. Each entry needs a qid and a why.
+45055432:
+  qid: Q315860
+  why: >-
+    Calcitonin (TRUST-8C, finding 10 of the 2026-11-29 chemistry read): the record moved from CID 16132288 (human
+    calcitonin reduced, two free SH groups) to CID 45055432 (the hormone with its Cys1 to Cys7 disulfide); Wikidata's
+    calcitonin item Q315860 carries only the old CID in P662.

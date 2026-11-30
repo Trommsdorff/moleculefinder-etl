@@ -1198,12 +1198,44 @@ def metal_bonds_for(slug: str, iso: str | None) -> dict | None:
     return {**out, "confidence": "from_source", "source": _src("curated")}
 
 
+def _layouts_seed() -> dict:
+    """Stored layouts (TRUST-8C, 2026-11-30): the record's own structure with coordinates, where RDKit's own layout
+    puts the drawing across itself (calcitonin)."""
+    return _display_file().get("layouts") or {}
+
+
+def layout_for(slug: str, iso: str | None) -> dict | None:
+    """The record's ``structure_display`` of kind ``layout`` ({kind, smiles, has_3d: None, line, confidence, source}) or
+    None. The SMILES must be the record's own isomeric SMILES (the same molecule, stereo included; only the coordinates
+    are added) and must carry coordinates; otherwise the build stops. ``has_3d`` is the record's own (the caller)."""
+    e = _layouts_seed().get(slug)
+    if not e:
+        return None
+    smiles, line = (str(e.get(k) or "").strip() for k in ("smiles", "line"))
+    problems = []
+    if not (smiles and line and str(e.get("basis") or "").strip() and str(e.get("from") or "").strip()):
+        problems.append("needs smiles, line, from and basis")
+    elif not iso:
+        problems.append("the record has no SMILES of its own")
+    elif any(d in line for d in ("\u2014", "\u2013")):
+        problems.append("a dash in the line")
+    else:
+        problems += structures.layout_problems(smiles, iso)
+    if problems:
+        raise SystemExit(f"{STRUCTURE_DISPLAY.name}: layouts: {slug}: " + "; ".join(problems))
+    return {"kind": "layout", "smiles": smiles, "has_3d": None, "line": " ".join(line.split()),
+            "confidence": "from_source", "source": _src("curated")}
+
+
 def structure_display_for(slug: str, iso: str | None) -> dict | None:
     """The record's ``structure_display`` ({smiles, form, cid, has_3d, line, confidence, source}) or
     None. An entry whose ring does not open to the record's own SMILES stops the build. A metal-bonds entry
     (``metal_bonds_for``) is the second kind."""
-    if sum(slug in s for s in (_display_seed(), _metal_bonds_seed(), _salts_seed())) > 1:
-        raise SystemExit(f"{STRUCTURE_DISPLAY.name}: {slug} is under more than one of molecules, metal_bonds and salts")
+    if sum(slug in s for s in (_display_seed(), _metal_bonds_seed(), _salts_seed(), _layouts_seed())) > 1:
+        raise SystemExit(f"{STRUCTURE_DISPLAY.name}: {slug} is under more than one of molecules, metal_bonds, salts "
+                         "and layouts")
+    if slug in _layouts_seed():
+        return layout_for(slug, iso)
     if slug in _metal_bonds_seed():
         return metal_bonds_for(slug, iso)
     if slug in _salts_seed():
@@ -1543,7 +1575,7 @@ def assemble_record(row: dict, fetched: dict, taken: set, prior: dict | None = N
         # PubChem returns Volume3D only when a 3D conformer exists; the web hides the 3D toggle
         # when this is false (e.g. large peptides / polymers have a 2D depiction but no 3D). With a
         # display structure the 3D model is that ring form's conformer (its CID), read into the seed.
-        "has_3d": (False if no_drawing else display["has_3d"] if display
+        "has_3d": (False if no_drawing else display["has_3d"] if display and display["has_3d"] is not None
                    else props.get("Volume3D") is not None),
         # A lattice drawn with nothing has no molecule for PubChem's computed descriptors to describe (they are of
         # the gas-phase O=[Ti]=O), so it carries none; its formula and weight stay, those of one formula unit.
@@ -1573,6 +1605,8 @@ def assemble_record(row: dict, fetched: dict, taken: set, prior: dict | None = N
     }
 
     if display:
+        if display.get("has_3d") is None:          # a stored layout: the record's own 3D model, if PubChem has one
+            display = {**display, "has_3d": rec["has_3d"]}
         rec["structure_display"] = display
     note = structure_note_for(slug, bool(rec.get("structure_svg")), display)
     if note:                                 # the drawing-findings pass: added only when there is one

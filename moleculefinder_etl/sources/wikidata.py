@@ -77,7 +77,7 @@ SELECT ?cid ?desc ?compound WHERE {
 """
 
 
-def descriptions_for_cids(cids: list[int]) -> dict[int, dict]:
+def descriptions_for_cids(cids: list[int], pins: dict[int, str] | None = None) -> dict[int, dict]:
     """Return {cid: {"desc", "qid", "label", "aliases"}} for the given CIDs: the CC0
     description and QID of the item chosen for each CID, and that item's English label and
     aliases in Wikidata's order (see ``names_for_qids``).
@@ -99,6 +99,13 @@ def descriptions_for_cids(cids: list[int]) -> dict[int, dict]:
         candidates.setdefault(int(c), []).append(
             (row["compound"].rsplit("/", 1)[-1], row.get("desc")))
     chosen = {c: _choose_item(items) for c, items in candidates.items()}
+    # A pinned CID takes its pinned item whatever P662 says (seeds/wikidata_pins.yaml; calcitonin, TRUST-8C): PubChem's
+    # oxidised human calcitonin is not the CID Wikidata's calcitonin item carries.
+    pinned = {int(c): q for c, q in (pins or {}).items() if int(c) in {int(x) for x in cids}}
+    if pinned:
+        descs = descriptions_for_qids(list(pinned.values()))
+        for c, q in pinned.items():
+            chosen[c] = {"desc": descs.get(q), "qid": q}
     # The chosen item's English label and aliases ride along (display synonyms, 2026-09-12).
     # They are read by QID AFTER selection, so which item a CID maps to is decided exactly as
     # before and never by its names.
@@ -145,6 +152,29 @@ def names_for_qids(qids: list[str]) -> dict[str, dict]:
             aliases = [a["value"] for a in ((entity.get("aliases") or {}).get("en") or [])
                        if a.get("value")]
             out[qid] = {"label": label, "aliases": aliases}
+    return out
+
+
+def descriptions_for_qids(qids: list[str]) -> dict[str, str | None]:
+    """Return {qid: <English description|None>} from the Wikidata API (a pinned item, see descriptions_for_cids)."""
+    ids = sorted({q for q in qids if q}, key=lambda q: (_qid_sort_key(q), q))
+    out: dict[str, str | None] = {}
+    for i in range(0, len(ids), NAMES_BATCH):
+        r = requests.get(
+            WIKIDATA_API,
+            params={"action": "wbgetentities", "ids": "|".join(ids[i:i + NAMES_BATCH]),
+                    "props": "descriptions", "languages": "en", "format": "json"},
+            headers={"User-Agent": USER_AGENT},
+            timeout=60,
+        )
+        r.raise_for_status()
+        body = r.json()
+        if "error" in body:
+            err = body["error"]
+            raise RuntimeError(f"wbgetentities {err.get('code')}: {err.get('info')}")
+        for qid, entity in (body.get("entities") or {}).items():
+            if "missing" not in entity:
+                out[qid] = ((entity.get("descriptions") or {}).get("en") or {}).get("value")
     return out
 
 

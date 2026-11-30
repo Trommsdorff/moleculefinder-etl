@@ -176,7 +176,9 @@ def test_the_display_lines_are_under_the_claim_rule():
                                             # and the cobalamins pass (2026-11-26, tests/test_cobalamins.py)
                                             "cyanocobalamin", "vitamin-b12", "hydroxocobalamin", "methylcobalamin",
                                             # and the drawing-findings pass (2026-11-27, tests/test_drawing_findings.py)
-                                            "magnesium-glycinate")}
+                                            "magnesium-glycinate",
+                                            # and since TRUST-8C (2026-11-30) the salts' and the stored layouts' lines
+                                            "dimenhydrinate", "calcitonin")}
     assert set(lines) == {"display.fructose.line", "display.fructose.model_line",
                           "display.allulose.line", "display.allulose.model_line"} | metal
     assert all(claims.words_in(lines[k]) == [] for k in metal)

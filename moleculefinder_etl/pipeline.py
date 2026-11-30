@@ -27,7 +27,7 @@ from .config import (Settings, SEED_DIR, RAW_CACHE, CURATED_DIR, PUBCHEM_BATCH, 
 from .transform import canon as canon_stage
 from .transform import toxicity, ghs, assemble, leaderboards, relationships, featured, products, products_hold, findings
 from .transform import presence, claims, doors, drawings, drawing_guard
-from .transform import wikidata_age, ld50_hold, medicine_status
+from .transform import wikidata_age, ld50_hold, medicine_status, names_ledger
 from .sources import cache, fda_unii, pubchem
 from .load import supabase_loader, snapshot_export, snapshot_guard
 from . import freshness, inputs
@@ -260,6 +260,33 @@ def _report_presence_unmarked(unmarked: list[dict]) -> None:
                         "sources/seeds/presence_wikidata.yaml.\n\n")
                 f.writelines(f"- {line}\n" for line in lines)
                 f.write("\n")
+
+
+def _report_names(n: dict, records: list[dict]) -> None:
+    """The names ledger's counts (transform/names_ledger.py): the log, and on the weekly run a section of its summary.
+    Waiting names never stop a run: they are counted here and read by the weekly chemistry read."""
+    log.info("  names: %d Also called lines, %d names shown; %d waiting on %d molecule(s); %d dropped by the ledger; "
+             "%d foreign form(s) set aside", n["lines"], n["names shown"], n["waiting"], n["waiting molecules"],
+             n["dropped"], n["foreign"])
+    for t in n["titles held"]:
+        log.info("  names: title parenthetical held for 2026-12-08: %s", t)
+    for t in n["titles changed"]:
+        log.info("  names: title parenthetical chosen again from kept names: %s", t)
+    log.info("  names: %d dropped name(s) taken out of search", len(n["search removed"]))
+    summary = summary_path()
+    if summary and weekly_run():
+        wait = names_ledger.waiting(records)
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write(f"### Names waiting for a read ({len(wait)})\n\n"
+                    "A name new to a molecule's \"Also called\" line is not shown until the weekly chemistry read has "
+                    "judged it and Cowork has checked the proposed ledger change (sources/seeds/names_ledger.yaml). "
+                    "Never a stop.\n\n")
+            f.writelines(f"- {w['slug']}: {w['name']}\n" for w in wait[:40])
+            if len(wait) > 40:
+                f.write(f"- and {len(wait) - 40} more\n")
+            if n["titles changed"]:
+                f.write("\nTitle parentheticals chosen again from kept names: " + "; ".join(n["titles changed"]) + "\n")
+            f.write("\n")
 
 
 # The drawing guard's report for the workflow (2026-11-13): the weekly run sets this to a file outside
@@ -565,7 +592,11 @@ def stage_transform(settings: Settings) -> list[dict]:
     log.info("  names: other names chosen by hand for %s", ", ".join(assemble.attach_other_names(kept)) or "none")
     # The title's parenthetical: the Wikidata label where it differs from the title, else a
     # name on the synonym line that the description itself uses. After the description.
-    assemble.attach_title_synonyms(kept, {int(r["cid"]): r.get("wikidata_label") for r in canon})
+    labels = {int(r["cid"]): r.get("wikidata_label") for r in canon}
+    assemble.attach_title_synonyms(kept, labels)
+    # The names ledger (TRUST-8C, 2026-11-30): a name is shown on "Also called" only after a read has kept it. A name
+    # with no entry waits (counted, never a stop); a shown name with no keeping read stops the build.
+    _report_names(names_ledger.apply(kept, labels), kept)
     # 2026-11-28: a number a record carries as its CID that is not a PubChem compound (pembrolizumab's is a substance
     # id): the page links no PubChem compound (sources/seeds/pubchem_not_compound.yaml).
     log.info("  pubchem: no compound link for %s", ", ".join(relationships.attach_pubchem_not_compound(kept)) or "none")

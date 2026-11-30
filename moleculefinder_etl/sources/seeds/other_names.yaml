@@ -18,3 +18,16 @@ kojic-acid:
 isoamyl-alcohol:
   names: [isopentyl alcohol, isopentanol, isobutylcarbinol, 3-methylbutan-1-ol]
   why: finding 19; the read's line ends "3-methylbutan-1-ol, the main alcohol in fusel oil"
+# TRUST-8C (Cowork's rulings on the 2026-11-30 "Also called" audit, Garrett's word): a dropped name replaced by its correct
+# form. Every name here is "kept, by hand" in names_ledger.yaml.
+isotretinoin:
+  names: [Accutane, 13-cis-retinoic acid]
+  why: TRUST-8C; "cis-RA" and "cis-retinoic acid" (either could mean alitretinoin) become one name, 13-cis-retinoic acid
+guaiacol:
+  names: [Guasol, Pyroguaiac acid, 2-methoxyphenol, O-Methoxy-Phenol]
+  why: TRUST-8C; "Methoxyphenol" (any of three isomers) becomes 2-methoxyphenol
+calcitonin:
+  names: [human calcitonin, CT]
+  why: >-
+    TRUST-8C section 3: the record is now human calcitonin with its disulfide (CID 45055432); not "Miacalcic" or
+    "Fortical", which PubChem lists but which are salmon calcitonin's brands

@@ -320,6 +320,7 @@ def _seeds():
         "display": assemble._display_seed(),
         "metal": assemble._metal_bonds_seed(),
         "salts": assemble._salts_seed(),         # the chemistry findings (2026-11-30): a salt drawn as its ions
+        "layouts": assemble._layouts_seed(),     # TRUST-8C (2026-11-30): a stored layout (calcitonin)
         "units": drawings.load_repeat_seed(),
         "parts": drawings.load_parts_seed(),
         "notes": assemble._notes_seed(),          # the drawing-findings pass (2026-11-27): a true drawing's note
@@ -522,7 +523,7 @@ def check_classification(rv: Review, recs: dict) -> None:
 def check_seeds(rv: Review, recs: dict, seeds: dict) -> None:
     from ..transform import assemble, structures
 
-    n = sum(len(seeds.get(k) or {}) for k in ("none", "display", "metal", "salts", "units", "notes")) \
+    n = sum(len(seeds.get(k) or {}) for k in ("none", "display", "metal", "salts", "layouts", "units", "notes")) \
         + len(seeds["parts"].get("molecules") or {})
     rv.denom("seed", "seed entry", n, "seed entries")
 
@@ -549,7 +550,8 @@ def check_seeds(rv: Review, recs: dict, seeds: dict) -> None:
             rv.find("seed", "structure_none.yaml", "the record still has a drawing or a 3D model", slug)
     for kind, table in (("structure_display.yaml molecules", seeds["display"]),
                         ("structure_display.yaml metal_bonds", seeds["metal"]),
-                        ("structure_display.yaml salts", seeds.get("salts") or {})):
+                        ("structure_display.yaml salts", seeds.get("salts") or {}),
+                        ("structure_display.yaml layouts", seeds.get("layouts") or {})):
         for slug in table:
             r = recs.get(slug)
             if not r:
@@ -592,7 +594,7 @@ def check_seeds(rv: Review, recs: dict, seeds: dict) -> None:
         if r.get("structure_none") and slug not in seeds["none"]:
             rv.find("seed", "structure_none.yaml", "the record carries a panel the seed no longer names", slug)
         if r.get("structure_display") and slug not in seeds["display"] and slug not in seeds["metal"] \
-                and slug not in (seeds.get("salts") or {}):
+                and slug not in (seeds.get("salts") or {}) and slug not in (seeds.get("layouts") or {}):
             rv.find("seed", "structure_display.yaml", "the record carries a display structure the seed no longer "
                     "names", slug)
         if r.get("structure_repeat_unit") and slug not in units:

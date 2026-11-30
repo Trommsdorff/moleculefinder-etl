@@ -71,6 +71,7 @@ import urllib.request
 from pathlib import Path
 
 from . import drawings as shared
+from . import names as names_mod
 from . import walk
 from .facts import sitemap_paths
 
@@ -962,6 +963,16 @@ def verdict_line(n_pages: int, entries: dict, failures: list[dict], rotation: st
             + ("" if state == "finished" else f" ({state})") + ".")
 
 
+def names_verdict(nb: dict) -> str:
+    """The names batch in the verdict: one clause."""
+    if not nb.get("waiting"):
+        return "Names: none waiting."
+    if nb.get("proposal"):
+        return (f"Names: {nb['judged']} of {nb['waiting']} waiting judged ({nb['kept']} kept, {nb['dropped']} dropped), "
+                f"{nb['carried']} carried; proposed ledger change {nb['proposal']} for Cowork.")
+    return f"Names: {nb['waiting']} waiting, none judged ({nb.get('state')})."
+
+
 def _one(s: str) -> str:
     return " ".join(str(s or "").split())
 
@@ -989,6 +1000,13 @@ def render_md(d: dict) -> str:
     L += ["## The agent's failures (not passed on as findings)", ""]
     L += [f"- {x.get('page') or '(no page)'}: {x['why']}" + (f": `{json.dumps(x.get('finding'), ensure_ascii=False)[:500]}`" if x.get("finding")
           else (f": `{x['raw'][:300]}`" if x.get("raw") else "")) for x in d["failures"]] or ["None."]
+    nb = d.get("names") or {}
+    L += ["", "## Names waiting for a read (the names ledger, review/names.py)", "", f"- {names_verdict(nb)}"]
+    if nb.get("proposal"):
+        L += [(f"- The proposed change is {nb['proposal']} in this folder: NOT applied. Cowork checks it; a session "
+               "commits the accepted entries to sources/seeds/names_ledger.yaml.")]
+    if nb.get("unclosed"):
+        L += [f"- Batches the session did not close (their names wait again): {', '.join(nb['unclosed'])}"]
     L += ["", "## Pages", "", "| # | page | why read | read by | result |", "|---|---|---|---|---|"]
     for i, p in enumerate(d["pages"], 1):
         e = d["entries"].get(p["path"])
@@ -1061,6 +1079,43 @@ def findings_prints(smap: list[str], site: str, get=None) -> dict | None:
 
 
 # ── the run ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+def names_batch(root: Path, out: Path, day: dt.date, cat: Catalog, claude_bin: str | None, env: dict, model: str,
+                log_dir: Path, stamp: str, dry_run: bool = False) -> dict:
+    """The names batch (TRUST-8C, review/names.py): up to names.WEEKLY_CAP waiting names to a second short session in the
+    same box, its verdicts written as a PROPOSED ledger change in the reports folder (never into the ledger)."""
+    chosen, carried = names_mod.pick(list(cat.mols.values()))
+    res = {"waiting": len(chosen) + carried, "chosen": len(chosen), "carried": carried, "judged": 0, "kept": 0,
+           "dropped": 0, "proposal": None, "state": "nothing waiting" if not chosen else "prepared"}
+    if not chosen:
+        return res
+    work = root / (f"{day.isoformat()}-names" + ("-dry-run" if dry_run else ""))
+    if work.exists():
+        shutil.rmtree(work)
+    files, where = names_mod.prepare(work, chosen, cat.mols, RESULT, END)
+    problems = audit_folder(work, list(env.values()))
+    res["work"] = str(work)
+    if problems:
+        res["state"] = "did not run: the names folder failed its audit: " + "; ".join(problems[:3])
+        return res
+    if dry_run or not claude_bin:
+        res["state"] = "prepared (dry run)" if dry_run else "did not run: Claude Code is not installed"
+        return res
+    log = log_dir / f"chemistry-names-session-{stamp}.jsonl"
+    s = run_session(command(claude_bin, names_mod.PROMPT + "\n\nStart with MANIFEST.md.\n", model, names_mod.SESSION_TURNS),
+                    work, session_env(env), log, names_mod.SESSION_LIMIT_S)
+    state, words = session_state(s, names_mod.SESSION_LIMIT_S)
+    parsed = names_mod.parse((work / RESULT).read_text(), END, chosen, files)
+    change = names_mod.proposal(day, chosen, parsed, where)
+    judged = sum(len(v) for v in change.values())
+    dropped = sum(1 for v in change.values() for e in v.values() if isinstance(e, dict))
+    path = names_mod.write_proposal(out, day, change, res["waiting"] - judged) if change else None
+    res.update({"state": state, "words": words, "judged": judged, "kept": judged - dropped, "dropped": dropped,
+                "proposal": path.name if path else None, "unclosed": parsed["unclosed"], "bad_lines": parsed["bad"],
+                "cost_usd": s.get("cost_usd"), "usage": s.get("usage"), "log": str(log),
+                "carried": res["waiting"] - judged})
+    return res
+
+
 def run(out: Path = DEFAULT_OUT, snap: Path = SNAP, day: dt.date | None = None, site: str = SITE,
         state_dir: Path = DEFAULT_STATE, log_dir: Path = DEFAULT_LOGS, env_file: Path | None = None,
         claude: str | None = None, model: str = MODEL, browser: str | None = "auto", dry_run: bool = False,
@@ -1103,7 +1158,8 @@ def run(out: Path = DEFAULT_OUT, snap: Path = SNAP, day: dt.date | None = None, 
             "changed": {k: v for k, v in ch["changed"].items()}, "findings_changed": ch["findings_changed"],
             "findings_baseline": ch["findings_baseline"], "prepared": prep, "notes": notes, "folder_audit": problems}
     if dry_run:
-        return {**base, "dry_run": True}
+        return {**base, "dry_run": True,
+                "names": names_batch(root, out, day, cat, claude_bin, env, model, log_dir, stamp, dry_run=True)}
 
     def stop(state_word: str, reason: str, rc: int = 2) -> dict:
         v = f"VERDICT: {state_word.upper()}: {reason}"
@@ -1148,18 +1204,20 @@ def run(out: Path = DEFAULT_OUT, snap: Path = SNAP, day: dt.date | None = None, 
     m = new_state["rotation"]["molecules"]
     rot_short = (f"rotation: pass {m['pass']}, {len(m['read'])} of {len(ch['keys']['molecules'])} molecule pages read")
     not_done = len(pages) - len(finished)
-    verdict = verdict_line(len(pages), entries, failures, rot_short, not_done, s_state)
+    nb = names_batch(root, out, day, cat, claude_bin, env, model, log_dir, stamp)
+    verdict = verdict_line(len(pages), entries, failures, rot_short, not_done, s_state) + " " + names_verdict(nb)
     data = {**base, "verdict": verdict, "state": s_state, "session_words": words,
             "session": {k: v for k, v in s.items() if k not in ("result_text",)}, "session_result": s.get("result_text"),
             "entries": entries, "failures": failures, "sources_answered": answered, "queued_today": queued,
             "rotation_lines": rot_lines, "not_finished": [p["path"] for p in pages if p["path"] not in finished],
-            "counts": counts(entries), "log": str(log)}
+            "counts": counts(entries), "log": str(log), "names": nb}
     js, md = out / f"{NAME}-{day.isoformat()}.json", out / f"{NAME}-{day.isoformat()}.md"
     js.write_text(json.dumps(data, indent=1, ensure_ascii=False, default=str) + "\n")
     md.write_text(render_md(data))
     sure = [f"{p}: {f['kind']}: {_one(f['wrong'])[:140]}" for p, e in entries.items() for f in e["findings"] if f["sure"] == "SURE"]
     heartbeat(out, "ran", verdict, 0, md, reason=None if s_state == "finished" else words,
-              extra={"session": s_state, "sure": sure, "usage": s.get("usage"), "cost_usd": s.get("cost_usd")})
+              extra={"session": s_state, "sure": sure, "usage": s.get("usage"), "cost_usd": s.get("cost_usd"),
+                     "names": {k: nb.get(k) for k in ("waiting", "judged", "kept", "dropped", "carried", "proposal", "state")}})
     return data
 
 

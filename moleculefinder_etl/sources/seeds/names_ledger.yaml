@@ -1,0 +1,3727 @@
+# The names ledger (TRUST-8C, Garrett's word, 2026-11-30): a name appears on a molecule's "Also called" line
+# only after a read has kept it. transform/names_ledger.py reads it; its docstring is the rule.
+#
+#   <name>: kept, <by what>                           read and kept ("kept, 2026-11-30 audit", "kept, by hand (...)")
+#   <name>: {dropped: <by what>, why: ..., search: no|keep}
+#                                                     this molecule's do-not-use entry; "search: no" also takes
+#                                                     the name out of the record's search names
+#
+# A name with no entry is WAITING: not shown, counted by the weekly run, read by the weekly chemistry read, whose
+# verdicts come here only by a reviewed commit (trust-reports/names-ledger-proposed-<date>.yaml).
+# Made by scripts/names_ledger_from_audit.py from trust-reports/also-called-audit-2026-11-30.json.
+1-1-difluoroethane:
+  Ethylidene difluoride: kept, 2026-11-30 audit
+  Ethylidene fluoride: kept, 2026-11-30 audit
+11-cis-retinal:
+  retinaldehyde:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Unqualified retinaldehyde normally denotes all-trans-retinal, a different isomer from 11-cis-retinal.'
+    search: 'no'
+2-nonenal:
+  beta-hexylacrolein: kept, 2026-11-30 audit
+  heptylideneacetaldehyde: kept, 2026-11-30 audit
+  alpha-Nonenyl aldehyde: kept, 2026-11-30 audit
+4-aminobenzoic-acid:
+  gamma-aminobenzoic acid: kept, 2026-11-30 audit
+  p-carboxyaniline: kept, 2026-11-30 audit
+  p-carboxyphenylamine: kept, 2026-11-30 audit
+  para-aminobenzoic acid: kept, 2026-11-30 audit
+5-hydroxytryptophan:
+  Oxitriptan: kept, 2026-11-30 audit
+  Tript-OH: kept, 2026-11-30 audit
+  Cincofarm: kept, 2026-11-30 audit
+  Levothym: kept, 2026-11-30 audit
+9-methyl-beta-carboline:
+  N-Methylnorharmane: kept, 2026-11-30 audit
+  N-Methylnorharman: kept, 2026-11-30 audit
+acamprosate:
+  N-Acetylhomotaurine: kept, 2026-11-30 audit
+  N-acetyl homotaurine: kept, 2026-11-30 audit
+acemannan:
+  Carrisyn: kept, 2026-11-30 audit
+acesulfame-potassium:
+  acesulfame K: kept, 2026-11-30 audit
+  Ace K: kept, 2026-11-30 audit
+acetaldehyde:
+  acetic aldehyde: kept, 2026-11-30 audit
+  ethanal: kept, 2026-11-30 audit
+  ethyl aldehyde: kept, 2026-11-30 audit
+acetaminophen:
+  paracetamol: kept, 2026-11-30 audit
+  p-acetylaminophenol: kept, 2026-11-30 audit
+  p-hydroxyacetanilide: kept, 2026-11-30 audit
+  p-acetamidophenol: kept, 2026-11-30 audit
+acetazolamide:
+  Diamox: kept, 2026-11-30 audit
+acetic-acid:
+  ethanoic acid: kept, 2026-11-30 audit
+  methanecarboxylic acid: kept, 2026-11-30 audit
+  ethylic acid: kept, 2026-11-30 audit
+  ethoic acid: kept, 2026-11-30 audit
+acetone:
+  propanone: kept, 2026-11-30 audit
+  dimethylketone: kept, 2026-11-30 audit
+  dimethyl ketone: kept, 2026-11-30 audit
+  ketone propane: kept, 2026-11-30 audit
+acetophenone:
+  benzoyl methanide: kept, 2026-11-30 audit
+  methylphenylketone: kept, 2026-11-30 audit
+  phenylmethylketone: kept, 2026-11-30 audit
+  methyl phenyl ketone: kept, 2026-11-30 audit
+acetyl-coa:
+  acetyl coenzyme A: kept, 2026-11-30 audit
+  S-acetyl coenzyme A: kept, 2026-11-30 audit
+  S-acetyl-coenzyme A: kept, 2026-11-30 audit
+  AcCoA: kept, 2026-11-30 audit
+acetylcarnitine:
+  ALCAR: kept, 2026-11-30 audit
+  O-acetyl-L-carnitine: kept, 2026-11-30 audit
+  acetyl-L-carnitine: kept, 2026-11-30 audit
+  L-carnitine acetyl ester: kept, 2026-11-30 audit
+acetylcholine:
+  choline acetate:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Choline acetate today names the choline salt of acetic acid, not the acetyl ester cation acetylcholine.'
+    search: 'no'
+  acetyl choline ion: kept, 2026-11-30 audit
+acetylcysteine:
+  N-acetyl-L-cysteine: kept, 2026-11-30 audit
+  mercapturic acid:
+    dropped: 2026-11-30 audit
+    why: 'class (CHECK): Mercapturic acids are the class of S-substituted N-acetylcysteine conjugates, not acetylcysteine itself.'
+    search: 'no'
+acetylene:
+  ethyne: kept, 2026-11-30 audit
+  narcylen: kept, 2026-11-30 audit
+  ethine: kept, 2026-11-30 audit
+  vinylene:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Vinylene is the divalent -CH=CH- group, not acetylene (HC≡CH).'
+    search: 'no'
+aciclovir:
+  acycloguanosine: kept, 2026-11-30 audit
+  zovirax: kept, 2026-11-30 audit
+  ACV: kept, 2026-11-30 audit
+acrylamide:
+  ethylenecarboxamide: kept, 2026-11-30 audit
+acrylonitrile-butadiene-styrene:
+  ABS: kept, 2026-11-30 audit
+  ABS plastic: kept, 2026-11-30 audit
+adapalene:
+  Differin: kept, 2026-11-30 audit
+  Adaferin: kept, 2026-11-30 audit
+  Differine: kept, 2026-11-30 audit
+adenine:
+  Adeninimine: kept, 2026-11-30 audit
+adenosine-diphosphate:
+  ADP: kept, 2026-11-30 audit
+  Adenosindiphosphorsaeure:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is the German form of adenosine diphosphoric acid.'
+    search: keep
+  Adenosine pyrophosphate: kept, 2026-11-30 audit
+adenosine-monophosphate:
+  AMP: kept, 2026-11-30 audit
+  PAdo: kept, 2026-11-30 audit
+  pA: kept, 2026-11-30 audit
+  Phosphentaside: kept, 2026-11-30 audit
+adenosine-triphosphate:
+  Adenylpyrophosphorate: kept, 2026-11-30 audit
+  Adetol: kept, 2026-11-30 audit
+  Phosphobion: kept, 2026-11-30 audit
+  Triphosphaden: kept, 2026-11-30 audit
+adenosine:
+  Ade-Rib: kept, 2026-11-30 audit
+  Ado: kept, 2026-11-30 audit
+  Adenyldeoxyriboside:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): A deoxyriboside of adenine is deoxyadenosine, not adenosine (a riboside).'
+    search: 'no'
+  Boniton: kept, 2026-11-30 audit
+agomelatine:
+  Valdoxan: kept, 2026-11-30 audit
+  Thymanax: kept, 2026-11-30 audit
+alanine:
+  L-Ala: kept, 2026-11-30 audit
+albendazole:
+  Albenza: kept, 2026-11-30 audit
+  Andazol: kept, 2026-11-30 audit
+  Bilutac: kept, 2026-11-30 audit
+  Eskazole: kept, 2026-11-30 audit
+aldosterone:
+  Aldocorten: kept, 2026-11-30 audit
+  Reichstein X: kept, 2026-11-30 audit
+  Elektrocortin:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (CHECK): Elektrocortin is the German spelling of electrocortin.'
+    search: keep
+  Aldocortene: kept, 2026-11-30 audit
+allantoin:
+  Psoralon: kept, 2026-11-30 audit
+  Alloxantin:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Alloxantin is the dimeric reduction product of alloxan, a different compound from allantoin.'
+    search: 'no'
+  Alantan: kept, 2026-11-30 audit
+  Glyoxylic diureide: kept, 2026-11-30 audit
+allicin:
+  DADSO: kept, 2026-11-30 audit
+  Diallyl thiosulfinate: kept, 2026-11-30 audit
+  Diallyldisulfid-S-oxid:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is the German form of diallyl disulfide S-oxide.'
+    search: keep
+allomatrine:
+  tetrahydroisosophoramine: kept, 2026-11-30 audit
+allopregnanolone:
+  brexanolone: kept, 2026-11-30 audit
+allulose:
+  D-psicose: kept, 2026-11-30 audit
+  D-Psi: kept, 2026-11-30 audit
+  Psicose: kept, 2026-11-30 audit
+allura-red-ac:
+  Curry red: kept, 2026-11-30 audit
+  Fancy Red: kept, 2026-11-30 audit
+allyl-isothiocyanate:
+  AITC: kept, 2026-11-30 audit
+  AIT: kept, 2026-11-30 audit
+  oil of mustard: 'kept, 2026-11-30 audit (listed CHECK, kept on Cowork''s ruling: a name of the substance)'
+  allyl mustard oil: kept, 2026-11-30 audit
+alpha-linolenic-acid:
+  α-LA: kept, 2026-11-30 audit
+  linolenate: kept, 2026-11-30 audit
+  ALA: kept, 2026-11-30 audit
+  a-Linolenate: kept, 2026-11-30 audit
+alpha-pinene:
+  acintene A: kept, 2026-11-30 audit
+alprazolam:
+  Alplax: kept, 2026-11-30 audit
+  Alpronax: kept, 2026-11-30 audit
+  Niravam: kept, 2026-11-30 audit
+  Nu-Alpraz: kept, 2026-11-30 audit
+aluminium-hydroxide:
+  Basalgel: kept, 2026-11-30 audit
+  Dermadrox: kept, 2026-11-30 audit
+  DermaMed: kept, 2026-11-30 audit
+  Hydroxyde d' aluminium:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is the French form of aluminium hydroxide.'
+    search: keep
+aluminium-oxide:
+  Abramant: kept, 2026-11-30 audit
+  Abramax: kept, 2026-11-30 audit
+  Abrarex: kept, 2026-11-30 audit
+  Abrasit: kept, 2026-11-30 audit
+amantadine:
+  Aminoadamantane: kept, 2026-11-30 audit
+  Viregyt: kept, 2026-11-30 audit
+  Virosol: kept, 2026-11-30 audit
+amaranth-dye:
+  Azorubin S: kept, 2026-11-30 audit
+  Red dye number two: kept, 2026-11-30 audit
+  Red number two: kept, 2026-11-30 audit
+ambroxide:
+  ambrofix: kept, 2026-11-30 audit
+  ambrafuran: kept, 2026-11-30 audit
+  Ambroxan: kept, 2026-11-30 audit
+  ambrocenide:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Ambrocenide is a separate ambergris odorant (a cedrene-derived acetal), not ambroxide.'
+    search: 'no'
+amitriptyline:
+  Adepril: kept, 2026-11-30 audit
+  Damilen: kept, 2026-11-30 audit
+  Flavyl: kept, 2026-11-30 audit
+  Lantron: kept, 2026-11-30 audit
+ammonia:
+  azane: kept, 2026-11-30 audit
+  hydrogen nitride: kept, 2026-11-30 audit
+  nitrogen hydride: kept, 2026-11-30 audit
+  ammine: kept, 2026-11-30 audit
+ammonium-bicarbonate:
+  ammonium acid carbonate: kept, 2026-11-30 audit
+ammonium-carbonate:
+  baker's ammonia: kept, 2026-11-30 audit
+  sal volatile: kept, 2026-11-30 audit
+  salt of hartshorn: kept, 2026-11-30 audit
+  bakers' salt: kept, 2026-11-30 audit
+ammonium-chloride:
+  salmiac: kept, 2026-11-30 audit
+  ammonium muriate: kept, 2026-11-30 audit
+  sal ammonia: kept, 2026-11-30 audit
+  amchlor: kept, 2026-11-30 audit
+amobarbital:
+  Amytal: kept, 2026-11-30 audit
+  Barbamyl: kept, 2026-11-30 audit
+  Amylobarbitone: kept, 2026-11-30 audit
+  Barbamil: kept, 2026-11-30 audit
+amoxicillin:
+  amoxil: kept, 2026-11-30 audit
+  Amoxi-Tabs: kept, 2026-11-30 audit
+  Larotid: kept, 2026-11-30 audit
+  Robamox: kept, 2026-11-30 audit
+amphetamine:
+  α-methylphenethylamine: kept, 2026-11-30 audit
+  β-aminopropylbenzene: kept, 2026-11-30 audit
+  β-phenylisopropylamine: kept, 2026-11-30 audit
+  beta-aminopropylbenzene: kept, 2026-11-30 audit
+amygdalin:
+  Glucoprunasin: kept, 2026-11-30 audit
+anandamide:
+  AEA: kept, 2026-11-30 audit
+  arachidonoyl ethanolamide: kept, 2026-11-30 audit
+  Arachidonylethanolamide: kept, 2026-11-30 audit
+androstenedione:
+  Fecundin:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (CHECK): Fecundin was a veterinary immunisation product made from an androstenedione-protein conjugate, not the steroid itself.'
+    search: keep
+androstenone:
+  AEON steroid: kept, 2026-11-30 audit
+anethole:
+  p-propenylanisole: kept, 2026-11-30 audit
+anthranilic-acid:
+  o-carboxyaniline: kept, 2026-11-30 audit
+  o-aminobenzoic acid: kept, 2026-11-30 audit
+  vitamin L:
+    dropped: 2026-11-30 audit
+    why: 'class (CHECK): Vitamin L is a group name covering L1 (anthranilic acid) and L2 (a different compound), so unqualified it is not this substance alone.'
+    search: 'no'
+  carboxyaniline: kept, 2026-11-30 audit
+antimony:
+  Sb: kept, 2026-11-30 audit
+apigenin:
+  versulin: kept, 2026-11-30 audit
+apixaban:
+  Eliquis: kept, 2026-11-30 audit
+apomorphine:
+  Apomorfin:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (CHECK): Apomorfin is the Scandinavian/Central European spelling of apomorphine.'
+    search: keep
+  Apomorphin Teclapharm: kept, 2026-11-30 audit
+  Ixense: kept, 2026-11-30 audit
+arachidonic-acid:
+  AA: kept, 2026-11-30 audit
+  Arachidonate: kept, 2026-11-30 audit
+  Immunocytophyte: kept, 2026-11-30 audit
+arginine:
+  L-Arg: kept, 2026-11-30 audit
+  L-Arginin:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): L-Arginin is the German form of L-arginine.'
+    search: keep
+aripiprazole:
+  Abilify: kept, 2026-11-30 audit
+  Abilify Discmelt: kept, 2026-11-30 audit
+  Abilify Maintena: kept, 2026-11-30 audit
+  Abilify MyCite: kept, 2026-11-30 audit
+armodafinil:
+  Nuvigil: kept, 2026-11-30 audit
+arsenic:
+  As: kept, 2026-11-30 audit
+artemisinin:
+  Arteannuin: kept, 2026-11-30 audit
+  Huanghuahaosu: kept, 2026-11-30 audit
+  qing hao su: kept, 2026-11-30 audit
+  Qinghaosu: kept, 2026-11-30 audit
+ascorbic-acid:
+  Cevalin: kept, 2026-11-30 audit
+  Cetane-Caps TC: kept, 2026-11-30 audit
+  Cetane: kept, 2026-11-30 audit
+  Cebione: kept, 2026-11-30 audit
+asparagine:
+  Asn: kept, 2026-11-30 audit
+  Aspartamic acid: kept, 2026-11-30 audit
+  Hasp:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): Hasp is not a recognised name for asparagine and looks like a garbled peptide code such as H-Asn/H-Asp.'
+    search: keep
+aspartame:
+  Asp-phe-ome: kept, 2026-11-30 audit
+  Dipeptide sweetener:
+    dropped: 2026-11-30 audit
+    why: 'class (CHECK): Dipeptide sweetener describes a category of sweeteners (e.g. also neotame), not specifically aspartame.'
+    search: 'no'
+  Equal:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (SURE): Equal is a retail tabletop sweetener product that contains aspartame with bulking agents.'
+    search: keep
+  Nutrasweet: kept, 2026-11-30 audit
+aspartic-acid:
+  L-aminosuccinic acid: kept, 2026-11-30 audit
+  L-asparaginic acid: kept, 2026-11-30 audit
+  alpha-aminosuccinic acid: kept, 2026-11-30 audit
+  L-asparagic acid: kept, 2026-11-30 audit
+aspirin:
+  acetylsalicylic acid: kept, 2026-11-30 audit
+  ASA: kept, 2026-11-30 audit
+  o-acetoxybenzoic acid: kept, 2026-11-30 audit
+  o-carboxyphenyl acetate: kept, 2026-11-30 audit
+astaxanthin:
+  AstaREAL:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (SURE): AstaREAL is a Haematococcus algae extract supplement product containing astaxanthin.'
+    search: keep
+  BioAstin:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (SURE): BioAstin is a Haematococcus algae dietary supplement product containing astaxanthin.'
+    search: keep
+  Natupink:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (CHECK): Natupink appears to be a commercial astaxanthin-containing pigment product rather than a name of the compound.'
+    search: keep
+  Carophyll Pink:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (SURE): Carophyll Pink is a formulated feed-additive product (about 10% astaxanthin beadlets), not the compound.'
+    search: keep
+atenolol:
+  Duratenol: kept, 2026-11-30 audit
+  Blokium: kept, 2026-11-30 audit
+  Tensimin: kept, 2026-11-30 audit
+  Corotenol: kept, 2026-11-30 audit
+atomoxetine:
+  Tomoxetinum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Tomoxetinum is the Latin form of tomoxetine.'
+    search: keep
+atorvastatin:
+  Cardyl: kept, 2026-11-30 audit
+  Hipolixan: kept, 2026-11-30 audit
+  Prevencor: kept, 2026-11-30 audit
+  Sortis: kept, 2026-11-30 audit
+azelaic-acid:
+  Azelate: kept, 2026-11-30 audit
+  Polyazelaic anhydride:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Polyazelaic anhydride is a polymeric anhydride, a different substance from azelaic acid.'
+    search: 'no'
+  Nonanedioate: kept, 2026-11-30 audit
+  Heptanedicarboxylic acid: kept, 2026-11-30 audit
+azelastine:
+  Optilast: kept, 2026-11-30 audit
+  Vividrin akut Azelastin: kept, 2026-11-30 audit
+azithromycin:
+  Zithromax: kept, 2026-11-30 audit
+  Sumamed: kept, 2026-11-30 audit
+  Sunamed:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): Sunamed looks like a misspelling of the azithromycin brand Sumamed.'
+    search: keep
+  ZMax: kept, 2026-11-30 audit
+azodicarbonamide:
+  ADCA: kept, 2026-11-30 audit
+baclofen:
+  Kemstro: kept, 2026-11-30 audit
+  Lioresal: kept, 2026-11-30 audit
+benfotiamine:
+  Benphothiamine: kept, 2026-11-30 audit
+  Biotamin: kept, 2026-11-30 audit
+  BTMP: kept, 2026-11-30 audit
+benzaldehyde:
+  BEZ:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): BEZ is the PDB ligand code for benzoic acid, not benzaldehyde.'
+    search: 'no'
+  benzoic acid aldehyde: kept, 2026-11-30 audit
+  phenylformaldehyde: kept, 2026-11-30 audit
+  benzenecarboxaldehyde: kept, 2026-11-30 audit
+benzene:
+  BNZ: kept, 2026-11-30 audit
+  benzol: kept, 2026-11-30 audit
+  bicarburet of hydrogen: kept, 2026-11-30 audit
+  phenyl hydride: kept, 2026-11-30 audit
+benzocaine:
+  Baby Anbesol: kept, 2026-11-30 audit
+  Americaine: kept, 2026-11-30 audit
+  Amben ethyl ester: kept, 2026-11-30 audit
+  p-Carbethoxyaniline: kept, 2026-11-30 audit
+benzoic-acid:
+  phenylcarboxylic acid: kept, 2026-11-30 audit
+  benzenemethanoic acid: kept, 2026-11-30 audit
+  benzeneformic acid: kept, 2026-11-30 audit
+  benzenemethonic acid:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): This is a misspelling of benzenemethanoic acid.'
+    search: keep
+benzonatate:
+  Tessalon: kept, 2026-11-30 audit
+  benzononatine: kept, 2026-11-30 audit
+benzophenone:
+  alpha -oxodiphenylmethane: kept, 2026-11-30 audit
+  benzoylbenzene: kept, 2026-11-30 audit
+  diphenyl ketone: kept, 2026-11-30 audit
+  diphenylmethanone: kept, 2026-11-30 audit
+benzoyl-peroxide:
+  Benzoperoxide: kept, 2026-11-30 audit
+  Diphenylglyoxal peroxide: kept, 2026-11-30 audit
+  Bepio: kept, 2026-11-30 audit
+  BPO: kept, 2026-11-30 audit
+benzyl-alcohol:
+  alpha-hydroxytoluene: kept, 2026-11-30 audit
+  phenylcarbinol: kept, 2026-11-30 audit
+  hydroxymethylbenzene: kept, 2026-11-30 audit
+  phenylmethyl alcohol: kept, 2026-11-30 audit
+benzyl-benzoate:
+  phenylmethyl benzoate: kept, 2026-11-30 audit
+berberine:
+  umbellatine: kept, 2026-11-30 audit
+beryllium:
+  glucineum:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): Looks like a misspelling of the old names glucinum/glucinium.'
+    search: keep
+beta-alanine:
+  Abufene: kept, 2026-11-30 audit
+  beta-Aminopropionic acid: kept, 2026-11-30 audit
+  omega-Aminopropionic acid: kept, 2026-11-30 audit
+beta-carotene:
+  beta-Karotin:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): beta-Karotin is the German form of beta-carotene.'
+    search: keep
+  Solatene: kept, 2026-11-30 audit
+  Provatene: kept, 2026-11-30 audit
+  Provatenol: kept, 2026-11-30 audit
+beta-hydroxy-beta-methylbutyric-acid:
+  HMB: kept, 2026-11-30 audit
+  β-Hydroxyisovaleric acid: kept, 2026-11-30 audit
+  Hydroxymethylbutyrate: kept, 2026-11-30 audit
+  beta-Hydroxyisovalerate: kept, 2026-11-30 audit
+beta-hydroxybutyric-acid:
+  beta-hydroxybutanoic acid: kept, 2026-11-30 audit
+  BHBA: kept, 2026-11-30 audit
+  β-hydroxy-n-butyric acid: kept, 2026-11-30 audit
+  β-hydroxybutanoic acid: kept, 2026-11-30 audit
+beta-santalol:
+  cis-b-Santalol: kept, 2026-11-30 audit
+betahistine:
+  Vasomotal: kept, 2026-11-30 audit
+  Vestibo: kept, 2026-11-30 audit
+betamethasone:
+  Rinderon: kept, 2026-11-30 audit
+  Betadexamethasone: kept, 2026-11-30 audit
+  beta-Methasone alcohol: kept, 2026-11-30 audit
+  Besamestazona:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): Besamestazona is not a known name and looks like a garbled form of the Spanish betametasona.'
+    search: keep
+betanin:
+  beetroot red:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Beetroot red (E162) is a beet extract colour containing betanin among other betalains.'
+    search: 'no'
+bicarbonate:
+  hydrogen carbonate: kept, 2026-11-30 audit
+  hydrogen carbonate anion: kept, 2026-11-30 audit
+  hydrogen carbonate ion: kept, 2026-11-30 audit
+  hydrogentrioxocarbonate: kept, 2026-11-30 audit
+bilastine:
+  Allertine: kept, 2026-11-30 audit
+  Bilargo: kept, 2026-11-30 audit
+  Blexten: kept, 2026-11-30 audit
+  Bilaxten: kept, 2026-11-30 audit
+bilirubin:
+  Cholerythrin: kept, 2026-11-30 audit
+  Hematoidin: kept, 2026-11-30 audit
+biliverdin:
+  dehydrobilirubin: kept, 2026-11-30 audit
+  Oocyan: kept, 2026-11-30 audit
+  uteroverdine: kept, 2026-11-30 audit
+biotin:
+  Bioepiderm: kept, 2026-11-30 audit
+  Vitamin-h: kept, 2026-11-30 audit
+  Bios h: kept, 2026-11-30 audit
+  Bios II: kept, 2026-11-30 audit
+bisacodyl:
+  Dulcolax: kept, 2026-11-30 audit
+  Brocalax: kept, 2026-11-30 audit
+  Dulcolan: kept, 2026-11-30 audit
+  Endokolat: kept, 2026-11-30 audit
+bismuth-subsalicylate:
+  Pepto-Bismol: kept, 2026-11-30 audit
+  Bismukote: kept, 2026-11-30 audit
+  Corrective Suspension:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (CHECK): Corrective Suspension is a generic retail product label, not a name of the compound.'
+    search: keep
+  Wismutsubsalicylat:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Wismutsubsalicylat is the German form of bismuth subsalicylate.'
+    search: keep
+bisoprolol:
+  Congescor: kept, 2026-11-30 audit
+bisphenol-a:
+  dian: kept, 2026-11-30 audit
+  diphenylolpropane: kept, 2026-11-30 audit
+borax:
+  sodium borate: kept, 2026-11-30 audit
+  sodium tetraborate: kept, 2026-11-30 audit
+  disodium tetraborate: kept, 2026-11-30 audit
+  sodium borate decahydrate: kept, 2026-11-30 audit
+boric-acid:
+  hydrogen borate: kept, 2026-11-30 audit
+boron:
+  boracium: kept, 2026-11-30 audit
+bradykinin:
+  Callidin I: kept, 2026-11-30 audit
+  Kallidin I: kept, 2026-11-30 audit
+brexpiprazole:
+  Rexulti: kept, 2026-11-30 audit
+  Rxulti:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): Rxulti is a misspelling of the brand Rexulti.'
+    search: keep
+brilliant-blue-fcf:
+  Patent blue AR: kept, 2026-11-30 audit
+bromazepam:
+  Lectopam: kept, 2026-11-30 audit
+brompheniramine:
+  Veltane: kept, 2026-11-30 audit
+  Dimetane-Ten: kept, 2026-11-30 audit
+  Dimetane: kept, 2026-11-30 audit
+  Ilvin: kept, 2026-11-30 audit
+budesonide:
+  Budenofalk: kept, 2026-11-30 audit
+  Entocort: kept, 2026-11-30 audit
+  Entocort EC: kept, 2026-11-30 audit
+  Preferid: kept, 2026-11-30 audit
+buprenorphine:
+  Buprenorfina:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Buprenorfina is the Spanish/Italian form of buprenorphine.'
+    search: keep
+bupropion:
+  amfebutamone: kept, 2026-11-30 audit
+buspirone:
+  Ansial: kept, 2026-11-30 audit
+  Bespar: kept, 2026-11-30 audit
+butane:
+  butyl hydride: kept, 2026-11-30 audit
+  diethyl: kept, 2026-11-30 audit
+  methylethylmethane: kept, 2026-11-30 audit
+butylated-hydroxyanisole:
+  BHA: kept, 2026-11-30 audit
+butylated-hydroxytoluene:
+  BHT: kept, 2026-11-30 audit
+  Butylhydroxytoluene: kept, 2026-11-30 audit
+  Butyl hydroxy toluene: kept, 2026-11-30 audit
+  Popol: kept, 2026-11-30 audit
+butyric-acid:
+  butanoic acid: kept, 2026-11-30 audit
+cabergoline:
+  Dostinex: kept, 2026-11-30 audit
+  Cabaser: kept, 2026-11-30 audit
+  Velactis: kept, 2026-11-30 audit
+cadaverine:
+  DAPE: kept, 2026-11-30 audit
+cadmium:
+  Cd: kept, 2026-11-30 audit
+caesium:
+  Cs: kept, 2026-11-30 audit
+caffeic-acid:
+  Cichoric acid:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Cichoric acid is dicaffeoyltartaric acid, a different compound from caffeic acid.'
+    search: 'no'
+caffeine:
+  guaranine: kept, 2026-11-30 audit
+  methyltheobromine: kept, 2026-11-30 audit
+  theine: kept, 2026-11-30 audit
+  teína:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Teína is the Spanish form of theine.'
+    search: keep
+calcitonin:
+  human calcitonin: kept, by hand (TRUST-8C section 3, the record switched to CID 45055432)
+  KC:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): KC is the usual abbreviation for katacalcin, a different peptide cleaved from procalcitonin.'
+    search: 'no'
+  CT: kept, by hand (TRUST-8C section 3; kept by the 2026-11-30 audit)
+  Miacalcic:
+    dropped: TRUST-8C section 3
+    why: 'different substance: a brand of salmon calcitonin, which PubChem lists under human calcitonin (CID 45055432).'
+    search: 'no'
+  Forcaltonin, Fortical:
+    dropped: TRUST-8C section 3
+    why: 'different substance: two brands of salmon calcitonin in one PubChem synonym of human calcitonin (CID 45055432).'
+    search: 'no'
+calcitriol:
+  Silkis: kept, 2026-11-30 audit
+  Toptriol:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): Toptriol looks like a misspelling of the calcitriol brand Topitriol.'
+    search: keep
+  Rocaltrol: kept, 2026-11-30 audit
+  Soltriol: kept, 2026-11-30 audit
+calcium-acetate:
+  Eliphos: kept, 2026-11-30 audit
+  Phoslo: kept, 2026-11-30 audit
+  Phoslo Gelcaps: kept, 2026-11-30 audit
+  Phoslyra: kept, 2026-11-30 audit
+calcium-carbonate:
+  Aeromatt: kept, 2026-11-30 audit
+  Albaglos: kept, 2026-11-30 audit
+  Aragonite: kept, 2026-11-30 audit
+  Calcicoll: kept, 2026-11-30 audit
+calcium-chloride:
+  Calol: kept, 2026-11-30 audit
+  Calzina oral: kept, 2026-11-30 audit
+  Daraccel: kept, 2026-11-30 audit
+  Hydrophilite: kept, 2026-11-30 audit
+calcium-citrate:
+  Acicontral: kept, 2026-11-30 audit
+  Calcimax: kept, 2026-11-30 audit
+  Calcitrate: kept, 2026-11-30 audit
+  Citracal: kept, 2026-11-30 audit
+calcium-gluconate:
+  Calcium di-gluconate: kept, 2026-11-30 audit
+  Calciofon: kept, 2026-11-30 audit
+  Glucobiogen: kept, 2026-11-30 audit
+  Neocalglucon: kept, 2026-11-30 audit
+calcium-hydroxide:
+  slaked lime: kept, 2026-11-30 audit
+  hydralime: kept, 2026-11-30 audit
+  builders' lime: kept, 2026-11-30 audit
+  calcium hydrate: kept, 2026-11-30 audit
+calcium-oxalate:
+  oxalate of lime: kept, 2026-11-30 audit
+calcium-oxide:
+  quicklime: kept, 2026-11-30 audit
+  caustic lime: kept, 2026-11-30 audit
+  calx: kept, 2026-11-30 audit
+  calcium monoxide: kept, 2026-11-30 audit
+californium:
+  Cf: kept, 2026-11-30 audit
+camphor:
+  Kampfer:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Kampfer is the German form of camphor.'
+    search: keep
+cannabidiol:
+  CBD: kept, 2026-11-30 audit
+cannabigerol:
+  CBG: kept, 2026-11-30 audit
+  geranylolivetol: kept, 2026-11-30 audit
+caprylic-acid:
+  octoic acid: kept, 2026-11-30 audit
+  n-octanoic acid: kept, 2026-11-30 audit
+  n-octylic acid: kept, 2026-11-30 audit
+  n-octoic acid: kept, 2026-11-30 audit
+capsaicin:
+  Zostrix: kept, 2026-11-30 audit
+carbamazepine:
+  CBZ: kept, 2026-11-30 audit
+carbon-dioxide:
+  carbonic acid gas: kept, 2026-11-30 audit
+  carbonic anhydride: kept, 2026-11-30 audit
+  methanedione: kept, 2026-11-30 audit
+  carbonic acid anhydride: kept, 2026-11-30 audit
+carbon-monoxide:
+  CO: kept, 2026-11-30 audit
+  carbon oxide: kept, 2026-11-30 audit
+  carbonyl ligand: kept, 2026-11-30 audit
+  carbonyl:
+    dropped: 2026-11-30 audit
+    why: 'class (CHECK): Unqualified, carbonyl names the C=O functional group found in many compounds rather than carbon monoxide.'
+    search: 'no'
+carboxymethyl-cellulose:
+  CMC: kept, 2026-11-30 audit
+  cellulose gum: kept, 2026-11-30 audit
+carisoprodol:
+  isopropyl meprobamate: kept, 2026-11-30 audit
+  Isomeprobamate: kept, 2026-11-30 audit
+  Someprobamate:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): Someprobamate is not a recognised name and looks like a garbled form of isomeprobamate.'
+    search: keep
+  Isopropylmeprobamate: kept, 2026-11-30 audit
+carmine:
+  crimson lake: 'kept, 2026-11-30 audit (listed CHECK, kept on Cowork''s ruling: a name of the substance)'
+carnosine:
+  β-alanyl-L-histidine: kept, 2026-11-30 audit
+carvacrol:
+  cymenol: kept, 2026-11-30 audit
+  cymophenol: kept, 2026-11-30 audit
+  o-thymol: kept, 2026-11-30 audit
+  hydroxy-p-cymene: kept, 2026-11-30 audit
+carvedilol:
+  Artist: kept, 2026-11-30 audit
+  Coreg: kept, 2026-11-30 audit
+  Coronis: kept, 2026-11-30 audit
+  Dilatrend: kept, 2026-11-30 audit
+caryophyllene:
+  beta-Caryophyllen:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): beta-Caryophyllen is the German form of beta-caryophyllene.'
+    search: keep
+catechin:
+  catergen: kept, 2026-11-30 audit
+  cianidanolum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Cianidanolum is the Latin form of cianidanol.'
+    search: keep
+  cianidol: kept, 2026-11-30 audit
+  cianidanol: kept, 2026-11-30 audit
+cefalexin:
+  CEX: kept, 2026-11-30 audit
+  Ceporexin: kept, 2026-11-30 audit
+  Cepastar: kept, 2026-11-30 audit
+  Cepexin: kept, 2026-11-30 audit
+cefdinir:
+  Omnicef: kept, 2026-11-30 audit
+  Cefzon: kept, 2026-11-30 audit
+  CFDN: kept, 2026-11-30 audit
+ceftazidime:
+  Fortaz: kept, 2026-11-30 audit
+  CAZ: kept, 2026-11-30 audit
+ceftriaxone:
+  Biotrakson: kept, 2026-11-30 audit
+  Rocefalin: kept, 2026-11-30 audit
+  Rocefin: kept, 2026-11-30 audit
+  Rocephin: kept, 2026-11-30 audit
+cefuroxime:
+  Ceftin:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Ceftin''s active ingredient is cefuroxime axetil, an ester prodrug, not cefuroxime itself.'
+    search: 'no'
+  Anaptivan: kept, 2026-11-30 audit
+  Kefuros: kept, 2026-11-30 audit
+  Ximos: kept, 2026-11-30 audit
+celecoxib:
+  Celebrex: kept, 2026-11-30 audit
+cetirizine:
+  Cetiderm: kept, 2026-11-30 audit
+  Cetryn: kept, 2026-11-30 audit
+  Hitrizin Film Tablet: kept, 2026-11-30 audit
+  Reactine: kept, 2026-11-30 audit
+chitosan:
+  poliglusam: kept, 2026-11-30 audit
+chloral-hydrate:
+  chloral monohydrate: kept, 2026-11-30 audit
+chloramphenicol:
+  Tevcocin: kept, 2026-11-30 audit
+  Mychel: kept, 2026-11-30 audit
+  Amphicol: kept, 2026-11-30 audit
+  Chloromycetin: kept, 2026-11-30 audit
+chlordiazepoxide:
+  methaminodiazepoxide: kept, 2026-11-30 audit
+  CDP: kept, 2026-11-30 audit
+chlorhexidine:
+  CHX: kept, 2026-11-30 audit
+chlorogenic-acid:
+  Caffeoyl quinic acid:
+    dropped: 2026-11-30 audit
+    why: 'class (CHECK): Caffeoylquinic acids are a family of positional isomers, of which chlorogenic acid is one.'
+    search: 'no'
+  Hlorogenate:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): Hlorogenate is a misspelling of chlorogenate.'
+    search: keep
+  Chlorogenate: kept, 2026-11-30 audit
+  Heriguard: kept, 2026-11-30 audit
+chlorphenamine:
+  chlorophenylpyridamine: kept, 2026-11-30 audit
+  Clorfeniramina:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Clorfeniramina is the Spanish/Italian form of chlorpheniramine.'
+    search: keep
+  Chlorpheniraminum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Chlorpheniraminum is the Latin form of chlorpheniramine.'
+    search: keep
+  Clorfenamina:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Clorfenamina is the Spanish/Italian form of chlorphenamine.'
+    search: keep
+chlorpromazine:
+  CPZ: kept, 2026-11-30 audit
+cholecalciferol:
+  delta-D: kept, 2026-11-30 audit
+  CC: kept, 2026-11-30 audit
+  calciol: kept, 2026-11-30 audit
+cholecystokinin:
+  CCK: kept, 2026-11-30 audit
+cholesterol:
+  Hydrocerin: kept, 2026-11-30 audit
+  Cordulan: kept, 2026-11-30 audit
+  Cholesterine: kept, 2026-11-30 audit
+  Dusoran: kept, 2026-11-30 audit
+choline-chloride:
+  Bilineurin chloride: kept, 2026-11-30 audit
+  Biocolina: kept, 2026-11-30 audit
+  Choline hydrochloride: kept, 2026-11-30 audit
+  Hepacholine: kept, 2026-11-30 audit
+choline:
+  trimethylethanolamine: kept, 2026-11-30 audit
+  N-trimethylethanolamine: kept, 2026-11-30 audit
+  vitamin J: kept, 2026-11-30 audit
+chromium-iii-picolinate:
+  chromium picolinate: kept, 2026-11-30 audit
+chromium:
+  Chrome: kept, 2026-11-30 audit
+  Cr: kept, 2026-11-30 audit
+ciclosporin:
+  cyclosporine A: kept, 2026-11-30 audit
+  CsA: kept, 2026-11-30 audit
+  CyA: kept, 2026-11-30 audit
+  cyclosporin A: kept, 2026-11-30 audit
+cimetidine:
+  Ulcerfen: kept, 2026-11-30 audit
+  Cimetag: kept, 2026-11-30 audit
+cinnamaldehyde:
+  cinnamic aldehyde: kept, 2026-11-30 audit
+  trans-Cinnamic aldehyde: kept, 2026-11-30 audit
+  Benzylideneacetaldehyde: kept, 2026-11-30 audit
+  Cinnamyl aldehyde: kept, 2026-11-30 audit
+cinnamic-acid:
+  Phenylacrylic acid: kept, 2026-11-30 audit
+  trans-b-Carboxystyrene: kept, 2026-11-30 audit
+  trans-beta-carboxystyrene: kept, 2026-11-30 audit
+  Benzeneacrylic acid: kept, 2026-11-30 audit
+ciprofloxacin:
+  Velmonit: kept, 2026-11-30 audit
+  Ciloxan: kept, 2026-11-30 audit
+  Ciprobay: kept, 2026-11-30 audit
+cisplatin:
+  Platinol: kept, 2026-11-30 audit
+  Platinol-AQ: kept, 2026-11-30 audit
+  CDDP: kept, 2026-11-30 audit
+  Cis-DDP: kept, 2026-11-30 audit
+citalopram:
+  Cipram: kept, 2026-11-30 audit
+  Cipramil: kept, 2026-11-30 audit
+  Citadur: kept, 2026-11-30 audit
+  Citox: kept, 2026-11-30 audit
+citicoline:
+  CDP-choline: kept, 2026-11-30 audit
+citral:
+  Lemarome n: kept, 2026-11-30 audit
+  lime octadienal: kept, 2026-11-30 audit
+citric-acid:
+  Aciletten: kept, 2026-11-30 audit
+  Chemfill: kept, 2026-11-30 audit
+  Citretten: kept, 2026-11-30 audit
+  Citro: kept, 2026-11-30 audit
+citrulline:
+  delta-Ureidonorvaline: kept, 2026-11-30 audit
+  δ-ureidonorvaline: kept, 2026-11-30 audit
+clarithromycin:
+  Biaxin: kept, 2026-11-30 audit
+  Biaxin Xl: kept, 2026-11-30 audit
+  Biaxin Xl Pac: kept, 2026-11-30 audit
+  Klaricid: kept, 2026-11-30 audit
+clenbuterol:
+  Contraspasmin: kept, 2026-11-30 audit
+  Monores: kept, 2026-11-30 audit
+  Planipart: kept, 2026-11-30 audit
+  Spiropent mite: kept, 2026-11-30 audit
+clindamycin:
+  Cleocin: kept, 2026-11-30 audit
+  Sobelin: kept, 2026-11-30 audit
+clobetasol-propionate:
+  Clobex: kept, 2026-11-30 audit
+  clobetasol propanoate: kept, 2026-11-30 audit
+clomifene:
+  Chlomaphene: kept, 2026-11-30 audit
+  Chloramifene: kept, 2026-11-30 audit
+  Clomiphene B:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Clomiphene B is the old name for zuclomiphene, the single (Z)-isomer, not the clomifene isomer mixture on record.'
+    search: 'no'
+clomipramine:
+  chlorimipramine: kept, 2026-11-30 audit
+  monochlorimipramine: kept, 2026-11-30 audit
+clonazepam:
+  Klonopin: kept, 2026-11-30 audit
+  Iktorivil: kept, 2026-11-30 audit
+  Ravotril: kept, 2026-11-30 audit
+  Rivatril: kept, 2026-11-30 audit
+clonidine:
+  Catapres-TTS: kept, 2026-11-30 audit
+  Catapresan: kept, 2026-11-30 audit
+  Catapressan: kept, 2026-11-30 audit
+  Chlornidinum:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): Chlornidinum is not a recognised name and looks like a garbled Latin form of clonidine.'
+    search: keep
+clopidogrel:
+  Iscover: kept, 2026-11-30 audit
+  Thrombo: kept, 2026-11-30 audit
+  Zyllt: kept, 2026-11-30 audit
+clotrimazole:
+  Canesten: kept, 2026-11-30 audit
+  Empecid: kept, 2026-11-30 audit
+  Gyne lotrimin: kept, 2026-11-30 audit
+  Gyne-Lotrimin: kept, 2026-11-30 audit
+clozapine:
+  Clorazil:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): Clorazil is a misspelling of the clozapine brand Clozaril.'
+    search: keep
+  Fazaclo: kept, 2026-11-30 audit
+  Fazaclo ODT: kept, 2026-11-30 audit
+  Leponex: kept, 2026-11-30 audit
+codeine:
+  methylmorphine: kept, 2026-11-30 audit
+  morphine monomethyl ether: kept, 2026-11-30 audit
+  Codicept: kept, 2026-11-30 audit
+  Coducept:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): Coducept looks like a misspelling of the codeine brand Codicept.'
+    search: keep
+coenzyme-a:
+  CoA: kept, 2026-11-30 audit
+  CoASH: kept, 2026-11-30 audit
+  HSCoA: kept, 2026-11-30 audit
+  CoA-SH: kept, 2026-11-30 audit
+coenzyme-q10:
+  ubidecarenone: kept, 2026-11-30 audit
+  Ubiquinone: 'kept, 2026-11-30 audit (listed CHECK, kept on Cowork''s ruling: a name of the substance)'
+  all-trans-ubiquinone:
+    dropped: 2026-11-30 audit
+    why: 'class (CHECK): Without a chain length this covers every all-trans ubiquinone homologue, not only CoQ10.'
+    search: 'no'
+  CoQ: 'kept, 2026-11-30 audit (listed CHECK, kept on Cowork''s ruling: a name of the substance)'
+colchicine:
+  Colchineos: kept, 2026-11-30 audit
+  Colchisol: kept, 2026-11-30 audit
+  Colcrys: kept, 2026-11-30 audit
+  Mitigare: kept, 2026-11-30 audit
+copper-ii-sulfate:
+  cupric sulfate: kept, 2026-11-30 audit
+  copper sulfate: kept, 2026-11-30 audit
+  cupric sulfate anhydrous: kept, 2026-11-30 audit
+  copper monosulphate: kept, 2026-11-30 audit
+copper:
+  Cu: kept, 2026-11-30 audit
+cortisol:
+  HC: kept, 2026-11-30 audit
+  hydrocortisone: kept, 2026-11-30 audit
+  Kendall's compound F: kept, 2026-11-30 audit
+  Reichstein's substance M: kept, 2026-11-30 audit
+cortisone:
+  Scheroson: kept, 2026-11-30 audit
+  Cortistal: kept, 2026-11-30 audit
+  Nogenic HC:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Nogenic HC is a hydrocortisone (cortisol) product, not cortisone.'
+    search: 'no'
+  Stie-Cort:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Stie-Cort is a hydrocortisone (cortisol) cream, not cortisone.'
+    search: 'no'
+coumarin:
+  Benzo-alpha-pyrone: kept, 2026-11-30 audit
+  O-Hydroxyzimtsaure-lacton:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is the German form of o-hydroxycinnamic acid lactone.'
+    search: keep
+  O-Hydroxycinnamic lactone: kept, 2026-11-30 audit
+creatine:
+  Methylglycocyamine: kept, 2026-11-30 audit
+  N-Amidinosarcosine: kept, 2026-11-30 audit
+  N-Methyl-N-guanylglycine: kept, 2026-11-30 audit
+curcumin:
+  Terra merita:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Terra merita is an old name for turmeric root, a plant material that contains curcumin.'
+    search: 'no'
+  Yo-kin:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Yo-kin appears to be a name for the turmeric plant or spice, not the pure compound.'
+    search: 'no'
+  Gelbwurz:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Gelbwurz is German for the turmeric plant or root, a material that contains curcumin.'
+    search: 'no'
+  Yellow puccoon:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Yellow puccoon is a common name for a plant (goldenseal or turmeric), not the compound.'
+    search: 'no'
+cyanidin:
+  Cynd: kept, 2026-11-30 audit
+cyanocobalamin:
+  Rubivite: kept, 2026-11-30 audit
+  Rubramin: kept, 2026-11-30 audit
+  Nascobal: kept, 2026-11-30 audit
+  Calomist: kept, 2026-11-30 audit
+cyclamate:
+  ciclamato de sodio:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Ciclamato de sodio is the Spanish form of sodium cyclamate.'
+    search: keep
+cyclic-adenosine-monophosphate:
+  cAMP: kept, 2026-11-30 audit
+  Acrasin: kept, 2026-11-30 audit
+  Cyclic AMP: kept, 2026-11-30 audit
+  Cyclic adenylic acid: kept, 2026-11-30 audit
+cyclizine:
+  Nautazine: kept, 2026-11-30 audit
+  Neo-devomit: kept, 2026-11-30 audit
+cyclobenzaprine:
+  Fexmid: kept, 2026-11-30 audit
+cyclophosphamide:
+  cytophosphane: kept, 2026-11-30 audit
+cyproheptadine:
+  Axoprol: kept, 2026-11-30 audit
+  Glutodina: kept, 2026-11-30 audit
+  Dihexazin: kept, 2026-11-30 audit
+cyproterone-acetate:
+  Androcur: kept, 2026-11-30 audit
+  Cyprone: kept, 2026-11-30 audit
+  Cyprostat: kept, 2026-11-30 audit
+cysteine:
+  L-Cys: kept, 2026-11-30 audit
+  beta-Mercaptoalanine: kept, 2026-11-30 audit
+  Half-cystine: kept, 2026-11-30 audit
+  Cisteinum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (CHECK): Cisteinum is a Latin-style form of cysteine.'
+    search: keep
+cystine:
+  L-dicysteine: kept, 2026-11-30 audit
+cytosine:
+  Cytosinimine: kept, 2026-11-30 audit
+daidzein:
+  isoaurostatin: kept, 2026-11-30 audit
+dapagliflozin:
+  Forxiga: kept, 2026-11-30 audit
+dapoxetine:
+  Kutub: kept, 2026-11-30 audit
+daraxonrasib:
+  Rasonque: kept, 2026-11-30 audit
+daridorexant:
+  Quviviq: kept, 2026-11-30 audit
+  nemorexant: kept, 2026-11-30 audit
+deet:
+  diethyltoluamide: kept, 2026-11-30 audit
+  diethyl toluamide: kept, 2026-11-30 audit
+  diethyltoluamidum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Diethyltoluamidum is the Latin form of diethyltoluamide.'
+    search: keep
+  dietiltoluamida:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Dietiltoluamida is the Spanish form of diethyltoluamide.'
+    search: keep
+dehydroepiandrosterone:
+  DHEA: kept, 2026-11-30 audit
+  androstenolone: kept, 2026-11-30 audit
+  DHA: kept, 2026-11-30 audit
+  Astenile: kept, 2026-11-30 audit
+deoxyribose:
+  thyminose: kept, 2026-11-30 audit
+desvenlafaxine:
+  O-desmethylvenlafaxine: kept, 2026-11-30 audit
+  ODV: kept, 2026-11-30 audit
+  Pristiq: kept, 2026-11-30 audit
+dexamethasone:
+  fluormethylprednisolone: kept, 2026-11-30 audit
+dexmethylphenidate:
+  D-TMP: kept, 2026-11-30 audit
+  d-threo-methylphenidate: kept, 2026-11-30 audit
+dexpanthenol:
+  pantothenyl alcohol: kept, 2026-11-30 audit
+  D-pantothenol: kept, 2026-11-30 audit
+  D-pantothenyl alcohol: kept, 2026-11-30 audit
+dextroamphetamine:
+  Dexedrine: kept, 2026-11-30 audit
+  Dextrostat: kept, 2026-11-30 audit
+  dexamphetamine: kept, 2026-11-30 audit
+  d-amphetamine: kept, 2026-11-30 audit
+dextromethorphan:
+  DM: kept, 2026-11-30 audit
+  d-methorphan: kept, 2026-11-30 audit
+  delta-methorphan: kept, 2026-11-30 audit
+diacetyl:
+  Butadione: kept, 2026-11-30 audit
+  Dimethyl glyoxal: kept, 2026-11-30 audit
+  Acetoacetaldehyde:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Acetoacetaldehyde is 3-oxobutanal, an isomer of diacetyl, not butane-2,3-dione.'
+    search: 'no'
+  butanedione: kept, 2026-11-30 audit
+diazepam:
+  Methyl diazepinone: kept, 2026-11-30 audit
+dicalcium-phosphate:
+  dibasic calcium phosphate: kept, 2026-11-30 audit
+dichloromethane:
+  Methylene chloride: kept, 2026-11-30 audit
+  Methylene dichloride: kept, 2026-11-30 audit
+  DCM: kept, 2026-11-30 audit
+  methylene bichloride: kept, 2026-11-30 audit
+diclofenac:
+  Allvoran: kept, 2026-11-30 audit
+  Zorvolex: kept, 2026-11-30 audit
+dicycloverine:
+  dicyclomine: kept, 2026-11-30 audit
+digoxin:
+  Lanoxicaps: kept, 2026-11-30 audit
+  Lanoxin: kept, 2026-11-30 audit
+  Vanoxin: kept, 2026-11-30 audit
+  Lanoxin Pediatric: kept, 2026-11-30 audit
+dihydrocodeine:
+  DHC: kept, 2026-11-30 audit
+  Remedacen: kept, 2026-11-30 audit
+dihydrotestosterone:
+  DHT: kept, 2026-11-30 audit
+  Androstanolone: kept, 2026-11-30 audit
+  Stanolone: kept, 2026-11-30 audit
+dihydroxyacetone:
+  DHA: kept, 2026-11-30 audit
+  glycerone: kept, 2026-11-30 audit
+  Dihyxal: kept, 2026-11-30 audit
+  Protosol: kept, 2026-11-30 audit
+diltiazem:
+  Acalix: kept, 2026-11-30 audit
+  Anoheal: kept, 2026-11-30 audit
+  Dilacor-XR: kept, 2026-11-30 audit
+  Dilcontin: kept, 2026-11-30 audit
+dimenhydrinate:
+  Dramamine: kept, 2026-11-30 audit
+  Diphenhydramine theoclate: kept, 2026-11-30 audit
+dimethyl-disulfide:
+  Methyldithiomethane: kept, 2026-11-30 audit
+  Methyldisulfanylmethane: kept, 2026-11-30 audit
+  DMDS: kept, 2026-11-30 audit
+  Disulfide dimethyl: kept, 2026-11-30 audit
+dimethyl-sulfide:
+  DMS: kept, 2026-11-30 audit
+  Methyl monosulfide: kept, 2026-11-30 audit
+  Thiobis-methane: kept, 2026-11-30 audit
+  Methylthiomethyl radical:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): The methylthiomethyl radical (CH3SCH2•) is a distinct radical species, not dimethyl sulfide.'
+    search: 'no'
+diosmin:
+  Barosmin: kept, 2026-11-30 audit
+  Buchu Resin:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Buchu resin is a plant resin material that contains diosmin, not the pure compound.'
+    search: 'no'
+  Diovenor: kept, 2026-11-30 audit
+  flebosmil: kept, 2026-11-30 audit
+diphenhydramine:
+  benzhydramine: kept, 2026-11-30 audit
+  dimehydrinate:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): This is a garbled form of dimenhydrinate, the diphenhydramine–8-chlorotheophylline salt, which is a different substance from diphenhydramine base.'
+    search: 'no'
+  Dimedrolum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Dimedrolum is the Latin form of the Russian name Dimedrol.'
+    search: keep
+  Allergina: kept, 2026-11-30 audit
+dipotassium-phosphate:
+  potassium monophosphate: kept, 2026-11-30 audit
+  dipotassium monophosphate: kept, 2026-11-30 audit
+disodium-inosinate:
+  dinatrium isosinate:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is a German/Dutch-style form, also misspelt, of disodium inosinate.'
+    search: keep
+disodium-phosphate:
+  dibasic sodium phosphate: kept, 2026-11-30 audit
+  sodium phosphate dibasic: kept, 2026-11-30 audit
+  disodium orthophosphate: kept, 2026-11-30 audit
+  disodium acid phosphate: kept, 2026-11-30 audit
+disulfiram:
+  Antabuse: kept, 2026-11-30 audit
+docosahexaenoic-acid:
+  DHA: kept, 2026-11-30 audit
+  all-cis-DHA: kept, 2026-11-30 audit
+  cervonic acid: kept, 2026-11-30 audit
+  Cervonate: kept, 2026-11-30 audit
+docusate:
+  dioctyl sulfosuccinate: kept, 2026-11-30 audit
+domperidone:
+  Domilium: kept, 2026-11-30 audit
+  Evoxin: kept, 2026-11-30 audit
+  Motilium: kept, 2026-11-30 audit
+donepezil:
+  Aricept: kept, 2026-11-30 audit
+  Donaz: kept, 2026-11-30 audit
+  donezpil hydrochloride:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): This is a misspelling of donepezil hydrochloride.'
+    search: keep
+dopamine:
+  Hydroxytyramin:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (CHECK): Hydroxytyramin is the German spelling of hydroxytyramine, which is already on the line.'
+    search: keep
+  Dopastat: kept, 2026-11-30 audit
+  Dynatra: kept, 2026-11-30 audit
+  Hydroxytyramine: kept, 2026-11-30 audit
+doxepin:
+  Silenor: kept, 2026-11-30 audit
+doxorubicin:
+  adriamycin: kept, 2026-11-30 audit
+  hydroxydaunorubicin: kept, 2026-11-30 audit
+doxycycline:
+  Doxiciclina:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Doxiciclina is the Spanish/Italian form of doxycycline.'
+    search: keep
+  Doxytetracycline: kept, 2026-11-30 audit
+  Monodox: kept, 2026-11-30 audit
+  Vibra-tabs: kept, 2026-11-30 audit
+doxylamine:
+  Dossilamina:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Dossilamina is the Italian form of doxylamine.'
+    search: keep
+  Doxilminio:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): This is a garbled form of doxylamine/doxilamina.'
+    search: keep
+duloxetine:
+  Xeristar: kept, 2026-11-30 audit
+  Yentreve: kept, 2026-11-30 audit
+dutasteride:
+  Avodart: kept, 2026-11-30 audit
+  Avolve: kept, 2026-11-30 audit
+eicosapentaenoic-acid:
+  Timnodonic acid: kept, 2026-11-30 audit
+  Timnodonate: kept, 2026-11-30 audit
+  Icosapento:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Icosapento is the Spanish form of icosapent.'
+    search: keep
+  Eicosapentaenoate: kept, 2026-11-30 audit
+ephedrine:
+  Biophedrin: kept, 2026-11-30 audit
+  Ephedremal: kept, 2026-11-30 audit
+  Ephedrital: kept, 2026-11-30 audit
+  Ephedrol: kept, 2026-11-30 audit
+epigallocatechin-gallate:
+  EGCG: kept, 2026-11-30 audit
+epinephrine:
+  epinephrine: kept, 2026-11-30 audit
+  L-epinephrine: kept, 2026-11-30 audit
+  levoepinephrine: kept, 2026-11-30 audit
+  L-epirenamine: kept, 2026-11-30 audit
+ergocalciferol:
+  Activated ergosterol: kept, 2026-11-30 audit
+  Ercalciol: kept, 2026-11-30 audit
+  Viosterol: kept, 2026-11-30 audit
+  Ostelin: kept, 2026-11-30 audit
+ergothioneine:
+  l-Thioneine: kept, 2026-11-30 audit
+  Sympectothion: kept, 2026-11-30 audit
+  Thiasine: kept, 2026-11-30 audit
+  Thiolhistidine-betaine: kept, 2026-11-30 audit
+erucic-acid:
+  cis-eruic acid:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): This is a misspelling of cis-erucic acid.'
+    search: keep
+erythritol:
+  erythro-tetritol: kept, 2026-11-30 audit
+  Tetrahydroxybutane: kept, 2026-11-30 audit
+  Butanetetrol: kept, 2026-11-30 audit
+  Lichen sugar: kept, 2026-11-30 audit
+erythromycin:
+  Robimycin: kept, 2026-11-30 audit
+  Ilotycin: kept, 2026-11-30 audit
+  Erythra-Derm: kept, 2026-11-30 audit
+  Emgel: kept, 2026-11-30 audit
+erythrosine:
+  tetraiodofluorescein: kept, 2026-11-30 audit
+escitalopram:
+  Cipralex: kept, 2026-11-30 audit
+  Esertia: kept, 2026-11-30 audit
+  Esitol: kept, 2026-11-30 audit
+  Seroplex: kept, 2026-11-30 audit
+esketamine:
+  Keta-s: kept, 2026-11-30 audit
+  Ketaved: kept, 2026-11-30 audit
+esomeprazole:
+  omeprazole S-form: kept, 2026-11-30 audit
+estradiol-medication:
+  oestradiol: 'kept, 2026-11-30 audit (listed CHECK, kept on Cowork''s ruling: a name of the substance)'
+estradiol:
+  Menorest: kept, 2026-11-30 audit
+  Gynergon: kept, 2026-11-30 audit
+  Oestroglandol: kept, 2026-11-30 audit
+  Dimenformon: kept, 2026-11-30 audit
+estrone:
+  follicular hormone: kept, 2026-11-30 audit
+  folliculin: kept, 2026-11-30 audit
+eszopiclone:
+  Lunesta: kept, 2026-11-30 audit
+  Estorra: kept, 2026-11-30 audit
+ethanethiol:
+  ethyl mercaptan: kept, 2026-11-30 audit
+  ethyl sulfhydrate: kept, 2026-11-30 audit
+  mercaptoethane: kept, 2026-11-30 audit
+ethanol:
+  hydroxyethane: kept, 2026-11-30 audit
+  ethyl alcohol: kept, 2026-11-30 audit
+  anhydrol: kept, 2026-11-30 audit
+  ethyl alcohol anhydrous: kept, 2026-11-30 audit
+ethyl-acetate:
+  ethyl ethanoate: kept, 2026-11-30 audit
+  acetic ester: kept, 2026-11-30 audit
+  acetic ether: kept, 2026-11-30 audit
+  ethyl acetic ester: kept, 2026-11-30 audit
+ethyl-maltol:
+  Ethyl Hydroxypyrone: kept, 2026-11-30 audit
+  Maltol-ethyl: kept, 2026-11-30 audit
+  Veltol plus: kept, 2026-11-30 audit
+ethylene-glycol:
+  ethylene alcohol: kept, 2026-11-30 audit
+  glycol alcohol: kept, 2026-11-30 audit
+  ethanediol: kept, 2026-11-30 audit
+ethylene:
+  ethene: kept, by hand (TRUST-8B finding 3)
+  olefiant gas: kept, by hand (TRUST-8B finding 3)
+ethylenediaminetetraacetic-acid:
+  edetic acid: kept, 2026-11-30 audit
+  EDTA: kept, 2026-11-30 audit
+  versene Acid: kept, 2026-11-30 audit
+etomidate:
+  Amidate: kept, 2026-11-30 audit
+  Hypnomidate: kept, 2026-11-30 audit
+etoricoxib:
+  Arcoxia: kept, 2026-11-30 audit
+  Kingcox: kept, 2026-11-30 audit
+  Nucoxia: kept, 2026-11-30 audit
+  Tauxib: kept, 2026-11-30 audit
+eucalyptol:
+  Cajeputol: kept, 2026-11-30 audit
+  cineole: kept, 2026-11-30 audit
+  Eucapur: kept, 2026-11-30 audit
+  p-Cineole:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): p-Cineole usually means 1,4-cineole, an isomer of eucalyptol (1,8-cineole).'
+    search: 'no'
+eugenol:
+  p-Allylguaiacol: kept, 2026-11-30 audit
+  Eugenic acid: kept, 2026-11-30 audit
+  Caryophyllic acid: kept, 2026-11-30 audit
+  Allylguaiacol: kept, 2026-11-30 audit
+ezetimibe:
+  Zetia: kept, 2026-11-30 audit
+  Ezedoc: kept, 2026-11-30 audit
+  Ezetrol: kept, 2026-11-30 audit
+famotidine:
+  Quamtel: kept, 2026-11-30 audit
+  Neocidine: kept, 2026-11-30 audit
+  Vagostal: kept, 2026-11-30 audit
+  Ulceprax: kept, 2026-11-30 audit
+fenofibrate:
+  Lipantil: kept, 2026-11-30 audit
+  Antara: kept, 2026-11-30 audit
+  Fenogal: kept, 2026-11-30 audit
+  Lipanthyl: kept, 2026-11-30 audit
+fentanyl:
+  Duragesic: kept, 2026-11-30 audit
+  Durogesic: kept, 2026-11-30 audit
+  Fentanest: kept, 2026-11-30 audit
+  Matrifen: kept, 2026-11-30 audit
+ferulic-acid:
+  trans-Ferulate: kept, 2026-11-30 audit
+  Ferulate: kept, 2026-11-30 audit
+fexofenadine:
+  terfenadine-COOH: kept, 2026-11-30 audit
+  terfenadine carboxylate: kept, 2026-11-30 audit
+  carboxyterfenadine: kept, 2026-11-30 audit
+finasteride:
+  Propecia: kept, 2026-11-30 audit
+  Chibro-Proscar: kept, 2026-11-30 audit
+  Finastid: kept, 2026-11-30 audit
+  Finpecia: kept, 2026-11-30 audit
+flavin-adenine-dinucleotide:
+  FAD: kept, 2026-11-30 audit
+  Flavitan: kept, 2026-11-30 audit
+  Flaziren: kept, 2026-11-30 audit
+  Flamitajin B: kept, 2026-11-30 audit
+flecainide:
+  Tambocor: kept, 2026-11-30 audit
+  Flecainid Isis: kept, 2026-11-30 audit
+flibanserin:
+  Addyi: kept, 2026-11-30 audit
+  Ectris: kept, 2026-11-30 audit
+  Girosa: kept, 2026-11-30 audit
+flucloxacillin:
+  Floxapen: kept, 2026-11-30 audit
+  Floxacillin: kept, 2026-11-30 audit
+fluconazole:
+  Diflucan: kept, 2026-11-30 audit
+flunitrazepam:
+  Rohypnol: kept, 2026-11-30 audit
+fluorouracil:
+  Efudex: kept, 2026-11-30 audit
+  Tolak: kept, 2026-11-30 audit
+  Timazin: kept, 2026-11-30 audit
+  Fluoroplex: kept, 2026-11-30 audit
+fluoxetine:
+  Prozac: kept, 2026-11-30 audit
+fluticasone-propionate:
+  Flonase: kept, 2026-11-30 audit
+  ArmonAir RespiClick: kept, 2026-11-30 audit
+  Cutivate: kept, 2026-11-30 audit
+  Flixotide: kept, 2026-11-30 audit
+fluvoxamine:
+  Dumirox: kept, 2026-11-30 audit
+  Fluvoxamin ratiopharm: kept, 2026-11-30 audit
+folic-acid:
+  folic acid: kept, 2026-11-30 audit
+  pteroyl-L-glutamic acid: kept, 2026-11-30 audit
+  PGA: kept, 2026-11-30 audit
+  PteGlu: kept, 2026-11-30 audit
+formaldehyde:
+  Formic aldehyde: kept, 2026-11-30 audit
+  Formaline:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Formalin is an aqueous solution of formaldehyde, usually with methanol, not the pure compound.'
+    search: 'no'
+  Fannoform: kept, 2026-11-30 audit
+  Chlodithane:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Chlodithane is a synonym of mitotane (o,p''-DDD), not formaldehyde.'
+    search: 'no'
+formic-acid:
+  hydrogen carboxylic acid: kept, 2026-11-30 audit
+  aminic acid: kept, 2026-11-30 audit
+  methanoic acid: kept, 2026-11-30 audit
+  methoic acid:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This looks like a garbled form of methanoic acid and isn''t a standard name for formic acid.'
+    search: keep
+fosfomycin:
+  Phosphonemycin: kept, 2026-11-30 audit
+  Phosphonomycin: kept, 2026-11-30 audit
+  FCM: kept, 2026-11-30 audit
+  Phosphomycin: kept, 2026-11-30 audit
+francium:
+  eka-cesium: kept, 2026-11-30 audit
+  catium: kept, 2026-11-30 audit
+  eka-caesium: kept, 2026-11-30 audit
+fructose:
+  fruit sugar: kept, 2026-11-30 audit
+  D-fructofuranose: kept, 2026-11-30 audit
+  D-arabino-hexulose: kept, 2026-11-30 audit
+  levulose: kept, 2026-11-30 audit
+fumaric-acid:
+  Allomaleic acid: kept, 2026-11-30 audit
+  Boletate: kept, 2026-11-30 audit
+  Allomaleate: kept, 2026-11-30 audit
+  Lichenic acid: kept, 2026-11-30 audit
+furaneol:
+  dimethylhydroxy furanone: kept, 2026-11-30 audit
+  Pineapple ketone: kept, 2026-11-30 audit
+  HDMF: kept, 2026-11-30 audit
+furfural:
+  Furaldehyde: kept, 2026-11-30 audit
+  Furol: kept, 2026-11-30 audit
+  a-Furole: kept, 2026-11-30 audit
+  Furyl-methanal: kept, 2026-11-30 audit
+furosemide:
+  dihydroflumethiazide:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Dihydroflumethiazide is hydroflumethiazide, a thiazide diuretic, not furosemide.'
+    search: 'no'
+  methforylthiazidine:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): This thiazide-style name doesn''t describe furosemide, which is a sulfamoylanthranilic acid and not a thiazide.'
+    search: 'no'
+gabapentin:
+  Neurontin: kept, 2026-11-30 audit
+  Aclonium: kept, 2026-11-30 audit
+galactose:
+  D-galactopyranose: kept, 2026-11-30 audit
+gallic-acid:
+  GALOP: kept, 2026-11-30 audit
+  Kyselina gallova:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Kyselina gallova is Czech for gallic acid.'
+    search: keep
+gamma-aminobutyric-acid:
+  γ-aminobutyric acid: kept, 2026-11-30 audit
+  γ-amino butyric acid: kept, 2026-11-30 audit
+  gamma-aminobutyric acid: kept, 2026-11-30 audit
+  gamma-aminobutanoic acid: kept, 2026-11-30 audit
+genistein:
+  Differenol A: kept, 2026-11-30 audit
+  Sophoricol: kept, 2026-11-30 audit
+  Prunetol: kept, 2026-11-30 audit
+geraniol:
+  geranyl alcohol: kept, 2026-11-30 audit
+  lemonol: kept, 2026-11-30 audit
+ghrelin:
+  motilin-related peptide: kept, 2026-11-30 audit
+  Gastric MLTRP: kept, 2026-11-30 audit
+gluconic-acid:
+  Hexonic acid:
+    dropped: 2026-11-30 audit
+    why: 'class (CHECK): Hexonic acid is the general term for all six-carbon aldonic acids (gluconic, mannonic, galactonic and so on), not this one specifically.'
+    search: 'no'
+  Glycogenic acid: kept, 2026-11-30 audit
+  Maltonic acid: kept, 2026-11-30 audit
+  GCO: kept, 2026-11-30 audit
+glucono-delta-lactone:
+  gluconolactone: kept, 2026-11-30 audit
+  delta-D-gluconolactone: kept, 2026-11-30 audit
+  D-gluconic acid lactone: kept, 2026-11-30 audit
+  gluconic delta-lactone: kept, 2026-11-30 audit
+glucosamine:
+  chitosamine: kept, by hand (TRUST-8B finding 6)
+  2-amino-2-deoxy-D-glucose: kept, by hand (TRUST-8B finding 6)
+glucose:
+  D-glucopyranose: kept, 2026-11-30 audit
+  D-Glc: kept, 2026-11-30 audit
+  D-Glcp: kept, 2026-11-30 audit
+  Glc-OH: kept, 2026-11-30 audit
+glutamic-acid:
+  E: kept, 2026-11-30 audit
+  DL-glutaminic acid: kept, 2026-11-30 audit
+glutamine:
+  Gln: kept, 2026-11-30 audit
+  Q: kept, 2026-11-30 audit
+  Levoglutamide: kept, 2026-11-30 audit
+  Glutamic acid amide: kept, 2026-11-30 audit
+glutathione:
+  Copren: kept, 2026-11-30 audit
+  Deltathione: kept, 2026-11-30 audit
+  Glutinal: kept, 2026-11-30 audit
+  Isethion: kept, 2026-11-30 audit
+glycerol:
+  glycyl alcohol: kept, 2026-11-30 audit
+  glycerine: kept, 2026-11-30 audit
+  trihydroxypropane: kept, 2026-11-30 audit
+  propanetriol: kept, 2026-11-30 audit
+glycerophosphorylcholine:
+  choline alphoscerate: kept, 2026-11-30 audit
+  choline alfoscerate: kept, 2026-11-30 audit
+  choline glycerophosphate: kept, 2026-11-30 audit
+glycine:
+  glycolixir: kept, 2026-11-30 audit
+  aminoethanoic acid: kept, 2026-11-30 audit
+  glykokoll:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Glykokoll is the German form of glycocoll.'
+    search: keep
+  glycocoll: kept, 2026-11-30 audit
+glycolic-acid:
+  hydroxyacetic acid: kept, 2026-11-30 audit
+  hydroxyethanoic Acid: kept, 2026-11-30 audit
+  alpha-hydroxyacetic acid: kept, 2026-11-30 audit
+  α-hydroxyacetic acid: kept, 2026-11-30 audit
+glycyrrhizin:
+  Glycyron:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Glycyron is a combination product of glycyrrhizinate with glycine and methionine, not glycyrrhizin alone.'
+    search: 'no'
+  Glycyrrhizic acid: kept, 2026-11-30 audit
+  Glizigen: kept, 2026-11-30 audit
+glyphosate:
+  Phosphonomethylglycine: kept, 2026-11-30 audit
+guaiacol:
+  Guasol: kept, 2026-11-30 audit
+  Pyroguaiac acid: kept, 2026-11-30 audit
+  Methoxyphenol:
+    dropped: 2026-11-30 audit
+    why: 'class (CHECK): Unqualified ''methoxyphenol'' covers the ortho, meta and para isomers and doesn''t specify guaiacol. Replaced by 2-methoxyphenol.'
+    search: 'no'
+  O-Methoxy-Phenol: kept, 2026-11-30 audit
+  2-methoxyphenol: 'kept, by hand (TRUST-8C, Cowork''s ruling: the correct form of a dropped name)'
+guaifenesin:
+  glyceryl guaiacolate: kept, 2026-11-30 audit
+  Hustosil: kept, 2026-11-30 audit
+guanfacine:
+  Intuniv: kept, 2026-11-30 audit
+  Tenex: kept, 2026-11-30 audit
+guanine:
+  Stella Polaris:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (CHECK): This is a trade name for a pearlescent pigment product based on guanine crystals, not a name of the compound.'
+    search: keep
+  Mearlmaid AA:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (CHECK): Mearlmaid is a pearlescent pigment dispersion product that contains guanine.'
+    search: keep
+  Pearl Essence:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Pearl essence is a fish-scale material of guanine with hypoxanthine and other matter, not pure guanine.'
+    search: 'no'
+  Naturon:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (CHECK): Naturon is a trade name for a natural pearl-essence pigment product that contains guanine.'
+    search: keep
+guanosine-triphosphate:
+  GTP: kept, 2026-11-30 audit
+  GTG:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): GTG is not a recognised abbreviation for guanosine triphosphate and looks like a garbled GTP.'
+    search: keep
+haloperidol:
+  Aloperidin: kept, 2026-11-30 audit
+  Brotopon: kept, 2026-11-30 audit
+  Eukystol: kept, 2026-11-30 audit
+  Halopal: kept, 2026-11-30 audit
+hesperidin:
+  cirantin: kept, 2026-11-30 audit
+  hesperidoside: kept, 2026-11-30 audit
+hexane:
+  hexyl hydride: kept, 2026-11-30 audit
+histamine:
+  beta-Aminoethylglyoxaline: kept, 2026-11-30 audit
+  beta-Aminoethylimidazole: kept, 2026-11-30 audit
+  Eramin: kept, 2026-11-30 audit
+  Ergamine: kept, 2026-11-30 audit
+histidine:
+  L-His: kept, 2026-11-30 audit
+  L-Histidin:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): L-Histidin is the German form of L-histidine.'
+    search: keep
+homocysteine:
+  Hcy: kept, 2026-11-30 audit
+  homo-Cys: kept, 2026-11-30 audit
+homodihydrocapsaicin:
+  Dihydro Homocapsaicin I: kept, 2026-11-30 audit
+homosalate:
+  Heliophan: kept, 2026-11-30 audit
+  Homomenthyl salicylate: kept, 2026-11-30 audit
+huperzine-a:
+  selagine: kept, 2026-11-30 audit
+hyaluronic-acid:
+  HA: kept, 2026-11-30 audit
+  Hyaluronan: kept, 2026-11-30 audit
+hydralazine:
+  hypophthalin: kept, 2026-11-30 audit
+  hydrazinophthalazine: kept, 2026-11-30 audit
+hydrochlorothiazide:
+  Chlorosulthiadil: kept, 2026-11-30 audit
+  Esidrix: kept, 2026-11-30 audit
+  HCTZ: kept, 2026-11-30 audit
+  Hidrotiazida:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Hidrotiazida is a Spanish/Portuguese form of hydrochlorothiazide.'
+    search: keep
+hydrocodone:
+  Dihydrocodeinone: kept, 2026-11-30 audit
+  Hydroconum:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This is a garbled form of the Latin name hydrocodonum.'
+    search: keep
+hydrogen-peroxide:
+  dioxidane: kept, 2026-11-30 audit
+  dihydrogen dioxide: kept, 2026-11-30 audit
+hydrogen-sulfide:
+  Sewer gas:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Sewer gas is a mixture of hydrogen sulfide, methane, ammonia and other gases.'
+    search: 'no'
+  Sulfuretted hydrogen: kept, 2026-11-30 audit
+  dihydrogen monosulfide: kept, 2026-11-30 audit
+  hydrogen monosulfide: kept, 2026-11-30 audit
+hydromorphone:
+  Idromorfone:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Idromorfone is the Italian form of hydromorphone.'
+    search: keep
+  Dimorphone: kept, 2026-11-30 audit
+  Dihydromorphinone: kept, 2026-11-30 audit
+  Dihydromorfinon:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (CHECK): Dihydromorfinon is a non-English (Dutch/Scandinavian-style) spelling of dihydromorphinone.'
+    search: keep
+hydroxocobalamin:
+  Alpharedisol: kept, 2026-11-30 audit
+  Hydroxomin: kept, 2026-11-30 audit
+  OH-Cbl: kept, 2026-11-30 audit
+hydroxychloroquine:
+  oxychlorochine: kept, 2026-11-30 audit
+hydroxymethylfurfural:
+  HMF: kept, 2026-11-30 audit
+hydroxyzine:
+  Ataraxoid:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Ataraxoid was a combination product of hydroxyzine with prednisolone, not hydroxyzine alone.'
+    search: 'no'
+  Atarazoid:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This is a misspelling of Ataraxoid.'
+    search: keep
+  Hychotine: kept, 2026-11-30 audit
+  Hydroxizinum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is a Latin pharmacopoeia form (hydroxyzinum) of hydroxyzine.'
+    search: keep
+hyoscine-butylbromide:
+  butylscopolamine bromide: kept, 2026-11-30 audit
+  Scopolamine butylbromide: kept, 2026-11-30 audit
+  Butylscopolaminebromide: kept, 2026-11-30 audit
+  Butylscopolamine: kept, 2026-11-30 audit
+hypochlorous-acid:
+  Hypomide: kept, 2026-11-30 audit
+  HClO: kept, 2026-11-30 audit
+  HOCl: kept, 2026-11-30 audit
+  hypochloric acid:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Hypochloric acid is not hypochlorous acid; historically the term referred to chlorine dioxide.'
+    search: 'no'
+ibuprofen:
+  Advil: kept, 2026-11-30 audit
+  p-isobutylhydratropate: kept, 2026-11-30 audit
+imatinib:
+  Glamox: kept, 2026-11-30 audit
+imipramine:
+  melipramine: kept, 2026-11-30 audit
+indigo-carmine:
+  indigotine: kept, 2026-11-30 audit
+indole:
+  Benzopyrrole: kept, 2026-11-30 audit
+  Ketole: kept, 2026-11-30 audit
+indometacin:
+  Aconip: kept, 2026-11-30 audit
+insulin:
+  Afrezza: kept, 2026-11-30 audit
+  Exubera: kept, 2026-11-30 audit
+  Humulin R: kept, 2026-11-30 audit
+  Novolin: kept, 2026-11-30 audit
+iodine:
+  Jod:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Jod is the German/Polish word for iodine.'
+    search: keep
+ipratropium-bromide:
+  Atrovent: kept, 2026-11-30 audit
+  ipratropii bromidum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Ipratropii bromidum is the Latin pharmacopoeia name.'
+    search: keep
+iron-ii-sulfate:
+  ferrous sulfate: kept, 2026-11-30 audit
+  ferrous sulfate anhydrous: kept, 2026-11-30 audit
+  ferrous sulphate: kept, 2026-11-30 audit
+iso-e-super:
+  Boisvelone: kept, 2026-11-30 audit
+  i-e-super:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This is a garbled form of Iso E Super.'
+    search: keep
+  Isocyclemone E: kept, 2026-11-30 audit
+  OHTMNE cpd: kept, 2026-11-30 audit
+isoamyl-acetate:
+  isopentyl acetate: kept, 2026-11-30 audit
+  isopentyl ethanoate: kept, 2026-11-30 audit
+  banana oil: 'kept, 2026-11-30 audit (listed CHECK, kept on Cowork''s ruling: a name of the substance)'
+  amylacetic ester: kept, 2026-11-30 audit
+isoamyl-alcohol:
+  isopentyl alcohol: kept, by hand (TRUST-8B finding 19)
+  isopentanol: kept, by hand (TRUST-8B finding 19)
+  isobutylcarbinol: kept, by hand (TRUST-8B finding 19)
+  3-methylbutan-1-ol: kept, by hand (TRUST-8B finding 19)
+isoleucine:
+  L-Ile: kept, 2026-11-30 audit
+  Ile: kept, 2026-11-30 audit
+isomalt:
+  palatinitol: kept, 2026-11-30 audit
+isopropyl-alcohol:
+  Rubbing Alcohol:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Rubbing alcohol is an aqueous solution, often around 70%, and some versions are ethanol-based; it is not the pure compound.'
+    search: 'no'
+  isopropanol: kept, 2026-11-30 audit
+  Dimethyl carbinol: kept, 2026-11-30 audit
+  IPA: kept, 2026-11-30 audit
+isotretinoin:
+  Accutane: kept, 2026-11-30 audit
+  cis-RA:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Without a position, cis-RA could just as well mean 9-cis-retinoic acid (alitretinoin), a different isomer. Replaced by 13-cis-retinoic acid.'
+    search: 'no'
+  cis-retinoic acid:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Without a position, cis-retinoic acid could just as well mean 9-cis-retinoic acid (alitretinoin), a different isomer. Replaced by 13-cis-retinoic acid.'
+    search: 'no'
+  13-cis-retinoic acid: 'kept, by hand (TRUST-8C, Cowork''s ruling: the correct form of a dropped name)'
+juglone:
+  Akhnot: kept, 2026-11-30 audit
+  Nucin: kept, 2026-11-30 audit
+  Regianin: kept, 2026-11-30 audit
+ketoconazole:
+  Nizoral: kept, 2026-11-30 audit
+  Nizoral A-D: kept, 2026-11-30 audit
+  Ketozole: kept, 2026-11-30 audit
+  Extina: kept, 2026-11-30 audit
+ketorolac:
+  Acular: kept, 2026-11-30 audit
+  Toradol: kept, 2026-11-30 audit
+ketotifen:
+  Ketotiphene: kept, 2026-11-30 audit
+kojic-acid:
+  5-hydroxy-2-(hydroxymethyl)-4-pyrone: kept, by hand (TRUST-8B finding 8)
+l-dopa:
+  levodopa: kept, 2026-11-30 audit
+  Levodopum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Levodopum is the Latin pharmacopoeia form of levodopa.'
+    search: keep
+  Dihydroxy-L-phenylalanine: kept, 2026-11-30 audit
+lactic-acid:
+  α-hydroxypropionic acid: kept, 2026-11-30 audit
+  milchsäure:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Milchsäure is German for lactic acid.'
+    search: keep
+  milk acid: kept, 2026-11-30 audit
+  lactate: kept, 2026-11-30 audit
+lactose:
+  Milk sugar: kept, 2026-11-30 audit
+lactulose:
+  Duphalac: kept, 2026-11-30 audit
+  Chronulac: kept, 2026-11-30 audit
+  Cholac: kept, 2026-11-30 audit
+  Constilac: kept, 2026-11-30 audit
+lamotrigine:
+  Lamictal: kept, 2026-11-30 audit
+  Qín: kept, 2026-11-30 audit
+  Qin: kept, 2026-11-30 audit
+  Gizord: kept, 2026-11-30 audit
+lauric-acid:
+  dodecoic acid: kept, 2026-11-30 audit
+  dodecylic acid: kept, 2026-11-30 audit
+  duodecyclic acid:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): This is a misspelling of duodecylic acid.'
+    search: keep
+  n-dodecanoic acid: kept, 2026-11-30 audit
+lead:
+  Pb: kept, 2026-11-30 audit
+lemborexant:
+  Dayvigo: kept, 2026-11-30 audit
+lenacapavir:
+  Sunlenca: kept, 2026-11-30 audit
+leptin:
+  OB gene product: kept, 2026-11-30 audit
+  OB Protein: kept, 2026-11-30 audit
+  Obese Gene Product: kept, 2026-11-30 audit
+  Obese Protein: kept, 2026-11-30 audit
+letrozole:
+  Femara: kept, 2026-11-30 audit
+  Letoval: kept, 2026-11-30 audit
+leucine:
+  L-Leu: kept, 2026-11-30 audit
+  L-α-aminoisocaproic acid: kept, 2026-11-30 audit
+  leucovorin:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Leucovorin is folinic acid, a folate derivative, not leucine.'
+    search: 'no'
+levetiracetam:
+  Keppra: kept, 2026-11-30 audit
+  elepsia: kept, 2026-11-30 audit
+levocetirizine:
+  Xazal: kept, 2026-11-30 audit
+levofloxacin:
+  Levaquin: kept, 2026-11-30 audit
+  Iquix: kept, 2026-11-30 audit
+  Quixin: kept, 2026-11-30 audit
+  Floxin:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Floxin is the brand of racemic ofloxacin, not levofloxacin.'
+    search: 'no'
+levomethamphetamine:
+  L-methamphetamine: kept, 2026-11-30 audit
+  levmetamfetamine: kept, 2026-11-30 audit
+  R-methamphetamine: kept, 2026-11-30 audit
+  L-metamphetamine: kept, 2026-11-30 audit
+levonorgestrel:
+  Jadelle: kept, 2026-11-30 audit
+  Postinor: kept, 2026-11-30 audit
+  Levonelle: kept, 2026-11-30 audit
+  Microval: kept, 2026-11-30 audit
+levothyroxine:
+  L-thyroxine: kept, 2026-11-30 audit
+lidocaine:
+  xylocaine: kept, 2026-11-30 audit
+limonene:
+  dipentene: kept, 2026-11-30 audit
+linalool:
+  linalyl alcohol: kept, 2026-11-30 audit
+  linaloyl oxide:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Linalool oxide is a cyclic ether made by oxidising linalool and is a separate compound.'
+    search: 'no'
+  allo-ocimenol: kept, 2026-11-30 audit
+  coriandrol: kept, 2026-11-30 audit
+linezolid:
+  Zyvox: kept, 2026-11-30 audit
+linoleic-acid:
+  telfairic acid: kept, 2026-11-30 audit
+  LA: kept, 2026-11-30 audit
+lipoic-acid:
+  acetate-replacing factor: kept, 2026-11-30 audit
+  thioctic acid: kept, 2026-11-30 audit
+liraglutide:
+  Saxenda: kept, 2026-11-30 audit
+  victoza: kept, 2026-11-30 audit
+lisdexamfetamine:
+  L-lysine-d-amphetamine: kept, 2026-11-30 audit
+lisinopril:
+  Carace: kept, 2026-11-30 audit
+  Novatec: kept, 2026-11-30 audit
+  Prinivil: kept, 2026-11-30 audit
+  Qbrelis: kept, 2026-11-30 audit
+loperamide:
+  Imodium: kept, 2026-11-30 audit
+loratadine:
+  Claritin: kept, 2026-11-30 audit
+  Alavert: kept, 2026-11-30 audit
+  Bonalerg: kept, 2026-11-30 audit
+  Claritine: kept, 2026-11-30 audit
+lorazepam:
+  Ativan: kept, 2026-11-30 audit
+  O-Chlorooxazepam: kept, 2026-11-30 audit
+  O-Chloroxazepam: kept, 2026-11-30 audit
+losartan:
+  allisartan:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Allisartan (allisartan isoproxil) is a different angiotensin receptor blocker, a prodrug ester related to losartan''s metabolite, not losartan itself.'
+    search: 'no'
+  Angizaar: kept, 2026-11-30 audit
+  Lortaan: kept, 2026-11-30 audit
+  Lozap: kept, 2026-11-30 audit
+lutein:
+  xanthophyll:
+    dropped: 2026-11-30 audit
+    why: 'class (CHECK): Xanthophylls are a class of oxygenated carotenoids that includes lutein, zeaxanthin and others; the word was only historically used for lutein.'
+    search: 'no'
+luteolin:
+  digitoflavone: kept, 2026-11-30 audit
+  Salifazide: kept, 2026-11-30 audit
+  flacitran: kept, 2026-11-30 audit
+lycopene:
+  Lyco Vit:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (CHECK): Lyco Vit is a commercial lycopene formulation (for example a 10% dispersion), not a name of the compound.'
+    search: keep
+lysine:
+  H-DL-Lys-OH: kept, 2026-11-30 audit
+magnesium-carbonate:
+  Magnesiumkarbonat:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Magnesiumkarbonat is the Scandinavian/German-style form of magnesium carbonate.'
+    search: keep
+magnesium-chloride:
+  Catalyst G: kept, 2026-11-30 audit
+  DUS-top: kept, 2026-11-30 audit
+  Ekimac: kept, 2026-11-30 audit
+  Magnogene: kept, 2026-11-30 audit
+magnesium-citrate:
+  Citresia: kept, 2026-11-30 audit
+  Citronema: kept, 2026-11-30 audit
+  Epimag: kept, 2026-11-30 audit
+magnesium-glycinate:
+  magnesium bisglycinate: kept, 2026-11-30 audit
+magnesium-hydroxide:
+  milk of magnesia:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Milk of magnesia is an aqueous suspension of magnesium hydroxide, not the compound itself.'
+    search: 'no'
+  magnesium hydrate: kept, 2026-11-30 audit
+magnesium-oxide:
+  magnesia: kept, 2026-11-30 audit
+  MgO: kept, 2026-11-30 audit
+  Magmitt: kept, 2026-11-30 audit
+magnesium-stearate:
+  magnesium octadecanoate: kept, 2026-11-30 audit
+magnesium-sulfate:
+  epsom salt: kept, 2026-11-30 audit
+  english salt: kept, 2026-11-30 audit
+malic-acid:
+  hydroxysuccinic acid: kept, 2026-11-30 audit
+  hydroxybutanedioic acid: kept, 2026-11-30 audit
+  apple acid: kept, 2026-11-30 audit
+  DL-hydroxysuccinic acid: kept, 2026-11-30 audit
+maltitol:
+  Lycasin hbc:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Lycasin is a hydrogenated glucose (maltitol) syrup that contains sorbitol and higher polyols as well as maltitol.'
+    search: 'no'
+maltodextrin:
+  Caloreen: kept, 2026-11-30 audit
+  Corn dextrin: kept, 2026-11-30 audit
+  Dextrid: kept, 2026-11-30 audit
+  Dextrina Bianca:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Dextrina bianca is Italian for white dextrin.'
+    search: keep
+maltol:
+  Vetol:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): This is a misspelling of the trade name Veltol.'
+    search: keep
+  larixic acid: kept, 2026-11-30 audit
+  Palatone: kept, 2026-11-30 audit
+maltose:
+  maltobiose: kept, 2026-11-30 audit
+  wheat sugar: kept, 2026-11-30 audit
+mannitol:
+  Aridol Kit: kept, 2026-11-30 audit
+  Resectisol: kept, 2026-11-30 audit
+  Fraxinine: kept, 2026-11-30 audit
+  Manna Sugar: kept, 2026-11-30 audit
+meclizine:
+  Bonadettes: kept, 2026-11-30 audit
+  Chiclida: kept, 2026-11-30 audit
+  Itinerol: kept, 2026-11-30 audit
+  Monamine: kept, 2026-11-30 audit
+medroxyprogesterone-acetate:
+  Depo-Provera: kept, 2026-11-30 audit
+  Curretab: kept, 2026-11-30 audit
+  Cycrin: kept, 2026-11-30 audit
+  Lunelle:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Lunelle was a combined injectable of medroxyprogesterone acetate with estradiol cypionate.'
+    search: 'no'
+mefenamic-acid:
+  Acide méfénamique:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is French for mefenamic acid.'
+    search: keep
+  Mefenaminsaeure:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is the German name for mefenamic acid, with ae for ä.'
+    search: keep
+  Acido mefenamico:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is Italian/Spanish for mefenamic acid.'
+    search: keep
+  Mefenaminsäure:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is German for mefenamic acid.'
+    search: keep
+melamine:
+  sym-triaminotriazine: kept, 2026-11-30 audit
+  cyanuramide: kept, 2026-11-30 audit
+  cyanurotriamide: kept, 2026-11-30 audit
+  cyanurotriamine: kept, 2026-11-30 audit
+melatonin:
+  MLT: kept, 2026-11-30 audit
+  Melovine: kept, 2026-11-30 audit
+  Regulin: kept, 2026-11-30 audit
+  Melatol: kept, 2026-11-30 audit
+meldonium:
+  Mildronate: kept, 2026-11-30 audit
+meloxicam:
+  Coxicam: kept, 2026-11-30 audit
+  Melfax: kept, 2026-11-30 audit
+  Meloxivet: kept, 2026-11-30 audit
+  Metacam: kept, 2026-11-30 audit
+memantine:
+  nemdatine: kept, 2026-11-30 audit
+menthol:
+  levomentol:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Levomentol is the Spanish/Italian form of levomenthol.'
+    search: keep
+  peppermint camphor: kept, 2026-11-30 audit
+meprobamate:
+  Amepromat: kept, 2026-11-30 audit
+  Carbaxin: kept, 2026-11-30 audit
+  Equanil: kept, 2026-11-30 audit
+  Meproban: kept, 2026-11-30 audit
+mercury:
+  hydrargyrum: kept, 2026-11-30 audit
+  quicksilver: kept, 2026-11-30 audit
+mesembrine:
+  Mesembranone: kept, 2026-11-30 audit
+metamizole:
+  dipyrone: kept, 2026-11-30 audit
+  Novaldin: kept, 2026-11-30 audit
+  Diprofarn: kept, 2026-11-30 audit
+  Neomelurbrin:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This looks like a garbled form of the metamizole brand Neomelubrina.'
+    search: keep
+metformin:
+  DMBG: kept, 2026-11-30 audit
+  dimethylbiguanide: kept, 2026-11-30 audit
+methadone:
+  Adanon: kept, 2026-11-30 audit
+  Algovetin: kept, 2026-11-30 audit
+  Amidone: kept, 2026-11-30 audit
+  Diaminon: kept, 2026-11-30 audit
+methane:
+  marsh gas: kept, 2026-11-30 audit
+  methyl hydride: kept, 2026-11-30 audit
+  tetrahydridocarbon: kept, 2026-11-30 audit
+  Carbane: kept, 2026-11-30 audit
+methanethiol:
+  methyl mercaptan: kept, 2026-11-30 audit
+  mercaptomethane: kept, 2026-11-30 audit
+  thiomethyl alcohol: kept, 2026-11-30 audit
+  Methyl sulfhydrate: kept, 2026-11-30 audit
+methanol:
+  wood alcohol: kept, 2026-11-30 audit
+  methyl alcohol: kept, 2026-11-30 audit
+  wood naphtha: kept, 2026-11-30 audit
+  wood spirits: kept, 2026-11-30 audit
+methionine:
+  Acimetion: kept, 2026-11-30 audit
+  DL-Methioninum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): DL-Methioninum is the Latin pharmacopoeia form.'
+    search: keep
+  Lobamine: kept, 2026-11-30 audit
+  Urimeth: kept, 2026-11-30 audit
+methocarbamol:
+  Avetil: kept, 2026-11-30 audit
+  Delaxin: kept, 2026-11-30 audit
+  Etroflex: kept, 2026-11-30 audit
+  Miolaxene: kept, 2026-11-30 audit
+methotrexate:
+  amethopterin: kept, 2026-11-30 audit
+  MTX: kept, 2026-11-30 audit
+methoxyflurane:
+  Metoxiflurano:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Metoxiflurano is the Spanish form of methoxyflurane.'
+    search: keep
+methyl-anthranilate:
+  Methyl o-aminobenzoate: kept, 2026-11-30 audit
+  o-Carbomethoxyaniline: kept, 2026-11-30 audit
+methyl-cellulose:
+  cellulose methyl ether: kept, 2026-11-30 audit
+  methylated cellulose: kept, 2026-11-30 audit
+methyl-salicylate:
+  Oil of wintergreen: 'kept, 2026-11-30 audit (listed SURE, kept on Cowork''s ruling: a name of the substance)'
+  Methyl o-hydroxybenzoate: kept, 2026-11-30 audit
+  Gaultheria oil:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Gaultheria oil is the natural wintergreen essential oil, a mixture rich in methyl salicylate.'
+    search: 'no'
+  Betula oil:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Betula (sweet birch) oil is a natural essential oil rich in methyl salicylate, not the pure compound.'
+    search: 'no'
+methylcobalamin:
+  benexol:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Benexol is a combination vitamin B1/B6/B12 product, not methylcobalamin alone.'
+    search: 'no'
+  mecobalamin: kept, 2026-11-30 audit
+  MeCbl: kept, 2026-11-30 audit
+methylene-blue:
+  methylthioninium chloride: kept, 2026-11-30 audit
+  methylenium ceruleum: kept, 2026-11-30 audit
+  Swiss blue: kept, 2026-11-30 audit
+  Ehrlich's reagent III:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Ehrlich''s reagent is normally p-dimethylaminobenzaldehyde, and this label isn''t a recognised name for methylene blue.'
+    search: 'no'
+methylglyoxal:
+  ketopropionaldehyde: kept, 2026-11-30 audit
+  acetyl formaldehyde: kept, 2026-11-30 audit
+  alpha-ketopropionaldehyde: kept, 2026-11-30 audit
+  propanedione: kept, 2026-11-30 audit
+methylphenidate:
+  methyl phenidylacetate: kept, 2026-11-30 audit
+  MPH: kept, 2026-11-30 audit
+methylprednisolone:
+  Dopomedrol:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): This appears to be a garbled Depo-Medrol, which is methylprednisolone acetate, a different ester from methylprednisolone.'
+    search: 'no'
+  Medesone: kept, 2026-11-30 audit
+  Medrate: kept, 2026-11-30 audit
+  Medrone: kept, 2026-11-30 audit
+methylsulfonylmethane:
+  dimethyl sulfone: kept, 2026-11-30 audit
+  dimethyl sulphone: kept, 2026-11-30 audit
+  dimethylsulfone: kept, 2026-11-30 audit
+  dimethylsulphone: kept, 2026-11-30 audit
+metoclopramide:
+  Elieten: kept, 2026-11-30 audit
+  Methoxyclopramide: kept, 2026-11-30 audit
+  Reliveran: kept, 2026-11-30 audit
+  Terperan: kept, 2026-11-30 audit
+metoprolol:
+  Beatrolol: kept, 2026-11-30 audit
+  Betaloc-Astra: kept, 2026-11-30 audit
+  Seroken:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): The AstraZeneca metoprolol brand is Seloken, so Seroken looks like a garbled form of it.'
+    search: keep
+  Spesikor: kept, 2026-11-30 audit
+metronidazole:
+  Anagiardil: kept, 2026-11-30 audit
+  Deflamon: kept, 2026-11-30 audit
+  Gineflavir: kept, 2026-11-30 audit
+  Meronidal: kept, 2026-11-30 audit
+miconazole:
+  Daktarin iv: kept, 2026-11-30 audit
+  Daktarin: kept, 2026-11-30 audit
+midazolam:
+  Dormicum: kept, 2026-11-30 audit
+  Buccolam: kept, 2026-11-30 audit
+mifepristone:
+  Mifeprex: kept, 2026-11-30 audit
+  Mifegyne: kept, 2026-11-30 audit
+  Corlux: kept, 2026-11-30 audit
+  Korlym: kept, 2026-11-30 audit
+minoxidil:
+  Minossidile:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Minossidile is the Italian form of the name minoxidil.'
+    search: keep
+  Tricoxidil: kept, 2026-11-30 audit
+  Minoximen: kept, 2026-11-30 audit
+  Regaine: kept, 2026-11-30 audit
+mirabegron:
+  Betmiga: kept, 2026-11-30 audit
+  Betanis: kept, 2026-11-30 audit
+  Myrbetriq: kept, 2026-11-30 audit
+mirtazapine:
+  Mepirzapine:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): The old name is mepirzepine, so mepirzapine looks like a misspelt form of it.'
+    search: keep
+misoprostol:
+  Cytotec: kept, 2026-11-30 audit
+  Mysodelle: kept, 2026-11-30 audit
+  Topogyne: kept, 2026-11-30 audit
+mk-7:
+  Menaquinone K:
+    dropped: 2026-11-30 audit
+    why: 'class (CHECK): Without a chain-length number, menaquinone K refers to the vitamin K2 family in general, not specifically MK-7.'
+    search: 'no'
+modafinil:
+  Provigil: kept, 2026-11-30 audit
+  Alertec: kept, 2026-11-30 audit
+mogroside-v:
+  Mogroside  cento:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): This is an encoding-garbled form of Mogroside V.'
+    search: keep
+mometasone:
+  Elocon: kept, 2026-11-30 audit
+  Asmanex: kept, 2026-11-30 audit
+  Asmanex HFA: kept, 2026-11-30 audit
+  Asmanex Twisthaler: kept, 2026-11-30 audit
+monosodium-glutamate:
+  Monosodioglutammato:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is the Italian name for monosodium glutamate.'
+    search: keep
+  Glutamate monosodium salt: kept, 2026-11-30 audit
+  Glutamate Sodium: kept, 2026-11-30 audit
+  Sodium hydrogen glutamate: kept, 2026-11-30 audit
+montelukast:
+  Singulair: kept, 2026-11-30 audit
+  Brondilat: kept, 2026-11-30 audit
+morphine:
+  Duromorph: kept, 2026-11-30 audit
+  Meconium:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Meconium is an old name for opium or poppy juice, a mixture that contains morphine, and is also the medical term for an infant''s first stool.'
+    search: 'no'
+  Morphinism:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Morphinism names the condition of morphine addiction, not the substance.'
+    search: 'no'
+  Nepenthe:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Nepenthe is a mythical or literary drug and a historical name for opium preparations, not morphine itself.'
+    search: 'no'
+mupirocin:
+  pseudomonic acid: kept, 2026-11-30 audit
+  pseudomonic acid A: kept, 2026-11-30 audit
+myrcene:
+  B-Geraniolene: kept, 2026-11-30 audit
+  beta-mircene:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): This is a misspelling of beta-myrcene.'
+    search: keep
+myristic-acid:
+  tetradecoic acid: kept, 2026-11-30 audit
+  n-tetradecanoic acid: kept, 2026-11-30 audit
+  n-Tetradecoic acid: kept, 2026-11-30 audit
+  Crodacid: kept, 2026-11-30 audit
+n-acetylglucosamine:
+  D-GlcNAc: kept, 2026-11-30 audit
+  GlcNAc: kept, 2026-11-30 audit
+  BetaGlcNAc: kept, 2026-11-30 audit
+  N-acetyl-β-D-glucosamine: kept, 2026-11-30 audit
+naloxone:
+  N-Allyl-noroxymorphone: kept, 2026-11-30 audit
+  n-Allylnoroxymorphone: kept, 2026-11-30 audit
+naltrexone:
+  Celupan: kept, 2026-11-30 audit
+  Nemexin: kept, 2026-11-30 audit
+  Vivitrex: kept, 2026-11-30 audit
+  Vivitrol: kept, 2026-11-30 audit
+naphthalene:
+  Mothballs:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (CHECK): Mothballs are a retail product that can be made of naphthalene or p-dichlorobenzene, not a name of the compound.'
+    search: keep
+  tar camphor: kept, 2026-11-30 audit
+  white tar: kept, 2026-11-30 audit
+  Camphor tar: kept, 2026-11-30 audit
+naproxen:
+  Equiproxen: kept, 2026-11-30 audit
+  Naixan: kept, 2026-11-30 audit
+  Nycopren: kept, 2026-11-30 audit
+naratriptan:
+  Colatan: kept, 2026-11-30 audit
+  Naramig: kept, 2026-11-30 audit
+naringin:
+  naringoside: kept, 2026-11-30 audit
+natamycin:
+  PMR: kept, 2026-11-30 audit
+  myprozine: kept, 2026-11-30 audit
+  pimaricin: kept, 2026-11-30 audit
+nebivolol:
+  Hypoloc: kept, 2026-11-30 audit
+nefopam:
+  Fenazoxine: kept, 2026-11-30 audit
+niacin:
+  nicotinate: kept, 2026-11-30 audit
+  m-pyridinecarboxylic acid: kept, 2026-11-30 audit
+  Nicacid: kept, 2026-11-30 audit
+  Pelonin: kept, 2026-11-30 audit
+nicotinamide-adenine-dinucleotide:
+  Codehydrogenase I: kept, 2026-11-30 audit
+  Cozymase I: kept, 2026-11-30 audit
+  Codehydrase I: kept, 2026-11-30 audit
+  Nadida: kept, 2026-11-30 audit
+nicotinamide-mononucleotide:
+  nicotinamide ribotide: kept, 2026-11-30 audit
+  beta-delta-NMN:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This looks like a garbled expansion of beta-D-NMN, with the D configuration letter misread as delta.'
+    search: keep
+  beta-NMN: kept, 2026-11-30 audit
+  b-NMN: kept, 2026-11-30 audit
+nicotinamide-riboside:
+  N-ribosylnicotinamide: kept, 2026-11-30 audit
+  Ribosylnicotinamide: kept, 2026-11-30 audit
+  NR: kept, 2026-11-30 audit
+nicotinamide:
+  niacinamide: kept, 2026-11-30 audit
+  beta-pyridinecarboxamide: kept, 2026-11-30 audit
+  niacin:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Niacin is nicotinic acid, a different compound from nicotinamide.'
+    search: 'no'
+  Vi-Nicotyl: kept, 2026-11-30 audit
+nicotine:
+  Fumetobac: kept, 2026-11-30 audit
+  Habitrol: kept, 2026-11-30 audit
+  Nicoderm: kept, 2026-11-30 audit
+  Nicoderm Cq: kept, 2026-11-30 audit
+nifedipine:
+  Adipine: kept, 2026-11-30 audit
+  Nifecor: kept, 2026-11-30 audit
+  Adapine: kept, 2026-11-30 audit
+  Nifecard: kept, 2026-11-30 audit
+niobium:
+  columbite:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Columbite is an iron-manganese niobate mineral, not elemental niobium.'
+    search: 'no'
+  columbium: kept, 2026-11-30 audit
+nitrazepam:
+  Mogadon: kept, 2026-11-30 audit
+  Sonebon: kept, 2026-11-30 audit
+  Paxisyn: kept, 2026-11-30 audit
+  Unisomnia: kept, 2026-11-30 audit
+nitric-oxide:
+  nitrogen monoxide: kept, 2026-11-30 audit
+  mononitrogen monoxide: kept, 2026-11-30 audit
+  EDRF: kept, 2026-11-30 audit
+  nitrogen monooxide: kept, 2026-11-30 audit
+nitrofurantoin:
+  Furadantin: kept, 2026-11-30 audit
+  Furadontin: kept, 2026-11-30 audit
+  Furalan: kept, 2026-11-30 audit
+  Ituran: kept, 2026-11-30 audit
+nitrous-oxide:
+  laughing gas: kept, 2026-11-30 audit
+  dinitrogen monoxide: kept, 2026-11-30 audit
+  NNO: kept, 2026-11-30 audit
+  factitious air: kept, 2026-11-30 audit
+nonivamide:
+  vanillyl-N-nonylamide: kept, 2026-11-30 audit
+  N-nonanoyl vanillylamide: kept, 2026-11-30 audit
+  N-vanillylnonamide: kept, 2026-11-30 audit
+  N-vanillylpelargonamide: kept, 2026-11-30 audit
+norepinephrine:
+  noradrenaline: kept, 2026-11-30 audit
+  Levonor: kept, 2026-11-30 audit
+  L-Arterenol: kept, 2026-11-30 audit
+  Norepirenamine: kept, 2026-11-30 audit
+norethisterone:
+  Norethindrone: kept, 2026-11-30 audit
+  Primolut-N: kept, 2026-11-30 audit
+  Micronor: kept, 2026-11-30 audit
+nortriptyline:
+  demethylamitriptyline: kept, 2026-11-30 audit
+  desmethylamitriptyline: kept, 2026-11-30 audit
+  Pamelor: kept, 2026-11-30 audit
+nuciferine:
+  Sanjoinine E: kept, 2026-11-30 audit
+nystatin:
+  Fungicidin: kept, 2026-11-30 audit
+octinoxate:
+  Neo heliopan AV: kept, 2026-11-30 audit
+  Octyl methoxycinnamate: kept, 2026-11-30 audit
+  Parsol MCX: kept, 2026-11-30 audit
+  Parsol MOX: kept, 2026-11-30 audit
+octisalate:
+  ethylhexyl salicylic acid:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): This names an ethylhexyl-substituted salicylic acid rather than the 2-ethylhexyl ester (salicylate).'
+    search: 'no'
+  octyl salicylate: kept, 2026-11-30 audit
+  ethylhexyl salicylate: kept, 2026-11-30 audit
+octocrylene:
+  Octocrilenum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Octocrilenum is the Latin form of the name.'
+    search: keep
+olanzapine:
+  Zyprexa Zydis: kept, 2026-11-30 audit
+oleic-acid:
+  Elaidoic acid:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): This resembles elaidic acid, the trans isomer of oleic acid, which is a different compound.'
+    search: 'no'
+  Glycon RO: kept, 2026-11-30 audit
+  Glycon wo: kept, 2026-11-30 audit
+  Oelsauere:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Oelsäure is the German name for oleic acid.'
+    search: keep
+oleuropein:
+  oleoeuropeine:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This looks like a garbled combination of the spellings oleoeuropein and oleuropeine.'
+    search: keep
+omeprazole:
+  Antra: kept, 2026-11-30 audit
+  Audazol: kept, 2026-11-30 audit
+  Losec: kept, 2026-11-30 audit
+  Mopral: kept, 2026-11-30 audit
+ondansetron:
+  Zofran ODT: kept, 2026-11-30 audit
+  Zudan: kept, 2026-11-30 audit
+  Zuplenz: kept, 2026-11-30 audit
+orforglipron:
+  Foundayo: kept, 2026-11-30 audit
+oseltamivir:
+  ebilfumin: kept, 2026-11-30 audit
+  Tamvir: kept, 2026-11-30 audit
+oxalic-acid:
+  ethanedioic acid: kept, 2026-11-30 audit
+  ethanedionic acid: kept, 2026-11-30 audit
+  dicarboxyl:
+    dropped: 2026-11-30 audit
+    why: 'class (CHECK): Dicarboxyl describes a functional-group pattern, not this specific compound.'
+    search: 'no'
+  hydrogen oxalate: kept, 2026-11-30 audit
+oxazepam:
+  Serax: kept, 2026-11-30 audit
+oxcarbazepine:
+  Trileptal: kept, 2026-11-30 audit
+  OCBZ: kept, 2026-11-30 audit
+oxybenzone:
+  Anuvex: kept, 2026-11-30 audit
+  Ongrostab HMB: kept, 2026-11-30 audit
+oxybutynin:
+  Anturol: kept, 2026-11-30 audit
+  Cystrin: kept, 2026-11-30 audit
+  kentera: kept, 2026-11-30 audit
+  Oxibutinina:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Oxibutinina is the Spanish/Italian form of oxybutynin.'
+    search: keep
+oxycodone:
+  Oxycontin: kept, 2026-11-30 audit
+  dihydroxycodeinone: kept, 2026-11-30 audit
+  dihydrohydroxycodeinone: kept, 2026-11-30 audit
+oxymetazoline:
+  Afrin: kept, 2026-11-30 audit
+  Oximetazolinum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is a Latin-style form of the name, and the standard Latin INN form is spelled oxymetazolinum.'
+    search: keep
+oxymetholone:
+  Oximetolona:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Oximetolona is the Spanish form of oxymetholone.'
+    search: keep
+oxytocin:
+  Endopituitrina: kept, 2026-11-30 audit
+  Orasthin: kept, 2026-11-30 audit
+  Oxystin: kept, 2026-11-30 audit
+  Pitocin: kept, 2026-11-30 audit
+ozone:
+  triatomic oxygen: kept, 2026-11-30 audit
+p-menthane-3-8-diol:
+  PMD: kept, 2026-11-30 audit
+  menthoglycol: kept, 2026-11-30 audit
+paclitaxel:
+  taxol: kept, 2026-11-30 audit
+  PAX: kept, 2026-11-30 audit
+  taxol A: kept, 2026-11-30 audit
+palmitic-acid:
+  cetylic acid: kept, 2026-11-30 audit
+  n-hexadecoic acid: kept, 2026-11-30 audit
+  hexadecoic acid: kept, 2026-11-30 audit
+  n-hexadecanoic acid: kept, 2026-11-30 audit
+palmitoylethanolamide:
+  palmidrol: kept, 2026-11-30 audit
+  palmitamide MEA: kept, 2026-11-30 audit
+  palmitoyl-EA: kept, 2026-11-30 audit
+  PEA: kept, 2026-11-30 audit
+panthenol:
+  DL-Pantothenol: kept, 2026-11-30 audit
+  DL-Pantothenyl alcohol: kept, 2026-11-30 audit
+  ELF Perm:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (SURE): ELF Perm is a cosmetic hair product that contains panthenol, not a name of the compound.'
+    search: keep
+  Purple Toner:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (SURE): Purple Toner is a cosmetic hair product that contains panthenol, not a name of the compound.'
+    search: keep
+pantoprazole:
+  Altopan: kept, 2026-11-30 audit
+  Pantoloc: kept, 2026-11-30 audit
+  Pantozol: kept, 2026-11-30 audit
+  Zovanta: kept, 2026-11-30 audit
+pantothenic-acid:
+  pantothenate: kept, 2026-11-30 audit
+  D-Pantothenate:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): This names the single D-enantiomer, but the record has no stereochemistry and its names are racemic.'
+    search: 'no'
+  delta-Pantothenate:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): The D configuration letter has been garbled into ''delta''.'
+    search: keep
+paraxanthine:
+  Caffeine EP Impurity F: kept, 2026-11-30 audit
+  Caffeine Impurity F: kept, 2026-11-30 audit
+  p-Xanthine: kept, 2026-11-30 audit
+  PXT: kept, 2026-11-30 audit
+paroxetine:
+  Arketis: kept, 2026-11-30 audit
+  Aropax: kept, 2026-11-30 audit
+  Besitram: kept, 2026-11-30 audit
+  Casbol: kept, 2026-11-30 audit
+pembrolizumab:
+  Keytruda: kept, 2026-11-30 audit
+pentadecylic-acid:
+  pentadecanoic acid: kept, 2026-11-30 audit
+  n-Pentadecanoic acid: kept, 2026-11-30 audit
+  N-Pentadecanoate: kept, 2026-11-30 audit
+  N-Pentadecylate: kept, 2026-11-30 audit
+pentobarbital:
+  pentobarbituric acid: kept, 2026-11-30 audit
+  pentobarbitone: kept, 2026-11-30 audit
+perfluorohexanesulfonic-acid:
+  PFHxS: kept, 2026-11-30 audit
+perfluorononanoic-acid:
+  PFNA: kept, 2026-11-30 audit
+  perfluoro-n-nonanoic acid: kept, 2026-11-30 audit
+perfluorooctanesulfonic-acid:
+  PFOS: kept, 2026-11-30 audit
+perfluorooctanoic-acid:
+  PFOA: kept, 2026-11-30 audit
+  perfluorocaprylic acid: kept, 2026-11-30 audit
+  perfluoro-n-octanoic acid: kept, 2026-11-30 audit
+permethrin:
+  Elimite: kept, 2026-11-30 audit
+  Nix: kept, 2026-11-30 audit
+pethidine:
+  meperidine: kept, 2026-11-30 audit
+  Demerol: kept, 2026-11-30 audit
+phenazopyridine:
+  Baridium: kept, 2026-11-30 audit
+  Fenazopiridina:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Fenazopiridina is the Spanish/Italian form of phenazopyridine.'
+    search: keep
+  Gastracid: kept, 2026-11-30 audit
+  Gastrotest: kept, 2026-11-30 audit
+phenethylamine:
+  β-PEA: kept, 2026-11-30 audit
+  benzeneethanamine: kept, 2026-11-30 audit
+  PEA: kept, 2026-11-30 audit
+  beta-aminoethylbenzene: kept, 2026-11-30 audit
+phenibut:
+  aminophenylbutyric acid: kept, 2026-11-30 audit
+  β-phenyl-GABA: kept, 2026-11-30 audit
+  PhGABA: kept, 2026-11-30 audit
+  PHG: kept, 2026-11-30 audit
+phenobarbital:
+  phenylethylbarbiturate: kept, 2026-11-30 audit
+  luminal: kept, 2026-11-30 audit
+  phenobarbituric acid: kept, 2026-11-30 audit
+  phenobarbitone: kept, 2026-11-30 audit
+phenol:
+  carbolic acid: kept, 2026-11-30 audit
+  PHOH: kept, 2026-11-30 audit
+  IPH: kept, 2026-11-30 audit
+  IZAL:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (SURE): Izal is a disinfectant product brand made from coal-tar phenols, not a name of phenol itself.'
+    search: keep
+phentermine:
+  Duromine: kept, 2026-11-30 audit
+  Fentermina:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Fentermina is the Spanish/Italian form of phentermine.'
+    search: keep
+  Ionamin: kept, 2026-11-30 audit
+  Linyl: kept, 2026-11-30 audit
+phenylacetic-acid:
+  α-toluic acid: kept, 2026-11-30 audit
+  benzeneacetic acid: kept, 2026-11-30 audit
+  alpha-toluic acid: kept, 2026-11-30 audit
+  PA: kept, 2026-11-30 audit
+phenylalanine:
+  L-Phe: kept, 2026-11-30 audit
+  beta-Phenyl-L-alanine: kept, 2026-11-30 audit
+  F: kept, 2026-11-30 audit
+  β-phenyl-L-alanine: kept, 2026-11-30 audit
+phenylephrine:
+  m-oxedrine: kept, 2026-11-30 audit
+  metasynephrine: kept, 2026-11-30 audit
+phenytoin:
+  diphenylhydantoin: kept, 2026-11-30 audit
+phosphocreatine:
+  creatine phosphic acid:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): ''Phosphic'' is a garbled form of ''phosphoric'', as in creatinephosphoric acid.'
+    search: keep
+  N-phosphorylcreatine: kept, 2026-11-30 audit
+  phosphorylcreatine: kept, 2026-11-30 audit
+  N-phosphorocreatine: kept, 2026-11-30 audit
+phosphoric-acid:
+  naval jelly:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (SURE): Naval jelly is a rust-remover gel product that contains phosphoric acid.'
+    search: keep
+phylloquinone:
+  Phytonadione: kept, 2026-11-30 audit
+  Konakion: kept, 2026-11-30 audit
+  Phytomenadione: kept, 2026-11-30 audit
+  Phyllochinonum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Phyllochinonum is a Latin pharmacopoeia form of the name.'
+    search: keep
+phytic-acid:
+  inositol hexaphosphate: kept, 2026-11-30 audit
+pioglitazone:
+  Actos: kept, 2026-11-30 audit
+  Glustin: kept, 2026-11-30 audit
+  Zactos: kept, 2026-11-30 audit
+piperine:
+  Piperoylpiperidine: kept, 2026-11-30 audit
+piperonal:
+  heliotropine: kept, 2026-11-30 audit
+  piperonylaldehyde: kept, 2026-11-30 audit
+  heliotropin: kept, 2026-11-30 audit
+  piperonyl aldehyde: kept, 2026-11-30 audit
+piracetam:
+  Nootropil: kept, 2026-11-30 audit
+  Myocalm: kept, 2026-11-30 audit
+  Nootropyl: kept, 2026-11-30 audit
+  Normabrain: kept, 2026-11-30 audit
+poly-methyl-methacrylate:
+  PMMA: kept, 2026-11-30 audit
+  Acrylglas:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Acrylglas is the German word for acrylic glass.'
+    search: keep
+  Plexiglas: kept, 2026-11-30 audit
+  Altuglass: kept, 2026-11-30 audit
+ponceau-4r:
+  new coccine: kept, 2026-11-30 audit
+potassium-bicarbonate:
+  potassium acid carbonate: kept, 2026-11-30 audit
+  monopotassium carbonate: kept, 2026-11-30 audit
+potassium-bitartrate:
+  Beeswing:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Beeswing is the crust that forms in aged wine, a deposit that contains tartrate rather than the pure salt.'
+    search: 'no'
+  Monopotassium tartrate: kept, 2026-11-30 audit
+potassium-chloride:
+  muriate of potash: kept, 2026-11-30 audit
+  chloride of potash: kept, 2026-11-30 audit
+potassium-citrate:
+  Urocit-K: kept, 2026-11-30 audit
+  tripotassium cirtate:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): This is a misspelling of tripotassium citrate.'
+    search: keep
+potassium-hydroxide:
+  caustic potash: kept, 2026-11-30 audit
+  KOH: kept, 2026-11-30 audit
+  lye:
+    dropped: 2026-11-30 audit
+    why: 'class (CHECK): Lye is a generic term for strong alkali, and it most often means sodium hydroxide.'
+    search: 'no'
+  potassium hydrate: kept, 2026-11-30 audit
+potassium-iodide:
+  KI: kept, 2026-11-30 audit
+potassium-nitrate:
+  Saltpeter: kept, 2026-11-30 audit
+  Nitrate of potash: kept, 2026-11-30 audit
+  Niter: kept, 2026-11-30 audit
+  Salt peter:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This is a split spelling of saltpeter. Saltpeter, its correct spelling, is already the line''s first name.'
+    search: keep
+potassium-permanganate:
+  Algae-K: kept, 2026-11-30 audit
+  Argucide: kept, 2026-11-30 audit
+  Cairox: kept, 2026-11-30 audit
+  Chameleon mineral:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Mineral chameleon historically refers to potassium manganate (K2MnO4) or a manganate mixture, not specifically permanganate.'
+    search: 'no'
+potassium-sodium-tartrate:
+  Rochelle salt: kept, 2026-11-30 audit
+  Seignette salt: kept, 2026-11-30 audit
+potassium-sorbate:
+  BB Powder: kept, 2026-11-30 audit
+  Sorbistat k: kept, 2026-11-30 audit
+  Sorbistat potassium: kept, 2026-11-30 audit
+  Sorbistat-potassium: kept, 2026-11-30 audit
+povidone-iodine:
+  Betadine: kept, 2026-11-30 audit
+  E-Z Prep: kept, 2026-11-30 audit
+  E-Z scrub: kept, 2026-11-30 audit
+  PVP-I: kept, 2026-11-30 audit
+pramipexole:
+  Mirapex: kept, 2026-11-30 audit
+  Mirapexin: kept, 2026-11-30 audit
+  Sifrol: kept, 2026-11-30 audit
+prazosin:
+  Minipress: kept, 2026-11-30 audit
+prednisolone:
+  metacortandralone: kept, 2026-11-30 audit
+  hydroretrocortine: kept, 2026-11-30 audit
+  PRDL: kept, 2026-11-30 audit
+  delta-hydrocortisone: kept, 2026-11-30 audit
+prednisone:
+  Dehydrocortisone: kept, 2026-11-30 audit
+pregabalin:
+  Lyrica: kept, 2026-11-30 audit
+  Vronogabic: kept, 2026-11-30 audit
+pregnenolone:
+  Pregneton: kept, 2026-11-30 audit
+  Regnosone: kept, 2026-11-30 audit
+  Skinostelon: kept, 2026-11-30 audit
+  Pregnolon: kept, 2026-11-30 audit
+prochlorperazine:
+  Capazine: kept, 2026-11-30 audit
+  Chlormeprazine: kept, 2026-11-30 audit
+  Kronocin: kept, 2026-11-30 audit
+  Meterazine: kept, 2026-11-30 audit
+progesterone:
+  luteohormone: kept, 2026-11-30 audit
+  corpus luteum hormone: kept, 2026-11-30 audit
+  pregnenedione: kept, 2026-11-30 audit
+  methylpregnone:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Progesterone is pregn-4-ene-3,20-dione, which has no extra methyl group, so ''methylpregnone'' does not fit it chemically.'
+    search: 'no'
+proline:
+  Hpro:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Hpro is commonly used as an abbreviation for hydroxyproline, not proline.'
+    search: 'no'
+promethazine:
+  proazamine: kept, 2026-11-30 audit
+propane:
+  dimethyl methane: kept, 2026-11-30 audit
+  propyl hydride: kept, 2026-11-30 audit
+propionate:
+  ethylformate:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Ethyl formate is the ester HCOOC2H5, a different compound from the propionate anion.'
+    search: 'no'
+  carboxylatoethane: kept, 2026-11-30 audit
+  ethanecarboxylate: kept, 2026-11-30 audit
+  methylacetate:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Methyl acetate is the ester CH3COOCH3, a different compound from the propionate anion.'
+    search: 'no'
+propionic-acid:
+  PA: kept, 2026-11-30 audit
+  carboxyethane: kept, 2026-11-30 audit
+  pseudoacetic acid: kept, 2026-11-30 audit
+  metacetonic acid: kept, 2026-11-30 audit
+propofol:
+  Diprivan: kept, 2026-11-30 audit
+  Ampofol: kept, 2026-11-30 audit
+  Disoprivan: kept, 2026-11-30 audit
+  Disoprofol: kept, 2026-11-30 audit
+propranolol:
+  Euprovasin: kept, 2026-11-30 audit
+  Propanix: kept, 2026-11-30 audit
+  Dociton: kept, 2026-11-30 audit
+  Bedranol: kept, 2026-11-30 audit
+propylene-glycol:
+  methyl ethyl glycol: kept, 2026-11-30 audit
+  MEG:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): MEG is the standard abbreviation for monoethylene glycol (ethylene glycol), not propylene glycol.'
+    search: 'no'
+  methylethylene glycol: kept, 2026-11-30 audit
+  PG: kept, 2026-11-30 audit
+prostaglandin-e2:
+  Prepidil: kept, 2026-11-30 audit
+  Prostarmon E: kept, 2026-11-30 audit
+  dinoprostone: kept, 2026-11-30 audit
+  Prostin:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Prostin on its own is a brand family that also covers alprostadil (Prostin VR) and carboprost (Prostin 15M), so it is not specific to PGE2.'
+    search: 'no'
+protactinium:
+  brevium: kept, 2026-11-30 audit
+pseudoephedrine:
+  ψ-ephedrine: kept, 2026-11-30 audit
+  trans-ephedrine: kept, 2026-11-30 audit
+  d-psi-ephedrine: kept, 2026-11-30 audit
+  d-isoephedrine: kept, 2026-11-30 audit
+putrescine:
+  butylenediamine: kept, 2026-11-30 audit
+  tetramethyldiamine: kept, 2026-11-30 audit
+pyrazine:
+  p-diazine: kept, 2026-11-30 audit
+  paradiazine: kept, 2026-11-30 audit
+pyridoxal-phosphate:
+  PLP: kept, 2026-11-30 audit
+  codecarboxylase: kept, 2026-11-30 audit
+  Hairoxal: kept, 2026-11-30 audit
+  Pyridoxal-P: kept, 2026-11-30 audit
+pyridoxine:
+  Pyridoxol: kept, 2026-11-30 audit
+  Hydoxin: kept, 2026-11-30 audit
+  Pyridoxolum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Pyridoxolum is a Latin form of pyridoxol.'
+    search: keep
+  Gravidox: kept, 2026-11-30 audit
+pyrroloquinoline-quinone:
+  coenzyme PQQ: kept, 2026-11-30 audit
+  methoxatin: kept, 2026-11-30 audit
+pyruvic-acid:
+  pyruvate: kept, 2026-11-30 audit
+  alpha-ketopropionic acid: kept, 2026-11-30 audit
+  acetylformic acid: kept, 2026-11-30 audit
+  a-Ketopropionic acid: kept, 2026-11-30 audit
+quercetin:
+  xanthaurine: kept, 2026-11-30 audit
+quetiapine:
+  Seroquel: kept, 2026-11-30 audit
+quinine:
+  Chinin:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Chinin is the German name for quinine.'
+    search: keep
+  chininum:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Chininum is the Latin pharmacopoeia form of quinine.'
+    search: keep
+  Rezquin: kept, 2026-11-30 audit
+ramipril:
+  Tritace: kept, 2026-11-30 audit
+  Ramicor: kept, 2026-11-30 audit
+  Altace: kept, 2026-11-30 audit
+raspberry-ketone:
+  p-Hydroxybenzyl acetone: kept, 2026-11-30 audit
+  Frambinone: kept, 2026-11-30 audit
+rebaudioside-a:
+  Glycoside X: kept, 2026-11-30 audit
+  Reb-A: kept, 2026-11-30 audit
+  Rebaudiana a:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This looks like a garbled mix of Rebaudioside A and the species name Stevia rebaudiana.'
+    search: keep
+  Rebiana: kept, 2026-11-30 audit
+remdesivir:
+  Veklury: kept, 2026-11-30 audit
+resiniferatoxin:
+  RTX: kept, 2026-11-30 audit
+resveratrol:
+  Biofort: kept, 2026-11-30 audit
+  Cuspidatin: kept, 2026-11-30 audit
+  Jotrol: kept, 2026-11-30 audit
+  Resvida: kept, 2026-11-30 audit
+retinol:
+  all-trans-retinyl alcohol: kept, 2026-11-30 audit
+  Chocola A: kept, 2026-11-30 audit
+  Alphalin: kept, 2026-11-30 audit
+  ATROL: kept, 2026-11-30 audit
+riboflavin:
+  vitamin G: kept, 2026-11-30 audit
+  Flavaxin: kept, 2026-11-30 audit
+  Ribosyn: kept, 2026-11-30 audit
+  Vitaflavine: kept, 2026-11-30 audit
+ribose:
+  D-ribopyranose: kept, 2026-11-30 audit
+rifampicin:
+  RFP: kept, 2026-11-30 audit
+rifaximin:
+  Xifaxan: kept, 2026-11-30 audit
+  Rifacol: kept, 2026-11-30 audit
+  Xifaxsan: kept, 2026-11-30 audit
+rilmenidine:
+  Hyperium: kept, 2026-11-30 audit
+  Oxaminozoline: kept, 2026-11-30 audit
+risperidone:
+  Risperdal: kept, 2026-11-30 audit
+  Risperdal Consta: kept, 2026-11-30 audit
+  Risperdal M-Tab: kept, 2026-11-30 audit
+  Risperidal M-Tab:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): This is a misspelling of the brand Risperdal M-Tab.'
+    search: keep
+ritonavir:
+  Empetus: kept, 2026-11-30 audit
+  Norvir: kept, 2026-11-30 audit
+  Ritomune: kept, 2026-11-30 audit
+  Viekirax:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Viekirax is a fixed-dose combination of ombitasvir, paritaprevir and ritonavir, not a ritonavir-only medicine.'
+    search: 'no'
+rivaroxaban:
+  Xarelto: kept, 2026-11-30 audit
+ropinirole:
+  Adartrel: kept, 2026-11-30 audit
+  Narapin: kept, 2026-11-30 audit
+  Ropitor: kept, 2026-11-30 audit
+rosuvastatin:
+  Creston:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): The rosuvastatin brand is Crestor, so Creston looks like a misspelling of it.'
+    search: keep
+  X-Plended: kept, 2026-11-30 audit
+rutin:
+  Eldrin: kept, 2026-11-30 audit
+  Myrticolorin: kept, 2026-11-30 audit
+  Melin: kept, 2026-11-30 audit
+  Rutabion: kept, 2026-11-30 audit
+s-adenosyl-methionine:
+  SAMe: kept, 2026-11-30 audit
+  AdoMet: kept, 2026-11-30 audit
+  S-adenosyl-L-methionine: kept, 2026-11-30 audit
+  Ademetionine: kept, 2026-11-30 audit
+saccharin:
+  benzosulfimide: kept, 2026-11-30 audit
+  saccharimide: kept, 2026-11-30 audit
+  o-sulfobenzoic acid imide: kept, 2026-11-30 audit
+  o-sulfobenzimide: kept, 2026-11-30 audit
+safrole:
+  shikimole: kept, 2026-11-30 audit
+  shikimol: kept, 2026-11-30 audit
+salicin:
+  salicyl alcohol glucoside: kept, 2026-11-30 audit
+salicylic-acid:
+  o-carboxyphenol: kept, 2026-11-30 audit
+  o-hydroxybenzoic acid: kept, 2026-11-30 audit
+scopolamine:
+  hyoscine: kept, 2026-11-30 audit
+  levo-duboisine: kept, 2026-11-30 audit
+  epoxytropine tropate: kept, 2026-11-30 audit
+  scopine tropate: kept, 2026-11-30 audit
+secobarbital:
+  quinalbarbitone: kept, 2026-11-30 audit
+  secobarbitone: kept, 2026-11-30 audit
+selegiline:
+  Emsam: kept, 2026-11-30 audit
+  L-deprenyl: kept, 2026-11-30 audit
+  L-Deprenalin: kept, 2026-11-30 audit
+selenocysteine:
+  selenium cysteine: kept, 2026-11-30 audit
+  Sec: kept, 2026-11-30 audit
+semaglutide:
+  Ozempic: kept, 2026-11-30 audit
+  Kayshild: kept, 2026-11-30 audit
+  Rybelsus: kept, 2026-11-30 audit
+  Wegovy: kept, 2026-11-30 audit
+serine:
+  L-Ser: kept, 2026-11-30 audit
+  L-Serin:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): L-Serin is the German form of L-serine.'
+    search: keep
+  beta-Hydroxy-L-alanine: kept, 2026-11-30 audit
+  beta-Hydroxyalanine: kept, 2026-11-30 audit
+serotonin:
+  thrombotonin: kept, 2026-11-30 audit
+  thrombocytin: kept, 2026-11-30 audit
+  Antemoqua: kept, 2026-11-30 audit
+  Hippophaine: kept, 2026-11-30 audit
+sertraline:
+  Altruline: kept, 2026-11-30 audit
+  Besitran: kept, 2026-11-30 audit
+shellac:
+  shell-lacca:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This looks like a garbled blend of shellac and the Latin word lacca.'
+    search: keep
+shogaol:
+  enexasogaol: kept, 2026-11-30 audit
+sildenafil:
+  Aphrodil: kept, 2026-11-30 audit
+  Nipatra: kept, 2026-11-30 audit
+  Patrex: kept, 2026-11-30 audit
+  Vizarsin: kept, 2026-11-30 audit
+silibinin:
+  silybin: kept, 2026-11-30 audit
+  Silybin A: kept, 2026-11-30 audit
+  Silymarin I: kept, 2026-11-30 audit
+  Flavobin: kept, 2026-11-30 audit
+silicon-carbide:
+  Carborundum: kept, 2026-11-30 audit
+  carbon silicide: kept, 2026-11-30 audit
+  silicon monocarbide: kept, 2026-11-30 audit
+  SiC: kept, 2026-11-30 audit
+silicon-dioxide:
+  Acticel: kept, 2026-11-30 audit
+  Carplex: kept, 2026-11-30 audit
+  Diatomaceous silica:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Diatomaceous silica (diatomaceous earth) is a natural material that is mostly silica, not pure silicon dioxide.'
+    search: 'no'
+simeticone:
+  Mylanta Gas Relief: kept, 2026-11-30 audit
+  Mylicon Infant's Drops: kept, 2026-11-30 audit
+  Sentry Simethicone: kept, 2026-11-30 audit
+simvastatin:
+  Zocor: kept, 2026-11-30 audit
+  Cholestat: kept, 2026-11-30 audit
+  Sinvacor: kept, 2026-11-30 audit
+  Simcor:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Simcor is a fixed combination of niacin and simvastatin, not a simvastatin-only medicine.'
+    search: 'no'
+sirolimus:
+  rapamycin: kept, 2026-11-30 audit
+skatole:
+  beta-Methylindole: kept, 2026-11-30 audit
+sodium-acetate:
+  NaOAc: kept, 2026-11-30 audit
+sodium-benzoate:
+  Antimol: kept, 2026-11-30 audit
+  Benzoan sodny:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Benzoan sodný is the Czech name for sodium benzoate.'
+    search: keep
+  Benzoate of soda: kept, 2026-11-30 audit
+  Benzoate sodium: kept, 2026-11-30 audit
+sodium-bicarbonate:
+  baking soda: kept, 2026-11-30 audit
+  sodium hydrogencarbonate: kept, 2026-11-30 audit
+  monosodium carbonate: kept, 2026-11-30 audit
+  bicarbonate of soda: kept, 2026-11-30 audit
+sodium-bisulfite:
+  Sodium hydrogen sulfite: kept, 2026-11-30 audit
+  sodium acid bisulfite: kept, 2026-11-30 audit
+  Bisulfite de sodium:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Bisulfite de sodium is the French name for sodium bisulfite.'
+    search: keep
+  sodium hydrogensulfite: kept, 2026-11-30 audit
+sodium-carbonate:
+  washing soda: kept, 2026-11-30 audit
+  soda: kept, 2026-11-30 audit
+  soda ash: kept, 2026-11-30 audit
+sodium-chloride:
+  salt: kept, 2026-11-30 audit
+  table salt: kept, 2026-11-30 audit
+  common salt: kept, 2026-11-30 audit
+  broncho saline:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Broncho saline is a saline solution product for inhalation, not the compound itself.'
+    search: 'no'
+sodium-ferrocyanide:
+  Sodium prussiate yellow: kept, 2026-11-30 audit
+sodium-fluoride:
+  floridine: kept, 2026-11-30 audit
+  sodium monofluoride: kept, 2026-11-30 audit
+  NaF: kept, 2026-11-30 audit
+sodium-hydroxide:
+  lye: kept, 2026-11-30 audit
+  caustic soda: kept, 2026-11-30 audit
+  soda lye: kept, 2026-11-30 audit
+  sodium hydrate: kept, 2026-11-30 audit
+sodium-hypochlorite:
+  bleach:
+    dropped: 2026-11-30 audit
+    why: 'mixture (CHECK): Bleach is a dilute aqueous solution product, and the word also covers other bleaching agents such as peroxides.'
+    search: 'no'
+  antiformin: kept, 2026-11-30 audit
+  hypochlorite sodium: kept, 2026-11-30 audit
+  sodium oxychloride: kept, 2026-11-30 audit
+sodium-iodide:
+  NaI: kept, 2026-11-30 audit
+  Sodium monoiodide: kept, 2026-11-30 audit
+sodium-lauryl-sulfate:
+  SLS: kept, 2026-11-30 audit
+  Sodium dodecyl sulfate: kept, 2026-11-30 audit
+  SDS: kept, 2026-11-30 audit
+  NaDS: kept, 2026-11-30 audit
+sodium-metabisulfite:
+  disodium pyrosulfite: kept, 2026-11-30 audit
+  sodium pyrosulfite: kept, 2026-11-30 audit
+sodium-monofluorophosphate:
+  disodium fluorophosphate: kept, 2026-11-30 audit
+sodium-nitrate:
+  Sodium saltpeter: kept, 2026-11-30 audit
+  Nitrate of soda: kept, 2026-11-30 audit
+  Cubic niter: kept, 2026-11-30 audit
+  Niter:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Niter is potassium nitrate, while sodium nitrate is Chile saltpeter (soda niter).'
+    search: 'no'
+sodium-nitrite:
+  Anti-rust: kept, 2026-11-30 audit
+  Azotyn sodowy:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Azotyn sodowy is the Polish name for sodium nitrite.'
+    search: keep
+  Dusitan sodny:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Dusitan sodný is the Czech name for sodium nitrite.'
+    search: keep
+  Erinitrit: kept, 2026-11-30 audit
+sodium-sulfite:
+  Natriumsulfit:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Natriumsulfit is the German name for sodium sulfite.'
+    search: keep
+sodium-thiopental:
+  thiopental sodium: kept, 2026-11-30 audit
+  sodium pentothal: kept, 2026-11-30 audit
+  sodium thiopentobarbital: kept, 2026-11-30 audit
+  sodium pentothiobarbital: kept, 2026-11-30 audit
+solifenacin:
+  Soliten: kept, 2026-11-30 audit
+sorbic-acid:
+  SA: kept, 2026-11-30 audit
+sorbitol:
+  D-glucitol: kept, 2026-11-30 audit
+  G-ol: kept, 2026-11-30 audit
+  Glc-ol: kept, 2026-11-30 audit
+  Sorbilande: kept, 2026-11-30 audit
+sotolon:
+  caramel furanone: kept, 2026-11-30 audit
+spermidine:
+  SPD: kept, 2026-11-30 audit
+  Aminopropylbutandiamine: kept, 2026-11-30 audit
+squalene:
+  spinacene: kept, 2026-11-30 audit
+  Spinacen:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (CHECK): Spinacen is the German form of spinacene.'
+    search: keep
+  Nikko Squalane EX:
+    dropped: 2026-11-30 audit
+    why: 'different substance (SURE): Squalane is fully hydrogenated squalene (C30H62), a different compound, and this is a trade product of it.'
+    search: 'no'
+  Supraene: kept, 2026-11-30 audit
+stannous-fluoride:
+  tin difluoride: kept, 2026-11-30 audit
+  difluorostannylene: kept, 2026-11-30 audit
+  fluoristan: kept, 2026-11-30 audit
+stearic-acid:
+  octadecoic acid: kept, 2026-11-30 audit
+  n-octadecanoic acid: kept, 2026-11-30 audit
+  OLA:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): OLA is normally used as an abbreviation for oleic acid, not stearic acid.'
+    search: 'no'
+  octadecanoic acid: kept, 2026-11-30 audit
+stevioside:
+  Diterpene glycoside:
+    dropped: 2026-11-30 audit
+    why: 'class (SURE): Diterpene glycoside is the compound class that stevioside belongs to.'
+    search: 'no'
+  Rebaudin: kept, 2026-11-30 audit
+strontium:
+  Sr: kept, 2026-11-30 audit
+substance-p:
+  SP: kept, 2026-11-30 audit
+succinic-acid:
+  amber acid: kept, 2026-11-30 audit
+  spirit of amber: kept, 2026-11-30 audit
+  butanedioic acid: kept, 2026-11-30 audit
+  dihydrofumaric acid: kept, 2026-11-30 audit
+sucralfate:
+  Ulcerban: kept, 2026-11-30 audit
+sucralose:
+  Splenda:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (SURE): Splenda is a retail sweetener product made of sucralose with maltodextrin or dextrose fillers.'
+    search: keep
+  trichlorosucrose: kept, 2026-11-30 audit
+sucrose:
+  sugar: 'kept, 2026-11-30 audit (listed CHECK, kept on Cowork''s ruling: a name of the substance)'
+  saccharose: kept, 2026-11-30 audit
+sulfamethoxazole:
+  Urobak: kept, 2026-11-30 audit
+  SMZ: kept, 2026-11-30 audit
+  Sinomin: kept, 2026-11-30 audit
+  Gantanol: kept, 2026-11-30 audit
+sulforaphane:
+  Sulforafan:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (CHECK): Sulforafan looks like a Slavic-language spelling of sulforaphane.'
+    search: keep
+  SFN: kept, 2026-11-30 audit
+sulfur-dioxide:
+  sulfurous acid anhydride: kept, 2026-11-30 audit
+  sulfurous oxide: kept, 2026-11-30 audit
+  sulfurous anhydride: kept, 2026-11-30 audit
+sulfur:
+  brimstone: kept, 2026-11-30 audit
+sulfuric-acid:
+  battery acid: kept, 2026-11-30 audit
+  hydrogen sulfate:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Hydrogen sulfate usually means the HSO4- (bisulfate) anion, not H2SO4.'
+    search: 'no'
+  oil of vitriol: kept, 2026-11-30 audit
+  vitriolic acid: kept, 2026-11-30 audit
+sumatriptan:
+  Sumatran:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This looks like a truncated misspelling of sumatriptan.'
+    search: keep
+  Sumax: kept, 2026-11-30 audit
+sunset-yellow-fcf:
+  Orange Yellow S: kept, 2026-11-30 audit
+suvorexant:
+  Belsomra: kept, 2026-11-30 audit
+  DORA-analogue:
+    dropped: 2026-11-30 audit
+    why: 'class (SURE): DORA (dual orexin receptor antagonist) is a drug class, not a name of suvorexant.'
+    search: 'no'
+synephrine:
+  oxedrine: kept, 2026-11-30 audit
+  Sympatol: kept, 2026-11-30 audit
+tacrolimus:
+  fujimycin: kept, 2026-11-30 audit
+tadalafil:
+  Cialis: kept, 2026-11-30 audit
+tamoxifen:
+  Citofen: kept, 2026-11-30 audit
+  Crisafeno: kept, 2026-11-30 audit
+  Diemon: kept, 2026-11-30 audit
+  Istubol: kept, 2026-11-30 audit
+tamsulosin:
+  Alna: kept, 2026-11-30 audit
+  Josir: kept, 2026-11-30 audit
+  Omnic: kept, 2026-11-30 audit
+tannic-acid:
+  Acide tannique:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): Acide tannique is the French name for tannic acid.'
+    search: keep
+  Asian holly oak nutgall:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): This is a plant gall material that contains tannic acid, not the substance itself.'
+    search: 'no'
+  d'Acide tannique:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is a fragment of the French name acide tannique.'
+    search: keep
+  Glycerite:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): A glycerite is a glycerin solution preparation, such as glycerite of tannic acid, not the substance itself.'
+    search: 'no'
+tartaric-acid:
+  uvic acid: kept, 2026-11-30 audit
+  tatri:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): This is a garbled or truncated fragment, not a name of tartaric acid.'
+    search: keep
+tartrazine:
+  Amacid Yellow T: kept, 2026-11-30 audit
+  Cilefa Yellow T: kept, 2026-11-30 audit
+  Tartran Yellow: kept, 2026-11-30 audit
+  Tartraphenine: kept, 2026-11-30 audit
+taurine:
+  aminoethylsulfonic acid: kept, 2026-11-30 audit
+  tauric acid: kept, 2026-11-30 audit
+technetium:
+  panormium: kept, 2026-11-30 audit
+  Tc: kept, 2026-11-30 audit
+  masurium: kept, 2026-11-30 audit
+  eka-manganese: kept, 2026-11-30 audit
+telmisartan:
+  Micardis: kept, 2026-11-30 audit
+  Kinzalmono: kept, 2026-11-30 audit
+  Pritor: kept, 2026-11-30 audit
+  Semintra: kept, 2026-11-30 audit
+temazepam:
+  Hydroxydiazepam: kept, 2026-11-30 audit
+  Methyloxazepam: kept, 2026-11-30 audit
+  N-Methyloxazepam: kept, 2026-11-30 audit
+  Nocturne: kept, 2026-11-30 audit
+terbinafine:
+  Lamisil at: kept, 2026-11-30 audit
+  Lamisil: kept, 2026-11-30 audit
+tert-butylhydroquinone:
+  TBHQ: kept, 2026-11-30 audit
+  t-Butyl hydroquinone: kept, 2026-11-30 audit
+  MTBHQ: kept, 2026-11-30 audit
+tesamorelin:
+  Egrifta: kept, 2026-11-30 audit
+testosterone-cypionate:
+  Depo-Testosterone: kept, 2026-11-30 audit
+  Andro-Cyp: kept, 2026-11-30 audit
+  Depotest: kept, 2026-11-30 audit
+  Depovirin: kept, 2026-11-30 audit
+testosterone-enanthate:
+  Testosterone heptanoate: kept, 2026-11-30 audit
+testosterone:
+  Lumitestosteron:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Lumitestosterone is a photoisomer of testosterone with altered ring stereochemistry, not testosterone itself.'
+    search: 'no'
+  Testrone: kept, 2026-11-30 audit
+  Mertestate: kept, 2026-11-30 audit
+  Virosterone: kept, 2026-11-30 audit
+tetracycline:
+  Achromycin: kept, 2026-11-30 audit
+  Tetracyn: kept, 2026-11-30 audit
+  Cyclopar: kept, 2026-11-30 audit
+  Deschlorobiomycin: kept, 2026-11-30 audit
+tetrahydrocannabinol:
+  THC: kept, 2026-11-30 audit
+  Marinol: kept, 2026-11-30 audit
+  dronabinolen:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This is a garbled form of dronabinol, which is a kept name.'
+    search: keep
+  Dronabinol: kept, 2026-11-30 audit
+tetrahydrocannabinolic-acid:
+  THCA-A compound:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (CHECK): This is the abbreviation THCA-A with a stray word appended, not a name chemists use.'
+    search: keep
+tetrahydrocannabivarin:
+  THCV: kept, 2026-11-30 audit
+theanine:
+  N-ethyl-l-glutamine: kept, 2026-11-30 audit
+theobromine:
+  diurobromine: kept, 2026-11-30 audit
+theophylline:
+  Elixophyllin: kept, 2026-11-30 audit
+  Elixophylline: kept, 2026-11-30 audit
+  Lanophyllin: kept, 2026-11-30 audit
+  Liquophylline: kept, 2026-11-30 audit
+thiamine:
+  thiaminium: kept, 2026-11-30 audit
+  VIB: kept, 2026-11-30 audit
+  Benerva: kept, 2026-11-30 audit
+  Bequin: kept, 2026-11-30 audit
+thiomersal:
+  mercurothiolate: kept, 2026-11-30 audit
+  sodium merthiolate: kept, 2026-11-30 audit
+threonine:
+  L-Threonin:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is the German spelling of L-threonine.'
+    search: keep
+thujone:
+  Chrysanthone: kept, 2026-11-30 audit
+  Tanacetone: kept, 2026-11-30 audit
+thymol:
+  isopropyl cresol: kept, 2026-11-30 audit
+  thymic acid: kept, 2026-11-30 audit
+  isopropyl-m-cresol: kept, 2026-11-30 audit
+  thyme camphor: kept, 2026-11-30 audit
+thyrotropin-releasing-hormone:
+  TRH: kept, 2026-11-30 audit
+  protirelin: kept, 2026-11-30 audit
+  Thyroliberin: kept, 2026-11-30 audit
+  thyrol Миланаiberin:
+    dropped: 2026-11-30 audit
+    why: 'misspelling (SURE): This is a corrupted form of thyroliberin with Cyrillic text inserted.'
+    search: keep
+thyroxine:
+  Dathroid: kept, 2026-11-30 audit
+  Laevoxin: kept, 2026-11-30 audit
+  Levoroxine: kept, 2026-11-30 audit
+  Roxstan: kept, 2026-11-30 audit
+tianeptine:
+  Coaxil: kept, 2026-11-30 audit
+  Stablon: kept, 2026-11-30 audit
+ticagrelor:
+  Brilinta: kept, 2026-11-30 audit
+  Brilique: kept, 2026-11-30 audit
+  Possia: kept, 2026-11-30 audit
+  Triafluocyl:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): This is not a recognized ticagrelor name and looks like it belongs to another antiplatelet agent such as triflusal.'
+    search: 'no'
+tirzepatide:
+  Zepbound: kept, 2026-11-30 audit
+titanium-dioxide:
+  titania: kept, 2026-11-30 audit
+tizanidine:
+  Relentus: kept, 2026-11-30 audit
+tocopherol:
+  methyltocols: kept, 2026-11-30 audit
+toluene:
+  methylbenzol: kept, 2026-11-30 audit
+  phenylmethane: kept, 2026-11-30 audit
+  phenyl-methane: kept, 2026-11-30 audit
+  monomethyl benzene: kept, 2026-11-30 audit
+topiramate:
+  Topamax: kept, 2026-11-30 audit
+  TPM: kept, 2026-11-30 audit
+tramadol:
+  Biomadol: kept, 2026-11-30 audit
+  Contramid:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (CHECK): Contramid is a cross-linked starch controlled-release technology used in tramadol products, not a name of tramadol.'
+    search: keep
+  Labesfal:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (SURE): Labesfal is a Portuguese pharmaceutical manufacturer, not a name of tramadol.'
+    search: keep
+  Ralivia ER: kept, 2026-11-30 audit
+tranexamic-acid:
+  Amstat: kept, 2026-11-30 audit
+  Cyclocapron: kept, 2026-11-30 audit
+  Cyklokapron: kept, 2026-11-30 audit
+  Tranexamsaeure:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is the German name for tranexamic acid.'
+    search: keep
+trazodone:
+  Beneficat: kept, 2026-11-30 audit
+  Desirel: kept, 2026-11-30 audit
+  Molipaxin: kept, 2026-11-30 audit
+  Trazalon: kept, 2026-11-30 audit
+trehalose:
+  mycose: kept, 2026-11-30 audit
+tretinoin:
+  beta-Retinoate: kept, 2026-11-30 audit
+  trans-Retinoate: kept, 2026-11-30 audit
+  Retinoate: kept, 2026-11-30 audit
+  trans-Retinoic acid: kept, 2026-11-30 audit
+triamcinolone-acetonide:
+  Nasacort: kept, 2026-11-30 audit
+  Aristogel: kept, 2026-11-30 audit
+  Azmacort: kept, 2026-11-30 audit
+  Kenacort-A: kept, 2026-11-30 audit
+triamcinolone:
+  fluoxiprednisolone:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (CHECK): This looks like a Romance-language spelling of fluoxyprednisolone, which is kept.'
+    search: keep
+  fluoxyprednisolone: kept, 2026-11-30 audit
+triazolam:
+  Halcion: kept, 2026-11-30 audit
+tricalcium-phosphate:
+  bone phosphate of lime: kept, 2026-11-30 audit
+  BCP:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): BCP means biphasic calcium phosphate, which is a mixture of hydroxyapatite and tricalcium phosphate.'
+    search: 'no'
+  TCP: kept, 2026-11-30 audit
+  tricalcium orthophosphate: kept, 2026-11-30 audit
+triclosan:
+  Stri-Dex Cleansing Bar:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (SURE): This is a retail skin-care product that contains triclosan.'
+    search: keep
+  Stri-Dex Face Wash:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (SURE): This is a retail skin-care product that contains triclosan.'
+    search: keep
+triiodothyronine:
+  liothyronine sodium: kept, 2026-11-30 audit
+  Tresitope: kept, 2026-11-30 audit
+  Liothyronine: kept, 2026-11-30 audit
+  Tertroxin: kept, 2026-11-30 audit
+trimetazidine:
+  Dilatan: kept, 2026-11-30 audit
+  Preductal: kept, 2026-11-30 audit
+  Vastarel MR: kept, 2026-11-30 audit
+trimethylamine-n-oxide:
+  TMAO: kept, 2026-11-30 audit
+  trimethyloxamine: kept, 2026-11-30 audit
+  Triox: kept, 2026-11-30 audit
+  TMA-oxide: kept, 2026-11-30 audit
+trimethylamine:
+  TMA: kept, 2026-11-30 audit
+  tridimethylaminomethane:
+    dropped: 2026-11-30 audit
+    why: 'different substance (CHECK): Read literally, this means tris(dimethylamino)methane, a different compound, and it is not a name for trimethylamine.'
+    search: 'no'
+  dimethylmethaneamine: kept, 2026-11-30 audit
+trimethylglycine:
+  betaine: kept, 2026-11-30 audit
+  trimethylaminoacetic acid: kept, 2026-11-30 audit
+  oxyneurine: kept, 2026-11-30 audit
+  glycinebetaine: kept, 2026-11-30 audit
+trisodium-citrate:
+  sodium citrate anhydrous: kept, 2026-11-30 audit
+tryptophan:
+  L-Trp: kept, 2026-11-30 audit
+  Trp: kept, 2026-11-30 audit
+  W: kept, 2026-11-30 audit
+tungsten:
+  wolfram: kept, 2026-11-30 audit
+tyramine:
+  p-hydroxyphenethylamine: kept, 2026-11-30 audit
+  p-hydroxyphenylethylamine: kept, 2026-11-30 audit
+  Systogene: kept, 2026-11-30 audit
+  Tocosine: kept, 2026-11-30 audit
+ubiquinol:
+  ubidecarenol: kept, 2026-11-30 audit
+uracil:
+  Hybar X: kept, 2026-11-30 audit
+  Pyrod: kept, 2026-11-30 audit
+  Pirod: kept, 2026-11-30 audit
+urea:
+  carbamide: kept, 2026-11-30 audit
+  carbonic acid diamide: kept, 2026-11-30 audit
+  carbonyl amide: kept, 2026-11-30 audit
+  carbonyl diamide: kept, 2026-11-30 audit
+uric-acid:
+  urate: kept, 2026-11-30 audit
+urolithin-a:
+  Uro-A: kept, 2026-11-30 audit
+ursodeoxycholic-acid:
+  ursodiol: kept, 2026-11-30 audit
+  UDCA: kept, 2026-11-30 audit
+valaciclovir:
+  L-valyl Ester Acyclovir: kept, 2026-11-30 audit
+  L-valylacyclovir: kept, 2026-11-30 audit
+  Val-ACV: kept, 2026-11-30 audit
+  ValACV: kept, 2026-11-30 audit
+valeric-acid:
+  n-pentanoic acid: kept, 2026-11-30 audit
+  pentoic acid: kept, 2026-11-30 audit
+  n-BuCOOH: kept, 2026-11-30 audit
+  butanecarboxylic acid: kept, 2026-11-30 audit
+valine:
+  L-Val: kept, 2026-11-30 audit
+valproate:
+  valproic acid: kept, 2026-11-30 audit
+  n-DPA: kept, 2026-11-30 audit
+  DPA: kept, 2026-11-30 audit
+  dipropylacetic acid: kept, 2026-11-30 audit
+valsartan:
+  Diovan: kept, 2026-11-30 audit
+  Prexxartan: kept, 2026-11-30 audit
+vancomycin:
+  Vancocin HCL: kept, 2026-11-30 audit
+  Vancocine: kept, 2026-11-30 audit
+vanillin:
+  Lioxin: kept, 2026-11-30 audit
+  Oleoresin vanilla:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Vanilla oleoresin is a natural extract that contains vanillin among many other components.'
+    search: 'no'
+  Zimco: kept, 2026-11-30 audit
+  Oleo-Resins vanilla:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Vanilla oleoresin is a natural extract that contains vanillin among many other components.'
+    search: 'no'
+varenicline:
+  Chantix: kept, 2026-11-30 audit
+  Champix: kept, 2026-11-30 audit
+vasoactive-intestinal-peptide:
+  VIP: kept, 2026-11-30 audit
+vasopressin:
+  antidiuretic hormone: kept, 2026-11-30 audit
+  ADH: kept, 2026-11-30 audit
+  argipressin: kept, 2026-11-30 audit
+  AVP: kept, 2026-11-30 audit
+venlafaxine:
+  Efectin: kept, 2026-11-30 audit
+  Efexor: kept, 2026-11-30 audit
+  Elafax: kept, 2026-11-30 audit
+  Kanghong:
+    dropped: 2026-11-30 audit
+    why: 'brand or product (CHECK): Kanghong appears to be the name of a Chinese drug manufacturer, not a name of venlafaxine.'
+    search: keep
+verapamil:
+  Iproveratril: kept, 2026-11-30 audit
+viloxazine:
+  Emovit: kept, 2026-11-30 audit
+vitamin-b12:
+  cobalamin: kept, 2026-11-30 audit
+vortioxetine:
+  Trintellix: kept, 2026-11-30 audit
+  Brintellix: kept, 2026-11-30 audit
+water:
+  dihydrogen monoxide: kept, 2026-11-30 audit
+  dihydridooxygen: kept, 2026-11-30 audit
+  hydrogen hydroxide: kept, 2026-11-30 audit
+  dihydrogen oxide: kept, 2026-11-30 audit
+xanthine:
+  Xanthic oxide: kept, 2026-11-30 audit
+xylitol:
+  Eutrit: kept, 2026-11-30 audit
+  Fluorette: kept, 2026-11-30 audit
+  Kylit: kept, 2026-11-30 audit
+  Wood sugar alcohol: kept, 2026-11-30 audit
+yohimbic-acid:
+  Acide yohimbique:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is the French form of yohimbic acid.'
+    search: keep
+  Acido yohimbico:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is the Spanish/Italian form of yohimbic acid.'
+    search: keep
+  Yohimbinsaeure:
+    dropped: 2026-11-30 audit
+    why: 'foreign-language form (SURE): This is the German form of yohimbic acid.'
+    search: keep
+zeaxanthin:
+  anchovyxanthin: kept, 2026-11-30 audit
+  All-trans-Anchovyxanthin: kept, 2026-11-30 audit
+zidovudine:
+  AZT: kept, 2026-11-30 audit
+  Azidothymidine: kept, 2026-11-30 audit
+  ZDV: kept, 2026-11-30 audit
+zinc-oxide:
+  ZnO: kept, 2026-11-30 audit
+  calamine:
+    dropped: 2026-11-30 audit
+    why: 'mixture (SURE): Calamine is zinc oxide mixed with a small amount of ferric oxide, or the zinc carbonate mineral, not pure zinc oxide.'
+    search: 'no'
+  philosopher's wool: kept, 2026-11-30 audit
+  Chinese white: kept, 2026-11-30 audit
+zinc-sulfate:
+  white vitriol: kept, 2026-11-30 audit
+  zinc sulphate anhydrous: kept, 2026-11-30 audit
+zingerone:
+  vanillylacetone: kept, 2026-11-30 audit
+zolpidem:
+  Ambien: kept, 2026-11-30 audit
+  Edlular: kept, 2026-11-30 audit
+  Sanval: kept, 2026-11-30 audit
+  Zolpi Lich: kept, 2026-11-30 audit
+zopiclone:
+  Amoban: kept, 2026-11-30 audit
+  Imovane: kept, 2026-11-30 audit
+  Ximovan: kept, 2026-11-30 audit
+  Zimovane: kept, 2026-11-30 audit

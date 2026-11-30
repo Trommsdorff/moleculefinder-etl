@@ -28,6 +28,11 @@ LICENCE_CLASSES: dict[str, tuple[bool, bool, str]] = {
     "cc_by": (True, True, "Creative Commons Attribution (reuse, including commercial, with attribution)"),
     "ogl": (True, True, "Open Government Licence (reuse, including commercial, with attribution)"),
     "acknowledged": (True, True, "Reproduction authorised provided the source is acknowledged"),
+    # IARC (TRUST-8C, Garrett's ruling, 2026-11-30): all rights reserved, so nothing of the source's is reproduced. The
+    # site states one kind of fact in its own words (``facts``) and links to the source's own page for it. Never in the
+    # CC0 dataset (dataset.DATASET_CLASSES leaves the class out).
+    "cite_and_link": (True, True, ("Cited with a link: the site states the fact in its own words and links to the "
+                                   "source; the source's text, tables and evaluations are not reproduced")),
     "restricted": (False, False, "Reuse restricted: permission needed for commercial reuse or publication"),
     "non_commercial": (False, False, "Non-commercial use only"),
     "share_alike": (False, False, "Share-alike: reuse obliges re-licensing under the same terms"),
@@ -242,6 +247,29 @@ SOURCES: dict[str, dict] = {
                      homepage="https://www.nite.go.jp/chem/english/ghs/ghs_index.html",
                      commercial_ok=False, attribution_required=True,
                      pugview_names=("NITE-CMC",)),
+    # The International Agency for Research on Cancer, the WHO's cancer agency (TRUST-8C section 3b, Garrett's ruling,
+    # 2026-11-30: cite and link only). ONE kind of fact: the classification group of an agent (Group 1, 2A, 2B or 3) and
+    # the monograph volume it comes from, stated in the site's own words with a link to IARC's page for that volume.
+    # Read on IARC's own site 2026-11-30: https://publications.iarc.who.int/Terms-Of-Use (the footer link of
+    # monographs.iarc.who.int): "All rights reserved"; "Extracts from IARC's Materials and Site may be reviewed,
+    # reproduced, or translated for research, private study, educational or non-commercial purposes with limited
+    # circulation"; "Reproduction or translation of substantial portions of Materials, reproduction or translation for
+    # wider circulation, or any use other than for research, private study, educational or non-commercial purposes
+    # require explicit, written permission to be obtained from IARC"; "Any use of Materials from the Site should be
+    # accompanied by an acknowledgment of IARC as the source, citing the uniform resource locator (URL) of the
+    # Material"; no endorsement may be implied, and no IARC or WHO logo used. Also read:
+    # https://publications.iarc.who.int/Rights-And-Permissions and https://www.iarc.who.int/copyright-notice/ (the same
+    # terms). Nothing there forbids naming a classification in one's own words with a link; nothing of IARC's text,
+    # tables or evaluations is reproduced here, and no logo is used.
+    "iarc":     {"name": "IARC Monographs, International Agency for Research on Cancer (WHO)",
+                 "license": "All rights reserved; cited with a link, not reproduced", "licence_class": "cite_and_link",
+                 "attribution": ("Source: IARC Monographs on the Identification of Carcinogenic Hazards to Humans, "
+                                 "International Agency for Research on Cancer, iarc.who.int. Classification groups "
+                                 "stated in MoleculeFinder's words."),
+                 "license_url": "https://publications.iarc.who.int/Terms-Of-Use",
+                 "homepage": "https://monographs.iarc.who.int/list-of-classifications/",
+                 "commercial_ok": False, "attribution_required": True,
+                 "facts": ("classification group", "monograph volume")},
     # CAS Registry Numbers: CAS (a division of the American Chemical Society) requires a licence
     # to publish CAS RNs to the public or to use them to power a public platform. They reach the
     # pipeline inside PubChem's synonym lists, but the numbers are CAS's.
@@ -268,6 +296,7 @@ SHORT_NAMES: dict[str, str] = {
     "fda": "FDA", "federal_register": "Federal Register", "mesh": "MeSH", "efsa": "EFSA", "dragomir_2025": "Dragomir et al. 2025",
     "weber_2025": "Weber et al. 2025", "saraiva_2020": "Saraiva et al. 2020", "gourineni_2018": "Gourineni et al. 2018",
     "vajdovich_2025": "Vajdovich et al. 2025", "dermesonlouoglou_2026": "Dermesonlouoglou et al. 2026",
+    "iarc": "IARC",
 }
 
 # PUG-View SourceName -> registry key.

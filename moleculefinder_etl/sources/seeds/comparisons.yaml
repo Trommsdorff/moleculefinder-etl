@@ -1496,7 +1496,14 @@ benzene/toluene:
 # consumption of alcoholic beverages is carcinogenic to humans (Group 1)." Acetaldehyde itself: Volume 71 (1999),
 # https://publications.iarc.who.int/89, the acetaldehyde chapter: "Acetaldehyde is possibly carcinogenic to humans
 # (Group 2B)."
+# The three classifications are cited and linked (TRUST-8C section 3b, Garrett's ruling: IARC is a cite-and-link source,
+# sources/registry.py "iarc"); the page names IARC's volume and links to IARC's own page for it.
 formaldehyde/acetaldehyde:
+  cites:
+    - {source: iarc, agent: formaldehyde, group: "1", volume: "100F", url: "https://publications.iarc.who.int/123"}
+    - {source: iarc, agent: acetaldehyde, group: "2B", volume: "71", url: "https://publications.iarc.who.int/89"}
+    - {source: iarc, agent: acetaldehyde associated with the consumption of alcoholic beverages, group: "1",
+       volume: "100E", url: "https://publications.iarc.who.int/122"}
   answer: "Formaldehyde is the simplest aldehyde, used in resins and embalming; acetaldehyde is what ethanol becomes in the body, long blamed for part of a hangover."
   text: >
     Both are small, reactive aldehydes, and they arrive by different routes. IARC classifies
