@@ -2,7 +2,8 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
-## The chemistry findings, trust 8B (2026-11-30; branch `chemistry-findings-2026-11`, `92fed74`, merged to `main`, NOT pushed)
+## The chemistry findings, trust 8B (2026-11-30; branch `chemistry-findings-2026-11`, `92fed74`, merged to `main` `0f9d95d`, PUSHED and DEPLOYED with web `c708a56`)
+**DEPLOYED 2026-11-30**: Garrett pushed ETL `528eb20..0f9d95d` and web `37d4fe3..c708a56` (about 09:42 Eastern); Vercel deployment `8168993971` Production success 14:43 UTC; `ci` green on `c708a56`; the deploy smoke **34/34 PASS**; IndexNow 583 accepted, audit exact (1,748). Live: /m/urea, /m/ethylene, /m/tamoxifen, /vs/formaldehyde-vs-acetaldehyde, /whats-in/chocolate and /m/dimenhydrinate show the new lines.
 Brief `../TRUST-8B-CHEMISTRY-FINDINGS-PROMPT.md`. The full record is in the folder's `../HISTORY.md` ("The chemistry findings, trust 8B").
 - **Before it:** local `main` rebased onto the weekly refresh `fd9180c` (no conflict); Garrett pushed `fd9180c..528eb20`.
 - **Seeds:** `why_it_matters.yaml` (9 lines), `comparisons.yaml` (formaldehyde/acetaldehyde IARC sentence, its sources in a comment; sumatriptan/naratriptan OTC sentence removed), `claims_allowed.yaml` (copper, sumatriptan/naratriptan pins), doors bread and citrus (pins), `synonym_do_not_use.yaml` (8 names), new `other_names.yaml` (4 lines), `description_phrases.yaml` (`bucket_only_for`, `identity_phrases`), `structure_display.yaml` (`salts:` dimenhydrinate), `structure_notes.yaml` (fluorine, held), `scope_b_core.csv` (fluorine 24524, held by `canon.FLUORINE_F2_HELD`).
