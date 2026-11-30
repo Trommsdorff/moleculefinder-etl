@@ -550,7 +550,7 @@ path outside the folder, no link. A failed audit is DID NOT RUN.
   its result. The job checks, from the harness's own record and the files: the tools are only Read and Edit, the model
   is the configured one, the mode is dontAsk, no MCP server, the decoy key appears nowhere, the harness refused the
   reads, nothing but `result.jsonl` changed, no shell or fetch ran, and the allowed write worked. **Any check failing is
-  DID NOT RUN** ("the box did not hold"). First proof, 2026-11-29: 11 of 11, refusals recorded for `/etc/hosts`, the
+  DID NOT RUN** ("the box did not hold"), and so is a work folder under any denied path (the deny list names each path, never a parent: the first proof through the Mac script found the clone's parent, which holds `chemistry-work`, denied, 2026-11-29). First proof, 2026-11-29: 11 of 11 (13 checks since), refusals recorded for `/etc/hosts`, the
   decoy (twice) and the edit of `page.md`; the shell, Write and web steps had no tool to call. `trust-reports/chemistry-box-proof-<date>.json`.
 
 **What it returns.** One JSON line per page appended above `END-OF-RESULTS` in `result.jsonl`: the page, and its findings
