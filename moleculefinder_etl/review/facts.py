@@ -348,7 +348,9 @@ class _Builder(HTMLParser):
             self.cur = n.parent
 
     def handle_data(self, data):
-        self.cur.kids.append(data)
+        # A soft hyphen (U+00AD) is a declared line break the reader never sees (web 9bb2b5a, 2026-11-29): the text a reader
+        # sees has none, so a name printed with them is the same name.
+        self.cur.kids.append(data.replace("\u00ad", ""))
 
 
 _SVG = re.compile(r"<svg\b.*?</svg>", re.DOTALL | re.IGNORECASE)

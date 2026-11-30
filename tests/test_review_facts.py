@@ -500,3 +500,10 @@ def test_the_one_ld50_phrase_names_its_own_molecule(snap):
     assert not [f for f in ok if f["fact"] == "LD50"]
     ctx = facts.ld50_context(" (pure copper(II) sulfate, rat, oral).")
     assert ctx["form"] == "pure copper(II) sulfate" and ctx["species"] == "rat" and ctx["route"] == "oral"
+
+
+def test_a_soft_hyphen_is_not_part_of_the_text_a_reader_sees():
+    """Web 9bb2b5a (2026-11-29) declares line breaks in long names with soft hyphens; the name is the same name."""
+    from moleculefinder_etl.review import facts
+
+    assert facts.parse_html("<p>Ethylene\u00addiamine\u00adtetra\u00adacetic acid</p>").text() == "Ethylenediaminetetraacetic acid"
