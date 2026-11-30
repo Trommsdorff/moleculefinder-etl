@@ -468,8 +468,8 @@ short enough for a phone, with nothing to do when everything is clean.
   ONLY when Resend answers 403 (a domain not verified). On 2026-11-29 moleculefinder.com has no Resend DNS records, so the email
   goes from `alerts@thepatentfinder.com` and says so on its last line. To send from moleculefinder.com: in Resend, Domains, Add
   domain moleculefinder.com, then add the DNS records it lists (Garrett's step, at the registrar); the next morning's email goes
-  from it with no code change. **Recipient:** `garrett@thepatentfinder.com` (what GravityFinder's reviews and ThePatentFinder's
-  `ADMIN_EMAIL` use; TheFiscalFinder uses its own domain's address), set as `TRUST_REVIEW_MAIL_TO` in the ETL's gitignored `.env`.
+  from it with no code change. **Recipient:** `garrett@moleculefinder.com` (each site mails its own domain's address: GravityFinder
+  `garrett@gravityfinder.com`, TheFiscalFinder `garrett@thefiscalfinder.com`), set as `TRUST_REVIEW_MAIL_TO` in the ETL's gitignored `.env`.
 - **The key.** `RESEND_API_KEY` in the ETL's gitignored `.env`, read by this step alone (python-dotenv, never sourced; the job's
   own clone has no `.env`, so the script passes `--env-file ~/137/moleculefinder/moleculefinder-etl/.env`). **Garrett makes it
   himself, and to set or replace it:** in Resend, API Keys, Create API Key, name "MoleculeFinder reviews", permission "Sending
