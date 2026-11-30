@@ -1094,7 +1094,7 @@ def run(out: Path = DEFAULT_OUT, snap: Path = SNAP, day: dt.date | None = None, 
     f_fps = findings_prints(smap, site, get) if smap else None
     ch = choose(cat, state, f_fps, live, molecules=molecules)
     pages = ch["pages"]
-    work = root / day.isoformat()
+    work = root / (day.isoformat() + ("-dry-run" if dry_run else ""))   # a dry run never touches a real read's folder
     prep = prepare(work, pages, cat, out, day, site, browser, get)
     problems = audit_folder(work, list(env.values()))
     base = {"date": day.isoformat(), "time": now.isoformat(timespec="seconds"), "site": site, "model": model,

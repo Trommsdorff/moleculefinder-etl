@@ -371,6 +371,7 @@ def test_a_whole_run_reports_queues_and_advances_only_what_finished(snap, tmp_pa
     set_mode, bindir = fake_claude
     lines = [json.dumps({"page": f"/m/mol-{i:02d}", "findings": []}) for i in range(12)]
     d0 = _run(snap, tmp_path, set_mode(lines=[]), dry_run=True)
+    assert d0["work"].endswith("2026-12-01-dry-run")                                            # never the real read's folder
     first = [p["path"] for p in d0["pages"] if p["family"] == "m"]
     done = [ln for ln in lines if json.loads(ln)["page"] in first[:3]]
     bad = json.loads(done[0])
