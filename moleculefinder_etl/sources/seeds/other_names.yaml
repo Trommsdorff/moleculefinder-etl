@@ -1,0 +1,20 @@
+# The "Also called" line chosen by hand (the chemistry findings, TRUST-8B, Cowork's rulings, 2026-11-30).
+#
+# The line under a molecule's name is built from Wikidata's label and aliases, then PubChem's synonyms
+# (assemble.display_synonyms), filtered by synonym_do_not_use.yaml. Where the weekly chemistry read found a name on it
+# that is not a name of the molecule, the bad name went on the do-not-use list and the line below is the one the read
+# proposed, names only. Each name must be one the record itself carries (its PubChem synonyms, its Wikidata label or
+# aliases), compared without case; otherwise the build stops (assemble.attach_other_names). The web prints these names
+# in this order in place of the built line (lib/molecule-page.ts alsoCalled). The search list is untouched.
+ethylene:
+  names: [ethene, olefiant gas]
+  why: finding 3; the read's line "Also called ethene, and in old chemistry books olefiant gas"
+glucosamine:
+  names: [chitosamine, 2-amino-2-deoxy-D-glucose]
+  why: finding 6
+kojic-acid:
+  names: [5-hydroxy-2-(hydroxymethyl)-4-pyrone]
+  why: finding 8; the read's line "Also called 5-hydroxy-2-(hydroxymethyl)-4-pyrone, the name that spells out its ring"
+isoamyl-alcohol:
+  names: [isopentyl alcohol, isopentanol, isobutylcarbinol, 3-methylbutan-1-ol]
+  why: finding 19; the read's line ends "3-methylbutan-1-ol, the main alcohol in fusel oil"

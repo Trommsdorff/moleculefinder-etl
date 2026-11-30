@@ -1,29 +1,29 @@
 # CLAUDE.md — moleculefinder-etl
 
-**Keep this file short.** It is loaded every session; Claude Code stops loading instruction files past
-150,000 characters in total. It holds the standing rules and the current state only. **Run records do not go here:**
+**Keep this file short.** Claude Code stops loading instruction files past 150,000 characters in total. It holds the standing rules and the current state only. **Run records do not go here:**
 add them at the top of `HISTORY.md` (this repo), and keep this file under 20,000 characters. This file before
 2026-11-14 is in `HISTORY.md` verbatim.
 
-Public ETL for MoleculeFinder: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapshot**
+Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapshot**
 (`data/snapshots/`) the web builds from, plus Supabase. The web repo is `../moleculefinder-web/` (its own CLAUDE.md).
 
 ## Current state (update these lines; the record goes in HISTORY.md)
 - **The plan in force:** `../BUILD-PLAN-everyday-chemistry-2026-11.md`. **All ten phases are live** (with the gate hold
   and the drawing guard). Catalog 929 molecules; 430 product pages; 6 doors.
-- **Next weekly run's Drawings:** 888 / 715 / 147 / 11 carried, 41 with none, made: none (`docs/DRAWING-RECIPES.md`).
-- **Both scheduled jobs run on the Mac mini:** the weekly refresh (`scripts/mac/weekly-refresh.sh`, Mon 03:10 ET, from
-  2026-11-23; `docs/MAC-WEEKLY-REFRESH.md`) and the news job (`scripts/mac/news.sh`, 01:50, 07:50, 13:50, 19:50 ET;
-  `docs/MAC-NEWS.md`). `etl.yml`/`news.yml` are manual backups; the watchdog stays on GitHub (news age 24 h).
-- **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`) and both mirrors (`mfetl mirrors`, runbook section 9), weekly.
-- **Findings** (`transform/findings.py`): rebuilt each run, summary "Findings".
+- **Next weekly run's Drawings:** 888 / 715 / 147 / 11 carried, 41 with none (`docs/DRAWING-RECIPES.md`).
+- **Both scheduled jobs run on the Mac mini:** the weekly refresh (`scripts/mac/weekly-refresh.sh`, Mon 03:10 ET;
+  `docs/MAC-WEEKLY-REFRESH.md`) and the news job (`scripts/mac/news.sh`, 01:50, 07:50, 13:50, 19:50 ET;
+  `docs/MAC-NEWS.md`). `etl.yml`/`news.yml` are manual backups; the watchdog stays on GitHub.
+- **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`) and both mirrors (`mfetl mirrors`, runbook 9), weekly.
+- **Findings** (`transform/findings.py`): rebuilt each run.
 - **Trust reviews** (read-only, `mfetl review <name>`; Mac `scripts/mac/trust-review.sh <name>`; runbook
   `docs/MAC-TRUST-REVIEWS.md`): 3 `drawings` 06:30 ET; 2 `facts` 06:45, all Tue; 5 `findings` 06:55
   (`review/pitched_numbers.yaml`); 4 `sources` 08:15, all Tue; 6 `walk` 07:05, Tue 09:00 the larger read (headless Brave
   `walk-venv`; no event sent). Exceptions: approvals.yaml `exception:` only; allowlists: a ruling only.
   **`mail`**: the one morning email, 08:45, Tue 09:50 (`RESEND_API_KEY` in `.env`; docs 9). **7 `chemistry`**: Tue 10:30,
   one boxed `claude -p` (Opus, 45 min; box proved first), prompt `prompts/chemistry-read.md`, SURE to QUEUE.md (docs 10).
-- **Deferred:** monthly tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon, gated on `/dashboard`.
+- **Held for 12-08:** `canon.FLUORINE_F2_HELD` (flip; run once with `MFETL_ALLOW_REGRESSION=1`). **Deferred:** monthly
+  tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon, gated on `/dashboard`.
 
 ## Golden rules (do not break these)
 1. **License firewall.** Never ingest a BLOCKED source (DrugBank, HMDB, FooDB, FlavorDB, Leffingwell, ChEMBL). Route

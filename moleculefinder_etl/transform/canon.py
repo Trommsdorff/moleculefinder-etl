@@ -273,6 +273,27 @@ def household_seed() -> list[dict]:
 # ── Scope B everyday-core canon (the curated 489, not a demand slice of 119M) ──
 SCOPE_B_CSV = SEEDS_DIR / "scope_b_core.csv"
 
+# ── Held for the 2026-12-08 freeze release (the chemistry findings, TRUST-8B, finding 7; 2026-11-30) ──────────────────
+# Fluorine's record is the F2 molecule (CID 24524, F-F, 37.997 g/mol), as iodine's is I2, in place of PubChem's fluorine
+# atom (CID 5360525, [F], 18.998 g/mol): scope_b_core.csv says 24524. HELD because the F2 record carries GHS labels the
+# atom record has none of, so fluorine would join five hazard hubs (acutely toxic, GHS danger, oxidizing, corrosive,
+# compressed gas) whose titles print their counts, and titles are frozen until the redesign's Search Console read. While
+# FLUORINE_F2_HELD is True the build reads the atom's CID and fluorine's structure note (seeds/structure_notes.yaml,
+# "Drawn as the F2 molecule ...") is left off. The release sets it False and runs the build once with
+# MFETL_ALLOW_REGRESSION=1: fluorine's Wikidata item moves from Q650 to Q1963030, which the snapshot guard refuses by
+# default. Listed in ../FREEZE-RELEASE-2026-12-08.md.
+FLUORINE_F2_HELD = True
+HELD_CIDS: dict[str, tuple[int, int]] = {"Fluorine": (24524, 5360525)}   # CSV name: (the CSV's CID, the CID while held)
+HELD_NOTE_SLUGS = frozenset({"fluorine"})                               # structure notes left off while held
+
+
+def held_cid(name: str, cid: int) -> int:
+    """The CID the build uses for a scope_b_core.csv row: the held one while FLUORINE_F2_HELD is on."""
+    swap = HELD_CIDS.get(name)
+    if FLUORINE_F2_HELD and swap and cid == swap[0]:
+        return swap[1]
+    return cid
+
 
 def _scope_b_rows() -> list[dict]:
     """Read scope_b_core.csv → canon rows, each already stamped with its bucket/family.
@@ -297,7 +318,7 @@ def _scope_b_rows() -> list[dict]:
             raw_cid = (row.get("pubchem_cid") or "").strip()
             hand = (row.get("handling") == "hand-model") or not raw_cid
             out.append({
-                "cid": _synthetic_cid(name) if hand else int(raw_cid),
+                "cid": _synthetic_cid(name) if hand else held_cid(name, int(raw_cid)),
                 "enwiki_title": name, "wikidata_qid": None, "has_common_name": True,
                 "tier": "marquee", "summary": None,
                 "pageviews": int(row.get("wikipedia_views_monthly") or 0),

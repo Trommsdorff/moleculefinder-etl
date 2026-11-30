@@ -31,6 +31,8 @@ IMPLIED: tuple[tuple[str, str], ...] = (
     ("pageviews_monthly", "wikimedia_pageviews"),
     ("structure_svg", "rdkit"), ("edges", "rdkit"),
     ("brands", "curated"), ("odor_threshold", "curated"), ("trails", "curated"),
+    # The chemistry findings (2026-11-30): an "Also called" line chosen by hand from the record's own names.
+    ("other_names", "curated"),
     ("content_blocks", "curated"),
     # The molecule page's "What it does" (phase 4, 2026-11): sentences quoted from the curated
     # comparison notes, by reference (transform/doors.py).

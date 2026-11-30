@@ -136,6 +136,23 @@ buckets:
   prescription-medicine: dispensed on prescription
   element-material:      met as a pure element or an engineered material
 
+# ── bucket_only_for: a bucket clause true of only some of its bucket ─────────
+# (The chemistry findings, 2026-11-30, finding 11.) "Counted among the everyday nutrients" was printed for
+# glucosamine, a supplement the body makes for itself, not a nutrient. The nutrient bucket also holds
+# supplements (glucosamine, coenzyme Q10, creatine salts, polysaccharides), so its clause goes only to the
+# vitamins and the two essential fatty acids; any other member gets the family phrase alone ("is a sugar.").
+# A bucket not listed here keeps its clause for every member.
+bucket_only_for:
+  nutrient-vitamin:
+    families: [vitamin]
+    slugs: [linoleic-acid, alpha-linolenic-acid]
+
+# ── identity_phrases: a hand-written identity clause for one molecule ────────
+# "{Title} ({formula}, {weight} g/mol) is {phrase}." in place of the family and bucket phrases, where those
+# would say something untrue or empty. Each one is the chemistry read's wording, checked by Cowork.
+identity_phrases:
+  glucosamine: an amino sugar the body builds from glucose and glutamine
+
 # ── GHS pictogram -> the plain-English hazard word for the label clause ───────
 # Ordered by how much a reader cares; build_description names at most two.
 ghs_pictograms:

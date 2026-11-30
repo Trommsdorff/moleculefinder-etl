@@ -324,6 +324,44 @@ def synonym_do_not_use() -> frozenset:
     return frozenset(names)
 
 
+OTHER_NAMES = SEEDS_DIR / "other_names.yaml"
+
+
+def attach_other_names(records: list[dict]) -> list[str]:
+    """``rec['other_names']``, the "Also called" line chosen by hand (seeds/other_names.yaml; the chemistry findings,
+    2026-11-30). Every name must be one the record carries (its PubChem synonyms, its Wikidata names or its built
+    line), compared without case, and none may be on the do-not-use list; otherwise the build stops. Returns the slugs."""
+    if not OTHER_NAMES.exists():
+        return []
+    seed = yaml.safe_load(OTHER_NAMES.read_text()) or {}
+    by_slug = {r["slug"]: r for r in records}
+    skip = synonym_do_not_use()
+    problems: list[str] = []
+    done: list[str] = []
+    for slug, entry in seed.items():
+        names = [" ".join(str(n).split()) for n in ((entry or {}).get("names") or [])]
+        rec = by_slug.get(slug)
+        if rec is None:
+            continue                     # a molecule not in this build (a smoke canon); the full build has them all
+        if not names or not str((entry or {}).get("why") or "").strip():
+            problems.append(f"{slug}: needs names and a why")
+            continue
+        carried = {str(n).casefold() for key in ("synonyms", "wikidata_names", "display_synonyms")
+                   for n in (rec.get(key) or []) if n}
+        for n in names:
+            if n.casefold() not in carried:
+                problems.append(f"{slug}: {n!r} is not a name the record carries")
+            if n.casefold() in skip:
+                problems.append(f"{slug}: {n!r} is on the do-not-use list")
+            if any(d in n for d in ("\u2014", "\u2013")):
+                problems.append(f"{slug}: a dash in {n!r}")
+        rec["other_names"] = names
+        done.append(slug)
+    if problems:
+        raise SystemExit(f"{OTHER_NAMES.name}: " + "; ".join(problems))
+    return done
+
+
 # ── The title's parenthetical (Garrett, 2026-09-12) ──────────────────────────────────────────
 # Run 6 put the first display synonym in the title wherever it fit: 608 of 788, including
 # "Caffeine (Guaranine)", "Sucrose (Saccharose)" and "Aciclovir (Acyclovir)". It is selective
@@ -701,14 +739,29 @@ def _identity_clause(rec: dict) -> str:
     and flavor.' Hand-modeled macromolecules have no formula or weight, so they get
     the same sentence without the parenthetical."""
     article, phrase = _family_phrase(rec)
-    bucket = (_phrases().get("buckets") or {}).get(rec.get("scope_bucket") or "")
+    bucket = _bucket_phrase(rec)
     ident = rec["title"]
     formula, mw = rec.get("molecular_formula"), rec.get("molecular_weight")
     if formula and mw:
         ident = f"{ident} ({formula}, {format_weight(mw, description_places(mw))} g/mol)"   # the one weight formatter
     elif formula:
         ident = f"{ident} ({formula})"
+    own = (_phrases().get("identity_phrases") or {}).get(rec.get("slug"))
+    if own:                                   # a hand-written clause (the chemistry findings, 2026-11-30)
+        return f"{ident} is {' '.join(str(own).split())}."
     return f"{ident} is {article} {phrase}" + (f" {bucket}." if bucket else ".")
+
+
+def _bucket_phrase(rec: dict) -> str | None:
+    """The bucket's clause, or None where description_phrases.yaml ``bucket_only_for`` keeps it to some families and
+    molecules and this record is not one of them (the chemistry findings, 2026-11-30: glucosamine is no nutrient)."""
+    bucket = rec.get("scope_bucket") or ""
+    clause = (_phrases().get("buckets") or {}).get(bucket)
+    only = (_phrases().get("bucket_only_for") or {}).get(bucket)
+    if clause and only and (rec.get("scope_family") or "") not in (only.get("families") or []) \
+            and rec.get("slug") not in (only.get("slugs") or []):
+        return None
+    return clause
 
 
 def _hazard_clause(rec: dict) -> str:
@@ -1066,6 +1119,37 @@ def _metal_bonds_seed() -> dict:
     return _display_file().get("metal_bonds") or {}
 
 
+def _salts_seed() -> dict:
+    """The salts (the chemistry findings, 2026-11-30): PubChem's two neutral pieces drawn with the proton moved."""
+    return _display_file().get("salts") or {}
+
+
+def salt_for(slug: str, iso: str | None) -> dict | None:
+    """The record's ``structure_display`` of kind ``salt`` ({kind, smiles, has_3d: false, line, confidence, source}) or
+    None: a salt PubChem writes as its neutral acid and base, drawn with the proton on the base and the charge on the
+    acid. Checked at every build by ``structures.proton_transfer_problems`` (the record's formula and pieces; each
+    listed transfer moved back gives the record's own pieces exactly); a failure stops the build. No 3D model: PubChem's
+    conformer would show the neutral pieces beside a drawing of the ions."""
+    e = _salts_seed().get(slug)
+    if not e:
+        return None
+    smiles, line = (str(e.get(k) or "").strip() for k in ("smiles", "line"))
+    problems = []
+    if not (smiles and line and str(e.get("basis") or "").strip() and str(e.get("from") or "").strip()
+            and isinstance(e.get("transfers"), list) and e["transfers"]):
+        problems.append("needs smiles, transfers, line, from and basis")
+    elif not iso:
+        problems.append("the record has no SMILES of its own")
+    elif any(d in line for d in ("\u2014", "\u2013")):
+        problems.append("a dash in the line")
+    else:
+        problems += structures.proton_transfer_problems(smiles, iso, e["transfers"])
+    if problems:
+        raise SystemExit(f"{STRUCTURE_DISPLAY.name}: salts: {slug}: " + "; ".join(problems))
+    return {"kind": "salt", "smiles": smiles, "has_3d": False, "line": " ".join(line.split()),
+            "confidence": "from_source", "source": _src("curated")}
+
+
 def metal_bonds_for(slug: str, iso: str | None) -> dict | None:
     """The record's ``structure_display`` of kind ``metal_bonds`` ({kind, smiles, metal, has_3d: false, line, and
     ``form`` and ``cid`` when the display structure is a PubChem record's own, confidence, source}) or None. The
@@ -1118,10 +1202,12 @@ def structure_display_for(slug: str, iso: str | None) -> dict | None:
     """The record's ``structure_display`` ({smiles, form, cid, has_3d, line, confidence, source}) or
     None. An entry whose ring does not open to the record's own SMILES stops the build. A metal-bonds entry
     (``metal_bonds_for``) is the second kind."""
-    if slug in _display_seed() and slug in _metal_bonds_seed():
-        raise SystemExit(f"{STRUCTURE_DISPLAY.name}: {slug} is under both molecules and metal_bonds")
+    if sum(slug in s for s in (_display_seed(), _metal_bonds_seed(), _salts_seed())) > 1:
+        raise SystemExit(f"{STRUCTURE_DISPLAY.name}: {slug} is under more than one of molecules, metal_bonds and salts")
     if slug in _metal_bonds_seed():
         return metal_bonds_for(slug, iso)
+    if slug in _salts_seed():
+        return salt_for(slug, iso)
     e = _display_seed().get(slug)
     if not e:
         return None
@@ -1267,6 +1353,9 @@ def structure_note_for(slug: str, has_drawing: bool, display: dict | None) -> di
     structure (which carries its own line) may have one; a bad entry stops the build."""
     e = _notes_seed().get(slug)
     if not e:
+        return None
+    from .canon import FLUORINE_F2_HELD, HELD_NOTE_SLUGS
+    if FLUORINE_F2_HELD and slug in HELD_NOTE_SLUGS:    # held for the 2026-12-08 release with its record (canon.py)
         return None
     line = " ".join(str(e.get("line") or "").split())
     problems = []

@@ -700,6 +700,22 @@ drawing`; `structure parts: 715 carried, 0 made, 211 with no part, 3 drawings un
 (aligned 45, aligned+highlight 29, shipped 72, shipped+highlight 1); 147 carried, 0 repainted, 0 made`; `repeat units:
 11 (11 carried, 0 repainted, 0 drawn this run)`; made or remade: none.
 
+## 17. A salt drawn as its ions (the chemistry findings, 2026-11-30)
+
+The third kind of display entry, `structure_display.yaml` `salts:` (brief `../TRUST-8B-CHEMISTRY-FINDINGS-PROMPT.md`,
+finding 17). PubChem writes some salts as their neutral acid and base side by side (dimenhydrinate, CID 10660:
+diphenhydramine and 8-chlorotheophylline), which reads as a loose mixture. The entry draws the salt as its ions: the
+proton on the base's nitrogen (N+H), the negative charge on the acid's ring nitrogen. `assemble.salt_for` checks it at
+every build with `structures.proton_transfer_problems`: the drawing has the record's formula and number of pieces; each
+`transfers` entry {base, acid} (SMARTS whose first atom is the protonated base atom and the deprotonated acid atom in the
+drawing) matches exactly one atom of each; no other charge; and moving each proton back gives exactly the record's own
+pieces, canonical SMILES compared (so the anion drawn on the wrong ring nitrogen, N9 for N7, fails). The record gets
+`structure_display` {kind: "salt", smiles, has_3d: false, line}; there is no 3D model (PubChem's conformer would show the
+neutral pieces). The guard names the change "its display structure changed (structure_display.yaml salts: drawn as the
+salt's ions)". The parts follow the drawn SMILES: dimenhydrinate's tertiary amine part left (the nitrogen is now an
+ammonium) and its benzene ring part came in. Its drawing joins the set the drawings review proves byte for byte rather
+than by reading the SVG alone (`tests/test_drawings.py` READ_ALONE_FAILS). Tests: `tests/test_chemistry_findings.py`.
+
 ## Seeing a layer
 
 `drawings.compose(record["structure_svg"], part["layer"])` returns the drawing with the part under

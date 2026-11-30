@@ -58,6 +58,6 @@ where_next:
   - go: "Explore fruit next"
     to: {product: fruit}
     molecule: ethylene
-    text: {why: ethylene, pin: "2a88f9436f2c"}
+    text: {why: ethylene, pin: "7f7118522010"}
     requires:
       - in_list: {list: fruit, molecule: ethylene}

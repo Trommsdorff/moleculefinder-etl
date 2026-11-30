@@ -670,6 +670,78 @@ def metal_bonds_problems(display: str, record: str, metal: str, bonded: list[dic
     return out
 
 
+def proton_transfer_problems(display: str, record: str, transfers: list[dict]) -> list[str]:
+    """Why ``display`` is not ``record`` drawn as the salt it is, or [] when it is (the chemistry findings, 2026-11-30;
+    seeds/structure_display.yaml ``salts``, the third kind of display entry: a proton transfer in a salt). PubChem
+    often writes an amine salt as its two neutral pieces (dimenhydrinate: diphenhydramine and 8-chlorotheophylline); the
+    display structure draws the proton on the base and the charge on the acid. Proven here, at every build:
+
+    1. the display structure has the record's formula and overall charge (``CalcMolFormula`` carries the charge);
+    2. it has the record's number of pieces;
+    3. each entry of ``transfers`` ({base, acid}: SMARTS whose FIRST atom is, in the display, the protonated base atom
+       and the deprotonated acid atom) matches exactly one atom of each kind, the base atom at +1 with at least one
+       hydrogen and the acid atom at -1, and no other atom of the display is charged unless the record charges it
+       the same way;
+    4. moving each proton back (the base atom to charge 0 with one hydrogen fewer, the acid atom to charge 0 with one
+       more) gives exactly the record's pieces, canonical SMILES compared, stereo included.
+    """
+    from rdkit import Chem
+    from rdkit.Chem import rdMolDescriptors
+
+    d, r = Chem.MolFromSmiles(display or ""), Chem.MolFromSmiles(record or "")
+    if d is None or r is None:
+        return ["the display structure or the record's SMILES does not parse"]
+    problems: list[str] = []
+    if rdMolDescriptors.CalcMolFormula(d) != rdMolDescriptors.CalcMolFormula(r):
+        problems.append(f"formula {rdMolDescriptors.CalcMolFormula(d)} is not the record's "
+                        f"{rdMolDescriptors.CalcMolFormula(r)}")
+    if len(Chem.GetMolFrags(d)) != len(Chem.GetMolFrags(r)):
+        problems.append("a different number of pieces from the record")
+    if not transfers:
+        problems.append("no transfers listed")
+    moved: dict[int, int] = {}
+    for i, tr in enumerate(transfers or []):
+        for role, want in (("base", 1), ("acid", -1)):
+            patt = Chem.MolFromSmarts(str((tr or {}).get(role) or ""))
+            if patt is None:
+                problems.append(f"transfer {i + 1}: the {role} pattern does not parse")
+                continue
+            hits = {m[0] for m in d.GetSubstructMatches(patt)}
+            if len(hits) != 1:
+                problems.append(f"transfer {i + 1}: the {role} pattern matches {len(hits)} atoms, not exactly one")
+                continue
+            idx = hits.pop()
+            atom = d.GetAtomWithIdx(idx)
+            if atom.GetFormalCharge() != want or (want == 1 and atom.GetTotalNumHs() < 1) or idx in moved:
+                problems.append(f"transfer {i + 1}: the {role} atom is not a {'protonated' if want == 1 else 'deprotonated'}"
+                                f" {atom.GetSymbol()} of its own")
+                continue
+            moved[idx] = want
+    if problems:
+        return problems
+    charged_d = sorted(a.GetFormalCharge() for a in d.GetAtoms() if a.GetFormalCharge() and a.GetIdx() not in moved)
+    charged_r = sorted(a.GetFormalCharge() for a in r.GetAtoms() if a.GetFormalCharge())
+    if charged_d != charged_r:
+        problems.append("a charge in the drawing that is not a listed transfer or the record's own")
+    rw = Chem.RWMol(d)
+    for idx, want in moved.items():
+        a = rw.GetAtomWithIdx(idx)
+        hs = a.GetTotalNumHs()
+        a.SetFormalCharge(0)
+        a.SetNoImplicit(True)
+        a.SetNumExplicitHs(hs - 1 if want == 1 else hs + 1)
+    back = rw.GetMol()
+    try:
+        Chem.SanitizeMol(back)
+    except Exception as err:  # noqa: BLE001 - a proton moved to an impossible place
+        return problems + [f"moving the protons back does not give a valid structure: {err}"]
+    pieces = sorted(Chem.MolToSmiles(f) for f in Chem.GetMolFrags(back, asMols=True))
+    want_pieces = sorted(Chem.MolToSmiles(f) for f in Chem.GetMolFrags(r, asMols=True))
+    if pieces != want_pieces:
+        problems.append("moving the protons back does not give the record's own pieces")
+    return problems
+
+
 def svg_key(smiles: str, width: int = 400, height: int = 300,
             recipe: str = RECIPE_VERSION) -> str:
     """Fingerprint of everything that decides what ``svg_for`` draws.

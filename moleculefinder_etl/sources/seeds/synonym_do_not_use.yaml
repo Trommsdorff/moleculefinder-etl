@@ -127,3 +127,21 @@
 # PubChem lists cut off mid-word.
 - name: Magnesium diglyci
   why: magnesium diglycinate cut off mid-word in PubChem's synonym list, not a readable name
+# The chemistry findings (TRUST-8B, Cowork's rulings, 2026-11-30): names on four "Also called" lines that are not names
+# of the molecule (the weekly chemistry read of 2026-11-29, findings 3, 6, 8 and 19).
+- name: gasocrine signal
+  why: a Wikidata alias of ethylene naming a class of gaseous signalling molecules, not ethylene
+- name: gasotransmitter
+  why: a Wikidata alias of ethylene naming a class of gaseous signalling molecules (nitric oxide, carbon monoxide, hydrogen sulfide), not ethylene
+- name: Mannosamin
+  why: mannosamine, a different sugar (glucosamine's C2 epimer), listed by Wikidata as an alias of glucosamine
+- name: acido kojico
+  why: the Spanish and Italian name of kojic acid, a foreign-language form of a kept name
+- name: Beaute
+  why: a retail product containing kojic acid, listed by PubChem as a synonym, not a name of the molecule
+- name: Cleansing Pasds
+  why: a misspelt retail product (cleansing pads) containing kojic acid, listed by PubChem as a synonym
+- name: TurmericKojicSoap
+  why: a retail soap containing kojic acid, listed by PubChem as a synonym, not a name of the molecule
+- name: Fusel oil
+  why: the mixture of higher alcohols left from distilling a fermented mash, of which isoamyl alcohol is the largest part; a mixture, not a name of isoamyl alcohol

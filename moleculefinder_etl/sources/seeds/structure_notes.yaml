@@ -9,6 +9,15 @@
 # drawing seeds' house rules (drawings.text_problems, kind `note`). Each entry: line (shown), basis (why; not shown).
 # Each record here is also on the drawing-truth review's `kept-as-drawn` list (review/drawings_rulings.yaml).
 molecules:
+  fluorine:
+    line: >-
+      Drawn as the F2 molecule, two fluorine atoms joined by a single bond, the form the element takes as a gas; one
+      fluorine atom weighs 18.998 g/mol.
+    basis: >-
+      The chemistry findings (2026-11-30, finding 7, Cowork's ruling): the record was PubChem's fluorine atom (CID
+      5360525, [F], 18.998 g/mol), drawn as a lone F with an unpaired electron, while iodine on this site is I2. As a
+      substance fluorine is the gas F2, PubChem CID 24524 (F-F, 37.997 g/mol), the record now. The line keeps the
+      atom's weight for a reader who knows it.
   butylated-hydroxyanisole:
     line: >-
       The drawing shows both of its isomers: BHA is a mixture of two, with the tert-butyl group next to the hydroxyl
