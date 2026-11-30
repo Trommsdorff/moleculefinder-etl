@@ -188,9 +188,31 @@ def test_the_command_is_the_box():
     assert cmd[cmd.index("--max-turns") + 1] == str(chem.MAX_TURNS)
     settings = json.loads(cmd[cmd.index("--settings") + 1])
     deny = settings["permissions"]["deny"]
-    for p in ("/Users/someone/137", "/Users/someone/.ssh", "/Users/someone/.claude.json", str(chem.ROOT.parent)):
+    for p in ("/Users/someone/137", "/Users/someone/.ssh", "/Users/someone/.claude.json", str(chem.ROOT),
+              "/Users/someone/Library/Application Support/MoleculeFinder/trust-checkout"):
         assert f"Read(/{p})" in deny and f"Read(/{p}/**)" in deny and f"Edit(/{p}/**)" in deny
     assert settings["disableAllHooks"] is True
+
+
+def test_the_work_folder_is_never_under_a_denied_path(monkeypatch, tmp_path):
+    """Found by the first proof through the Mac script (2026-11-29): the job's clone sits in the same state folder as
+    the work folders, so denying the clone's PARENT denied the session its own pages. Each path is named instead."""
+    home = Path("/Users/someone")
+    state = home / "Library" / "Application Support" / "MoleculeFinder"
+    monkeypatch.setattr(chem, "ROOT", state / "trust-checkout")
+    deny = [str(p) for p in chem.secret_paths(home)]
+    assert str(state) not in deny and str(state / "trust-checkout") in deny
+    assert chem.work_is_denied(state / "chemistry-work" / "2026-12-01", home) is None
+    assert chem.work_is_denied(state / "trust-checkout" / "x", home) == str(state / "trust-checkout")
+    assert chem.work_is_denied(home / "137" / "moleculefinder" / "w", home) == str(home / "137")
+
+
+def test_a_run_whose_folder_the_box_denies_starts_no_session(snap, tmp_path, fake_claude, monkeypatch):
+    set_mode, bindir = fake_claude
+    monkeypatch.setattr(chem, "secret_paths", lambda home=None: [tmp_path / "state"])
+    d = _run(snap, tmp_path, set_mode())
+    assert d["state"] == "did not run" and "lies under a path its box denies" in d["verdict"]
+    assert not (bindir / "calls.txt").exists()                                                  # not even the proof
 
 
 def test_the_session_environment_carries_no_key(monkeypatch):

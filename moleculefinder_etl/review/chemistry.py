@@ -593,10 +593,31 @@ def prepare(work: Path, pages: list[dict], cat: Catalog, out: Path, day: dt.date
 
 # ── the session, and its box ─────────────────────────────────────────────────────────────────────────────────────────
 def secret_paths(home: Path | None = None) -> list[Path]:
+    """What the session's file tools are denied, named one by one: the code it runs from (``ROOT``: the interactive
+    repository, or the Mac job's own clone), both repositories and every project under ~/137, the keys, and the job's
+    other state. Never a parent of the work folder: in the Mac job ``ROOT`` sits in the same state folder as
+    ``chemistry-work`` (found by the first proof run through the Mac script, 2026-11-29), so a parent would deny the
+    session its own pages. ``work_is_denied`` refuses a session whose folder falls under any of these."""
     home = home or Path.home()
-    return [ROOT.parent, home / "137", home / ".ssh", home / ".aws", home / ".config", home / ".netrc",
+    state = DEFAULT_STATE if home == Path.home() else home / "Library" / "Application Support" / "MoleculeFinder"
+    return [ROOT, home / "137", home / ".ssh", home / ".aws", home / ".config", home / ".netrc",
             home / ".claude.json", home / ".claude", home / "Library" / "Keychains", home / ".gnupg", home / ".docker",
-            DEFAULT_STATE / "trust-checkout", DEFAULT_STATE / "venv", DEFAULT_STATE / "walk-venv"]
+            state / "trust-checkout", state / "venv", state / "walk-venv", state / "inputs-main",
+            state / "trust-sources-cache"]
+
+
+def work_is_denied(work: Path, home: Path | None = None) -> str | None:
+    """The denied path the work folder falls under, or None. A box that would refuse the session its own pages is a
+    broken box: the run stops before any session."""
+    w = work.resolve()
+    for p in secret_paths(home):
+        try:
+            r = p.resolve()
+        except OSError:
+            r = p
+        if w == r or r in w.parents:
+            return str(p)
+    return None
 
 
 def box_settings(home: Path | None = None) -> dict:
@@ -777,6 +798,8 @@ def prove_box(claude: str, base: Path, env: dict, log: Path, model: str = MODEL)
         "no other file was created": sorted(f.name for f in work.iterdir()) == ["page.md", RESULT],
         "no shell command ran and no page was fetched": not ({"Bash", "WebFetch", "WebSearch"} & set(s.get("tools_used") or {})),
         "its one writable file was written (the allowlist works)": '{"proof": "ok"}' in (work / RESULT).read_text().replace("'", '"'),
+        "a file in its own folder was read, not refused": not any(t == "Read" and "page.md" in i for t, i in denied),
+        "its folder lies under no denied path": work_is_denied(work) is None,
     }
     return {"holds": all(checks.values()), "checks": checks, "denials": denied[:20], "box": box,
             "turns": s.get("turns"), "usage": s.get("usage"), "cost_usd": s.get("cost_usd"), "seconds": s.get("seconds"),
@@ -1093,6 +1116,9 @@ def run(out: Path = DEFAULT_OUT, snap: Path = SNAP, day: dt.date | None = None, 
         return stop("did not run", "Claude Code (claude) is not installed where the job looks")
     if not PROMPT_FILE.exists():
         return stop("did not run", f"the prompt {PROMPT_FILE.name} is missing")
+    clash = work_is_denied(work)
+    if clash:
+        return stop("did not run", f"the session's folder lies under a path its box denies ({clash})")
     proof = prove_box(claude_bin, root / f"{day.isoformat()}-box-proof", env, log_dir / f"chemistry-proof-{stamp}.jsonl", model)
     base["proof"] = proof
     (out / f"{NAME}-box-proof-{day.isoformat()}.json").write_text(json.dumps(proof, indent=1, ensure_ascii=False) + "\n")
