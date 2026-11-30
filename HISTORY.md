@@ -2,7 +2,7 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
-## The one morning email (trust step 4, 2026-11-29; branch `trust-mail-2026-11`, merged to `main` `173b6fa`, not yet pushed)
+## The one morning email (trust step 4, 2026-11-29; branch `trust-mail-2026-11`, merged to `main` `173b6fa`, PUSHED `cfd6cf0` 2026-11-29)
 Brief `../TRUST-7-MORNING-EMAIL-PROMPT.md`. The full record is in the folder's `../HISTORY.md` ("The one morning email, and seven comparison sentences").
 - **Code:** `moleculefinder_etl/review/mail.py` (`mfetl review mail`, `cli.py` names it), `scripts/set_resend_key_from_clipboard.py`, `scripts/mac/com.137finder.moleculefinder.trust-mail.plist` (08:45 daily, Tuesday 09:50, loaded), `scripts/mac/trust-review.sh mail` (never waits for the weekly or news jobs; `--dry-run`), `docs/MAC-TRUST-REVIEWS.md` section 9, `tests/test_review_mail.py` (52).
 - **Sends to** garrett@moleculefinder.com **from** reviews@moleculefinder.com, falling back on a 403 to alerts@thepatentfinder.com (moleculefinder.com is not yet verified at Resend); key `RESEND_API_KEY` in the gitignored `.env`; no key or a refusal writes `trust-reports/mail-last-run.json` NOT SENT and exits 0.
