@@ -444,8 +444,9 @@ short enough for a phone, with nothing to do when everything is clean.
   (`<review>-<date>.json`) in `trust-reports/`; each review's lock (a running review is "still running", never a miss);
   `QUEUE.md`; `FREEZE-RELEASE-2026-12-08.md` (a count); the web repo's latest `smoke` run through `gh run list` (read only);
   on Mondays the weekly refresh's `week-<ISO week>` state file, its lock and its `summary-<stamp>.md` ("Labels ending").
-  No database key, no PubChem request, no request to the site. **It writes** `mail-last-run.json` and `mail-<date>.txt`
-  into `trust-reports/` and sends one email.
+  No database key, no PubChem request. Since TRUST-8C it also fetches GitHub's `main` for both repos (`git fetch`, which
+  moves no branch) and reads the live page of each open chemistry line in `QUEUE.md`. **It writes** `mail-last-run.json`,
+  `mail-<date>.txt` and the ticks in `QUEUE.md` into `trust-reports/` and sends one email.
 - **The email.** Subject: `MoleculeFinder reviews <date>: <the worst state>`: all clear, N new finding classes, the deploy
   smoke COULD NOT BE READ, N reviews DID NOT RUN, A SOURCE IS GONE (the source check's two alarm classes), the deploy smoke
   FAILED or the weekly refresh DID NOT PUBLISH, A PITCHED NUMBER MOVED (worst last; "(N still running)" is added when a
@@ -488,6 +489,23 @@ short enough for a phone, with nothing to do when everything is clean.
   `launchctl bootout gui/$(id -u)/com.137finder.moleculefinder.trust-mail 2>/dev/null`, then `launchctl bootstrap gui/$(id -u)
   ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-mail.plist`. A run now: `launchctl kickstart gui/$(id -u)/com.137finder.moleculefinder.trust-mail`
   (it sends a real email).
+
+### 9a. Since TRUST-8C (2026-11-30): the Mac's branches, the names, a queue that clears, short lines
+
+- **ON THE MAC**, every day, one line per repo: `ETL main on the Mac: level with GitHub` or `N commits not on GitHub,
+  oldest from <date>` (the web repo the same; `mail.repo_level`). A not-level repo whose oldest unpushed commit is over a
+  day old is a line under "needs a person". Why: on 2026-11-29 a session's commits stayed on the Mac and Monday's run
+  diverged from them. Monday's weekly job says the same two lines at its start and puts them in its summary ("The Mac's
+  main branches at the start"), never stopping (`scripts/mac/weekly-refresh.sh` `level_line`).
+- **The names line**, every day: how many names wait for the weekly chemistry read and how many the read has judged that
+  still wait for Cowork's check (`review/names.py` `status`); the second is a "needs a person" line while it is not zero.
+- **The queue clears itself** (`review/queue_clear.py`, run by the email before it reads the queue; a dry run computes
+  it and writes nothing). A review's class line is ticked once the class has been absent from that review's report on two
+  consecutive runs after it was last seen ("<date> cleared: not seen since <date>"); a class last seen on a Tuesday full
+  read needs two full reads without it. A chemistry line is ticked when its quoted sentence no longer appears on the live
+  page. "Still open" counts only unticked lines, oldest first, and says how many were ticked that day.
+- **"Needs a person" lines are one plain line each:** a chemistry finding is its page, its kind and at most twelve words
+  on what is wrong (`mail.chemistry_short`); the rest is in the report.
 
 ## 10. The weekly chemistry read (review 7)
 
@@ -593,4 +611,20 @@ the rest unread for next week, and **never retries**. The proof before it costs 
 one with the cost of the last runs. A change is a commit on a branch, the tests, then the push (the job runs
 `origin/main`). Changing `SEED` restarts every rotation; do not, unless he rules it. Changing the prompt changes the
 review: Cowork writes it, and the change is read like copy.
+
+### 10a. The names batch (TRUST-8C, 2026-11-30)
+
+A name appears on a molecule's "Also called" line only after a read has kept it: the names ledger
+(`sources/seeds/names_ledger.yaml`, `transform/names_ledger.py`). A name that arrives later (a new molecule, a new
+Wikidata alias, a PubChem synonym) WAITS, unseen; the weekly refresh never stops on one and counts them in its summary
+("Names waiting for a read"). A Latin or foreign-language form (`names_ledger.foreign_name`) never waits: it is set aside.
+- After the page session, the read gives up to **150 waiting names** (`review/names.WEEKLY_CAP`, whole molecules, catalog
+  order; the rest carry over and are counted) to a second short session in the same proved box (40 turns, 20 minutes),
+  with the 2026-11-30 audit's question: is this a name of THIS substance?
+- Its verdicts are written as a **proposed ledger change**, `trust-reports/names-ledger-proposed-<date>.yaml`, in the
+  ledger's own format: kept names "kept, <date> chemistry read", dropped ones with the verdict, the reason and
+  `search: no` for a different substance, a class or a mixture. A batch the session did not close is left out (its names
+  wait again). **Nothing reaches the ledger until Cowork has checked the file** and a session has copied the accepted
+  entries into `names_ledger.yaml` in a reviewed commit. The morning email counts what waits for that check.
+- The verdict line and the report say: N of M waiting judged (kept, dropped), carried, and the proposal's file name.
 

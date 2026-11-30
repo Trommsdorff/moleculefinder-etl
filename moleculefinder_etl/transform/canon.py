@@ -143,6 +143,20 @@ def _read_descriptions_cache(path: Path) -> dict[str, dict]:
     return {str(k): dict(v or {}) for k, v in raw.items()} if isinstance(raw, dict) else {}
 
 
+WIKIDATA_PINS = SEEDS_DIR / "wikidata_pins.yaml"
+
+
+def wikidata_pins() -> dict[int, str]:
+    """{cid: qid} from seeds/wikidata_pins.yaml: a CID whose Wikidata item is chosen by hand (each with a why)."""
+    if not WIKIDATA_PINS.exists():
+        return {}
+    data = yaml.safe_load(WIKIDATA_PINS.read_text()) or {}
+    bad = [str(c) for c, e in data.items() if not (e or {}).get("qid") or not str((e or {}).get("why") or "").strip()]
+    if bad:
+        raise SystemExit(f"{WIKIDATA_PINS.name}: needs a qid and a why: {', '.join(bad)}")
+    return {int(c): str(e["qid"]) for c, e in data.items()}
+
+
 def _descriptions_cached(cids: list[int]) -> dict[int, dict]:
     """CC0 descriptions + QIDs per CID, cached **with a per-entry expiry**.
 
@@ -166,14 +180,18 @@ def _descriptions_cached(cids: list[int]) -> dict[int, dict]:
     # An entry written before the names were cached (2026-09-12) has no "aliases" key. It is a
     # miss however fresh, or the first week after the change would build every synonym line
     # from no Wikidata names at all.
+    pins = wikidata_pins()
     missing = [c for c in cids
                if not cache.is_fresh((stored.get(str(c)) or {}).get("fetched_at"),
                                      WIKIDATA_CACHE_TTL_DAYS, at)
-               or "aliases" not in (stored.get(str(c)) or {})]
+               or "aliases" not in (stored.get(str(c)) or {})
+               or (c in pins and (stored.get(str(c)) or {}).get("qid") != pins[c])]
     live: set[int] = set()
     if missing:
         try:
-            fetched = wikidata.descriptions_for_cids(missing)
+            pinned = {c: q for c, q in pins.items() if c in set(missing)}
+            fetched = (wikidata.descriptions_for_cids(missing, pinned) if pinned
+                       else wikidata.descriptions_for_cids(missing))
         except Exception as exc:
             # A failed refresh is a FAILED RUN, not a warning. The fallback below is safe
             # (cached values are kept and marked not-live, so `snapshot_guard` will refuse

@@ -275,6 +275,33 @@ def drawn_smiles(rec: dict | None) -> str | None:
     return (rec.get("structure_display") or {}).get("smiles") or rec.get("isomeric_smiles")
 
 
+def layout_problems(display: str, iso: str) -> list[str]:
+    """A stored layout (structure_display.yaml ``layouts``): the record's own molecule, stereo included, with a 2D
+    position for every atom, and no bond drawn across another. [] when it holds."""
+    import itertools
+
+    from rdkit import Chem
+
+    mol = Chem.MolFromSmiles(display) if display else None
+    rec = Chem.MolFromSmiles(iso) if iso else None
+    if mol is None or rec is None:
+        return ["the SMILES does not parse"]
+    if Chem.MolToSmiles(mol) != Chem.MolToSmiles(rec):
+        return ["not the record's own molecule (its canonical isomeric SMILES differs)"]
+    if mol.GetNumConformers() != 1:
+        return ["no coordinates: a stored layout carries CXSMILES coordinates |(x,y,;...)|"]
+    conf = mol.GetConformer()
+    pos = [(conf.GetAtomPosition(i).x, conf.GetAtomPosition(i).y) for i in range(mol.GetNumAtoms())]
+    bonds = [(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in mol.GetBonds()]
+
+    def side(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    crossed = [(p, q) for p, q in itertools.combinations(bonds, 2) if not set(p) & set(q)
+               and side(pos[p[0]], pos[p[1]], pos[q[0]]) * side(pos[p[0]], pos[p[1]], pos[q[1]]) < 0
+               and side(pos[q[0]], pos[q[1]], pos[p[0]]) * side(pos[q[0]], pos[q[1]], pos[p[1]]) < 0]
+    return [f"{len(crossed)} bond(s) drawn across another"] if crossed else []
+
+
 def ring_opened(smiles: str) -> str | None:
     """The open chain of a cyclic sugar (a hemiacetal or hemiketal ring): the bond from the anomeric
     carbon (a ring carbon bearing the ring oxygen and an OH) to the ring oxygen broken, that OH made

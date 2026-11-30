@@ -45,6 +45,9 @@ import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from . import names as names_mod
+from . import queue_clear
+
 NAME = "mail"
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = ROOT.parent / "trust-reports"
@@ -304,10 +307,11 @@ def chemistry_line(out: Path, day: dt.date) -> dict | None:
     return {"state": "did not run", "text": f"weekly chemistry read, Tuesday: DID NOT RUN: no run recorded on Tuesday; {last}", "sure": []}
 
 
-def queue_items(out: Path, day: dt.date) -> tuple[list[dict], str | None]:
-    """The lines of QUEUE.md not ticked: opened date, review, title, days open. (items, why it could not be read)"""
+def queue_items(out: Path, day: dt.date, text: str | None = None) -> tuple[list[dict], str | None]:
+    """The lines of QUEUE.md not ticked: opened date, review, title, days open. (items, why it could not be read)
+    ``text`` is the queue as clearing left it (queue_clear), when it was read there."""
     try:
-        text = (out / "QUEUE.md").read_text()
+        text = text if text is not None else (out / "QUEUE.md").read_text()
     except OSError as e:
         return [], f"QUEUE.md could not be read ({type(e).__name__})"
     items = []
@@ -352,9 +356,68 @@ def pitched_line(data: dict) -> tuple[str, list[str]]:
     return f"pitched numbers: all {held} of {len(rows)} hold" + ("" if held == len(rows) else f" (the other {len(rows) - held} not checked)"), []
 
 
+# ── the Mac's own state: unpushed commits (TRUST-8C 4.1) and the names ledger (TRUST-8C 2) ─────────────────────────────
+REPOS = (("ETL", ROOT), ("web", ROOT.parent / "moleculefinder-web"))
+UNPUSHED_STALE = dt.timedelta(days=1)
+
+
+def _git(path: Path, *args: str) -> str:
+    r = subprocess.run(["git", "-C", str(path), *args], capture_output=True, text=True, timeout=90, check=False,
+                       env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+    if r.returncode != 0:
+        raise RuntimeError(((r.stderr or r.stdout).strip().splitlines() or [f"git exited {r.returncode}"])[0])
+    return r.stdout
+
+
+def repo_level(label: str, path: Path, now: dt.datetime, git=None) -> dict:
+    """``<label> main on the Mac``: level with GitHub, or N commits not on GitHub and the oldest's date (TRUST-8C: on
+    2026-11-29 a session's commits stayed on the Mac and Monday's run diverged from them). ``stale`` once the oldest
+    unpushed commit is over a day old. GitHub's main is fetched first (read only: it moves no branch)."""
+    git = git or _git
+    try:
+        git(path, "fetch", "--quiet", "origin", "main")
+        ahead = int(git(path, "rev-list", "--count", "origin/main..main").strip() or 0)
+        behind = int(git(path, "rev-list", "--count", "main..origin/main").strip() or 0)
+        stamps = git(path, "log", "--format=%cI", "origin/main..main").split()
+    except Exception as e:                                         # noqa: BLE001 (say why it could not be read)
+        return {"label": label, "state": "unread", "stale": False,
+                "text": f"{label} main on the Mac: could not be compared with GitHub ({_short(f'{type(e).__name__}: {e}', 120)})"}
+    if not ahead:
+        tail = f" (GitHub has {behind} newer commit{'s' if behind != 1 else ''}, which is how the weekly run publishes)" if behind else ""
+        return {"label": label, "state": "level", "stale": False, "text": f"{label} main on the Mac: level with GitHub{tail}"}
+    oldest = min(dt.datetime.fromisoformat(x) for x in stamps)
+    when = oldest.astimezone(ET).date().isoformat()
+    return {"label": label, "state": "ahead", "n": ahead, "oldest": when, "stale": now - oldest > UNPUSHED_STALE,
+            "text": f"{label} main on the Mac: {ahead} commit{'s' if ahead != 1 else ''} not on GitHub, oldest from {when}"}
+
+
+def names_status(out: Path) -> dict:
+    """The names ledger's waiting names and the proposals waiting for Cowork's check (review/names.py)."""
+    try:
+        recs = [json.loads(f.read_text()) for f in sorted((ROOT / "data" / "snapshots" / "molecules").glob("*.json"))]
+        st = names_mod.status(out, recs)
+        return {**st, "text": "names    " + names_mod.line(st)}
+    except Exception as e:                                         # noqa: BLE001
+        return {"waiting": None, "pending_check": 0, "files": [],
+                "text": f"names    could not be counted ({_short(f'{type(e).__name__}: {e}', 120)})"}
+
+
+def chemistry_short(x: str) -> str:
+    """One SURE chemistry finding as one plain line (TRUST-8C 4.3): the page, the kind and at most twelve words on what
+    is wrong, cut at its first clause; the rest is in the report."""
+    parts = str(x).split(": ", 2)
+    if len(parts) < 3:
+        return " ".join(str(x).split()[:12])
+    page, kind, wrong = parts
+    clause = re.split(r"(?<=[a-z0-9)])[:;.](?:\s|$)", " ".join(wrong.split()), maxsplit=1)[0]
+    words = clause.split()
+    return f"{page}, {kind.lower()}: {' '.join(words[:12])}" + ("" if len(words) <= 12 else " ...")
+
+
 # ── composing ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def gather(out: Path, state_dir: Path, log_dir: Path, day: dt.date, smoke=None) -> dict:
+def gather(out: Path, state_dir: Path, log_dir: Path, day: dt.date, smoke=None, git=None, queue_get=None,
+           dry_run: bool = False) -> dict:
     """Everything the email says, as data (no wording yet)."""
     steps = []
     smoke_r = smoke_line(smoke)
@@ -382,9 +445,15 @@ def gather(out: Path, state_dir: Path, log_dir: Path, day: dt.date, smoke=None) 
     chem = chemistry_line(out, day)
     if chem is not None:
         steps.append({"key": "chemistry", "label": "weekly chemistry read", "kind": "chemistry", **chem})
-    queue, queue_err = queue_items(out, day)
+    try:
+        qtext, cleared = queue_clear.clear(out, day, get=queue_get, write=not dry_run)
+    except Exception as e:                                         # noqa: BLE001 (clearing never blocks the email)
+        qtext, cleared = None, [f"not cleared ({type(e).__name__}: {_short(str(e), 100)})"]
+    queue, queue_err = queue_items(out, day, qtext)
+    now = dt.datetime.now(ET)
+    repos = [repo_level(label, path, now, git) for label, path in REPOS]
     return {"day": day, "steps": steps, "smoke": smoke_r, "weekly": weekly, "queue": queue, "queue_err": queue_err,
-            "held": held_count(out.parent)}
+            "held": held_count(out.parent), "cleared": cleared, "repos": repos, "names": names_status(out)}
 
 
 def needs_person(g: dict) -> list[tuple[int, str]]:
@@ -401,10 +470,9 @@ def needs_person(g: dict) -> list[tuple[int, str]]:
     for s in g["steps"]:
         if s["kind"] == "chemistry" and s["state"] == "ran" and s.get("sure"):
             sure = s["sure"]
-            out += [(RANK_NEW, f"Chemistry read, SURE (queued; Cowork checks it before anything changes): {_short(x, 170)}")
-                    for x in sure[:6]]
-            if len(sure) > 6:
-                out.append((RANK_NEW, f"Chemistry read: {len(sure) - 6} more SURE findings, in the chemistry report"))
+            out += [(RANK_NEW, f"Chemistry read, SURE: {chemistry_short(x)}") for x in sure[:6]]
+            out.append((RANK_NEW, (f"Chemistry read: {len(sure) - 6} more SURE findings. Each" if len(sure) > 6 else "Chemistry read: each")
+                        + " is in the chemistry report and QUEUE.md; Cowork checks it before anything changes"))
         if s["kind"] == "chemistry" and s["state"] == "did not run":
             why = _short(s["text"].split("DID NOT RUN: ", 1)[-1], 160)
             out.append((RANK_NOT_RUN, f"The weekly chemistry read did not run ({why}). It runs again next Tuesday."))
@@ -423,6 +491,13 @@ def needs_person(g: dict) -> list[tuple[int, str]]:
     new = sum(len(s.get("new", [])) for s in g["steps"])
     if new:
         out.append((RANK_NEW, f"{new} new finding class{'es' if new != 1 else ''} today (below); Cowork reads them and briefs a fix."))
+    for r in g.get("repos") or []:
+        if r.get("stale"):
+            out.append((RANK_NEW, f"{r['text']}: over a day old. Push them, or say they stay."))
+    nm = g.get("names") or {}
+    if nm.get("pending_check"):
+        out.append((RANK_NEW, (f"{nm['pending_check']} name{'s' if nm['pending_check'] != 1 else ''} judged by the "
+                               f"chemistry read wait for Cowork's check ({', '.join(nm['files'])})")))
     if g.get("previous_mail_not_sent"):
         out.append((RANK_NEW, g["previous_mail_not_sent"]))
     return sorted(out, key=lambda x: -x[0])
@@ -499,6 +574,9 @@ def body_lines(g: dict) -> list[str]:
             L.append("       " + s["ending"])
         if s.get("repetition"):
             L.append("       " + s["repetition"])
+    L += ["", "ON THE MAC"] + [r["text"] for r in g.get("repos") or []]
+    if g.get("names"):
+        L.append(g["names"]["text"])
     L += ["", "NEW TODAY"]
     any_new = False
     for s in g["steps"]:
@@ -516,7 +594,9 @@ def body_lines(g: dict) -> list[str]:
             L.append(f"  (compared with the {s['compared_with'].isoformat()} report: yesterday's was not written)")
     if not any_new:
         L.append("- No finding class that was not in yesterday's report.")
-    L += ["", f"STILL OPEN (QUEUE.md, {len(g['queue'])} line{'s' if len(g['queue']) != 1 else ''} not ticked)"]
+    L += ["", f"STILL OPEN (QUEUE.md, {len(g['queue'])} line{'s' if len(g['queue']) != 1 else ''} not ticked, oldest first)"]
+    if g.get("cleared"):
+        L.append(f"- Ticked today, gone from two runs in a row or from the live page: {len(g['cleared'])}")
     if g["queue_err"]:
         L.append(f"- not read: {g['queue_err']}")
     elif not g["queue"]:
@@ -689,12 +769,12 @@ def follow_up(out: Path, state_dir: Path, day: dt.date, waiting: list[str], env:
 
 def run(out: Path = DEFAULT_OUT, env_file: Path | None = None, state_dir: Path = DEFAULT_STATE, log_dir: Path = DEFAULT_LOGS,
         day: dt.date | None = None, smoke=None, send=resend_send, dry_run: bool = False, sleep=time.sleep,
-        follow_max_wait: int = FOLLOW_UP_MAX_S) -> dict:
+        follow_max_wait: int = FOLLOW_UP_MAX_S, git=None, queue_get=None) -> dict:
     """Build the email from today's reports and send it (or, with ``dry_run``, only build it). Never raises for a mail
     problem: NOT SENT is the answer, and the exit is 0."""
     day = day or dt.datetime.now(ET).date()
     out.mkdir(parents=True, exist_ok=True)
-    g = gather(out, state_dir, log_dir, day, smoke)
+    g = gather(out, state_dir, log_dir, day, smoke, git=git, queue_get=queue_get, dry_run=dry_run)
     prev = _read_json(out / f"{NAME}-last-run.json")
     if isinstance(prev, dict) and str(prev.get("state", "")).lower() == "not sent" and _iso_day(prev.get("time")) != day:
         g["previous_mail_not_sent"] = f"The last morning email was NOT SENT ({_short(prev.get('verdict', ''), 120)}). Check the mail key."

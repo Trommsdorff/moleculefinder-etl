@@ -86,6 +86,11 @@ def molecule_citations(m: dict) -> Iterator[tuple[str, str | None]]:
     for field, key in IMPLIED:
         if _present(m.get(field)):
             yield f"{slug}.{field}", key
+    # The "Also called" line (the names ledger, TRUST-8C): a hand line is curated; a built one is Wikidata's names, or with
+    # none PubChem's synonyms, as the page's note says (web app/m/[slug]/page.tsx).
+    if _present(m.get("also_called")):
+        yield f"{slug}.also_called", ("curated" if m.get("other_names") else "wikidata" if m.get("wikidata_names")
+                                      else "pubchem")
     if _present(m.get("descriptors")) and any(v is not None for k, v in m["descriptors"].items()
                                                if k != "confidence"):
         yield f"{slug}.descriptors", "pubchem"
@@ -155,6 +160,9 @@ def comparison_problems(comparisons: dict[str, dict] | None, molecules: list[dic
             if float(fig.replace(",", "")) not in reported:
                 out.append(f"comparison {key}: quotes {fig} mg/kg, which no displayable source reports "
                            f"for {c.get('a')} or {c.get('b')} (sources/seeds/comparisons.yaml)")
+        for cite in c.get("cites") or []:            # a cited classification (TRUST-8C, IARC: cite and link only)
+            if not registry.may_display(cite.get("source")):
+                out.append(f"comparison {key}: cites {cite.get('source')!r}, which may not be displayed")
     return out
 
 

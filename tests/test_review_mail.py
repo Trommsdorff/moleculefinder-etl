@@ -45,6 +45,17 @@ def heartbeat(out: Path, name: str, day: dt.date, state="ran", at="06:31", **ext
     (out / f"{name}-last-run.json").write_text(json.dumps({"time": _ts(day, at), "state": state, "verdict": f"VERDICT: {state}", "exit": 0, **extra}))
 
 
+def level_git(path, *args):
+    """A fake git: both repos level with GitHub (TRUST-8C 4.1); nothing is fetched in a test."""
+    return "0\n" if args[0] == "rev-list" else ""
+
+
+@pytest.fixture(autouse=True)
+def _no_network(monkeypatch):
+    monkeypatch.setattr(mail, "_git", level_git)
+    monkeypatch.setattr(mail.queue_clear, "_get", lambda url: None)
+
+
 @pytest.fixture
 def world(tmp_path):
     """A clean Wednesday after a clean Tuesday: five reviews ran both days, nothing found, the queue empty."""
@@ -602,6 +613,77 @@ def test_the_chemistry_reads_sure_findings_need_a_person(world):
     subject, text, _ = mail.render(g)
     assert subject == "MoleculeFinder reviews 2026-12-02: 2 SURE chemistry findings"
     need = text.split("STEPS (")[0]
-    assert "NEEDS A PERSON TODAY" in need and "/m/tungsten-carbide: FACT: it is a ceramic compound, not an alloy" in need
-    assert "/m/shellac: DRAWING" in need
+    # TRUST-8C 4.3: one plain line each, the page, the kind, at most twelve words
+    assert "NEEDS A PERSON TODAY" in need and "1. Chemistry read, SURE: /m/tungsten-carbide, fact: it is a ceramic compound, not an alloy\n" in need
+    assert "/m/shellac, drawing: an acid it is not made of" in need
     assert not mail.DASHES.search(text)
+
+
+# ── TRUST-8C: the Mac's main branches, the names, the queue clearing, the short lines ─────────────────────────────
+
+def test_each_repo_gets_a_line_every_day_and_a_stale_one_needs_a_person(world):
+    g = gather(world)
+    text = mail.render(g)[1]
+    assert "ETL main on the Mac: level with GitHub" in text and "web main on the Mac: level with GitHub" in text
+    old = (dt.datetime.now(mail.ET) - dt.timedelta(days=2)).isoformat(timespec="seconds")
+
+    def ahead(path, *args):
+        if args[0] == "rev-list":
+            return "3\n" if args[-1] == "origin/main..main" else "0\n"
+        return f"{old}\n{old}\n{old}\n" if args[0] == "log" else ""
+    r = mail.repo_level("ETL", ROOT, dt.datetime.now(mail.ET), ahead)
+    assert r["text"].startswith("ETL main on the Mac: 3 commits not on GitHub, oldest from ") and r["stale"]
+    g["repos"] = [r]
+    assert any("over a day old" in w for _, w in mail.needs_person(g))
+
+    def broken(path, *args):
+        raise RuntimeError("no network")
+    assert mail.repo_level("web", ROOT, dt.datetime.now(mail.ET), broken)["state"] == "unread"
+
+
+def test_the_names_line_is_there_every_day(world):
+    text = mail.render(gather(world))[1]
+    assert re.search(r"^names    ", text, re.MULTILINE)
+
+
+def test_a_chemistry_finding_needing_a_person_is_one_short_line(world):
+    long = ("/m/fluorine: DRAWING: The record is PubChem's atomic fluorine radical, not the element as it exists. "
+            "Elemental fluorine is the pale yellow diatomic gas F2")
+    assert mail.chemistry_short(long) == "/m/fluorine, drawing: The record is PubChem's atomic fluorine radical, not the element as it ..."
+    assert mail.chemistry_short("/m/urea: FACT: Urea is very much bought: it is made") == "/m/urea, fact: Urea is very much bought"
+    for x in (long, "/m/urea: FACT: Urea is very much bought: it is made"):
+        assert len(mail.chemistry_short(x).split(": ", 1)[1].replace(" ...", "").split()) <= 12
+
+
+def test_the_queue_clears_a_class_gone_two_runs_and_a_sentence_gone_from_the_page(world):
+    out = world["out"]
+    q = out / "QUEUE.md"
+    q.write_text("# q\n\n"
+                 "- [ ] 2026-11-28 facts: **a shape**: 1 of 2. <!-- facts: a shape -->\n"
+                 "- [ ] 2026-11-29 facts: **kept shape**: 1 of 2. <!-- facts: kept shape -->\n"
+                 '- [ ] 2026-11-29 chemistry: **/m/urea: FACT: x**: "It is not an ingredient you buy.". Proposed: "y". '
+                 "<!-- chemistry: /m/urea | b7d98edd6f4e -->\n"
+                 '- [ ] 2026-11-29 chemistry: **/m/salt: FACT: x**: "Still here.". Proposed: "y". '
+                 "<!-- chemistry: /m/salt | 000000000000 -->\n"
+                 '- [ ] 2026-11-29 chemistry: **/m/salt: DRAWING: x**: "the drawing: one atom". Proposed: "y". '
+                 "<!-- chemistry: /m/salt | 111111111111 -->\n")
+    report(out, "facts", dt.date(2026, 11, 29), {"a shape": _cls(), "kept shape": _cls()})
+    report(out, "facts", TUE, {"kept shape": _cls()})
+    report(out, "facts", WED, {"kept shape": _cls()})
+    pages = {"https://moleculefinder.com/m/urea": "<p>Your own body makes this one.</p>",
+             "https://moleculefinder.com/m/salt": "<p>Still&nbsp;here.</p>"}
+    text, ticked = mail.queue_clear.clear(out, WED, get=pages.get, write=False)
+    assert len(ticked) == 2 and q.read_text().count("- [ ]") == 5          # a dry run writes nothing; a DRAWING line stays
+    assert "- [x] 2026-11-28 facts: **a shape**" in text and "2026-12-02 cleared: not seen since 2026-11-29." in text
+    assert "- [x] 2026-11-29 chemistry: **/m/urea" in text and "no longer appears on the live page" in text
+    assert "- [ ] 2026-11-29 chemistry: **/m/salt" in text and "- [ ] 2026-11-29 facts: **kept shape**" in text
+    items, _ = mail.queue_items(out, WED, text)
+    assert [i["title"] for i in items] == ["kept shape", "/m/salt: FACT: x", "/m/salt: DRAWING: x"]
+
+
+def test_a_class_last_seen_on_a_full_read_needs_two_full_reads(tmp_path):
+    reps = [(dt.date(2026, 11, 24), {"mode": "full", "classes": {"c": {}}}), (dt.date(2026, 11, 25), {"mode": "sample"}),
+            (dt.date(2026, 11, 26), {"mode": "sample"}), (dt.date(2026, 12, 1), {"mode": "full"})]
+    assert mail.queue_clear.class_cleared(reps, "facts", "c", dt.date(2026, 11, 24)) == (False, dt.date(2026, 11, 24))
+    reps.append((dt.date(2026, 12, 8), {"mode": "full"}))
+    assert mail.queue_clear.class_cleared(reps, "facts", "c", dt.date(2026, 11, 24))[0]

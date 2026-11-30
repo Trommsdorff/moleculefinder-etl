@@ -648,6 +648,20 @@ disown "$WATCHDOG"
 
 # ── a clean checkout of what is published ──
 netgit "fetch the ETL" -C "$ETL_REPO" fetch --quiet origin main
+
+# ── unpushed work is said, never a stop (TRUST-8C 4.1: on 2026-11-29 a session's commits stayed on the Mac and this
+#    run then diverged from them). Local main against GitHub's, for each repo; the lines go into the summary too. ──
+level_line() {   # level_line <label> <repo>
+  local n oldest
+  n=$(git -C "$2" rev-list --count origin/main..main 2>/dev/null) || { echo "$1 main on the Mac: could not be compared with GitHub"; return 0; }
+  if [ "$n" = 0 ]; then echo "$1 main on the Mac: level with GitHub"; return 0; fi
+  oldest=$(git -C "$2" log --format=%cs origin/main..main 2>/dev/null | sort | head -1)
+  echo "$1 main on the Mac: $n commit$([ "$n" = 1 ] || echo s) not on GitHub, oldest from ${oldest:-an unknown date}"
+}
+/usr/bin/perl -e 'alarm shift; exec @ARGV' "$NET_SECONDS" git -C "$WEB_REPO" fetch --quiet origin main 2>/dev/null \
+  || say "WARNING: could not fetch the web repo for the level check (the run goes on)"
+LEVEL_ETL=$(level_line ETL "$ETL_REPO"); LEVEL_WEB=$(level_line web "$WEB_REPO")
+say "$LEVEL_ETL"; say "$LEVEL_WEB"
 remove_worktree "$ETL_REPO" "$WORK/etl" || fail "an earlier run's checkout at $WORK/etl could not be removed"
 mkdir -p "$WORK"
 run "checkout of $REF (ETL)" git -C "$ETL_REPO" worktree add --quiet --detach "$WORK/etl" "$REF"
@@ -704,6 +718,7 @@ DRAWINGS_JSON="$RUN_DIR/drawings.json"
 ETL_ENV=(env MFETL_INPUTS=refresh MFETL_WEEKLY=1 MFETL_RAW_CACHE="$RUN_CACHE" MFETL_STEP_SUMMARY="$SUMMARY"
          MFETL_DRAWINGS_REPORT="$DRAWINGS_JSON" MFETL_GIT_SHA="$START_SHA" PYTHONUNBUFFERED=1)
 echo "# MoleculeFinder weekly refresh, $(date '+%F %H:%M') ET (ISO week $WEEK)" > "$SUMMARY"
+printf '\n### The Mac'"'"'s main branches at the start\n\n- %s\n- %s\n\n' "$LEVEL_ETL" "$LEVEL_WEB" >> "$SUMMARY"
 if [ "$DRY" = 1 ]; then
   say "dry run: the database keys are BLANKED, so the load stage logs that it skipped; a real run loads Supabase here with the real keys"
   run "mfetl all --target 10000 (refresh)" "${ETL_ENV[@]}" SUPABASE_URL= SUPABASE_SERVICE_KEY= \

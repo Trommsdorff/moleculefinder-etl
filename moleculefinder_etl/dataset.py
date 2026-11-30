@@ -369,6 +369,15 @@ def _join(items: list[str] | None) -> str | None:
     return " | ".join(items) if items else None
 
 
+def _kept_wikidata_names(m: dict) -> list[str]:
+    """The record's Wikidata names that its "Also called" line shows (the names ledger, TRUST-8C); a snapshot from
+    before the ledger (no ``also_called``) keeps them all."""
+    if "also_called" not in m:
+        return list(m.get("wikidata_names") or [])
+    shown = {" ".join(str(n).split()).casefold() for n in m.get("also_called") or []}
+    return [n for n in m.get("wikidata_names") or [] if " ".join(str(n).split()).casefold() in shown]
+
+
 def _prop(m: dict, key: str) -> Any:
     for p in m.get("properties") or []:
         if p.get("key") == key:
@@ -400,7 +409,8 @@ def molecule_row(m: dict, tox_sources: list[str]) -> dict[str, Any]:
         "complexity": d.get("complexity"),
         "formal_charge": d.get("formal_charge"),
         "wikidata_description": m.get("summary") if m.get("summary_source") == "wikidata" else None,
-        "other_names": _join(m.get("wikidata_names")),
+        # The names ledger (TRUST-8C): only the Wikidata names a read has kept (the ones on the page's line).
+        "other_names": _join(_kept_wikidata_names(m)),
         "brand_names": _join(m.get("brands")),
         "description": m.get("description"),
         "why_it_matters": (m.get("why_it_matters") or {}).get("text"),

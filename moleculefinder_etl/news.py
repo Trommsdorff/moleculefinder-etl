@@ -222,7 +222,10 @@ def build_index(molecules: list[dict], classes: dict[str, str] | None = None) ->
         core = {m["title"], m.get("preferred_name") or "", m.get("title_synonym") or "",
                 re.sub(r"\s*\(.*\)$", "", m.get("wikipedia_title") or ""), *(m.get("brands") or [])}
         terms = {t for t in core if t and _usable(t, core=True)}
-        terms |= {t for t in (m.get("display_synonyms") or []) if _usable(t, core=False)}
+        # The names ledger (TRUST-8C): only names a read has kept (the "Also called" line), never a dropped or waiting
+        # one ("niacin" under nicotinamide would match the wrong molecule); an older snapshot keeps its synonym line.
+        line = m["also_called"] if "also_called" in m else (m.get("display_synonyms") or [])
+        terms |= {t for t in line if _usable(t, core=False)}
         for t in terms:
             claims.setdefault(normalize(t), set()).add(slug)
         titles[normalize(m["title"])] = slug

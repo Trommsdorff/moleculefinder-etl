@@ -112,7 +112,42 @@ def load_comparisons() -> dict[str, dict[str, str]]:
         names = entry.get("names") if isinstance(entry, dict) else None
         if names:
             out[str(k).strip()]["names"] = {str(s): " ".join(str(n).split()) for s, n in dict(names).items()}
+        cites = entry.get("cites") if isinstance(entry, dict) else None
+        if cites:
+            out[str(k).strip()]["cites"] = [{f: " ".join(str(c.get(f) or "").split()) for f in CITE_FIELDS}
+                                            for c in cites]
     return out
+
+
+# A comparison's cited classifications (TRUST-8C section 3b): a fact from a cite-and-link source (registry class
+# "cite_and_link", IARC), stated in the paragraph in MoleculeFinder's words and linked to the source's own page.
+CITE_FIELDS = ("source", "agent", "group", "volume", "url")
+IARC_GROUPS = ("1", "2A", "2B", "3")
+IARC_HOSTS = ("publications.iarc.who.int", "monographs.iarc.who.int")
+
+
+def _cite_errors(cites: list[dict], text: str) -> list[str]:
+    from urllib.parse import urlparse
+
+    from ..sources import registry
+    errors = []
+    for c in cites or []:
+        src = c.get("source")
+        if not registry.may_display(src):
+            errors.append(f"cites: {src!r} is not a registered source that may be displayed")
+            continue
+        if src != "iarc":
+            errors.append(f"cites: {src!r} has no citation rule here (only IARC's classifications so far)")
+            continue
+        if c.get("group") not in IARC_GROUPS:
+            errors.append(f"cites: IARC group {c.get('group')!r} is not one of {', '.join(IARC_GROUPS)}")
+        if not c.get("agent") or not c.get("volume"):
+            errors.append("cites: an IARC classification needs its agent and its monograph volume")
+        if urlparse(c.get("url") or "").hostname not in IARC_HOSTS or not (c.get("url") or "").startswith("https://"):
+            errors.append(f"cites: {c.get('url')!r} is not an https link to IARC's own pages")
+        if f"Group {c.get('group')})" not in text and f"Group {c.get('group')} " not in text:
+            errors.append(f"cites: the paragraph does not state Group {c.get('group')} in its own words")
+    return errors
 
 
 def build_comparisons(molecules: list[dict]) -> dict[str, dict]:
@@ -162,6 +197,9 @@ def build_comparisons(molecules: list[dict]) -> dict[str, dict]:
         }
         if names:
             out[f"{a}-vs-{b}"]["names"] = names
+        if entry.get("cites"):
+            errors.extend(f"{key}: {e}" for e in _cite_errors(entry["cites"], text))
+            out[f"{a}-vs-{b}"]["cites"] = entry["cites"]
     if errors:
         raise SystemExit("comparisons compile failed:\n  " + "\n  ".join(errors))
     log.info("  comparisons: %d pair(s) compiled", len(out))

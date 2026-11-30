@@ -1,7 +1,7 @@
 {
  "source": "FDA Substance Registration System (UNII_Records_4Aug2026.txt)",
  "how": {"direct": ["cid", "inchikey", "pubchem", "substance"], "by_rule": ["parent", "skeleton", "alias"]},
- "count": 1146,
+ "count": 1147,
  "uniis": {
   "00072J7XWS": {"slug": "germanium", "how": "cid", "name": "GERMANIUM"},
   "008PUV3986": {"slug": "meclizine", "how": "parent", "name": "MECLIZINE MONOHYDROCHLORIDE ANHYDROUS"},
@@ -747,6 +747,7 @@
   "HN1ZRA3Q20": {"slug": "bicarbonate", "how": "cid", "name": "BICARBONATE ION"},
   "HPN8MZW13M": {"slug": "aluminum-chlorohydrate", "how": "substance", "name": "ALUMINUM CHLOROHYDRATE"},
   "HW7M6WY97M": {"slug": "propylene-glycol", "how": "pubchem", "name": "PPG-20"},
+  "I0IO929019": {"slug": "calcitonin", "how": "pubchem", "name": "CALCITONIN HUMAN"},
   "I1E9D14F36": {"slug": "citalopram", "how": "parent", "name": "CITALOPRAM HYDROBROMIDE"},
   "I29VQH0G0B": {"slug": "propylene-glycol", "how": "pubchem", "name": "PPG-9"},
   "I38ZP9992A": {"slug": "magnesium", "how": "cid", "name": "MAGNESIUM"},

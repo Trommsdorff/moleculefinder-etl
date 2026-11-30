@@ -114,10 +114,12 @@ def corpus(seeds: Path = SEEDS_DIR, curated: Path = CURATED_DIR) -> list[tuple[s
             for f in ("line", "model_line"):
                 if isinstance((d or {}).get(f), str) and d[f].strip():
                     out.append(("part", f"display.{slug}.{f}", normalise(d[f])))
-        # The wrong-drawings pass (2026-11-26): a metal compound drawn with its metal's bonds, one line each.
-        for slug, d in (seed.get("metal_bonds") or {}).items():
-            if isinstance((d or {}).get("line"), str) and d["line"].strip():
-                out.append(("part", f"display.{slug}.line", normalise(d["line"])))
+        # The wrong-drawings pass (2026-11-26): a metal compound drawn with its metal's bonds, one line each; a salt
+        # drawn as its ions (2026-11-30); a stored layout (TRUST-8C, 2026-11-30).
+        for section in ("metal_bonds", "salts", "layouts"):
+            for slug, d in (seed.get(section) or {}).items():
+                if isinstance((d or {}).get("line"), str) and d["line"].strip():
+                    out.append(("part", f"display.{slug}.line", normalise(d["line"])))
     # The drawing-findings pass (2026-11-27): the note printed with a true drawing of a defined mixture.
     notes = seeds / "structure_notes.yaml"
     if notes.exists():

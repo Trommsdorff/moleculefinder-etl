@@ -26,10 +26,10 @@
   "codes": {
    "cid": 795,
    "inchikey": 23,
-   "pubchem": 161,
+   "pubchem": 162,
    "substance": 21
   },
-  "molecules_with_a_code": 878
+  "molecules_with_a_code": 879
  },
  "failures": [
   {
