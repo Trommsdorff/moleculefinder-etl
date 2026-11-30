@@ -253,7 +253,7 @@ editorial:
     why: "Fahlberg, 1879: saccharin, the first artificial sweetener. Datable history."}
 
 comparison:
-  "aciclovir/valaciclovir": {words: ["first", "only"], basis: science, line: "c284753af281",
+  "aciclovir/valaciclovir": {words: ["first", "only"], basis: science, line: "8d0fc2238362",
     why: "\"First pass\" is the pharmacology term; aciclovir is activated only by viral thymidine kinase (standard pharmacology)."}
   "adapalene/tretinoin": {words: ["first", "only"], basis: history, line: "1b25d0ae1bea",
     why: "Differin OTC switch, July 2016, the first retinoid sold OTC in the US; tretinoin remains Rx there."}
@@ -277,7 +277,7 @@ comparison:
     why: "\"Prescription only\" ranks nothing (US status)."}
   "cholesterol/testosterone": {words: ["most"], basis: science, line: "8d8c1614b70f",
     why: "About three quarters of the body's cholesterol is made in the body (standard physiology)."}
-  "clonazepam/alprazolam": {words: ["most"], basis: history, line: "82cd6fc2b1c7",
+  "clonazepam/alprazolam": {words: ["most"], basis: history, line: "844a2c8d580a",
     why: "Both are Schedule IV under the UN 1971 Convention on Psychotropic Substances, so controlled across Europe; US Schedule IV."}
   "cortisone/cortisol": {words: ["first"], basis: history, line: "11dc69cfe168",
     why: "Hench, Kendall and Reichstein, 1950 Nobel Prize: cortisone, the first steroid medicine."}
@@ -325,7 +325,7 @@ comparison:
     why: "\"Prescription-only\" ranks nothing (UK and EU status)."}
   "melatonin/zolpidem": {words: ["only"], basis: ordinary, line: "d805562c82ce",
     why: "\"Prescription-only\" ranks nothing (UK and EU status)."}
-  "meloxicam/ibuprofen": {words: ["only"], basis: ordinary, line: "762dcfa63322",
+  "meloxicam/ibuprofen": {words: ["only"], basis: ordinary, line: "c4119fa7d283",
     why: "\"Prescription only\" ranks nothing (US and UK status)."}
   "metformin/semaglutide": {words: ["first", "only"], basis: history, line: "7cb8d6701757",
     why: "NICE NG28 names metformin first-line; \"only slightly\" ranks nothing."}
@@ -343,7 +343,7 @@ comparison:
     why: "Palmitic acid is the most common saturated fatty acid in diet and tissue, and the product of fatty acid synthase (standard biochemistry)."}
   "quetiapine/olanzapine": {words: ["only"], basis: ordinary, line: "1c1c860554da",
     why: "\"Prescription only\" ranks nothing."}
-  "sertraline/fluoxetine": {words: ["first"], basis: history, line: "192b9be5906e",
+  "sertraline/fluoxetine": {words: ["first"], basis: history, line: "10953482bc27",
     why: "Prozac, FDA 29 December 1987, the first SSRI approved in the US."}
   "starch/cellulose": {words: ["only"], basis: ordinary, line: "f6db0b36a7ac",
     why: "\"Only by hosting microbes\" ranks nothing."}

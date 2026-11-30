@@ -7,7 +7,8 @@ the reviews that run on the Mac mini. Today that is five: **review 3, drawing tr
 brief `../TRUST-3-ONE-FACT-PROMPT.md`; section 5), **review 5, findings arithmetic** (built 2026-11-28, brief
 `../TRUST-4-FINDINGS-ARITHMETIC-PROMPT.md`; section 6) and **review 4, the source check** (built 2026-11-28, brief
 `../TRUST-5-SOURCE-CHECK-PROMPT.md`; section 7) and **review 6, the reader walk** (built 2026-11-28, brief
-`../TRUST-6-READER-WALK-PROMPT.md`; section 8). All run from one script (section 4).
+`../TRUST-6-READER-WALK-PROMPT.md`; section 8). All run from one script (section 4). **Section 9 is the one morning
+email** that reads all five (built 2026-11-29, brief `../TRUST-7-MORNING-EMAIL-PROMPT.md`).
 
 ## 1. What the drawing-truth review is
 
@@ -118,12 +119,13 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
 - **Exit:** 0 ran; 2 could not run (the heartbeat says why); 3 did not run (another job held the Mac for the hour).
 - **Logs:** `~/Library/Logs/MoleculeFinder/trust-<review>-<stamp>.log` (kept 30 days); launchd's own
   `launchd-trust-<review>.log` beside them.
-- **No alarm, no email** (yet): the plan's morning email (build-order step 4) will read the heartbeats and the reports.
+- **No alarm** from a review itself: the morning email (section 9) reads the heartbeats and the reports and says, for every
+  step, whether it ran.
 
 ### Install, reload, check, run now
 
 ```bash
-for r in drawings facts findings sources walk; do
+for r in drawings facts findings sources walk mail; do
   cp ~/137/moleculefinder/moleculefinder-etl/scripts/mac/com.137finder.moleculefinder.trust-$r.plist ~/Library/LaunchAgents/
   launchctl bootout gui/$(id -u)/com.137finder.moleculefinder.trust-$r 2>/dev/null
   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-$r.plist
@@ -134,7 +136,8 @@ launchctl kickstart gui/$(id -u)/com.137finder.moleculefinder.trust-facts       
 
 By hand: `scripts/mac/trust-review.sh facts --full` (the Tuesday read, any day), `--sample` (the day's sample, even on
 a Tuesday); `scripts/mac/trust-review.sh drawings --no-live`; `scripts/mac/trust-review.sh findings` (it takes no option); `scripts/mac/trust-review.sh sources --full` or `--sample`; `scripts/mac/trust-review.sh walk --full` (the Tuesday
-larger read, any day), `--sample` or `--no-browser`. To stop one for good: `launchctl bootout
+larger read, any day), `--sample` or `--no-browser`; `scripts/mac/trust-review.sh mail --dry-run` (build today's email and
+print it, send nothing, write nothing). To stop one for good: `launchctl bootout
 gui/$(id -u)/com.137finder.moleculefinder.trust-<review>` and remove the installed plist.
 
 ## 5. One fact, every surface (review 2)
@@ -425,3 +428,61 @@ mid-word ("Magnesium diglyci.", live until 2026-11-27), and the copy rules on th
   consecutive runs goes to `QUEUE.md` once, prefixed `walk:`. The heartbeat is `trust-reports/walk-last-run.json`.
 - **When:** 07:05 Eastern, after the findings review, ending well before the 07:50 news job; Tuesdays also at 09:00,
   after the source check's Tuesday read (08:15, about 10 minutes), ending before 10:00. Never on another job's minute.
+
+## 9. The one morning email (step 4 of the plan)
+
+Six reviews now run every day and write reports into a folder nobody opens. Garrett's rule for his jobs is that a skipped
+step is as visible as a failed one, so **one email each morning says, for every step, whether it ran and what it found**,
+short enough for a phone, with nothing to do when everything is clean.
+
+- **Code:** `moleculefinder_etl/review/mail.py` (its docstring is the method). Tests: `tests/test_review_mail.py`. By hand:
+  `./.venv/bin/python3 -m moleculefinder_etl.review.mail --dry-run` (= `mfetl review mail --dry-run`: prints today's email,
+  sends nothing, writes nothing; `--date`, `--out`, `--env-file`, `--state-dir`, `--log-dir`). Without `--dry-run` it sends.
+- **What it reads (only reads):** each review's heartbeat (`<review>-last-run.json`) and today's report
+  (`<review>-<date>.json`) in `trust-reports/`; each review's lock (a running review is "still running", never a miss);
+  `QUEUE.md`; `FREEZE-RELEASE-2026-12-08.md` (a count); the web repo's latest `smoke` run through `gh run list` (read only);
+  on Mondays the weekly refresh's `week-<ISO week>` state file, its lock and its `summary-<stamp>.md` ("Labels ending").
+  No database key, no PubChem request, no request to the site. **It writes** `mail-last-run.json` and `mail-<date>.txt`
+  into `trust-reports/` and sends one email.
+- **The email.** Subject: `MoleculeFinder reviews <date>: <the worst state>`: all clear, N new finding classes, the deploy
+  smoke COULD NOT BE READ, N reviews DID NOT RUN, A SOURCE IS GONE (the source check's two alarm classes), the deploy smoke
+  FAILED or the weekly refresh DID NOT PUBLISH, A PITCHED NUMBER MOVED (worst last; "(N still running)" is added when a
+  review has not ended). Body: what needs a person (most serious first; "Nothing needs a person today." when clean; a review
+  that did not run two days running is a line here), then one line per step, always all of them, in this order (the smoke;
+  on Mondays the weekly refresh with its "Labels ending" line; drawings; facts, and on Tuesdays the repetition numbers on one
+  line; findings with whether the pitched numbers hold; the reader walk; sources), each with its time and what it found or
+  `DID NOT RUN` and the reason; then **New today** (finding classes not in the last earlier report, each with count,
+  denominator and one address; "cannot compare" when there is no earlier report), **Still open** (the `QUEUE.md` lines not
+  ticked with the days each has been open, grouped by review and day when more than eight) and **Held for the freeze release**
+  (a count and the file's name). Plain text plus a simple HTML part; no dash of either kind, no link, no image, no tracking.
+- **When.** `com.137finder.moleculefinder.trust-mail` (`scripts/mac/com.137finder.moleculefinder.trust-mail.plist`,
+  `trust-review.sh mail`): **08:45 Eastern every day but Tuesday, and Tuesday 09:50.** The reader walk's larger read starts
+  09:00 and took 36 min 39 s on 2026-11-28 (ends about 09:37) and the source check's full read starts 08:15 and took 588 s
+  (ends about 08:25), so Tuesday waits for both with ten minutes to spare. Nothing else fires at 08:45 or 09:50. It does not
+  wait for the weekly refresh or the news job (a refresh still running on a Monday is reported "still running").
+  **A review still running at send time is reported "still running"; the step then waits (up to an hour, checking each minute)
+  and sends ONE short second email only if that review ended with a class the last earlier report did not have, or ended with
+  no report.** No second email when it found nothing new.
+- **Sending.** Resend's HTTP API, as GravityFinder, ThePatentFinder and TheFiscalFinder send theirs. **Sender:**
+  `reviews@moleculefinder.com` first, then `alerts@thepatentfinder.com` (the domain this Resend account has verified), moving on
+  ONLY when Resend answers 403 (a domain not verified). On 2026-11-29 moleculefinder.com has no Resend DNS records, so the email
+  goes from `alerts@thepatentfinder.com` and says so on its last line. To send from moleculefinder.com: in Resend, Domains, Add
+  domain moleculefinder.com, then add the DNS records it lists (Garrett's step, at the registrar); the next morning's email goes
+  from it with no code change. **Recipient:** `garrett@moleculefinder.com` (each site mails its own domain's address: GravityFinder
+  `garrett@gravityfinder.com`, TheFiscalFinder `garrett@thefiscalfinder.com`), set as `TRUST_REVIEW_MAIL_TO` in the ETL's gitignored `.env`.
+- **The key.** `RESEND_API_KEY` in the ETL's gitignored `.env`, read by this step alone (python-dotenv, never sourced; the job's
+  own clone has no `.env`, so the script passes `--env-file ~/137/moleculefinder/moleculefinder-etl/.env`). **Garrett makes it
+  himself, and to set or replace it:** in Resend, API Keys, Create API Key, name "MoleculeFinder reviews", permission "Sending
+  access", Add, then Copy (nothing else; do not paste it anywhere). Then, in the terminal:
+  `/Users/garrettpoe/137/moleculefinder/moleculefinder-etl/.venv/bin/python3 /Users/garrettpoe/137/moleculefinder/moleculefinder-etl/scripts/set_resend_key_from_clipboard.py`
+  (or type `!` and that line inside Claude Code). It reads the clipboard, asks Resend whether the key is real before touching
+  `.env` (a sending-only key answers "restricted_api_key", which proves it is real without sending anything), swaps it in
+  and clears the clipboard. It prints no key. A key that is revoked or wrong shows as NOT SENT the next morning, with Resend's
+  words; run the same line with a new key.
+- **No key, or Resend refuses.** `mail-last-run.json` says `NOT SENT` and why, the email it would have sent is saved as
+  `trust-reports/mail-<date>.txt`, and the exit is 0; the next day's email opens with a line that yesterday's was not sent. It
+  never retries in a loop (one try per sender, the second only after a 403) and never blocks, stops or changes another job.
+- **Installed:** the same loop as section 4 (`for r in ... mail`), or for this one alone: copy the plist to `~/Library/LaunchAgents/`,
+  `launchctl bootout gui/$(id -u)/com.137finder.moleculefinder.trust-mail 2>/dev/null`, then `launchctl bootstrap gui/$(id -u)
+  ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-mail.plist`. A run now: `launchctl kickstart gui/$(id -u)/com.137finder.moleculefinder.trust-mail`
+  (it sends a real email).

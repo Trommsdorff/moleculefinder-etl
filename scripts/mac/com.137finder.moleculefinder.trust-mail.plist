@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- MoleculeFinder's one morning email (trust step 4, 2026-11-29; docs/MAC-TRUST-REVIEWS.md section 9; brief
+     ../TRUST-7-MORNING-EMAIL-PROMPT.md).
+     Source of truth: moleculefinder-etl/scripts/mac/com.137finder.moleculefinder.trust-mail.plist; the installed copy is
+     ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-mail.plist.
+     It runs ORIGIN/MAIN's scripts/mac/trust-review.sh (shared by the trust reviews) with the argument `mail`, from the
+     job's own clone of the public repository, as the reviews do; until origin/main's script names `mail` (before Garrett's
+     push of the branch that added it) it takes the interactive repository's local main's copy, read only.
+     Fires at 08:45 Eastern every day but Tuesday, and on Tuesday at 09:50: the reader walk's larger read starts 09:00 and
+     takes about 37 minutes (measured 2026-11-28: 36 min 39 s), the source check's full read starts 08:15 and takes about
+     10 (588 s), so on Tuesdays the email waits for both. The other days' reviews all end by 08:20. No other job fires at
+     08:45 or 09:50 (~/Library/LaunchAgents read 2026-11-29); the news slots are 01:50, 07:50, 13:50 and 19:50.
+     Weekday 0 is Sunday, 1 Monday, 2 Tuesday. launchd, not cron: a start missed while the Mac slept fires once at the next
+     wake. It only reads (and sends one email), so a late or a manual run (launchctl kickstart) is harmless.
+     A change here takes effect only when the installed copy is replaced and the agent reloaded (the runbook says how). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.137finder.moleculefinder.trust-mail</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>R=/Users/garrettpoe/137/moleculefinder/moleculefinder-etl; D="/Users/garrettpoe/Library/Application Support/MoleculeFinder"; C="$D/trust-checkout"; S=scripts/mac/trust-review.sh; F="$D/trust-review-mail.sh"; mkdir -p "$D"; export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1; if [ -d "$C/.git" ]; then /usr/bin/perl -e 'alarm 60; exec @ARGV' /opt/homebrew/bin/git -c credential.helper= -C "$C" fetch --quiet --depth 1 --no-tags origin +refs/heads/main:refs/remotes/origin/main 2&gt;/dev/null; fi; { /opt/homebrew/bin/git -C "$C" show origin/main:$S 2&gt;/dev/null | /usr/bin/grep -q "^ *mail)" &amp;&amp; /opt/homebrew/bin/git -C "$C" show origin/main:$S || /opt/homebrew/bin/git -C "$R" show main:$S; } &gt; "$F.tmp" &amp;&amp; [ -s "$F.tmp" ] &amp;&amp; mv "$F.tmp" "$F"; rm -f "$F.tmp"; exec /bin/bash "$F" mail</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Weekday</key><integer>0</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>45</integer></dict>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>45</integer></dict>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>50</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>45</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>45</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>45</integer></dict>
+    <dict><key>Weekday</key><integer>6</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>45</integer></dict>
+  </array>
+  <key>ExitTimeOut</key><integer>30</integer>
+  <key>StandardOutPath</key><string>/Users/garrettpoe/Library/Logs/MoleculeFinder/launchd-trust-mail.log</string>
+  <key>StandardErrorPath</key><string>/Users/garrettpoe/Library/Logs/MoleculeFinder/launchd-trust-mail.log</string>
+</dict>
+</plist>
