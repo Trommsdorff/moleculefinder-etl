@@ -10,19 +10,19 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
 ## Current state (update these lines; the record goes in HISTORY.md)
 - **The plan in force:** `../BUILD-PLAN-everyday-chemistry-2026-11.md`. **All ten phases are live** (with the gate hold
   and the drawing guard). Catalog 929 molecules; 430 product pages; 6 doors.
-- **Next weekly run's Drawings:** 888 / 715 / 147 / 11 carried, 41 with none (`docs/DRAWING-RECIPES.md`).
+- **Next weekly run's Drawings:** 888 / 715 / 147 / 11 carried, 41 none (`docs/DRAWING-RECIPES.md`).
 - **Both scheduled jobs run on the Mac mini:** the weekly refresh (`scripts/mac/weekly-refresh.sh`, Mon 03:10 ET;
   `docs/MAC-WEEKLY-REFRESH.md`) and the news job (`scripts/mac/news.sh`, 01:50, 07:50, 13:50, 19:50 ET;
-  `docs/MAC-NEWS.md`). `etl.yml`/`news.yml` are manual backups; the watchdog stays on GitHub.
-- **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`) and both mirrors (`mfetl mirrors`, runbook 9), weekly.
-- **Findings** (`transform/findings.py`): rebuilt each run.
+  `docs/MAC-NEWS.md`). `etl.yml`/`news.yml` are manual backups; the watchdog is on GitHub.
+- **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`) and both mirrors (`mfetl mirrors`), weekly.
 - **Trust reviews** (read-only, `mfetl review <name>`; Mac `scripts/mac/trust-review.sh <name>`; runbook
   `docs/MAC-TRUST-REVIEWS.md`): 3 `drawings` 06:30 ET; 2 `facts` 06:45, all Tue; 5 `findings` 06:55
   (`review/pitched_numbers.yaml`); 4 `sources` 08:15, all Tue; 6 `walk` 07:05, Tue 09:00 the larger read (headless Brave
-  `walk-venv`; no event sent). Exceptions: approvals.yaml `exception:` only; allowlists: a ruling only.
+  `walk-venv`; no event sent). Exceptions: approvals.yaml `exception:`; allowlists: a ruling.
   **`mail`**: the one morning email, 08:45, Tue 09:50 (`RESEND_API_KEY` in `.env`; docs 9). **7 `chemistry`**: Tue 10:30,
   one boxed `claude -p` (Opus, 45 min; box proved first), prompt `prompts/chemistry-read.md`, SURE to QUEUE.md (docs 10).
-- **Held for 12-08:** `canon.FLUORINE_F2_HELD` (flip; run once with `MFETL_ALLOW_REGRESSION=1`). **Deferred:** monthly
+- **Names ledger (8C):** `seeds/names_ledger.yaml`: a name shows only once kept. **Held for 12-08:** `canon.FLUORINE_F2_HELD`
+  (flip; one run with `MFETL_ALLOW_REGRESSION=1`); `names_ledger.TITLE_SYNONYMS_HELD`. **Deferred:** monthly
   tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon, gated on `/dashboard`.
 
 ## Golden rules (do not break these)
