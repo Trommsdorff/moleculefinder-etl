@@ -31,8 +31,9 @@ builds the snapshot; the web builds the pages from its committed copy of it (`np
   local build on http://127.0.0.1:3100 (the only server you may start; stop it when you are done with it).
 - Write `fix-report.json` in your folder.
 
-Write commands exactly as spelled above, without an environment prefix (the database keys are already blank) and without
-`&&` chains of more than a `cd` and one command. Use the Read, Grep and Glob tools to read files, not the shell.
+Write commands exactly as spelled above, without an environment prefix (the database keys are already blank). Change
+folder with a `cd` on its own (`cd moleculefinder-web`, `cd ../moleculefinder-etl`), then run the command: the harness
+refuses a `cd` chained to a git command, and `git -C`. Use the Read, Grep and Glob tools to read files, not the shell.
 
 ## What you must never do
 

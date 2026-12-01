@@ -329,7 +329,8 @@ def fix_line(out: Path, day: dt.date) -> dict:
         return {"state": "ran", "text": f"fix agent, {when}: a branch is waiting since {hb.get('waiting_since')}; nothing started",
                 "rulings": []}
     if st == "ran":
-        return {"state": "ran", "text": f"fix agent, {when}: {_verdict(hb.get('verdict') or '')}",
+        short = re.sub(r"\s*\(session \$.*?out\)", "", _verdict(hb.get("verdict") or ""))   # the tokens stay in the report
+        return {"state": "ran", "text": f"fix agent, {when}: {short}",
                 "rulings": [r for r in hb.get("rulings") or [] if isinstance(r, dict)]}
     why = hb.get("reason") or hb.get("verdict") or "no reason recorded"
     return {"state": "did not run", "text": f"fix agent, {when}: DID NOT RUN: {_short(why, 200)}", "rulings": [],

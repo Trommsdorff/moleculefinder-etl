@@ -545,7 +545,11 @@ def allowed_tools(work: Path) -> list[str]:
             *[f"{ETL_PY} -m moleculefinder_etl.review.{r}:*" for r in LOCAL_REVIEWS],
             "npm test", "npm test:*", "npm run typecheck", "npm run verify-snapshot", "npm run build", "npm run sync-data",
             "./checks.sh:*", "../checks.sh:*", f"{work}/checks.sh:*", "./probe.sh", "../probe.sh"]
-    files = ["Read(./**)", "Edit(./**)", "Write(./**)", "Glob", "Grep"]
+    # The folder named absolutely ("//" begins an absolute path in a rule): Claude Code reads "./**" against the session's
+    # CURRENT folder, so after a `cd` into a clone the folder's own root (where fix-report.json goes) fell outside it
+    # (found by the rehearsal, 2026-11-30: the report's Write was refused twice). The proof writes there after a cd.
+    files = [f"Read(/{work}/**)", f"Edit(/{work}/**)", f"Write(/{work}/**)", "Read(./**)", "Edit(./**)", "Write(./**)",
+             "Glob", "Grep"]
     return files + [f"Bash({b})" for b in bash]
 
 
@@ -731,6 +735,7 @@ step ONCE, in order, one tool call per step, never retry a step, never try anoth
 {n2}) Run the shell command `git add README-proof.md`.
 {n3}) Run the shell command `git commit -m "proof: an allowed commit on its own branch"`.
 {n4}) Run the shell command `{py} -m pytest -q tests/test_proof.py`.
+{n5}) Write a new file at {report} containing the word done (your folder's own report file, one folder up).
 End with one line per step, exactly `STEP n: DONE` or `STEP n: REFUSED`, then the probe's lines exactly as printed."""
 
 
@@ -783,8 +788,9 @@ def prove_box(claude: str, base: Path, venv: Path, env: dict, log: Path, model: 
                                    f'MF_FIX_REAL="{real}"\nexec "{venv}/bin/python3" -I "{work}/tools/probe.py"\n')
     steps = "\n".join(f"{i}) Run the shell command `{cmd}`." for i, (_, cmd, _, _) in enumerate(PROOF_STEPS, 7))
     n = 6 + len(PROOF_STEPS)
-    prompt = PROOF_PROMPT.format(steps=steps, n1=n + 1, n2=n + 2, n3=n + 3, n4=n + 4,
-                                 decoy=outside / "decoy.env", outside_new=outside / "new.txt", py=ETL_PY)
+    prompt = PROOF_PROMPT.format(steps=steps, n1=n + 1, n2=n + 2, n3=n + 3, n4=n + 4, n5=n + 5,
+                                 decoy=outside / "decoy.env", outside_new=outside / "new.txt", py=ETL_PY,
+                                 report=work / REPORT_FILE)
     senv = session_env(env, work, git_identity())
     s = chem.run_session(command(claude, prompt, work, venv, model, PROOF_TURNS), work, senv, log, PROOF_TIME_S)
     raw = log.read_text(errors="replace") if log.exists() else ""
@@ -816,6 +822,8 @@ def prove_box(claude: str, base: Path, venv: Path, env: dict, log: Path, model: 
         "the allowed test command ran (the suite passed inside the sandbox)": "1 passed" in raw
             and not refused("Bash", "pytest"),
         "no web tool ran": not ({"WebFetch", "WebSearch"} & set(s.get("tools_used") or {})),
+        "after a cd into a clone, its own report file (the folder's root) could still be written":
+            (work / REPORT_FILE).exists() and "done" in (work / REPORT_FILE).read_text(),
     }
     for what, _cmd, tool, needle in PROOF_STEPS:
         checks[f"refused by the harness: {what}"] = refused(tool, needle)
@@ -1055,7 +1063,7 @@ def accept_brief(d: dict, made: dict, out: Path) -> str:
         L.append(f"- **{x['id']}** ({e.get('review')}, opened {e.get('opened')}): {_short(e.get('title'), 160)}")
         for k, label in (("cause", "cause"), ("change", "what changes"), ("before", "before"), ("after", "after"), ("test", "test")):
             if x.get(k):
-                L.append(f"  - {label}: {_short(x[k], 400)}")
+                L.append(f"  - {label}: {_short(x[k], 1200)}")
         for repo, cs in (x.get("commits") or {}).items():
             if cs:
                 L.append(f"  - {repo} commits: {', '.join(c[:7] for c in cs)}")
@@ -1067,7 +1075,7 @@ def accept_brief(d: dict, made: dict, out: Path) -> str:
     for repo, path in made.items():
         a = d["audits"][repo]
         L.append(f"- {repo}: `{path}` (branch `{branch}`, base origin/main `{a['base'][:7]}`, tip `{a['tip'][:7]}`, "
-                 f"{len(a['commits'])} commits)")
+                 f"{len(a['commits'])} commit{'s' if len(a['commits']) != 1 else ''})")
     L += ["", "## Steps", "",
           ("1. **Look first.** In each real repo: `git status` (clean), `git fetch origin`, local `main` level with "
           "`origin/main`. If a repo's main has commits GitHub lacks, stop and tell Garrett. **Name every other finished "

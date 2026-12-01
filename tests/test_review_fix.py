@@ -212,6 +212,7 @@ def test_the_box_denies_everything_the_brief_names_and_allows_only_exact_command
     assert all(not any(w in a for w in ("push", "gh ", "vercel", "curl", "migrate", "zenodo", "mirrors", "(rm", "-c "))
                for a in bash), bash
     assert "Bash(./.venv/bin/python3 -m moleculefinder_etl.cli all)" in allow        # exact: never --target
+    assert f"Write(/{work}/**)" in allow and f"Edit(/{work}/**)" in allow            # absolute: a cd must not shrink it
     assert not any(a.startswith("Bash(./.venv/bin/python3 -m moleculefinder_etl.cli all:") for a in allow)
 
 
