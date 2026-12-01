@@ -22,7 +22,8 @@ WEEKLY = ROOT / "scripts" / "mac" / "weekly-refresh.sh"
 JOBS = {"drawings": {"Hour": 6, "Minute": 30}, "facts": {"Hour": 6, "Minute": 45}, "findings": {"Hour": 6, "Minute": 55},
         "sources": {"Hour": 8, "Minute": 15},
         "walk": [{"Hour": 7, "Minute": 5}, {"Weekday": 2, "Hour": 9, "Minute": 0}],
-        "chemistry": [{"Weekday": 2, "Hour": 10, "Minute": 30}]}
+        "chemistry": [{"Weekday": 2, "Hour": 10, "Minute": 30}],
+        "fix": {"Hour": 12, "Minute": 30}}
 
 
 def _code(text: str) -> str:
@@ -174,7 +175,7 @@ def test_the_chemistry_read_runs_tuesday_after_the_walks_larger_read_and_the_ema
 
 def test_the_chemistry_read_waits_two_hours_and_for_every_other_review_too():
     assert 'WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-7200}"' in CODE
-    assert "for other in drawings facts findings sources walk mail" in CODE
+    assert 'others="drawings facts findings sources walk mail"' in CODE and "for other in $others; do" in CODE
     assert 'CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR" --claude "$CLAUDE_BIN")' in CODE
     assert 'if [ "$REVIEW" = walk ] || [ "$REVIEW" = chemistry ]; then' in CODE           # the walk's Python (Playwright)
 
@@ -190,5 +191,36 @@ def test_the_chemistry_read_waits_while_another_review_runs_then_did_not_run(tmp
     hb = json.loads((out / "chemistry-last-run.json").read_text())
     assert hb["state"] == "did not run" and "the walk review" in hb["reason"] and "next Tuesday 10:30" in hb["reason"]
     assert (state / "trust-walk.lock" / "pid").exists()
-    # the other reviews never wait for it: only the chemistry read reads the other reviews' locks
-    assert 'if [ "$REVIEW" = chemistry ]; then' in CODE and "trust-chemistry.lock" not in CODE
+    # the other reviews never wait for it: only the two agents (the chemistry read, the fix agent) read the other reviews' locks
+    assert 'if [ "$REVIEW" = chemistry ] || [ "$REVIEW" = fix ]; then' in CODE and "trust-chemistry.lock" not in CODE
+
+
+def test_the_fix_agent_runs_daily_after_the_reviews_the_email_and_thepatentfinders_agent():
+    from moleculefinder_etl.review import fix, mail
+    at = JOBS["fix"]["Hour"] * 60 + JOBS["fix"]["Minute"]
+    assert at > mail.SEND_TUESDAY.hour * 60 + mail.SEND_TUESDAY.minute                  # after every morning email
+    assert at > 11 * 60                                                                   # after ThePatentFinder's 11:00 agent
+    cmd = plistlib.loads((ROOT / "scripts" / "mac" / "com.137finder.moleculefinder.trust-fix.plist").read_bytes())["ProgramArguments"][-1]
+    assert 'grep -q "^ *fix)"' in cmd
+    assert re.search(r'^\s*fix\)\s+NEXT_START="12:30 tomorrow"; LIMIT_SECONDS=28800', CODE, re.MULTILINE)
+    # the script's own limit holds the longest day: waiting to 16:50, then preparing, 2 hours and the report
+    assert (16 * 60 + 50 - at) * 60 + fix.PREP_ESTIMATE_S + fix.TIME_LIMIT_S + fix.POST_S <= 28800
+
+
+def test_the_fix_agent_waits_for_every_review_the_chemistry_read_and_thepatentfinders_agent():
+    assert 'others="drawings facts findings sources walk mail"; [ "$REVIEW" = fix ] && others="$others chemistry"' in CODE
+    assert "pgrep -f 'scripts/daily_fix\\.py'" in CODE
+    assert '[ "$REVIEW" = fix ] && CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR" --claude "$CLAUDE_BIN")' in CODE
+    assert re.search(r'3\) \[ "\$REVIEW" = fix \]', CODE)                                       # its "did not run" is exit 3
+
+
+def test_the_fix_agent_waits_while_the_chemistry_read_runs_then_did_not_run(tmp_path):
+    state, out, logs = tmp_path / "state", tmp_path / "out", tmp_path / "logs"
+    (state / "trust-chemistry.lock").mkdir(parents=True)
+    (state / "trust-chemistry.lock" / "pid").write_text(str(os.getpid()))
+    env = {**os.environ, "MF_TRUST_STATE_DIR": str(state), "MF_TRUST_OUT": str(out), "MF_TRUST_LOG_DIR": str(logs),
+           "MF_TRUST_WAIT_SECONDS": "0", "MF_TRUST_POLL_SECONDS": "1"}
+    r = subprocess.run(["/bin/bash", str(SCRIPT), "fix"], env=env, capture_output=True, text=True, timeout=60, check=False)
+    assert r.returncode == 3
+    hb = json.loads((out / "fix-last-run.json").read_text())
+    assert hb["state"] == "did not run" and "the chemistry review" in hb["reason"] and "12:30 tomorrow" in hb["reason"]

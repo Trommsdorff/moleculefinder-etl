@@ -307,6 +307,48 @@ def chemistry_line(out: Path, day: dt.date) -> dict | None:
     return {"state": "did not run", "text": f"weekly chemistry read, Tuesday: DID NOT RUN: no run recorded on Tuesday; {last}", "sure": []}
 
 
+FIX_STATE = "fix-branch.json"        # the fix agent's one open branch (review/fix.py)
+FIX_WAIT_DAYS = 3                    # a branch waiting longer is a "needs a person" line
+
+
+def fix_line(out: Path, day: dt.date) -> dict:
+    """The fix agent (review 8, daily 12:30): what its last run did, reported the morning after (or the same day, when it
+    ran before the email). One line; "nothing to fix" on a clean day. A run that could not prepare or start is DID NOT RUN."""
+    hb = _read_json(out / "fix-last-run.json")
+    hb_day = _iso_day(hb.get("time")) if isinstance(hb, dict) else None
+    if hb_day is None:
+        return {"state": "did not run", "text": "fix agent: no run recorded yet (fix-last-run.json was never written)",
+                "rulings": [], "first": True}
+    when = "today" if hb_day == day else WEEKDAYS[hb_day.weekday()]
+    if (day - hb_day).days > 1:
+        return {"state": "did not run", "text": f"fix agent: DID NOT RUN: no run since {hb_day.isoformat()}", "rulings": []}
+    st = hb.get("state")
+    if st == "nothing to fix":
+        return {"state": "ran", "text": "fix agent: nothing to fix", "rulings": []}
+    if st == "waiting":
+        return {"state": "ran", "text": f"fix agent, {when}: a branch is waiting since {hb.get('waiting_since')}; nothing started",
+                "rulings": []}
+    if st == "ran":
+        short = re.sub(r"\s*\(session \$.*?out\)", "", _verdict(hb.get("verdict") or ""))   # the tokens stay in the report
+        return {"state": "ran", "text": f"fix agent, {when}: {short}",
+                "rulings": [r for r in hb.get("rulings") or [] if isinstance(r, dict)]}
+    why = hb.get("reason") or hb.get("verdict") or "no reason recorded"
+    return {"state": "did not run", "text": f"fix agent, {when}: DID NOT RUN: {_short(why, 200)}", "rulings": [],
+            "error": st == "could not run"}
+
+
+def fix_branch(out: Path, day: dt.date) -> dict | None:
+    """The fix branch waiting for Garrett, if one is: its fixes, the line to paste, how long it has waited."""
+    b = _read_json(out / FIX_STATE)
+    if not isinstance(b, dict) or b.get("state") != "waiting":
+        return None
+    try:
+        days = (day - dt.date.fromisoformat(str(b.get("date")))).days
+    except ValueError:
+        days = 0
+    return {"date": b.get("date"), "accept": b.get("accept"), "fixes": b.get("fixes") or [], "days": days}
+
+
 def queue_items(out: Path, day: dt.date, text: str | None = None) -> tuple[list[dict], str | None]:
     """The lines of QUEUE.md not ticked: opened date, review, title, days open. (items, why it could not be read)
     ``text`` is the queue as clearing left it (queue_clear), when it was read there."""
@@ -445,6 +487,7 @@ def gather(out: Path, state_dir: Path, log_dir: Path, day: dt.date, smoke=None, 
     chem = chemistry_line(out, day)
     if chem is not None:
         steps.append({"key": "chemistry", "label": "weekly chemistry read", "kind": "chemistry", **chem})
+    steps.append({"key": "fix", "label": "fix agent", "kind": "fix", **fix_line(out, day)})
     try:
         qtext, cleared = queue_clear.clear(out, day, get=queue_get, write=not dry_run)
     except Exception as e:                                         # noqa: BLE001 (clearing never blocks the email)
@@ -453,7 +496,8 @@ def gather(out: Path, state_dir: Path, log_dir: Path, day: dt.date, smoke=None, 
     now = dt.datetime.now(ET)
     repos = [repo_level(label, path, now, git) for label, path in REPOS]
     return {"day": day, "steps": steps, "smoke": smoke_r, "weekly": weekly, "queue": queue, "queue_err": queue_err,
-            "held": held_count(out.parent), "cleared": cleared, "repos": repos, "names": names_status(out)}
+            "held": held_count(out.parent), "cleared": cleared, "repos": repos, "names": names_status(out),
+            "fix_branch": fix_branch(out, day)}
 
 
 def needs_person(g: dict) -> list[tuple[int, str]]:
@@ -476,6 +520,18 @@ def needs_person(g: dict) -> list[tuple[int, str]]:
         if s["kind"] == "chemistry" and s["state"] == "did not run":
             why = _short(s["text"].split("DID NOT RUN: ", 1)[-1], 160)
             out.append((RANK_NOT_RUN, f"The weekly chemistry read did not run ({why}). It runs again next Tuesday."))
+    for s in g["steps"]:
+        if s["kind"] != "fix":
+            continue
+        for r in s.get("rulings") or []:
+            out.append((RANK_NEW, (f"Fix agent needs a ruling: {_short(r.get('title'), 90)}. It recommends: "
+                                  f"{_short(r.get('recommend') or r.get('choice'), 120)}")))
+        if s.get("error"):
+            out.append((RANK_NOT_RUN, f"The fix agent could not run ({_short(s['text'].split('DID NOT RUN: ', 1)[-1], 160)})."))
+    fb = g.get("fix_branch")
+    if fb and fb["days"] > FIX_WAIT_DAYS:
+        out.append((RANK_NEW, (f"The fix branch of {fb['date']} has waited {fb['days']} days: publish it (the line under FIX "
+                              f"BRANCH READY) or say discard. No other fix starts while it waits.")))
     if g["smoke"]["state"] == "fail":
         out.append((RANK_FAILED, f"The last deploy's smoke FAILED: {g['smoke']['text']}. The site may be serving something wrong."))
     if g["weekly"] and g["weekly"]["state"] in ("failed", "did not run"):
@@ -527,6 +583,8 @@ def worst_state(g: dict) -> tuple[int, str]:
         words.append(f"{new} new finding class{'es' if new != 1 else ''}")
     if chem:
         words.append(f"{chem} SURE chemistry finding{'s' if chem != 1 else ''}")
+    if g.get("fix_branch"):
+        words.append("a fix branch is ready")
     if words:
         return RANK_NEW, " and ".join(words)
     return RANK_CLEAR, "all clear"
@@ -548,6 +606,8 @@ def _step_line(s: dict) -> str:
         return "weekly   " + s["text"]
     if s["kind"] == "chemistry":
         return "chem     " + s["text"]
+    if s["kind"] == "fix":
+        return "fix      " + s["text"]
     label = f"{s['label']:<12}"
     if s["state"] == "ran":
         extra = ""
@@ -567,6 +627,12 @@ def body_lines(g: dict) -> list[str]:
     L.append("NEEDS A PERSON TODAY" if np else "Nothing needs a person today.")
     for i, (_, words) in enumerate(np, 1):
         L.append(f"{i}. {words}")
+    fb = g.get("fix_branch")
+    if fb:
+        n = len(fb["fixes"])
+        L += ["", f"FIX BRANCH READY: {n} fix{'es' if n != 1 else ''} (since {fb['date']})"]
+        L += [f"- {_short(f.get('title'), 110)}" for f in fb["fixes"]]
+        L.append(f"To publish, paste into Claude Code: Read {fb['accept']} and follow it exactly.")
     L += ["", "STEPS (time, then what it found)"]
     for s in g["steps"]:
         L.append(_step_line(s))
@@ -629,7 +695,7 @@ def render(g: dict, sender_note: str | None = None) -> tuple[str, str, str]:
     return subject, text, to_html(DASHES.sub("-", "\n".join(lines)), subject)
 
 
-HEADINGS = ("NEEDS A PERSON TODAY", "STEPS (", "NEW TODAY", "STILL OPEN (")
+HEADINGS = ("NEEDS A PERSON TODAY", "FIX BRANCH READY", "STEPS (", "NEW TODAY", "STILL OPEN (")
 
 
 def to_html(text: str, title: str) -> str:

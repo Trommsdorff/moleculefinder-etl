@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- MoleculeFinder's fix agent on the Mac mini (trust review 8, 2026-11-30; docs/MAC-TRUST-REVIEWS.md section 11;
+     brief ../TRUST-9-FIX-AGENT-PROMPT.md).
+     Source of truth: moleculefinder-etl/scripts/mac/com.137finder.moleculefinder.trust-fix.plist; the installed copy is
+     ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-fix.plist.
+     It runs ORIGIN/MAIN's scripts/mac/trust-review.sh (shared by the trust reviews) with the argument `fix`, from the job's
+     own clone of the public repository, as the reviews do; until origin/main's script names `fix` (before Garrett's push
+     of the branch that added it) it takes the interactive repository's local main's copy, read only.
+     Fires daily at 12:30 Eastern: after every review and the morning email, after ThePatentFinder's 11:00 fix agent (the
+     same Claude login; it waits while that one runs). The gate takes seconds and, with nothing to fix, that is all (no
+     session, no cost). With work it waits, spending nothing, for a window that ends 15 minutes before a news slot: its
+     preparing, a 2-hour session and its report do not fit between 12:30 and 13:35, so it starts after the 13:50 news
+     job (14:05 at the earliest) and ends by about 16:45; it starts nothing after 16:50. Of this site's jobs nothing else
+     fires at 12:30; TheFiscalFinder's Monday publish does (another project, ~/Library/LaunchAgents read 2026-11-30), and
+     the gate only reads text files. launchd, not cron: a start missed while the Mac slept fires once at the
+     next wake. A change here takes effect only when the installed copy is replaced and the agent reloaded. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.137finder.moleculefinder.trust-fix</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>R=/Users/garrettpoe/137/moleculefinder/moleculefinder-etl; D="/Users/garrettpoe/Library/Application Support/MoleculeFinder"; C="$D/trust-checkout"; S=scripts/mac/trust-review.sh; F="$D/trust-review-fix.sh"; mkdir -p "$D"; export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1; if [ -d "$C/.git" ]; then /usr/bin/perl -e 'alarm 60; exec @ARGV' /opt/homebrew/bin/git -c credential.helper= -C "$C" fetch --quiet --depth 1 --no-tags origin +refs/heads/main:refs/remotes/origin/main 2&gt;/dev/null; fi; { /opt/homebrew/bin/git -C "$C" show origin/main:$S 2&gt;/dev/null | /usr/bin/grep -q "^ *fix)" &amp;&amp; /opt/homebrew/bin/git -C "$C" show origin/main:$S || /opt/homebrew/bin/git -C "$R" show main:$S; } &gt; "$F.tmp" &amp;&amp; [ -s "$F.tmp" ] &amp;&amp; mv "$F.tmp" "$F"; rm -f "$F.tmp"; exec /bin/bash "$F" fix</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>30</integer></dict>
+  <key>ExitTimeOut</key><integer>60</integer>
+  <key>StandardOutPath</key><string>/Users/garrettpoe/Library/Logs/MoleculeFinder/launchd-trust-fix.log</string>
+  <key>StandardErrorPath</key><string>/Users/garrettpoe/Library/Logs/MoleculeFinder/launchd-trust-fix.log</string>
+</dict>
+</plist>

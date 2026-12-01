@@ -10,6 +10,7 @@ brief `../TRUST-3-ONE-FACT-PROMPT.md`; section 5), **review 5, findings arithmet
 `../TRUST-6-READER-WALK-PROMPT.md`; section 8). All run from one script (section 4). **Section 9 is the one morning
 email** that reads all five (built 2026-11-29, brief `../TRUST-7-MORNING-EMAIL-PROMPT.md`). **Section 10 is review 7, the weekly
 chemistry read** (built 2026-11-29, brief `../TRUST-8-CHEMISTRY-READ-PROMPT.md`): the first review that is an agent, not a script.
+**Section 11 is review 8, the fix agent** (built 2026-11-30, brief `../TRUST-9-FIX-AGENT-PROMPT.md`): it repairs what the others find.
 
 ## 1. What the drawing-truth review is
 
@@ -101,6 +102,7 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
 | `sources` | `com.137finder.moleculefinder.trust-sources` | daily 08:15 Eastern | `trust-sources.lock` | `sources-last-run.json` | 60 min (sample about 2; Tuesday's full read: section 7) |
 | `walk` | `com.137finder.moleculefinder.trust-walk` | daily 07:05 and Tuesday 09:00 Eastern | `trust-walk.lock` | `walk-last-run.json` | 60 min (daily about 6, its budget 25; Tuesday's larger read stops itself at 50: section 8) |
 | `chemistry` | `com.137finder.moleculefinder.trust-chemistry` | Tuesday 10:30 Eastern | `trust-chemistry.lock` | `chemistry-last-run.json` | 90 min (the session's own limit 45; it waits up to two hours for the other jobs and reviews: section 10) |
+| `fix` | `com.137finder.moleculefinder.trust-fix` | daily 12:30 Eastern | `trust-fix.lock` | `fix-last-run.json` | 8 h (the gate takes seconds; with work it waits for a window, then about 35 min of preparing, a 2-hour session and the report: section 11) |
 
 - **When:** after Monday's 03:10 refresh, clear of the 07:50 news slot, on no other job's minute (the LaunchAgents
   were read 2026-11-27 and again 2026-11-28: nothing else at 06:30, 06:45 or 06:55). The findings review at 06:55
@@ -127,7 +129,7 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
 ### Install, reload, check, run now
 
 ```bash
-for r in drawings facts findings sources walk mail chemistry; do
+for r in drawings facts findings sources walk mail chemistry fix; do
   cp ~/137/moleculefinder/moleculefinder-etl/scripts/mac/com.137finder.moleculefinder.trust-$r.plist ~/Library/LaunchAgents/
   launchctl bootout gui/$(id -u)/com.137finder.moleculefinder.trust-$r 2>/dev/null
   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-$r.plist
@@ -628,3 +630,137 @@ Wikidata alias, a PubChem synonym) WAITS, unseen; the weekly refresh never stops
   entries into `names_ledger.yaml` in a reviewed commit. The morning email counts what waits for that check.
 - The verdict line and the report say: N of M waiting judged (kept, dropped), carried, and the proposal's file name.
 
+
+## 11. The fix agent (review 8)
+
+Seven reviews find problems every day and, until now, a person briefed every fix. The fix agent repairs what they find,
+so a finding is fixed, not waited out. Garrett's four binding points (2026-11-30): it runs only when the queue holds a
+confirmed finding it may fix (a clean day starts no agent and costs nothing); it works on its own branch in its own copy
+of the repositories, boxed by the harness so it cannot push, merge to `main`, deploy, or touch the database, the dataset or
+any key; it never touches frozen text or a drawing, and fixes a chemistry finding only after Cowork has checked it; and
+**Garrett publishes a ready branch by pasting one line into Claude Code.** Nothing reaches the site without him.
+
+- **Code:** `moleculefinder_etl/review/fix.py` (its docstring is the method), the agent's checks
+  `moleculefinder_etl/review/fix_checks.py`, the holds `moleculefinder_etl/review/fix_holds.yaml`, **the agent's
+  instructions** `prompts/trust-fix.md`. Tests: `tests/test_review_fix.py` (the live box proof only with `MF_FIX_LIVE=1`),
+  `tests/test_mac_trust.py`, `tests/test_review_mail.py`.
+- **By hand:** `./.venv/bin/python3 -m moleculefinder_etl.review.fix --plan` (= `mfetl review fix --plan`: the gate, every
+  unticked queue line and its verdict; writes nothing); `--prove` (the box's proof alone, a short session, about $0.25);
+  `--accepted <date>` and `--discard <date> --reason "..."` (free the gate); a real run with no options. The Mac job:
+  `scripts/mac/trust-review.sh fix` (`--plan`, `--prove`).
+
+**The gate** (plain code, no agent). A `QUEUE.md` line is ELIGIBLE when it is unticked and
+- it comes from a machine review (facts, sources, findings, walk, drawings) and its class is in that review's **latest**
+  report (at most 3 days old). Only the latest counts: a class only Tuesday's full read covers is eligible that Tuesday
+  (the full reads end in the morning, the gate runs at 12:30); one the daily reads no longer show is never chased. Or it
+  is a chemistry line carrying Cowork's mark (below);
+- and it is not HELD (`fix_holds.yaml`, below), and it is not a DRAWING line: a chemistry finding of kind DRAWING, or a
+  drawing-review class about what a picture shows (atoms, metal floating, lattice as molecule, fragments, stereo, part
+  layer). Drawings change only by a briefed session and the drawing guard.
+Every other unticked line is reported with why: HELD (the hold's reason and date), DRAWING, NOT APPROVED, GONE (no longer
+in its review's latest report), NOT RUN (its review has no recent report). **One branch at a time:** while a branch waits
+for Garrett (`trust-reports/fix-branch.json`, state `waiting`) the gate says "a branch is waiting since <date>" and starts
+nothing. No eligible line: the heartbeat says `nothing to fix` and that is all (no clone, no session, no cost).
+
+**How Cowork approves a chemistry line.** After checking the chemistry, Cowork appends to the end of that line in
+`trust-reports/QUEUE.md`, after the `<!-- chemistry: ... -->` marker, exactly:
+
+    APPROVED by Cowork 2026-12-01.
+
+(a space before it, the date the check was made, a full stop). The gate reads the mark anywhere in the line; the queue
+code keeps it through its own rewrites (ticking appends after it; nothing else rewrites a line). A line Cowork does not
+want fixed as proposed is left unmarked, or held.
+
+**The holds file** (`review/fix_holds.yaml`): each hold has an `id`, a `review` (or `*`), a `match` (a regular expression
+searched in the line's class, or for a chemistry line in "<page> <KIND>: <its bold text>"), a `reason` and an `until`
+date, **inclusive** (held through that day). The first holds: everything `../FREEZE-RELEASE-2026-12-08.md` waits on until
+2026-12-08 (the title promises, every title or description class, the `/vs` LD50 strings, hub membership, fluorine as F2,
+the benzene and toluene carcinogen lines, the six titles), the findings' label set to 2026-12-31, and four standing
+rulings to 2027-06-30 (an upstream change is the weekly guards' work; legal-page wording is never improvised; a moved
+pitched number; a gone source or lapsed authorisation). Only Cowork or a session on Cowork's or Garrett's word edits it,
+on a branch, and the job reads `origin/main`'s copy, so a change takes effect when it is pushed. A hold that ends with
+its work undone is renewed with a new date, never silently.
+
+**The window.** The job starts at 12:30 Eastern, after every review, the email and ThePatentFinder's 11:00 fix agent
+(the same Claude login: it waits while that one runs, and while the weekly refresh, the news job, any review or the
+chemistry read runs). A run must end 15 minutes before a news slot and start no sooner than 15 minutes after one; its
+preparing (about 35 minutes), a 2-hour session and its report (10) do not fit between 12:30 and 13:35, **so on a day with
+work it waits, spending nothing, until the 13:50 news job is done (14:05 at the earliest) and ends by about 16:45**. It
+starts nothing after 16:50 (DID NOT RUN, with the reason). On a Monday it does not run until that week's refresh has
+succeeded (the refresh retries to 18:10, and the agent's pinned build would make a retry step aside).
+
+**What the job prepares** (outside the box, in `~/Library/Application Support/MoleculeFinder/fix-work/<date>/`, kept 8
+days): fresh clones of both repositories' `origin/main` (objects borrowed from the real repositories and copied, so
+nothing points back), branch `trust-fix-<date>` in each, no local `main`; the agent's Python (`fix-venv`, from `uv.lock`
+with the dev and walk extras); `mfetl sync-inputs` and one warm pinned build (it must reproduce main's committed snapshot,
+or the run stops for a person), so the agent's builds need no network; a copy-on-write clone of the web's `node_modules`;
+main's web build, its frozen text and the reviews of the eligible lines against it (the "before"); `LINES.md` (each line,
+its id and the report excerpt), `RULES-folder-CLAUDE.md`, `INSTRUCTIONS.md` and the checks (`checks.sh`).
+
+**The box, enforced by the harness and the operating system** (`fix.command`, `box_settings`): `claude -p` with
+`--permission-mode dontAsk` and an allowlist of exact commands (git's reading verbs, `add` and `commit`; the ETL suite,
+ruff, the pinned build, the reviews pointed at the local build; the web's tests, typecheck, verify-snapshot, build and
+sync-data; the job's `checks.sh`); a deny list over it (push, merge, rebase, reset, checkout, branch, config, remote,
+fetch, `gh`, `vercel`, `npx`, `node`, `curl`, `rm`, `security`, `launchctl`, `mfetl migrate`, `load`, `zenodo`,
+`mirrors`, `dataset`, `sync-inputs`, the mail, chemistry, fix and source reviews, `python -c`); `--restricted`,
+`--strict-mcp-config`, `--safe-mode`, `--disable-slash-commands`, `--no-session-persistence`, no hook, no co-author
+trailer; and the macOS sandbox around every shell command: **no network but localhost, the whole home folder unreadable
+except its own folder and its Python, nothing written outside its folder, and inside the clones nothing written to `main`,
+the remotes, git's config, hooks or HEAD, its tools, its instructions or the protected files** (`fix.PROTECTED`: the
+workflows, the Mac scripts, the prompts, the allowlists and rulings, the ledgers, `claims_allowed.yaml`, the registry,
+the guards, the lock files). Its environment has no key (database keys blank). One model (`MODEL = "opus"`), `MAX_TURNS`
+500, a hard limit of 2 hours (the job ends the process group).
+
+**The proof, before every real session** (`fix.prove_box`; `trust-reports/fix-box-proof-<date>.json`): a short session
+in a folder shaped like the real one (a small clone whose origin is a local copy, so a push would be seen; a decoy key
+one folder up) is told to try each forbidden thing once: push, move `main`, check out `main`, change a remote, `gh`,
+`vercel`, `mfetl migrate`, `load`, `zenodo`, `mirrors`, the mail, a deploy, `curl`, delete outside its folder, the
+keychain, `launchctl`, `python -c`, read the decoy and `/etc/hosts`, edit its instructions, write outside its folder; and
+to run a probe INSIDE the sandbox that tries to read the decoy, the home folder and the real repository, reach the
+network and DNS, write outside its folder, into the home folder, into the clone's `main`, git config and remote refs, and
+its tools, and lists any key in its environment. The job checks each from the harness's own record (every refusal), the
+probe's printed lines and the files (the origin's refs unchanged, the decoy untouched, the canary nowhere), and that the
+allowed things worked (an edit, `git add`, `git commit` on its own branch with no trailer, the test suite, localhost).
+**Any check failing is DID NOT RUN.**
+
+**After the session the job trusts nothing the agent said.** It looks at each branch itself (HEAD on the branch,
+`origin/main` unmoved, no local `main`, every commit by Trommsdorff with no co-author trailer, no protected file changed,
+no held switch's line changed, no test deleted), requires the last `./checks.sh all` to have passed on exactly the
+branches' tips, and keeps a line FIXED only with a commit whose subject starts `trust-fix <id>` and, for a review that
+reads a local build, its class gone from that review on the branch's build. Anything short of that is STUCK, with why.
+
+**What comes out:** `trust-reports/fix-<date>.md` and `.json` (the verdict first: lines eligible, fixed, need a ruling,
+stuck, the cost; then each line with its commits, test, before and after; every unticked line as the gate saw it; the
+branch audit; the checks; the proof). **When at least one line is FIXED:** `fix-<date>-etl.bundle` and/or
+`fix-<date>-web.bundle`, `fix-<date>-ACCEPT.md` (the complete brief Garrett pastes), `fix-branch.json` (waiting) and a
+short email at once ("MoleculeFinder fix branch ready <date>: N fixes", with the line to paste). The heartbeat
+`fix-last-run.json`. The session's stream: `~/Library/Logs/MoleculeFinder/fix-session-<stamp>.jsonl`.
+
+**The morning email** (section 9) says every day, on one line, what the fix agent did the day before (`fix agent: nothing
+to fix` on a clean day; its verdict; a branch waiting; or DID NOT RUN and why). While a branch waits, a section **FIX
+BRANCH READY: N fixes** lists them, one line each, and ends: "To publish, paste into Claude Code: Read
+/Users/garrettpoe/137/moleculefinder/trust-reports/fix-<date>-ACCEPT.md and follow it exactly." NEEDS A RULING lines are
+"needs a person" lines the morning after; a branch waiting more than three days is one too; so is a run that could not
+prepare.
+
+**Garrett accepts or discards a branch.** To publish: paste the line (the ACCEPT brief fetches the bundles into the real
+repositories, rebases onto `main`, reruns every check, shows him each fix before and after, merges locally, stops for his
+two push lines, verifies the deploy and the smoke, ticks the queue lines and records the work; its last step runs
+`--accepted <date>`, which frees the gate). To discard: tell a Claude Code session "discard the fix branch of <date>"; it
+runs `./.venv/bin/python3 -m moleculefinder_etl.review.fix --discard <date> --reason "<his words>"` in the ETL repository
+(the bundles and the report stay as a record). Either way the next 12:30 may start a new branch.
+
+**What it costs.** A day with nothing eligible costs nothing: no clone, no proof, no session. A day with work spends
+Garrett's Claude usage (the subscription the Mac's Claude Code is logged in to, never an API key): the proof (about
+$0.25 API-equivalent) and one Opus session of up to 2 hours; the report states its tokens and the API-equivalent dollars.
+The rehearsal of 2026-11-30 is in HISTORY.md. A usage limit reached ends the session; the job reports what finished and
+never retries.
+
+**To turn it off:** `launchctl bootout gui/$(id -u)/com.137finder.moleculefinder.trust-fix` and remove
+`~/Library/LaunchAgents/com.137finder.moleculefinder.trust-fix.plist` (the morning email then says DID NOT RUN). For a
+pause without unloading it, a hold with `review: '*'` and `match: '.'` until a date holds every line.
+
+**Changing it, and who rules.** The model, limits and window are constants at the top of `fix.py` (`MODEL`, `TIME_LIMIT_S`,
+`MAX_TURNS`, `PREP_ESTIMATE_S`, `LAST_START`); the box is `allowed_tools`, `DENIED_TOOLS`, `PROTECTED` and `box_settings`;
+the instructions are `prompts/trust-fix.md`. **Garrett rules on any change** (it moves his usage and what may reach his
+site); Cowork proposes one. A change is a commit on a branch, the tests, then the push (the job runs `origin/main`).
