@@ -1,8 +1,7 @@
 # CLAUDE.md — moleculefinder-etl
 
 **Keep this file short.** Claude Code stops loading instruction files past 150,000 characters in total. It holds the standing rules and the current state only. **Run records do not go here:**
-add them at the top of `HISTORY.md` (this repo), and keep this file under 20,000 characters. This file before
-2026-11-14 is in `HISTORY.md` verbatim.
+add them at the top of `HISTORY.md` (this repo), and keep this file under 20,000 characters.
 
 Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapshot**
 (`data/snapshots/`) the web builds from, plus Supabase. The web repo is `../moleculefinder-web/` (its own CLAUDE.md).
@@ -10,17 +9,19 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
 ## Current state (update these lines; the record goes in HISTORY.md)
 - **The plan in force:** `../BUILD-PLAN-everyday-chemistry-2026-11.md`. **All ten phases are live** (with the gate hold
   and the drawing guard). Catalog 929 molecules; 430 product pages; 6 doors.
-- **Next weekly run's Drawings:** 888 / 715 / 147 / 11 carried, 41 none (`docs/DRAWING-RECIPES.md`).
+- **Next weekly run's Drawings:** 888 / 715 / 147 / 11 carried, 41 none.
 - **Both scheduled jobs run on the Mac mini:** the weekly refresh (`scripts/mac/weekly-refresh.sh`, Mon 03:10 ET;
   `docs/MAC-WEEKLY-REFRESH.md`) and the news job (`scripts/mac/news.sh`, 01:50, 07:50, 13:50, 19:50 ET;
   `docs/MAC-NEWS.md`). `etl.yml`/`news.yml` are manual backups; the watchdog is on GitHub.
-- **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`) and both mirrors (`mfetl mirrors`), weekly.
+- **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`) and both mirrors, weekly.
 - **Trust reviews** (read-only, `mfetl review <name>`; Mac `scripts/mac/trust-review.sh <name>`; runbook
-  `docs/MAC-TRUST-REVIEWS.md`): 3 `drawings` 06:30 ET; 2 `facts` 06:45, all Tue; 5 `findings` 06:55
-  (`review/pitched_numbers.yaml`); 4 `sources` 08:15, all Tue; 6 `walk` 07:05, Tue 09:00 the larger read (headless Brave
-  `walk-venv`; no event sent). Exceptions: approvals.yaml `exception:`; allowlists: a ruling.
-  **`mail`**: the one morning email, 08:45, Tue 09:50 (`RESEND_API_KEY` in `.env`; docs 9). **7 `chemistry`**: Tue 10:30,
-  one boxed `claude -p` (Opus, 45 min; box proved first), prompt `prompts/chemistry-read.md`, SURE to QUEUE.md (docs 10).
+  `docs/MAC-TRUST-REVIEWS.md`): 3 `drawings` 06:30 ET; 2 `facts` 06:45, all Tue; 5 `findings` 06:55; 4 `sources`
+  08:15, all Tue; 6 `walk` 07:05, Tue 09:00 (headless Brave). Allowlists and exceptions: a ruling.
+  **`mail`**: the one morning email, 08:45, Tue 09:50 (docs 9). **7 `chemistry`**: Tue 10:30, one boxed `claude -p`
+  (Opus, 45 min), `prompts/chemistry-read.md`, SURE to QUEUE.md (docs 10). **8 `fix`**: daily 12:30, a gate on QUEUE.md
+  (`review/fix_holds.yaml`; a chemistry line needs `APPROVED by Cowork <date>`); with work, after 14:05, one boxed
+  `claude -p` (Opus, 2 h, `prompts/trust-fix.md`) on `trust-fix-<date>` in its own clones; never pushes; a ready
+  branch is `trust-reports/fix-<date>-ACCEPT.md`, which Garrett pastes (docs 11).
 - **Names ledger (8C):** `seeds/names_ledger.yaml`: a name shows only once kept. **Held for 12-08:** `canon.FLUORINE_F2_HELD`
   (flip; one run with `MFETL_ALLOW_REGRESSION=1`); `names_ledger.TITLE_SYNONYMS_HELD`. **Deferred:** monthly
   tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon, gated on `/dashboard`.
@@ -58,8 +59,7 @@ then reproduces main, fetching only what is genuinely new. Without the sync, a p
 expires a cache entry and keeps main's `refreshed` date. `MFETL_INPUTS=refresh` is a one-off local data refresh, never a
 code build. **The build here is checked by running it twice: byte-identical, and no unexpected PubChem requests.**
 
-**On Garrett's machine `source .venv/bin/activate` gives the WRONG python** (an old Dropbox path; no rdkit). Call the
-venv's binaries directly:
+**`source .venv/bin/activate` gives the WRONG python here** (no rdkit); call the venv's binaries:
 ```bash
 ./.venv/bin/python3 -m moleculefinder_etl.cli sync-inputs
 ./.venv/bin/python3 -m moleculefinder_etl.cli all       # = mfetl all
@@ -67,8 +67,7 @@ venv's binaries directly:
 ./.venv/bin/ruff check .
 ./.venv/bin/python3 -m moleculefinder_etl.cli migrate [--apply]
 ```
-Fresh setup elsewhere: `uv sync --frozen --extra dev`; `mfetl seed --target 200` for a smoke canon. No pip:
-`uv pip install --python .venv/bin/python3 ...`. After a run, refresh the web's copy with `npm run sync-data` there.
+Fresh setup: `uv sync --frozen --extra dev`. No pip: `uv pip install --python .venv/bin/python3 ...`. After a run, refresh the web's copy with `npm run sync-data` there.
 
 ## How it flows (disk-to-disk, resumable)
 - `stage_seed` → `data/seed/canon.parquet` (marquee names→CID + curated CIDs + Wikidata notability, ranked by pageviews).
@@ -154,7 +153,7 @@ Fresh setup elsewhere: `uv sync --frozen --extra dev`; `mfetl seed --target 200`
   (colours only) or a deliberate `RECIPE_VERSION` bump. The palette's fingerprint is pinned to the recipe version. CPK
   colours: the ten brief hues exactly, every other element Jmol's colour tuned into their band by one rule
   (`structures.tuned`), no per-element exceptions (Garrett, 2026-10-25: "keep it as is"). Parts are SMARTS rules
-  (`structure_parts.yaml`), never atom numbers; an unlabelled part is never shown.
+  (`structure_parts.yaml`), never atom numbers; never an unlabelled part.
 - **Names and titles:** a name goes in a title only when the record carries it (no hand seed of names for titles).
   `title_synonym` is never used when the title has a parenthesis; `synonym_do_not_use.yaml` lists names the parenthetical
   never uses (a test fails any committed title using one). Short answers' other names come only from curated `brands` and
@@ -171,7 +170,7 @@ Fresh setup elsewhere: `uv sync --frozen --extra dev`; `mfetl seed --target 200`
   `docs/MAC-WEEKLY-REFRESH.md` section 8. Lessons' text CC BY 4.0; descriptions and curated data CC0.
 - **News:** names only in public; every match's headline, outlet, link and query go to the private `molecule_news_match`.
   Matching is exact on names, a miss before a wrong match; never the raw PubChem synonyms.
-- **IndexNow ignore list:** a new snapshot field no page renders yet goes on the web's ignore list, with a test.
+- **IndexNow ignore list:** a new field no page renders goes on the web's ignore list, with a test.
 
 ## Copy rules
 - No em or en dash. No advice and no dosing. A door answers "what is in it and how does it work", never "is it bad for you".
@@ -212,6 +211,6 @@ Fresh setup elsewhere: `uv sync --frozen --extra dev`; `mfetl seed --target 200`
 - `supabase/migrations/`; `tests/`; `.github/workflows/` (`etl.yml`, `mac-alarm.yml`, `news.yml`, `migrations.yml`, `watchdog.yml`).
 
 ## More
-- `HISTORY.md`: every run record, newest first (the old CLAUDE.md is at its foot, verbatim).
+- `HISTORY.md`: every run record, newest first (the CLAUDE.md before 2026-11-14 at its foot).
 - `../CLAUDE.md` (standing rules for both repos), `../HISTORY.md`, `../BUILD-PLAN-everyday-chemistry-2026-11.md`.
 - GitHub `Trommsdorff/moleculefinder-etl` (public).
