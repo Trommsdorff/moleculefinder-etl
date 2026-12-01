@@ -1,0 +1,77 @@
+# The fix agent's holds (trust review 8; moleculefinder_etl/review/fix.py; runbook docs/MAC-TRUST-REVIEWS.md section 11).
+#
+# A QUEUE.md line a hold names is not given to the fix agent, whatever its review says, through the `until` date
+# INCLUSIVE (on the day after, the hold has ended). Each hold: `id`, `review` (one review's lines, or `*` for every
+# review), `match` (a regular expression searched in the line's class, e.g. "promise / hub page title against what the
+# page shows / promises structure, the page shows none"; for a chemistry line in "<page> <KIND>: <the line's bold text>"),
+# `reason` (the plain words the email and the report print) and `until`.
+#
+# WHO WRITES HERE: Cowork, or a session on Cowork's or Garrett's word. Never the fix agent (the harness refuses it, and the
+# job refuses a branch that changes this file). A hold that ends without its work done is renewed with a new date and
+# the reason, never silently. The first holds (2026-11-30) are everything FREEZE-RELEASE-2026-12-08.md waits on, plus the
+# standing rules that make a class a ruling rather than a fix.
+
+holds:
+  # ── the 2026-12-08 freeze release (FREEZE-RELEASE-2026-12-08.md) ──────────────────────────────────────────────────
+  - id: freeze-title-promises
+    review: facts
+    match: '^promise / '
+    reason: "a title promises what the page lacks: retitled at the freeze release (titles are frozen until the 2026-12-08 read)"
+    until: 2026-12-08
+  - id: freeze-titles-descriptions
+    review: facts
+    match: '^[^/]+ / [^/]*(title|description|og:title|H1)[^/]* / '
+    reason: "a title or description: frozen character for character until the 2026-12-08 read (the held descriptions, WEIGHT_DESCRIPTIONS_HELD, CHEMISTRY_DESCRIPTIONS_HELD, HUB_COUNTS_HELD)"
+    until: 2026-12-08
+  - id: freeze-vs-ld50
+    review: facts
+    match: '^LD50 / /vs '
+    reason: "the /vs FAQ and answer-line LD50 strings: frozen, released by VS_FAQ_LD50_HELD at the freeze release"
+    until: 2026-12-08
+  - id: freeze-hub-membership
+    review: chemistry
+    match: '^/m/(sodium-benzoate|kojic-acid|celecoxib|glucosamine) '
+    reason: "hub membership (salts filed as organic acids, the phenol and amine patterns, glucosamine's bucket): a DECIDE at the freeze release"
+    until: 2026-12-08
+  - id: freeze-fluorine
+    review: chemistry
+    match: '^/m/fluorine '
+    reason: "fluorine as F2: FLUORINE_F2_HELD, flipped at the freeze release with one MFETL_ALLOW_REGRESSION=1 run"
+    until: 2026-12-08
+  - id: freeze-carcinogen-lines
+    review: '*'
+    match: '(/m/benzene|/m/toluene|/vs/benzene-vs-toluene)\b'
+    reason: "the carcinogen sentences on benzene and toluene: a DECIDE at the freeze release (IARC is cite and link only)"
+    until: 2026-12-08
+  - id: freeze-six-titles
+    review: '*'
+    match: '(cefuroxime|isopropyl-alcohol|magnesium-hydroxide|naphthalene|sodium-hypochlorite|sucralose)\b.*(title|Ceftin|Rubbing Alcohol|milk of magnesia|Mothballs|bleach|Splenda)'
+    reason: "the six titles that keep a dropped name (TITLE_SYNONYMS_HELD): a DECIDE at the freeze release"
+    until: 2026-12-08
+  - id: freeze-findings-label-set
+    review: sources
+    match: "a label's (version or marketing|marketing end)"
+    reason: "a label leaving the findings' set of 300 (Jantoven, Vusion end 2026-12-31): a DECIDE at the freeze release"
+    until: 2026-12-31
+
+  # ── standing rules: these classes are rulings or the weekly guards' work, not code to fix ─────────────────────────
+  - id: guards-act
+    review: sources
+    match: '^upstream changed / '
+    reason: "an upstream value changed: the weekly refresh's guards act on it (the 7-day Wikidata hold, the LD50 hold); not a code fix"
+    until: 2027-06-30
+  - id: legal-and-network-copy
+    review: walk
+    match: 'on a legal page'
+    reason: "legal pages' wording is never improvised (the network standards): a ruling, or an excuse in walk_rules.yaml"
+    until: 2027-06-30
+  - id: pitched-numbers
+    review: findings
+    match: '(?i)a pitched number moved'
+    reason: "a number told to people outside moved: Cowork looks the same day; never the agent's"
+    until: 2027-06-30
+  - id: gone-sources
+    review: sources
+    match: '(a live page rests on a label that has ended or gone|no current authorisation anywhere)'
+    reason: "a source is gone or an authorisation lapsed: the approved-medicine rule is Garrett's ruling, never the agent's"
+    until: 2027-06-30
