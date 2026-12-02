@@ -716,6 +716,100 @@ salt's ions)". The parts follow the drawn SMILES: dimenhydrinate's tertiary amin
 ammonium) and its benzene ring part came in. Its drawing joins the set the drawings review proves byte for byte rather
 than by reading the SVG alone (`tests/test_drawings.py` READ_ALONE_FAILS). Tests: `tests/test_chemistry_findings.py`.
 
+## 18. Stored layouts, and drawings that overlap themselves (TRUST-8C 2026-11-30; TRUST-10 2026-12-01)
+
+The fourth kind of display entry, `structure_display.yaml` `layouts:` (calcitonin first, TRUST-8C): the record's own
+SMILES, stereo included, written as CXSMILES with a 2D position for every atom (`|(x,y,;...)|`, in canonical SMILES
+order, three decimals). RDKit keeps coordinates it is given, so the drawing is the stored layout, byte for byte, on any
+machine. `assemble.layout_for` checks it at every build with `structures.layout_problems` (the record's own molecule,
+coordinates present, no bond across another); the record gets `structure_display` {kind: "layout", smiles, line}; the
+3D model stays (the molecule is the record's). The guard names the change "its display structure changed
+(structure_display.yaml layouts: drawn from its stored layout)".
+
+**Check 11** (`mfetl review drawings`, TRUST-10) finds a drawing that overlaps itself, on the positions read from the
+shipped SVG: atoms not bonded closer than 0.40 bond lengths, an atom within 0.25 of a bond it is not on, two bonds that
+cross (less one a ruling accepts: `drawings_rulings.yaml` `crossings`, the cobalamins' Co-N over the corrin's C14-C15).
+30 or more is a finding; where no reading is proven, 5 or more of RDKit's close-contact boxes. On main (888 drawings) the
+counts ran 0 (765), 1 to 9 (58), 10 to 21 (4: dextromethorphan, buprenorphine, artemisinin, rifampicin), then nothing
+until 71: the line sits in the gap. It found nine: glucagon 667, VIP 465, cholecystokinin 319, ghrelin 312, tesamorelin
+276, semaglutide 235, leptin 107, tirzepatide 71, and insulin (unprovable positions, 19 close-contact boxes).
+
+**The peptide layouts** (`scripts/peptide_layouts.py`, run once by hand; not run by the build). One rule for all:
+1. The backbone: each residue's N, CA and C (SMARTS `[#7][CX4][CX3]~[#8]`), linked C to the next N; the longest chain.
+2. A serpentine guide: the backbone as a zig-zag of 1.5-unit bonds, `per_row` residues a row, rows alternating
+   direction, joined by `turn` residues running down.
+3. CoordGen given the guide as a soft template (`CoordGenParams.SetCoordMap`, the guide scaled by 50/1.5, CoordGen's
+   own unit; `dbg_useFixed` left off: fixed or unscaled, it drew bonds 13 to 21 lengths long).
+4. Every `per_row` in 4, 5, 6, 7, 8, 10, 12 with `turn` 1, 2, 3, and the two engines with no guide (RDKit's own
+   depictor, CoordGen alone), is measured; a layout is kept only with no crossing, no bond over 1.25 lengths,
+   closest atoms 0.65 and atom to bond 0.50. Of those, the one with the fewest atom labels touching another label or
+   a bond (`review.drawings.label_collisions`), then the largest bond on the 400 px drawing.
+5. Mirrored, if need be, so the N-terminus sits in the drawing's left half and top half (a mirror image in the plane
+   draws the same molecule: the wedges are derived again from the coordinates).
+6. The stereo check: RDKit wedges the layout as the drawer does (`WedgeMolBonds`), the centres are read back from the
+   wedges alone and compared with the record's, centre by centre (CIP), and every double bond's E/Z.
+
+| drawing | layout | closest atoms | atom to bond | bond px (before) | labels touching |
+|---|---|---|---|---|---|
+| ghrelin | CoordGen, 5 a row, 2 a turn | 0.70 | 0.70 | 7.3 (12.5) | 0 |
+| cholecystokinin | CoordGen, 7, 2, mirrored left to right | 0.70 | 0.70 | 7.8 (13.4) | 0 |
+| glucagon | CoordGen, 6, 2 | 1.00 | 1.00 | 5.7 (16.7) | 2 label on bond |
+| semaglutide | CoordGen, 12, 1; the fatty acid hangs clear above | 1.00 | 0.87 | 5.5 (7.4) | 5 label on bond |
+| tesamorelin | CoordGen, 10, 3 | 0.70 | 0.70 | 5.4 (9.8) | 4 label on label |
+| tirzepatide | CoordGen, 10, 3; the fatty acid out to the upper right | 0.70 | 0.70 | 4.5 (5.4) | 5 label on label, 2 on bond |
+| VIP | CoordGen, 8, 2 | 1.00 | 1.00 | 7.0 (11.7) | 0 |
+| leptin | RDKit's own depictor, no guide, mirrored left to right | 1.00 | 1.00 | 13.4 (18.8) | 0 |
+
+Every one: 0 overlaps by check 11, every stereocentre agrees, the part layers light the same atoms (counts equal,
+mapped atom for atom). Seven of them join READ_ALONE_FAILS (`tests/test_drawings.py`): their readings are proven byte
+for byte, as calcitonin's. **Insulin is left as it is**: two chains and three disulfides; CoordGen alone crosses 3
+bonds, RDKit's depictor 23, a two-row guide (the A chain above the B chain, the A7-B7 and A20-B19 bridges upright) 5 to
+8 with bonds 13 lengths long. A flat drawing of insulin needs a hand layout or a ruling. Tests: `tests/test_trust10.py`.
+
+## 19. The radical-marks rule (recipe 2026-12-01.1, TRUST-10)
+
+**A bare element atom, and a metal centre in a display structure, is drawn as its symbol with no radical marks.** RDKit
+gives an atom with no neighbours (or a metal its dative bonds fill) unpaired electrons and draws each as a dot: "Ba"
+with two, gold with one, the Mg of chlorophyll a and magnesium glycinate with two. A metal is a lattice of atoms and a
+bonded metal centre is not a radical, so the dots are wrong. `structures.unmarked_atoms(mol)`: the atom of a one-atom
+structure, or a metal (not in `NOT_METALS`) a dative bond reaches; only an atom with radical electrons. The drawer
+draws as before; `without_marks` then removes exactly those atoms' dot paths and nothing else (it raises if an atom
+carries a count of dots other than its radical electrons, or none). It is the last step of `svg_for` and of
+`recolour`; a drawing this recipe drew before the rule is carried with its dots removed (`assemble`, the radical-marks
+path), on any machine, never redrawn. The key: `svg_key` adds `|radical-marks 2026-12-01.1` to the payload only when
+the drawn SMILES has such an atom, so no other key moved. The guard names the change "the radical-marks rule
+(2026-12-01.1): drawn without its radical dots".
+
+Applied: 70 element pages, 47 of them dotted (aluminium 3, americium 1, antimony 3, arsenic 3, astatine 1, barium 2,
+beryllium 2, bismuth 3, boron 3, caesium 1, calcium 2, carbon 4, cobalt 1, copper 1, fluorine 1, francium 1, gallium 3,
+germanium 4, gold 1, indium 3, iridium 1, lanthanum 1, lead 4, lithium 1, magnesium 2, manganese 1, niobium 1,
+phosphorus 3, polonium 2, potassium 1, protactinium 1, radium 2, rhodium 1, scandium 1, selenium 2, silicon 4, silver
+1, sodium 1, strontium 2, sulfur 2, tantalum 1, technetium 1, tellurium 2, thallium 1, tin 4, vanadium 1, yttrium 1),
+and the Mg centres of chlorophyll a and magnesium glycinate. Each new drawing is byte for byte the shipped one less its
+dot paths. Chlorophyll a's three part layers were remade (their key covers the drawing), lighting the same atoms.
+Kept: nitric oxide's N (a real radical). Listed, not changed (outside the rule; a ruling): bismuth subsalicylate's Bi
+(1), stannous fluoride's Sn (2), copper(II) sulfate's Cu (1), sucralfate's nine Al. The review's check 12 finds a dot
+on an atom the rule clears; the other dots are its note. With the dots gone the 49 drawings' positions read (check 11).
+
+## 20. A tautomer drawn as the form found in DNA (TRUST-10)
+
+The fifth kind of display entry, `structure_display.yaml` `tautomers:`. PubChem's one-line structure writes some
+nucleobases as a minor tautomer: cytosine (CID 597) with the ring hydrogen on N3, guanine (CID 764) with hydrogens on N3
+and N7. The entry draws the tautomer in DNA: cytosine `NC1=NC(=O)NC=C1` (4-aminopyrimidin-2(1H)-one, N1-H), guanine
+`NC1=NC2=C(N=CN2)C(=O)N1` (2-amino-1,9-dihydro-6H-purin-6-one, N1-H and N9-H). `assemble.tautomer_for` checks it at
+every build with `structures.tautomer_problems`, and the build stops on any problem: the record's formula, charge and
+number of pieces; not the record's own structure; the same heavy-atom skeleton (every bond single, canonical SMILES
+compared) and stereo; exactly `hydrogens_moved` hydrogens on other atoms, each on N, O or S (the smallest change over
+every mapping of the skeleton). Each entry: smiles, form, hydrogens_moved, line, from, basis. The record gets
+`structure_display` {kind: "tautomer", smiles, form, has_3d: false, line}: PubChem files every tautomer under the one CID
+and its conformer is of the record's tautomer. The guard names the change "its display structure changed
+(structure_display.yaml tautomers: drawn as <form>)". The ring-system part was remade on both (the same 6 and 9 atoms).
+
+Checked and left: thymine and uracil (2,4-dioxo, the DNA and RNA form); adenosine, AMP, ADP, ATP, cAMP, SAM, NAD and
+FAD (adenine as the 9-substituted amino form); zidovudine's thymine; disodium inosinate's hypoxanthine. Listed, not
+changed: adenine (PubChem's record is 7H-adenine; in DNA N9 carries the sugar) and guanosine triphosphate (its guanine
+drawn with the ring hydrogen on N3). The only pair drawing with a nucleobase, fluorouracil vs uracil, did not move.
+
 ## Seeing a layer
 
 `drawings.compose(record["structure_svg"], part["layer"])` returns the drawing with the part under

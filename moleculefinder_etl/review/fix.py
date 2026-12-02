@@ -106,7 +106,8 @@ BRANCH = "trust-fix-{day}"
 MACHINE_REVIEWS = ("facts", "sources", "findings", "walk", "drawings")
 LOCAL_REVIEWS = ("facts", "findings", "walk", "drawings")     # can read a local build with no network (sources cannot)
 #: The drawing review's checks that are about what a picture shows: a fix would change a drawing (never this agent's).
-DRAWING_CHECKS = ("atoms", "metal floating", "lattice as molecule", "fragments", "stereo", "part layer")
+DRAWING_CHECKS = ("atoms", "metal floating", "lattice as molecule", "fragments", "stereo", "part layer",
+                  "overlap", "radical marks")       # checks 11 and 12 (TRUST-10, 2026-12-01)
 APPROVED = re.compile(r"\bAPPROVED by Cowork (\d{4}-\d\d-\d\d)\b")
 STATE_FILE = "fix-branch.json"
 REPORT_FILE = "fix-report.json"

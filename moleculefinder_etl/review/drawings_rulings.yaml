@@ -18,6 +18,10 @@
 # models:  the 3D model compound of each display structure that names a `model_cid` (structure_display.yaml), its
 #          connectivity read from PubChem once (2026-11-27, PUG REST ConnectivitySMILES), so check 8 compares it with
 #          the drawing without a request. A display entry whose model_cid is not here is itself a finding.
+# crossings: a crossing a ruling accepts (check 11, TRUST-10, 2026-12-01): {slug: [{date, by, what, bonds}]}, `bonds` the
+#          two crossing bonds as atom indices of the drawn structure [[a, b], [c, d]]. Not counted as an overlap; any
+#          other crossing on the drawing still is. A changed drawn structure renumbers its atoms, so its entry must be read
+#          again.
 # pinned:  the live check's pages chosen by hand (check 9), each with its reason. Every structure_none, structure_display
 #          (sugar and metal bonds) and repeat_units entry is pinned automatically on top of these.
 
@@ -148,6 +152,19 @@ allow:
       sulfur-dioxide: "SO2, a molecule."
       sulfuric-acid: "H2SO4, a molecule."
       water: "H2O, a molecule (ice is a lattice of whole molecules)."
+crossings:
+  cyanocobalamin:
+    - {date: 2026-11-26, by: "Cowork's rulings in ../COBALAMINS-PROMPT.md, Garrett's word", bonds: [[8, 9], [22, 23]],
+       what: "The cobalt-benzimidazole bond crosses the corrin's C14-C15 bond: a flat drawing of a cobalamin must cross once."}
+  vitamin-b12:
+    - {date: 2026-11-26, by: "Cowork's rulings in ../COBALAMINS-PROMPT.md, Garrett's word", bonds: [[8, 9], [14, 16]],
+       what: "The cobalt-benzimidazole bond crosses the corrin's C14-C15 bond: a flat drawing of a cobalamin must cross once."}
+  hydroxocobalamin:
+    - {date: 2026-11-26, by: "Cowork's rulings in ../COBALAMINS-PROMPT.md, Garrett's word", bonds: [[8, 9], [13, 15]],
+       what: "The cobalt-benzimidazole bond crosses the corrin's C14-C15 bond: a flat drawing of a cobalamin must cross once."}
+  methylcobalamin:
+    - {date: 2026-11-26, by: "Cowork's rulings in ../COBALAMINS-PROMPT.md, Garrett's word", bonds: [[8, 9], [13, 15]],
+       what: "The cobalt-benzimidazole bond crosses the corrin's C14-C15 bond: a flat drawing of a cobalamin must cross once."}
 models:
   439709: {title: beta-D-fructose, connectivity: "C(C1C(C(C(O1)(CO)O)O)O)O", for: fructose}
   21581131: {title: alpha-D-psicofuranose, connectivity: "C(C1C(C(C(O1)(CO)O)O)O)O", for: allulose}

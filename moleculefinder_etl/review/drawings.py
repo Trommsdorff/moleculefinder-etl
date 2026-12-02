@@ -37,6 +37,17 @@ never 0. The checks, as the brief numbers them:
                  with no drawing serves none, the 3D control matches the record, the notes line is the seed's.
 10. parts        every part layer's atoms and bonds exist in its drawing, its marks sit on those atoms in the SVG, and
                  its rule lights the same atoms today (a curated part's ``expect`` included).
+11. overlap      a drawing that overlaps itself (TRUST-10, 2026-12-01), measured on the shipped SVG: the atom positions
+                 read from it as the parts recipe reads them (``svg_geometry.read_positions``, each reading proven by
+                 an in-memory redraw; nothing is drawn into the snapshot), then every pair of atoms not bonded closer
+                 than OVERLAP_ATOM_ATOM bond lengths, every atom closer than OVERLAP_ATOM_BOND to a bond it is not
+                 part of, and every two bonds that cross (less a crossing a ruling accepts, drawings_rulings.yaml
+                 ``crossings``). A drawing with OVERLAP_FINDING or more of these is a finding; a drawing whose
+                 positions no proof holds (four) is judged by RDKit's own close-contact boxes, CONTACT_FINDING or
+                 more. Below the line: counted in a note, never a finding (the thresholds and why: the constants).
+12. radical      an element or metal centre drawn with radical marks: the atoms the radical-marks rule draws bare
+                 (``structures.unmarked_atoms``: a one-atom structure, a metal centre a dative bond reaches) carry no
+                 dot in the shipped SVG. Any other dot is named in a note (a real radical keeps its mark).
 """
 from __future__ import annotations
 
@@ -44,6 +55,7 @@ import argparse
 import datetime as dt
 import hashlib
 import html as htmllib
+import itertools
 import json
 import math
 import random
@@ -107,7 +119,27 @@ FACTS = {
                                      "go out, or a page that renders the drawing differently.")),
     "part layer": (10, "Part layers", ("Remake the part layer on a branch (the drawing guard lists it), or correct "
                                       "the seed's rule or expect.")),
+    "overlap": (11, "Overlapping drawings", ("Give the drawing a stored layout on a branch (structure_display.yaml "
+                                            "layouts, scripts/peptide_layouts.py for a peptide); the guard lists it.")),
+    "radical marks": (12, "Radical marks", ("The radical-marks rule should have drawn the atom bare: compare the key "
+                                           "with structures.svg_key and redraw on a branch.")),
 }
+
+# Check 11's thresholds (TRUST-10, 2026-12-01), chosen on all 888 shipped drawings of ETL main 4932164. Per instance, in
+# bond lengths: two atoms not bonded closer than 0.40 (a bond's length apart is 1.00; the steroids' 1,3 methyl contacts
+# sit at 0.33 to 0.45, a ring-fused carbon pair of a morphinan at 0.13); an atom closer than 0.25 to a bond it is not
+# on; any two bonds that cross. Counted per drawing over the 835 main's SVGs give positions for (49 more, the dotted
+# elements and the two Mg centres, read only once their radical dots are gone; 4 never: aldosterone, chitosan, insulin,
+# sodium iodide): 765 have none, 58 have 1 to 9 (a steroid's close methyl, a bridged ring drawn across itself:
+# camphor, eucalyptol, the morphinans), 4 have 10 to 21 (dextromethorphan 21, buprenorphine 12, artemisinin 10,
+# rifampicin 10), and then nothing until 71 (the eight crumpled peptides: tirzepatide 71, leptin 107, semaglutide 235,
+# tesamorelin 276, ghrelin 312, cholecystokinin 319, vasoactive intestinal peptide 465, glucagon 667). 30 sits in that
+# gap. RDKit's own close-contact boxes split the same way: 7 to 51 on the eight and insulin (19), at most 2 anywhere
+# else (ivermectin 2, huperzine A 1, liraglutide 1); 5 sits in that gap. Found on main: 9; after TRUST-10: insulin.
+OVERLAP_ATOM_ATOM = 0.40
+OVERLAP_ATOM_BOND = 0.25
+OVERLAP_FINDING = 30
+CONTACT_FINDING = 5
 
 _BOND_PATH = re.compile(r"<path class='bond-(\d+) atom-(\d+) atom-(\d+)' d='([^']*)'[^>]*?style='([^']*)'")
 _ATOM_MARK = re.compile(r"class='atom-(\d+)'")
@@ -321,6 +353,7 @@ def _seeds():
         "metal": assemble._metal_bonds_seed(),
         "salts": assemble._salts_seed(),         # the chemistry findings (2026-11-30): a salt drawn as its ions
         "layouts": assemble._layouts_seed(),     # TRUST-8C (2026-11-30): a stored layout (calcitonin)
+        "tautomers": assemble._tautomers_seed(), # TRUST-10 (2026-12-01): a tautomer (cytosine, guanine)
         "units": drawings.load_repeat_seed(),
         "parts": drawings.load_parts_seed(),
         "notes": assemble._notes_seed(),          # the drawing-findings pass (2026-11-27): a true drawing's note
@@ -523,7 +556,8 @@ def check_classification(rv: Review, recs: dict) -> None:
 def check_seeds(rv: Review, recs: dict, seeds: dict) -> None:
     from ..transform import assemble, structures
 
-    n = sum(len(seeds.get(k) or {}) for k in ("none", "display", "metal", "salts", "layouts", "units", "notes")) \
+    n = sum(len(seeds.get(k) or {}) for k in ("none", "display", "metal", "salts", "layouts", "tautomers", "units",
+                                              "notes")) \
         + len(seeds["parts"].get("molecules") or {})
     rv.denom("seed", "seed entry", n, "seed entries")
 
@@ -551,7 +585,8 @@ def check_seeds(rv: Review, recs: dict, seeds: dict) -> None:
     for kind, table in (("structure_display.yaml molecules", seeds["display"]),
                         ("structure_display.yaml metal_bonds", seeds["metal"]),
                         ("structure_display.yaml salts", seeds.get("salts") or {}),
-                        ("structure_display.yaml layouts", seeds.get("layouts") or {})):
+                        ("structure_display.yaml layouts", seeds.get("layouts") or {}),
+                        ("structure_display.yaml tautomers", seeds.get("tautomers") or {})):
         for slug in table:
             r = recs.get(slug)
             if not r:
@@ -594,7 +629,8 @@ def check_seeds(rv: Review, recs: dict, seeds: dict) -> None:
         if r.get("structure_none") and slug not in seeds["none"]:
             rv.find("seed", "structure_none.yaml", "the record carries a panel the seed no longer names", slug)
         if r.get("structure_display") and slug not in seeds["display"] and slug not in seeds["metal"] \
-                and slug not in (seeds.get("salts") or {}) and slug not in (seeds.get("layouts") or {}):
+                and slug not in (seeds.get("salts") or {}) and slug not in (seeds.get("layouts") or {}) \
+                and slug not in (seeds.get("tautomers") or {}):
             rv.find("seed", "structure_display.yaml", "the record carries a display structure the seed no longer "
                     "names", slug)
         if r.get("structure_repeat_unit") and slug not in units:
@@ -650,6 +686,8 @@ def check_3d(rv: Review, recs: dict, seeds: dict) -> None:
             rv.find("3D", "3D model", "a 3D model on a metal-bonds page", slug)
         elif slug in (seeds.get("salts") or {}) or d.get("kind") == "salt":
             rv.find("3D", "3D model", "a 3D model on a salt drawn as its ions", slug)
+        elif slug in (seeds.get("tautomers") or {}) or d.get("kind") == "tautomer":
+            rv.find("3D", "3D model", "a 3D model of the record's tautomer beside a drawing of another", slug)
         elif not r.get("structure_svg"):
             rv.find("3D", "3D model", "a 3D model on a page with no drawing", slug)
         elif d.get("model_cid"):
@@ -758,6 +796,159 @@ def check_parts(rv: Review, recs: dict, seeds: dict) -> None:
         if have != want:
             rv.find("part layer", "part layer", "the seed's rule no longer lights what the layer lights", slug,
                     f"shipped {[h[0] for h in have]}, rule {[w[0] for w in want]}")
+
+
+# ── check 11: a drawing that overlaps itself ────────────────────────────────────────────────────────
+def _seg_dist(p, a, b) -> float:
+    (ax, ay), (bx, by), (px, py) = a, b, p
+    dx, dy = bx - ax, by - ay
+    if dx == dy == 0:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - ax - t * dx, py - ay - t * dy)
+
+
+def _crosses(a, b, c, d) -> bool:
+    def o(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    return o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0
+
+
+def _box_hits(box, a, b) -> bool:
+    x0, y0, x1, y1 = box
+    if any(x0 <= p[0] <= x1 and y0 <= p[1] <= y1 for p in (a, b)):
+        return True
+    cs = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    return any(_crosses(a, b, cs[i], cs[(i + 1) % 4]) for i in range(4))
+
+
+def label_collisions(svg: str) -> tuple[int, int]:
+    """(labels overlapping another label, labels over a bond they are not on), read from the SVG's own paths: each
+    atom label's box (its glyphs' extent) against every other label's box and every bond line it is not an end of.
+    RDKit keeps a smallest font, so on a dense drawing the labels outgrow the bonds; the layout script reports this."""
+    from ..transform import svg_geometry as G
+
+    bd, labels = G._bonds_and_labels(G.parse_svg(svg), 10 ** 6)
+    boxes = {}
+    for i, ps in labels.items():
+        pts = [p for path in ps for sp in path.subpaths for p in sp]
+        if pts:
+            boxes[i] = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+    ll = sum(1 for (i, p), (j, q) in itertools.combinations(boxes.items(), 2)
+             if p[0] < q[2] and q[0] < p[2] and p[1] < q[3] and q[1] < p[3])
+    lb = sum(1 for i, box in boxes.items() for b in bd.values() if i not in (b.a, b.b)
+             and any(_box_hits(box, s, e) for s, e in [*b.lines, *(
+                 zip(b.polygon, [*b.polygon[1:], b.polygon[0]]) if b.polygon else [])]))
+    return ll, lb
+
+
+def overlap_numbers(svg: str, mol, accepted: list | None = None) -> dict:
+    """Check 11's measure of one shipped drawing (see the module docstring). ``accepted``: the crossings a ruling
+    accepts, each [[a, b], [c, d]] (atom indices of the drawn structure). Returns {method, bond_px, atom_atom,
+    atom_bond (the closest, in bond lengths), pairs, near, crossings (lists), instances, contact_flags}; method is
+    None when no reading is proven, and then only contact_flags is measured."""
+    from ..transform import svg_geometry as G
+
+    flags = len(re.findall(r"<path[^>]*#FF0000", svg))
+    try:
+        rd = G.read_positions(svg, mol)
+    except G.UnreadableDrawing:
+        return {"method": None, "contact_flags": flags, "instances": None}
+    dm = G.drawing_mol(mol, svg)
+    L, pos = rd.scale_px, rd.pos
+    if not L:
+        return {"method": rd.method, "bond_px": None, "contact_flags": flags, "instances": 0, "pairs": [], "near": [],
+                "crossings": [], "atom_atom": None, "atom_bond": None}
+    n = dm.GetNumAtoms()
+    bonds = [(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in dm.GetBonds()]
+    linked = [i for i in range(n) if dm.GetAtomWithIdx(i).GetDegree()]      # a lone ion's place is not trusted
+    pairs, near = [], []
+    aa = ab = math.inf
+    for i, j in itertools.combinations(linked, 2):
+        if dm.GetBondBetweenAtoms(i, j) is None:
+            d = math.dist(pos[i], pos[j]) / L
+            aa = min(aa, d)
+            if d < OVERLAP_ATOM_ATOM:
+                pairs.append([i, j, round(d, 3)])
+    for k in linked:
+        for i, j in bonds:
+            if k not in (i, j):
+                d = _seg_dist(pos[k], pos[i], pos[j]) / L
+                ab = min(ab, d)
+                if d < OVERLAP_ATOM_BOND:
+                    near.append([k, i, j, round(d, 3)])
+    ok = {frozenset(map(frozenset, c)) for c in (accepted or [])}
+    crossings = [[[i, j], [k, l]] for (i, j), (k, l) in itertools.combinations(bonds, 2)
+                 if len({i, j, k, l}) == 4 and _crosses(pos[i], pos[j], pos[k], pos[l])
+                 and frozenset({frozenset((i, j)), frozenset((k, l))}) not in ok]
+    return {"method": rd.method, "bond_px": L, "atom_atom": round(aa, 3) if aa < math.inf else None,
+            "atom_bond": round(ab, 3) if ab < math.inf else None, "pairs": pairs, "near": near,
+            "crossings": crossings, "instances": len(pairs) + len(near) + len(crossings), "contact_flags": flags}
+
+
+def check_overlaps(rv: Review, recs: dict) -> dict:
+    """Check 11. Returns {slug: numbers} for every drawing measured (the report keeps the findings' numbers)."""
+    from ..transform import structures
+
+    accepted = {s: [c["bonds"] for c in (v or [])] for s, v in (rv.rulings.get("crossings") or {}).items()}
+    drawn = {s: r for s, r in recs.items() if r.get("structure_svg")}
+    rv.denom("overlap", "structure drawing", len(drawn), "drawings")
+    out, below, unread = {}, [], []
+    for slug, r in drawn.items():
+        mol = mol_of(structures.drawn_smiles(r))
+        if mol is None:
+            continue
+        k = overlap_numbers(r["structure_svg"], mol, accepted.get(slug))
+        out[slug] = k
+        if k["method"] is None:
+            unread.append(slug)
+            if k["contact_flags"] >= CONTACT_FINDING:
+                rv.find("overlap", "structure drawing", "a drawing that overlaps itself", slug,
+                        f"positions not provable from the SVG; RDKit's own close-contact boxes: {k['contact_flags']}")
+            continue
+        if k["instances"] >= OVERLAP_FINDING:
+            rv.find("overlap", "structure drawing", "a drawing that overlaps itself", slug,
+                    f"{k['instances']} overlaps ({len(k['pairs'])} atom pairs under {OVERLAP_ATOM_ATOM}, "
+                    f"{len(k['near'])} atoms under {OVERLAP_ATOM_BOND} of a bond, {len(k['crossings'])} crossings); "
+                    f"closest atoms {k['atom_atom']}, atom to bond {k['atom_bond']} bond lengths; "
+                    f"close-contact boxes {k['contact_flags']}; bond {k['bond_px']:.1f} px")
+        elif k["instances"]:
+            below.append((k["instances"], slug))
+    if below:
+        below.sort(key=lambda x: (-x[0], x[1]))
+        rv.notes.append(f"Check 11: {len(below)} drawings overlap themselves below the finding line "
+                        f"({OVERLAP_FINDING}): " + ", ".join(f"{s} {n}" for n, s in below[:12])
+                        + (", ..." if len(below) > 12 else "") + ".")
+    if unread:
+        rv.notes.append(f"Check 11: {len(unread)} drawings' positions are not provable from the SVG, judged by RDKit's "
+                        f"close-contact boxes: " + ", ".join(f"{s} {out[s]['contact_flags']}" for s in sorted(unread))
+                        + ".")
+    return out
+
+
+# ── check 12: radical marks ─────────────────────────────────────────────────────────────────────
+def check_radicals(rv: Review, recs: dict) -> None:
+    from ..transform import structures
+
+    drawn = {s: r for s, r in recs.items() if r.get("structure_svg")}
+    rv.denom("radical marks", "structure drawing", len(drawn), "drawings")
+    other = []
+    for slug, r in drawn.items():
+        mol = mol_of(structures.drawn_smiles(r))
+        dots = structures.radical_dots(r["structure_svg"])
+        if mol is None or not dots:
+            continue
+        bare = set(structures.unmarked_atoms(mol))
+        hit = sorted(i for i in dots if i in bare)
+        if hit:
+            rv.find("radical marks", "structure drawing", "an element or metal centre drawn with radical marks", slug,
+                    ", ".join(f"{mol.GetAtomWithIdx(i).GetSymbol()} ({dots[i]})" for i in hit))
+        rest = sorted(i for i in dots if i not in bare and i < mol.GetNumAtoms())
+        if rest:
+            other.append(f"{slug} " + "+".join(mol.GetAtomWithIdx(i).GetSymbol() for i in rest))
+    if other:
+        rv.notes.append("Check 12: radical marks outside the rule (a real radical keeps its mark; a metal outside a "
+                        "display structure waits for a ruling): " + ", ".join(other) + ".")
 
 
 # ── check 9: live equals built ──────────────────────────────────────────────────────────────────
@@ -1083,6 +1274,8 @@ def run(snap: Path = SNAP, out: Path = DEFAULT_OUT, day: dt.date | None = None, 
     check_seeds(rv, recs, seeds)
     check_3d(rv, recs, seeds)
     check_parts(rv, recs, seeds)
+    check_overlaps(rv, recs)
+    check_radicals(rv, recs)
     lv = check_live(rv, recs, seeds, day, fetch=fetch, site=site, pause=pause) if live else None
     out.mkdir(parents=True, exist_ok=True)
     return write_report(out, day, rv, recs, lv, meta)

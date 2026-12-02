@@ -253,6 +253,12 @@ def _smiles_moved(rec: dict, old: dict) -> str:
     if disp.get("kind") == "metal_bonds":
         # The wrong-drawings pass (2026-11-26): PubChem's one-line structure with its metal's bonds drawn in.
         return f"its display structure changed (structure_display.yaml metal_bonds: drawn with the {disp['metal']} bonds)"
+    if disp.get("kind") == "layout":
+        # TRUST-8C (2026-11-30) and TRUST-10 (2026-12-01): the record's own structure with stored coordinates.
+        return "its display structure changed (structure_display.yaml layouts: drawn from its stored layout)"
+    if disp.get("kind") == "tautomer":
+        # TRUST-10 (2026-12-01): the record's own atoms with a hydrogen elsewhere, the tautomer found in DNA.
+        return f"its display structure changed (structure_display.yaml tautomers: drawn as {disp['form']})"
     if disp.get("kind") == "salt":
         # The chemistry findings (2026-11-30): a salt drawn as its ions, the proton moved from the acid to the base.
         return "its display structure changed (structure_display.yaml salts: drawn as the salt's ions)"
@@ -295,9 +301,12 @@ def _structure_svg(g: _Guard, t: _Tally, rec: dict, old: dict | None) -> None:
         # The key is recipe, canvas and SMILES; the SMILES held, so the recipe moved on purpose.
         older = {structures.svg_key(smiles, recipe=r): r for r in structures.RECOLOURABLE} if smiles else {}
         prev = older.get(old.get("structure_svg_key"))
+        marks = (smiles and structures._marks_cleared(smiles)
+                 and old.get("structure_svg_key") == structures.svg_key(smiles, radical_marks=False))
         why = (f"the structure recipe moved from {prev} to {structures.RECIPE_VERSION}" if prev else
                "drawn before the key existed" if old.get("structure_svg_key") is None else
-               f"the structure recipe moved (now {structures.RECIPE_VERSION})")
+               f"the radical-marks rule ({structures.RADICAL_MARKS_RECIPE}): drawn without its radical dots"
+               if marks else f"the structure recipe moved (now {structures.RECIPE_VERSION})")
     if _geometry(svg) == _geometry(was):
         t.add("repainted")
         g.made(name, "repainted", why)

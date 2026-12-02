@@ -115,8 +115,8 @@ def corpus(seeds: Path = SEEDS_DIR, curated: Path = CURATED_DIR) -> list[tuple[s
                 if isinstance((d or {}).get(f), str) and d[f].strip():
                     out.append(("part", f"display.{slug}.{f}", normalise(d[f])))
         # The wrong-drawings pass (2026-11-26): a metal compound drawn with its metal's bonds, one line each; a salt
-        # drawn as its ions (2026-11-30); a stored layout (TRUST-8C, 2026-11-30).
-        for section in ("metal_bonds", "salts", "layouts"):
+        # drawn as its ions (2026-11-30); a stored layout (TRUST-8C, 2026-11-30); a tautomer (TRUST-10, 2026-12-01).
+        for section in ("metal_bonds", "salts", "layouts", "tautomers"):
             for slug, d in (seed.get(section) or {}).items():
                 if isinstance((d or {}).get("line"), str) and d["line"].strip():
                     out.append(("part", f"display.{slug}.line", normalise(d["line"])))

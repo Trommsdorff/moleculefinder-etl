@@ -1227,15 +1227,50 @@ def layout_for(slug: str, iso: str | None) -> dict | None:
             "confidence": "from_source", "source": _src("curated")}
 
 
+def _tautomers_seed() -> dict:
+    """Tautomers (TRUST-10 section D, 2026-12-01): a record PubChem writes as a minor tautomer, drawn as the one found in
+    DNA (cytosine, guanine)."""
+    return _display_file().get("tautomers") or {}
+
+
+def tautomer_for(slug: str, iso: str | None) -> dict | None:
+    """The record's ``structure_display`` of kind ``tautomer`` ({kind, smiles, form, has_3d: false, line, confidence,
+    source}) or None. Checked at every build by ``structures.tautomer_problems``: the record's own atoms, formula,
+    charge and heavy-atom skeleton, exactly ``hydrogens_moved`` hydrogens elsewhere and the double bonds to suit;
+    a failure stops the build. No 3D model: PubChem files every tautomer under the record's one CID, and its
+    conformer is of the record's tautomer, not the one drawn."""
+    e = _tautomers_seed().get(slug)
+    if not e:
+        return None
+    smiles, form, line = (str(e.get(k) or "").strip() for k in ("smiles", "form", "line"))
+    problems = []
+    if not (smiles and form and line and str(e.get("basis") or "").strip() and str(e.get("from") or "").strip()
+            and isinstance(e.get("hydrogens_moved"), int) and e["hydrogens_moved"] > 0):
+        problems.append("needs smiles, form, hydrogens_moved, line, from and basis")
+    elif not iso:
+        problems.append("the record has no SMILES of its own")
+    elif any(d in t for d in ("\u2014", "\u2013") for t in (line, form)):
+        problems.append("a dash in the line")
+    else:
+        problems += structures.tautomer_problems(smiles, iso, e["hydrogens_moved"])
+    if problems:
+        raise SystemExit(f"{STRUCTURE_DISPLAY.name}: tautomers: {slug}: " + "; ".join(problems))
+    return {"kind": "tautomer", "smiles": smiles, "form": form, "has_3d": False, "line": " ".join(line.split()),
+            "confidence": "from_source", "source": _src("curated")}
+
+
 def structure_display_for(slug: str, iso: str | None) -> dict | None:
     """The record's ``structure_display`` ({smiles, form, cid, has_3d, line, confidence, source}) or
     None. An entry whose ring does not open to the record's own SMILES stops the build. A metal-bonds entry
     (``metal_bonds_for``) is the second kind."""
-    if sum(slug in s for s in (_display_seed(), _metal_bonds_seed(), _salts_seed(), _layouts_seed())) > 1:
-        raise SystemExit(f"{STRUCTURE_DISPLAY.name}: {slug} is under more than one of molecules, metal_bonds, salts "
-                         "and layouts")
+    if sum(slug in s for s in (_display_seed(), _metal_bonds_seed(), _salts_seed(), _layouts_seed(),
+                               _tautomers_seed())) > 1:
+        raise SystemExit(f"{STRUCTURE_DISPLAY.name}: {slug} is under more than one of molecules, metal_bonds, salts, "
+                         "layouts and tautomers")
     if slug in _layouts_seed():
         return layout_for(slug, iso)
+    if slug in _tautomers_seed():
+        return tautomer_for(slug, iso)
     if slug in _metal_bonds_seed():
         return metal_bonds_for(slug, iso)
     if slug in _salts_seed():
@@ -1458,6 +1493,12 @@ def _carried_svg(smiles: "str | None", prior: dict | None) -> dict:
         prior_key = prior.get("structure_svg_key")
         if prior_key == key:
             return {"structure_svg": prior["structure_svg"], "structure_svg_key": key}
+        # Radical-marks path (TRUST-10, recipe 2026-12-01.1): a drawing this recipe drew before the rule loses its
+        # radical dots and nothing else, on any machine, instead of being redrawn.
+        if key != structures.svg_key(smiles, radical_marks=False) == prior_key:
+            from rdkit import Chem
+            return {"structure_svg": structures.without_marks(prior["structure_svg"], Chem.MolFromSmiles(smiles)),
+                    "structure_svg_key": key}
         older = ((prior_key is None and prior.get("isomeric_smiles") == smiles)
                  or prior_key in {structures.svg_key(smiles, recipe=v)
                                   for v in structures.RECOLOURABLE})

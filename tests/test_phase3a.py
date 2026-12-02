@@ -178,7 +178,11 @@ def test_the_display_lines_are_under_the_claim_rule():
                                             # and the drawing-findings pass (2026-11-27, tests/test_drawing_findings.py)
                                             "magnesium-glycinate",
                                             # and since TRUST-8C (2026-11-30) the salts' and the stored layouts' lines
-                                            "dimenhydrinate", "calcitonin")}
+                                            "dimenhydrinate", "calcitonin",
+                                            # and TRUST-10 (2026-12-01): eight stored layouts and two tautomers
+                                            "ghrelin", "cholecystokinin", "glucagon", "semaglutide", "tesamorelin",
+                                            "tirzepatide", "vasoactive-intestinal-peptide", "leptin",
+                                            "cytosine", "guanine")}
     assert set(lines) == {"display.fructose.line", "display.fructose.model_line",
                           "display.allulose.line", "display.allulose.model_line"} | metal
     assert all(claims.words_in(lines[k]) == [] for k in metal)
