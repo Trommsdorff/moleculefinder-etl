@@ -1207,7 +1207,9 @@ def _layouts_seed() -> dict:
 def layout_for(slug: str, iso: str | None) -> dict | None:
     """The record's ``structure_display`` of kind ``layout`` ({kind, smiles, has_3d: None, line, confidence, source}) or
     None. The SMILES must be the record's own isomeric SMILES (the same molecule, stereo included; only the coordinates
-    are added) and must carry coordinates; otherwise the build stops. ``has_3d`` is the record's own (the caller)."""
+    are added) and must carry coordinates; otherwise the build stops. ``has_3d`` is the record's own (the caller).
+    ``engine: rdkit`` (TRUST-10: leptin) marks a layout by RDKit's own depictor rather than CoordGen; the record then
+    carries ``engine`` and the page names the engine. An entry without it is CoordGen's and the record has no field."""
     e = _layouts_seed().get(slug)
     if not e:
         return None
@@ -1219,12 +1221,17 @@ def layout_for(slug: str, iso: str | None) -> dict | None:
         problems.append("the record has no SMILES of its own")
     elif any(d in line for d in ("\u2014", "\u2013")):
         problems.append("a dash in the line")
+    elif e.get("engine") not in (None, "rdkit"):
+        problems.append(f"engine {e.get('engine')!r} is not rdkit (CoordGen's layouts name none)")
     else:
         problems += structures.layout_problems(smiles, iso)
     if problems:
         raise SystemExit(f"{STRUCTURE_DISPLAY.name}: layouts: {slug}: " + "; ".join(problems))
-    return {"kind": "layout", "smiles": smiles, "has_3d": None, "line": " ".join(line.split()),
-            "confidence": "from_source", "source": _src("curated")}
+    out = {"kind": "layout", "smiles": smiles, "has_3d": None, "line": " ".join(line.split()),
+           "confidence": "from_source", "source": _src("curated")}
+    if e.get("engine"):
+        out["engine"] = e["engine"]
+    return out
 
 
 def _tautomers_seed() -> dict:

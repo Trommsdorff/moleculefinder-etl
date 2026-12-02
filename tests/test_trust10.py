@@ -142,6 +142,17 @@ def test_the_eight_are_drawn_from_their_stored_layouts():
         assert r["structure_svg_key"] == structures.svg_key(SEED["layouts"][s]["smiles"]), s
         assert structures.layout_problems(SEED["layouts"][s]["smiles"], r["isomeric_smiles"]) == [], s
     assert all(s not in SEED["layouts"] for s in LEFT)
+    # leptin's layout is RDKit's own depictor's, and its record says so; CoordGen's carry no engine field
+    assert {s for s in SEED["layouts"] if SEED["layouts"][s].get("engine")} == {"leptin"}
+    assert rec("leptin")["structure_display"]["engine"] == "rdkit"
+    assert all("engine" not in rec(s)["structure_display"] for s in ("calcitonin", *PEPTIDES) if s != "leptin")
+
+
+def test_a_layout_engine_other_than_rdkit_stops_the_build(monkeypatch):
+    bad = {"leptin": {**SEED["layouts"]["leptin"], "engine": "coordgen"}}
+    monkeypatch.setattr(assemble, "_layouts_seed", lambda: bad)
+    with pytest.raises(SystemExit):
+        assemble.layout_for("leptin", rec("leptin")["isomeric_smiles"])
 
 
 def test_each_layout_keeps_the_records_stereo_centre_by_centre():
