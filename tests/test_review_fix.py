@@ -105,6 +105,14 @@ def test_a_chemistry_line_needs_cowork_s_mark_and_a_drawing_line_never_qualifies
     assert v["3D / the page / the 3D model is another compound"]["verdict"] == "ELIGIBLE"
 
 
+def test_the_overlap_and_radical_marks_classes_are_drawing_lines():
+    """Checks 11 and 12 (TRUST-10): fixing either changes a picture, so neither is ever the fix agent's."""
+    for key in ("overlap / structure drawing / a drawing that overlaps itself",
+                "radical marks / structure drawing / an element or metal centre drawn with radical marks"):
+        assert fix.is_drawing({"review": "drawings", "key": key})
+    assert set(fix.DRAWING_CHECKS) >= {"overlap", "radical marks"}
+
+
 def test_the_real_holds_cover_the_freeze_release_and_the_standing_rulings():
     holds = fix.load_holds()
     assert all(h["reason"] and isinstance(h["until"], dt.date) and h.get("id") for h in holds)

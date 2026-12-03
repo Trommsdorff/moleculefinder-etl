@@ -72,8 +72,10 @@ MONDAY = [
     # inulin was one of the four drawings no reading could prove (now three).
     # The deploy of the drawing findings (2026-11-27, Cowork's ruling 4): shellac's drawing of PubChem's two pieces
     # leaves for the no-structure panel, its part set with it (41st with no drawing; 715 with parts).
-    "structure drawings: 888 carried, 0 repainted, 0 drawn, 41 with no drawing",
-    "structure parts: 715 carried, 0 made, 211 with no part, 3 drawings unreadable",
+    # TRUST-10B (2026-12-01, ruling 4): leptin's record is a fragment of the hormone; it leaves for the no-structure
+    # panel with its part set (42nd with no drawing; 714 with parts).
+    "structure drawings: 887 carried, 0 repainted, 0 drawn, 42 with no drawing",
+    "structure parts: 714 carried, 0 made, 212 with no part, 3 drawings unreadable",
     # Phase 3A (2026-11-14): erythritol vs allulose leaves "aligned+highlight" for "shipped" and sucrose vs
     # fructose leaves "shipped" for "aligned" (allulose and fructose drawn as their rings).
     ("compare drawings: 147 pairs (aligned 45, aligned+highlight 29, shipped 72, shipped+highlight 1); "

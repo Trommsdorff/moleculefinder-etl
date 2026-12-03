@@ -119,3 +119,16 @@ molecules:
       is two small acids side by side: a shellolic-type acid and 9,10,15-trihydroxypentadecanoic acid (C15), which is
       not aleuritic acid (C16). The drawing showed a molecule that is neither shellac nor a building block worth
       showing, and the formula, weight, descriptors and hubs were computed from those two pieces.
+  # TRUST-10B (Garrett's word 2026-12-01, ruling 4): leptin's PubChem record is a fragment of the hormone, not leptin.
+  # The drawing guard lists its removal, its three part layers' and its pair drawing's (leptin vs ghrelin).
+  leptin:
+    stand_in: true
+    line: >-
+      a protein, a chain of 167 amino acids folded into a compact bundle; it is too large to draw atom by atom.
+    basis: >-
+      PubChem has no compound record of the hormone. The record titled Leptin (CID 157010069; synonyms "Leptin (human)
+      146", "LEPTIN [WHO-DD]") is C87H138N22O28S2, 2004.3 g/mol: one chain of 18 amino acids, LQGSLQDMLWQLDLSPGC, the
+      last 18 residues of mature human leptin (129 to 146; 150 to 167 of the 167-residue precursor), with every peptide
+      bond written in the iminol form, C(O)=N, a tautomer of the amide (the atoms and formula are the same). Its
+      drawing, formula, weight, descriptors and computed hubs were those of that fragment. Read 2026-12-02 (PUG REST
+      property Title, MolecularFormula, MolecularWeight, HeavyAtomCount 139).

@@ -314,11 +314,16 @@ def test_caffeine_keeps_its_drawing_byte_for_byte(recipe):
 @pytest.mark.parametrize("recipe", OLD_RECIPES)
 @pytest.mark.parametrize("slug", ["acesulfame-potassium", "calcium-carbonate", "gold"])
 def test_a_repainted_drawing_keeps_every_coordinate(recipe, slug):
-    """Only colours move: strip them and the drawing is the one that shipped."""
+    """Only colours move: strip them and the drawing is the one that shipped. Gold, a bare element, also loses
+    its radical dot (the radical-marks rule, recipe 2026-12-01.1, TRUST-10): only that dot."""
+    from rdkit import Chem
     smiles = CASES[slug][0]
     old = _fixture(recipe, slug)
     new = _carried_svg(smiles, _shipped(recipe, slug))["structure_svg"]
     assert new != old
+    if slug == "gold":
+        assert structures.radical_dots(old) == {0: 1} and structures.radical_dots(new) == {}
+        old = structures.without_marks(old, Chem.MolFromSmiles(smiles))
     assert _HEX.sub("#", new) == _HEX.sub("#", old)
 
 
@@ -368,5 +373,7 @@ def test_every_committed_drawing_is_in_its_table_colours_and_current():
         # Phase 3A: keyed by the SMILES the drawing is drawn from (a sugar's ring, structure_display.yaml).
         assert rec["structure_svg_key"] == structures.svg_key(structures.drawn_smiles(rec)), rec["slug"]
     assert drawn > 800
-    assert flagged == 12          # inulin's (41 flags) left 2026-11-27: drawn as its repeat unit; calcitonin's left
-                                  # 2026-11-30 (TRUST-8C): drawn from a stored layout with nothing too close
+    assert flagged == 4           # inulin's (41 flags) left 2026-11-27: drawn as its repeat unit; calcitonin's left
+                                  # 2026-11-30 (TRUST-8C): drawn from a stored layout with nothing too close; eight
+                                  # peptides' left 2026-12-01 (TRUST-10), the same; insulin, ivermectin, huperzine A and
+                                  # liraglutide keep theirs (the overlap check's notes, review check 11)

@@ -97,7 +97,8 @@ def sweep(records):
 def test_every_bonded_drawing_has_proven_positions_but_four(sweep):
     unproven = {s for s, row in sweep.items() if row["bonded"] and row["reading"] is None}
     assert unproven == UNPROVEN
-    assert len(sweep) == 888          # the drawing findings' deploy (2026-11-27): -1 (shellac, the no-structure panel);
+    assert len(sweep) == 887          # TRUST-10B (2026-12-01): -1 (leptin, the no-structure panel, ruling 4);
+                                      # the drawing findings' deploy (2026-11-27): -1 (shellac, the no-structure panel);
                                       # drawing findings (2026-11-27): -7 (six polymers and ABS, their repeat units);
                                       # phase 3B: +6 new drawings, -1 (carboxymethyl cellulose, now its repeat unit);
                                       # 2026-12-care: +2 (octinoxate, oxybenzone; titanium dioxide has none);
@@ -127,8 +128,12 @@ READ_ALONE_FAILS = {"chlorophyll-a", "chromium-iii-picolinate", "cisplatin", "li
                     "magnesium-glycinate",     # 2026-11-27: drawn with its metal's bonds, as chromium picolinate
                     "dimenhydrinate",          # 2026-11-30: drawn as its ions (structure_display.yaml salts); its charge
                                                # labels are proven like cisplatin's bonds, by being byte-identical
-                    "calcitonin"}              # 2026-11-30 (TRUST-8C): drawn from a stored layout (structure_display
+                    "calcitonin",              # 2026-11-30 (TRUST-8C): drawn from a stored layout (structure_display
                                                # layouts), proven like cisplatin's, by being byte-identical
+                    # 2026-12-01 (TRUST-10): seven of the eight peptides drawn from stored layouts, the same proof
+                    # (leptin's reading alone succeeded; its drawing left at the deploy, TRUST-10B ruling 4)
+                    "cholecystokinin", "ghrelin", "glucagon", "semaglutide", "tesamorelin", "tirzepatide",
+                    "vasoactive-intestinal-peptide"}
 
 
 def test_the_reading_alone_agrees_with_rdkit_wherever_the_truth_is_known(sweep):

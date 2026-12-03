@@ -769,16 +769,156 @@ def proton_transfer_problems(display: str, record: str, transfers: list[dict]) -
     return problems
 
 
+def _skeleton(mol):
+    """``mol``'s heavy-atom skeleton: the same atoms and connections with every bond single, no aromatic flag, no
+    hydrogen and no charge, so two tautomers give the same skeleton."""
+    from rdkit import Chem
+
+    rw = Chem.RWMol(mol)
+    Chem.Kekulize(rw, clearAromaticFlags=True)
+    for b in rw.GetBonds():
+        b.SetBondType(Chem.BondType.SINGLE)
+        b.SetStereo(Chem.BondStereo.STEREONONE)
+    for a in rw.GetAtoms():
+        a.SetNoImplicit(True)
+        a.SetNumExplicitHs(0)
+        a.SetFormalCharge(0)
+        a.SetChiralTag(Chem.ChiralType.CHI_UNSPECIFIED)
+    return rw.GetMol()
+
+
+def tautomer_problems(display: str, record: str, moved: int) -> list[str]:
+    """A tautomer display entry (structure_display.yaml ``tautomers``, TRUST-10 section D): ``display`` is the record's
+    own molecule with ``moved`` hydrogens on other atoms and its double bonds moved to suit. [] when it holds:
+    the same atoms (formula), the same charge and number of pieces, the same heavy-atom skeleton (atoms and
+    connections), not the record's own structure, and some mapping of one skeleton onto the other on which exactly
+    ``moved`` hydrogens sit elsewhere (each lost by one atom and gained by another, only on N, O or S); stereo
+    unchanged. Bond orders may differ only where those hydrogens moved them (implied: the formula, charge and
+    hydrogens fix them)."""
+    from rdkit import Chem
+    from rdkit.Chem.rdMolDescriptors import CalcMolFormula
+
+    d = Chem.MolFromSmiles(display or "")
+    r = Chem.MolFromSmiles(record or "")
+    if d is None or r is None:
+        return ["the SMILES does not parse"]
+    problems = []
+    if CalcMolFormula(d) != CalcMolFormula(r):
+        problems.append(f"formula {CalcMolFormula(d)} is not the record's {CalcMolFormula(r)}")
+    if Chem.GetFormalCharge(d) != Chem.GetFormalCharge(r):
+        problems.append("its charge is not the record's")
+    if len(Chem.GetMolFrags(d)) != len(Chem.GetMolFrags(r)):
+        problems.append("its number of pieces is not the record's")
+    if Chem.MolToSmiles(d) == Chem.MolToSmiles(r):
+        problems.append("it is the record's own structure, not another tautomer")
+    sd, sr = _skeleton(d), _skeleton(r)
+    if Chem.MolToSmiles(sd) != Chem.MolToSmiles(sr):
+        problems.append("its heavy-atom skeleton is not the record's")
+        return problems
+    if any(a.GetChiralTag() != Chem.ChiralType.CHI_UNSPECIFIED for a in (*d.GetAtoms(), *r.GetAtoms())) \
+            and Chem.FindMolChiralCenters(d) != Chem.FindMolChiralCenters(r):
+        problems.append("its stereocentres are not the record's")
+    best = None
+    for mp in sr.GetSubstructMatches(sd, uniquify=False, useChirality=False, maxMatches=10000):
+        # mp[i] is the record's atom for the display's atom i
+        diff = [(i, d.GetAtomWithIdx(i).GetTotalNumHs() - r.GetAtomWithIdx(mp[i]).GetTotalNumHs())
+                for i in range(d.GetNumAtoms())]
+        diff = [(i, x) for i, x in diff if x]
+        if best is None or sum(abs(x) for _, x in diff) < sum(abs(x) for _, x in best):
+            best = diff
+    gained = sum(x for _, x in best if x > 0)
+    lost = -sum(x for _, x in best if x < 0)
+    if gained != moved or lost != moved:
+        problems.append(f"{gained} hydrogen(s) sit elsewhere, the entry says {moved}")
+    if any(d.GetAtomWithIdx(i).GetSymbol() not in ("N", "O", "S") for i, _ in best):
+        problems.append("a hydrogen moved onto or off an atom other than N, O or S")
+    return problems
+
+
 def svg_key(smiles: str, width: int = 400, height: int = 300,
-            recipe: str = RECIPE_VERSION) -> str:
+            recipe: str = RECIPE_VERSION, *, radical_marks: bool = True) -> str:
     """Fingerprint of everything that decides what ``svg_for`` draws.
 
     Two records with the same key must get byte-identical SVGs, so a record whose key is
     unchanged since the last export can keep the SVG it already has instead of re-rendering
     it on a different platform and churning the snapshot.
+
+    The radical-marks rule (``RADICAL_MARKS_RECIPE``, TRUST-10 section C) changes what is drawn only
+    for a SMILES it applies to (``unmarked_atoms``), so only that SMILES's key carries it: every
+    other key, and so every other drawing, is untouched. ``radical_marks=False`` gives the key the
+    same SMILES had before the rule (the drawing guard names the change with it).
     """
     payload = f"{recipe}|{width}x{height}|{smiles}"
+    if radical_marks and recipe == RECIPE_VERSION and _marks_cleared(smiles):
+        payload += f"|radical-marks {RADICAL_MARKS_RECIPE}"
     return hashlib.sha1(payload.encode("utf-8")).hexdigest()
+
+
+# ── The radical-marks rule (TRUST-10 section C, 2026-12-01) ────────────────────────────────────────
+# RDKit counts any valence an atom's SMILES leaves open as unpaired electrons and draws one dot for each
+# (a bracket atom with no hydrogen: "[Ba]" two dots, "[Cu]" one; the magnesium of a chelate whose dative
+# bonds RDKit counts in its valence, two). On an element page that makes the picture a lone radical atom,
+# and on a metal centre a radical, which neither is: a metal is a lattice of atoms and a bonded metal
+# centre has no unpaired electron to show. So, a deliberate and versioned recipe change: **a bare element
+# atom (a structure of one atom), and every metal or metalloid atom, bonded, bare or an ion, are drawn as their
+# symbol with no radical marks.** (Built on 2026-12-01 for the elements and the metal centres a dative bond
+# reaches; widened before it shipped by Garrett's ruling 1 at the deploy, TRUST-10B, 2026-12-01: every metal and
+# metalloid atom, which cleared bismuth subsalicylate's Bi, stannous fluoride's Sn, copper(II) sulfate's Cu2+ and
+# sucralfate's nine Al.) Only the dots go: RDKit draws the molecule as before and the build removes each dot
+# path of those atoms, so every other byte of the drawing is what it was (a redraw without the electrons
+# would move the label to the canvas centre). A real radical elsewhere keeps its mark (nitric oxide's N).
+RADICAL_MARKS_RECIPE = "2026-12-01.1"
+# The nonmetals and noble gases, whose radical marks stay (a real radical: nitric oxide's N). Every other element is
+# a metal or a metalloid (B, Si, Ge, As, Sb, Te, Po, At among them), drawn without marks wherever it stands.
+NONMETALS = frozenset({1, 2, 6, 7, 8, 9, 10, 15, 16, 17, 18, 34, 35, 36, 53, 54, 86})
+_DOT = re.compile(r"<path class='atom-(\d+)' d='M [^']*Z' style='[^']*' />\n")
+
+
+def unmarked_atoms(mol) -> list[int]:
+    """The atoms of ``mol`` the radical-marks rule draws without RDKit's radical dots: the one atom of a
+    one-atom structure, and every metal or metalloid atom (not in ``NONMETALS``), bonded, bare or an ion;
+    only those RDKit gives an unpaired electron. [] for every other structure."""
+    if mol is None:
+        return []
+    if mol.GetNumAtoms() == 1:
+        return [0] if mol.GetAtomWithIdx(0).GetNumRadicalElectrons() else []
+    return [a.GetIdx() for a in mol.GetAtoms()
+            if a.GetNumRadicalElectrons() and a.GetAtomicNum() not in NONMETALS]
+
+
+_CLEARED: dict[str, bool] = {}
+
+
+def _marks_cleared(smiles: str) -> bool:
+    if smiles not in _CLEARED:
+        from rdkit import Chem
+
+        _CLEARED[smiles] = bool(unmarked_atoms(Chem.MolFromSmiles(smiles) if smiles else None))
+    return _CLEARED[smiles]
+
+
+def radical_dots(svg: str) -> dict[int, int]:
+    """Atom index -> the number of radical dots ``svg`` draws on it (RDKit draws each as a closed path)."""
+    out: dict[int, int] = {}
+    for m in _DOT.finditer(svg or ""):
+        out[int(m.group(1))] = out.get(int(m.group(1)), 0) + 1
+    return out
+
+
+def without_marks(svg: str, mol) -> str:
+    """``svg`` with the radical dots of ``unmarked_atoms(mol)`` removed and nothing else changed. Each such
+    atom must carry exactly its unpaired electrons' dots, or none (a drawing already without them comes back
+    unchanged); any other count raises (a drawer that marks them another way must not pass silently)."""
+    atoms = unmarked_atoms(mol)
+    if not atoms:
+        return svg
+    dots = radical_dots(svg)
+    for i in atoms:
+        if dots.get(i, 0) not in (0, mol.GetAtomWithIdx(i).GetNumRadicalElectrons()):
+            raise ValueError(f"radical marks: atom {i} carries {dots.get(i, 0)} dot(s), "
+                             f"{mol.GetAtomWithIdx(i).GetNumRadicalElectrons()} expected")
+    keep = set(atoms)
+    return _DOT.sub(lambda m: "" if int(m.group(1)) in keep else m.group(0), svg)
 
 
 def atom_hex(atomic_num: int) -> str:
@@ -819,12 +959,13 @@ def recolour(svg: str, smiles: str) -> str:
     An older recipe drew an atom in an older colour: black outside the ten-colour palette, or
     Jmol's untuned colour, or black for a radical dot, which RDKit always draws black. Only those
     colours change, so a drawing from a ``RECOLOURABLE`` recipe comes out exactly as this recipe
-    would draw it on the machine that drew it (``svg_for`` ends with the same step).
+    would draw it on the machine that drew it (``svg_for`` ends with the same two steps: the paint, then the
+    radical-marks rule, 2026-12-01.1, which takes a bare element's or a metal or metalloid atom's dots away).
     """
     from rdkit import Chem
 
     mol = Chem.MolFromSmiles(smiles) if smiles else None
-    return _paint(svg, mol) if mol is not None else svg
+    return without_marks(_paint(svg, mol), mol) if mol is not None else svg
 
 
 def drawer(width: int = 400, height: int = 300, *, flag_close_contacts: bool = True,
@@ -854,7 +995,9 @@ def draw(mol, width: int = 400, height: int = 300, **kw):
     d = drawer(width, height, **kw)
     d.DrawMolecule(mol)
     d.FinishDrawing()
-    return _paint(d.GetDrawingText(), mol), d          # radical dots: RDKit draws them black
+    # radical dots: RDKit draws them black; the radical-marks rule removes those of a bare element atom
+    # and of every metal or metalloid atom (``unmarked_atoms``)
+    return without_marks(_paint(d.GetDrawingText(), mol), mol), d
 
 
 def svg_for(smiles: str, width: int = 400, height: int = 300) -> str | None:

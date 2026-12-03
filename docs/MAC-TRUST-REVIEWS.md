@@ -31,7 +31,7 @@ a mixture drawn as a molecule, metals drawn floating beside the atoms they bond.
   writes only into `~/137/moleculefinder/trust-reports/` (that folder is not a git repository; nothing is committed
   daily). **It never blocks, stops or changes the weekly refresh, the news job or a deploy.**
 
-### The ten checks (the brief's numbering)
+### The twelve checks (the brief's numbering; 11 and 12 from TRUST-10, 2026-12-01)
 
 | # | fact | what is checked | read |
 |---|---|---|---|
@@ -45,6 +45,8 @@ a mixture drawn as a molecule, metals drawn floating beside the atoms they bond.
 | 8 | 3D against 2D | a 3D model on a page with no drawing, a panel or a metal-bonds drawing; a model compound whose connectivity is not the drawing's (models pinned in `drawings_rulings.yaml` `models`) | every page with a 3D model |
 | 9 | live equals built | pinned pages (every seed entry and a hand-picked one of each other kind, each with its reason) plus 40 molecule pages sampled by a seed made from the date: the drawing served is byte for byte the snapshot's, a page with no drawing serves none, the 3D control matches the record, the notes line is the seed's | about 70 pages |
 | 10 | part layers | every part layer's atoms and bonds exist in its drawing, its marks sit on its atoms in the SVG, and its rule lights the same atoms today (a curated part's `expect` included) | every part layer |
+| 11 | overlap | a drawing that overlaps itself (TRUST-10, 2026-12-01): on the positions read from the shipped SVG, atoms not bonded closer than 0.40 bond lengths, an atom within 0.25 of a bond it is not on, two bonds crossing (less a crossing `drawings_rulings.yaml` `crossings` accepts: the cobalamins' one); 30 or more is a finding, fewer a note; a drawing whose positions cannot be proven (four) is judged by RDKit's close-contact boxes, 5 or more. The thresholds and their distribution: the constants in `review/drawings.py`; layouts: `docs/DRAWING-RECIPES.md` section 18 | every drawing |
+| 12 | radical marks | an element, metal or metalloid atom drawn with radical marks: the atoms the radical-marks rule (recipe 2026-12-01.1, widened at the TRUST-10B deploy to every metal and metalloid atom, bonded, bare or an ion; `docs/DRAWING-RECIPES.md` section 19) draws bare carry no dot; any other dot (nitric oxide's real radical) is named in a note | every drawing |
 
 ## 2. How to read a report
 
@@ -71,12 +73,14 @@ automatically. Findings go to Cowork, who reviews the chemistry and briefs a fix
 
 `moleculefinder_etl/review/drawings_rulings.yaml`, under `allow:`. Each list is **one ruling**: `date`, `by` (who
 ruled, and where it is written down), `what` (the ruling in a line), `covers` (which facts it answers:
-`metal-floating`, `lattice`, `fragments`) and `records` (`slug: reason`). Today:
+`metal-floating`, `lattice`, `fragments`, `overlap`), `records` (`slug: reason`) and, optionally, `until` (a date
+after which the ruling no longer covers anything: the finding comes back). Today:
 
 | list | ruling | covers | records |
 |---|---|---|---|
 | `salts-as-ions` | Garrett, ruling 3 on the extended-solids review, 2026-11-26: keep the salts drawn as their ions; and (`later:`, 2026-11-27, Cowork's ruling A, Garrett's word) the 31 salts of a discrete organic ion | metal floating, lattice, fragments | 72 |
 | `kept-as-drawn` | Garrett, the same review: stannous fluoride, sucralfate, bismuth subsalicylate, povidone-iodine keep their drawing; and (`later:`, 2026-11-27, ruling C) BHA and ivermectin | metal floating, lattice, fragments | 6 |
+| `hand-layout-wanted` | Garrett, ruling 3 on the TRUST-10B deploy brief, 2026-12-01: insulin stays as drawn until a hand layout (`until: 2027-03-31`; also held in `review/fix_holds.yaml`, `insulin-hand-layout`) | overlap | 1 |
 | `discrete-inorganic` | the survey's group c (discrete inorganic molecules, rightly drawn), named as check 3's allowlist by the trust-2 brief | lattice | 16 |
 
 **Rules.** An entry is added only on a ruling: **Garrett rules** (Cowork reviews the chemistry and brings him the
@@ -656,7 +660,7 @@ any key; it never touches frozen text or a drawing, and fixes a chemistry findin
   is a chemistry line carrying Cowork's mark (below);
 - and it is not HELD (`fix_holds.yaml`, below), and it is not a DRAWING line: a chemistry finding of kind DRAWING, or a
   drawing-review class about what a picture shows (atoms, metal floating, lattice as molecule, fragments, stereo, part
-  layer). Drawings change only by a briefed session and the drawing guard.
+  layer, overlap, radical marks). Drawings change only by a briefed session and the drawing guard.
 Every other unticked line is reported with why: HELD (the hold's reason and date), DRAWING, NOT APPROVED, GONE (no longer
 in its review's latest report), NOT RUN (its review has no recent report). **One branch at a time:** while a branch waits
 for Garrett (`trust-reports/fix-branch.json`, state `waiting`) the gate says "a branch is waiting since <date>" and starts
