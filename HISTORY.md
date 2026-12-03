@@ -2,6 +2,12 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## The readable drawings at the deploy, TRUST-10B (2026-12-02; `c04527e` rulings, `297c661` review page; merged `f887fb5`; NOT PUSHED)
+Brief `../TRUST-10B-DRAWINGS-DEPLOY-PROMPT.md`. Full record: `../HISTORY.md` ("The readable drawings at the deploy, TRUST-10B").
+- **Code:** `transform/structures.py` `NONMETALS` (the rule covers every metal and metalloid atom); `transform/svg_geometry.py` `draw_prepared` applies it; `review/drawings.py` an allow ruling's `until`, check 11 answerable by a ruling (`overlap`); `scripts/drawing_overlaps_review_10b.py`.
+- **Seeds:** `structure_display.yaml` tautomers adenine and GTP, leptin's layout removed; `structure_none.yaml` leptin (`stand_in`); `drawings_rulings.yaml` `hand-layout-wanted` (insulin); `review/fix_holds.yaml` `insulin-hand-layout`.
+- **Guard 85; Drawings 887 / 714 / 147 / 11 carried, 42 none.** Checks: 2,203 passed; ruff 132; pinned build twice byte-identical; review drawings 0 classes (no-live); weekly dry run complete.
+
 ## Drawings that overlap, radical dots, cytosine's tautomer, TRUST-10 (2026-12-01; branch `drawing-overlaps-2026-12`, ETL `46d0c02` + `cf4bf51` + the records commit; built, NOT merged, NOT pushed)
 Brief `../TRUST-10-OVERLAPPING-DRAWINGS-PROMPT.md`. The full record is in the folder's `../HISTORY.md` ("Drawings that overlap ... TRUST-10"). Review page: web `docs/design/drawing-overlaps-review-2026-12.html`.
 - **Code:** `review/drawings.py` checks 11 (overlap) and 12 (radical marks), `drawings_rulings.yaml` `crossings`; `review/fix.py` `DRAWING_CHECKS` gains both; `transform/structures.py` the radical-marks rule (recipe 2026-12-01.1) and `tautomer_problems`; `transform/assemble.py` `tautomer_for`, the layouts' `engine`, the radical-marks carry path; `transform/drawing_guard.py` names both; `scripts/peptide_layouts.py`; `scripts/drawing_overlaps_review.py`; `tests/test_trust10.py`; docs `DRAWING-RECIPES.md` 18 to 20, `MAC-TRUST-REVIEWS.md` checks 11 and 12.
