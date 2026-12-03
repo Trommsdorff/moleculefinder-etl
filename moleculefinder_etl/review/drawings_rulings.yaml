@@ -7,7 +7,8 @@
 # who rules: docs/MAC-TRUST-REVIEWS.md, "Adding an allowlist entry".
 #
 # allow:   each list is one ruling: `date`, `by` (who ruled, and where), `what` (the ruling in a line), `covers` (the
-#          review's facts it answers: metal-floating, lattice, fragments) and `records` {slug: reason}. A record on a
+#          review's facts it answers: metal-floating, lattice, fragments, overlap) and `records` {slug: reason}. A ruling
+#          that is a hold carries `until` (a date): it covers through that day, and the day after it is a finding again. A record on a
 #          list is not a finding for the facts the list covers, and only for those. A later ruling of the same kind
 #          (2026-11-27) joins a list under `later:` (its own date, by, what), and each record it adds is
 #          {reason, date} with that ruling's date, so every entry still says which ruling put it there.
@@ -152,6 +153,17 @@ allow:
       sulfur-dioxide: "SO2, a molecule."
       sulfuric-acid: "H2SO4, a molecule."
       water: "H2O, a molecule (ice is a lattice of whole molecules)."
+  hand-layout-wanted:
+    date: 2026-12-01
+    by: Garrett's word on TRUST-10B, ruling 3 (../TRUST-10B-DRAWINGS-DEPLOY-PROMPT.md)
+    what: >-
+      Insulin stays drawn as it is for now: three tries could not lay its two chains and three disulfide bridges flat
+      (CoordGen alone 3 crossings, RDKit's depictor 23, a two-row guide 5 to 8 with bonds 13 lengths long). It needs a
+      hand layout. Held through 2027-03-31 (review/fix_holds.yaml `insulin-hand-layout`); after that it is a finding again.
+    until: 2027-03-31
+    covers: [overlap]
+    records:
+      insulin: "Two chains and three disulfide bridges; needs a hand layout."
 crossings:
   cyanocobalamin:
     - {date: 2026-11-26, by: "Cowork's rulings in ../COBALAMINS-PROMPT.md, Garrett's word", bonds: [[8, 9], [22, 23]],

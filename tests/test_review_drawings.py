@@ -373,10 +373,10 @@ def test_every_allowlist_entry_names_an_existing_record_and_carries_a_reason():
     recs = D.load_records(SNAP)
     allow = RULINGS["allow"]
     assert {k: len(v["records"]) for k, v in allow.items()} == \
-        {"salts-as-ions": 72, "kept-as-drawn": 6, "discrete-inorganic": 16}
+        {"salts-as-ions": 72, "kept-as-drawn": 6, "discrete-inorganic": 16, "hand-layout-wanted": 1}
     for name, rule in allow.items():
         assert isinstance(rule["date"], dt.date) and rule["by"].strip() and rule["what"].strip(), name
-        assert set(rule["covers"]) <= {"metal-floating", "lattice", "fragments"}, name
+        assert set(rule["covers"]) <= {"metal-floating", "lattice", "fragments", "overlap"}, name
         later = {r["date"]: r for r in rule.get("later") or []}
         for r in later.values():
             assert isinstance(r["date"], dt.date) and r["by"].strip() and r["what"].strip(), name

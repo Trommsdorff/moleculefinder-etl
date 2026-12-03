@@ -422,10 +422,12 @@ salts:
 # every build (assemble.layout_for, structures.layout_problems): the SMILES must be the record's own molecule, carry
 # coordinates and draw no bond across another. The drawing guard lists the molecule as redrawn with this file named.
 # Each entry: smiles, line (the page's notes for the drawing), from (how the coordinates were made), basis (why);
-# engine: rdkit where RDKit's own depictor made them, not CoordGen (leptin; the page names the engine).
+# engine: rdkit where RDKit's own depictor made them, not CoordGen (the page names the engine; none today).
 # TRUST-10 (2026-12-01): the eight drawings the drawings review's check 11 found overlapping themselves, laid out by
 # scripts/peptide_layouts.py (one rule for all eight, its docstring). Insulin, the ninth, is left as it is: no layout
-# tried crossed no bond (docs/DRAWING-RECIPES.md section 18).
+# tried crossed no bond (docs/DRAWING-RECIPES.md section 18; held to 2027-03-31, Garrett's ruling 3 at the deploy).
+# At the deploy (TRUST-10B, ruling 4) leptin's layout came off before it shipped: its record, CID 157010069, is the
+# hormone's last 18 amino acids, not leptin, and leptin is in structure_none.yaml (a stand-in record). Seven ship.
 layouts:
   calcitonin:
     smiles: "CC[C@H](C)[C@H](NC(=O)[C@H](C)NC(=O)[C@@H](NC(=O)[C@H](CCC(N)=O)NC(=O)[C@@H]1CCCN1C(=O)[C@H](Cc1ccccc1)NC(=O)[C@@H](NC(=O)[C@H](Cc1c[nH]cn1)NC(=O)[C@H](Cc1ccccc1)NC(=O)[C@H](CCCCN)NC(=O)[C@H](CC(N)=O)NC(=O)[C@H](Cc1ccccc1)NC(=O)[C@H](CC(=O)O)NC(=O)[C@H](CCC(N)=O)NC(=O)[C@@H](NC(=O)[C@H](Cc1ccc(O)cc1)NC(=O)[C@@H](NC(=O)CNC(=O)[C@H](CC(C)C)NC(=O)[C@H](CCSC)NC(=O)[C@@H]1CSSC[C@H](N)C(=O)NCC(=O)N[C@@H](CC(N)=O)C(=O)N[C@@H](CC(C)C)C(=O)N[C@@H](CO)C(=O)N[C@@H]([C@@H](C)O)C(=O)N1)[C@@H](C)O)[C@@H](C)O)[C@@H](C)O)[C@@H](C)O)C(=O)NCC(=O)N[C@H](C(=O)NCC(=O)N[C@@H](C)C(=O)N1CCC[C@H]1C(N)=O)C(C)C |(21.184,-16.965,;21.187,-15.965,;20.323,-15.462,;19.455,-15.960,;20.326,-14.462,;19.462,-13.960,;18.594,-14.457,;18.591,-15.457,;17.729,-13.954,;17.733,-12.954,;16.862,-14.452,;15.997,-13.949,;16.001,-12.949,;15.130,-14.446,;14.265,-13.944,;13.398,-14.441,;13.395,-15.441,;12.534,-13.939,;12.537,-12.939,;13.404,-12.441,;13.407,-11.441,;14.275,-10.944,;12.543,-10.938,;11.666,-14.436,;10.802,-13.934,;10.805,-12.934,;9.936,-14.430,;9.826,-15.424,;8.849,-15.630,;8.351,-14.761,;9.024,-14.021,;8.860,-13.014,;9.643,-12.392,;7.949,-12.640,;7.135,-13.351,;6.171,-13.088,;5.426,-13.754,;4.476,-13.439,;4.270,-12.461,;5.018,-11.798,;5.969,-12.110,;7.846,-11.530,;6.944,-11.073,;6.314,-11.505,;6.745,-10.185,;5.727,-9.976,;5.383,-9.068,;6.034,-8.320,;4.354,-8.858,;3.618,-9.665,;2.604,-9.476,;2.230,-8.548,;1.230,-8.617,;0.987,-9.585,;1.837,-10.114,;4.112,-7.818,;3.173,-7.349,;2.358,-7.764,;3.082,-6.450,;3.824,-5.874,;4.735,-6.234,;5.482,-5.566,;6.431,-5.880,;6.638,-6.857,;5.890,-7.526,;4.941,-7.211,;2.150,-6.123,;1.920,-5.186,;2.636,-4.494,;0.948,-4.927,;0.230,-5.635,;-0.736,-5.349,;-1.478,-6.023,;-2.433,-5.708,;-3.184,-6.368,;0.684,-3.972,;-0.291,-3.732,;-0.985,-4.454,;-0.566,-2.769,;0.221,-2.002,;0.122,-0.901,;0.949,-0.348,;-0.764,-0.425,;-1.551,-2.530,;-1.665,-1.638,;-0.943,-1.237,;-2.522,-1.170,;-3.331,-1.785,;-4.230,-1.483,;-4.984,-2.141,;-5.928,-1.813,;-6.120,-0.833,;-5.363,-0.179,;-4.417,-0.502,;-2.552,-0.029,;-3.451,0.492,;-4.091,0.114,;-3.635,1.384,;-2.882,2.082,;-3.047,3.058,;-3.931,3.369,;-2.295,3.695,;-4.750,1.566,;-5.180,2.451,;-4.686,3.102,;-6.127,2.656,;-6.844,1.983,;-7.785,2.313,;-8.538,1.678,;-9.477,2.019,;-8.359,0.699,;-6.337,3.636,;-7.247,3.991,;-8.030,3.374,;-7.383,4.988,;-8.282,5.360,;-8.381,6.341,;-7.577,6.930,;-9.259,6.731,;-10.123,6.042,;-11.143,6.314,;-11.863,5.616,;-12.824,5.893,;-13.067,6.862,;-14.026,7.142,;-12.345,7.556,;-11.383,7.284,;-9.328,7.780,;-10.173,8.103,;-10.728,7.525,;-10.473,9.065,;-11.493,9.281,;-11.825,10.249,;-11.165,10.992,;-12.828,10.468,;-13.134,11.447,;-14.122,11.692,;-14.816,10.973,;-14.410,12.669,;-13.642,13.444,;-13.770,14.531,;-12.958,15.109,;-14.670,14.977,;-15.405,12.884,;-15.605,13.784,;-14.903,14.310,;-16.520,14.165,;-17.300,13.565,;-18.211,13.944,;-18.993,13.334,;-19.914,13.710,;-16.646,15.186,;-17.573,15.580,;-18.361,14.967,;-17.731,16.591,;-16.963,17.261,;-17.199,18.247,;-16.508,18.992,;-15.517,18.826,;-14.893,19.634,;-13.894,19.493,;-15.316,20.600,;-14.731,21.416,;-16.363,20.644,;-17.091,21.454,;-17.022,22.499,;-16.144,22.989,;-17.947,23.031,;-18.819,22.457,;-19.780,22.846,;-20.001,23.828,;-20.968,24.116,;-19.281,24.511,;-18.712,21.471,;-17.800,21.082,;-19.507,20.853,;-20.455,21.188,;-20.655,22.168,;-21.611,22.478,;-21.821,23.456,;-22.355,21.807,;-21.207,20.525,;-22.156,20.841,;-21.005,19.543,;-21.750,18.874,;-22.701,19.183,;-22.909,20.161,;-21.543,17.894,;-22.288,17.226,;-20.590,17.582,;-20.387,16.601,;-21.135,15.937,;-22.084,16.252,;-20.933,14.957,;-19.436,16.279,;-19.244,15.299,;-18.676,16.933,;-9.828,9.782,;-10.142,10.728,;-8.859,9.571,;-6.599,5.623,;-6.764,6.615,;-5.663,5.276,;7.426,-9.509,;7.169,-8.554,;8.386,-9.779,;15.127,-15.446,;15.991,-15.949,;14.259,-15.944,;21.194,-13.965,;21.197,-12.965,;22.058,-14.468,;22.926,-13.970,;23.790,-14.473,;23.787,-15.473,;24.658,-13.975,;25.522,-14.478,;26.390,-13.981,;26.393,-12.981,;27.254,-14.484,;28.121,-13.987,;28.985,-14.490,;28.982,-15.490,;29.853,-13.993,;30.717,-14.496,;30.713,-15.496,;31.584,-13.999,;31.586,-12.999,;32.447,-14.500,;32.552,-15.496,;33.529,-15.705,;34.032,-14.839,;33.362,-14.096,;33.572,-13.117,;34.524,-12.810,;32.830,-12.447,;25.519,-15.478,;26.384,-15.981,;24.651,-15.975,)|"
@@ -552,22 +554,6 @@ layouts:
       atom pairs closer than 0.40 bond lengths, 356 atoms within 0.25 of a bond, 22 crossings), 48 close-contact
       boxes. This layout: none; closest unbonded atoms 1.00 bond lengths, atom to bond 1.00; bond 7.0 px on the
       400 px drawing (11.7 before, crumpled); every stereocentre read back from its wedges agrees with the record.
-  leptin:
-    smiles: "CSCC[C@H](N=C(O)[C@H](CC(=O)O)N=C(O)[C@H](CCC(=N)O)N=C(O)[C@H](CC(C)C)N=C(O)[C@H](CO)N=C(O)CN=C(O)[C@H](CCC(=N)O)N=C(O)[C@@H](N)CC(C)C)C(O)=N[C@@H](CC(C)C)C(O)=N[C@@H](Cc1c[nH]c2ccccc12)C(O)=N[C@@H](CCC(=N)O)C(O)=N[C@@H](CC(C)C)C(O)=N[C@@H](CC(=O)O)C(O)=N[C@@H](CC(C)C)C(O)=N[C@@H](CO)C(=O)N1CCC[C@H]1C(O)=NCC(O)=N[C@@H](CS)C(=O)O |(0.631,2.460,;-0.725,1.818,;-0.846,0.323,;0.387,-0.530,;0.266,-2.025,;-1.090,-2.667,;-1.211,-4.162,;0.023,-5.015,;-2.567,-4.804,;-2.688,-6.299,;-4.044,-6.942,;-5.278,-6.089,;-4.166,-8.437,;-3.801,-3.951,;-3.679,-2.456,;-2.324,-1.814,;-4.913,-1.604,;-4.792,-0.108,;-6.026,0.744,;-5.904,2.239,;-7.138,3.092,;-4.548,2.882,;-6.269,-2.246,;-6.390,-3.741,;-5.156,-4.594,;-7.746,-4.383,;-7.867,-5.878,;-9.223,-6.520,;-9.345,-8.015,;-10.457,-5.668,;-8.980,-3.530,;-8.858,-2.035,;-7.503,-1.393,;-10.092,-1.182,;-9.971,0.313,;-11.205,1.166,;-11.448,-1.825,;-12.682,-0.972,;-12.560,0.523,;-14.037,-1.614,;-15.271,-0.761,;-16.627,-1.403,;-16.748,-2.898,;-17.861,-0.550,;-19.216,-1.193,;-20.450,-0.340,;-21.806,-0.982,;-23.040,-0.129,;-21.927,-2.477,;-17.739,0.945,;-18.973,1.797,;-20.329,1.155,;-18.852,3.292,;-17.496,3.935,;-20.086,4.145,;-19.964,5.640,;-21.198,6.493,;-18.608,6.283,;1.500,-2.878,;2.855,-2.235,;1.378,-4.373,;2.612,-5.226,;2.491,-6.721,;1.135,-7.363,;1.013,-8.858,;-0.099,-6.510,;3.968,-4.583,;5.202,-5.436,;4.089,-3.088,;5.445,-2.446,;5.567,-0.951,;4.333,-0.098,;2.917,-0.595,;2.007,0.597,;2.860,1.831,;2.514,3.291,;3.605,4.320,;5.042,3.891,;5.388,2.431,;4.297,1.401,;6.679,-3.299,;8.034,-2.657,;6.557,-4.794,;7.791,-5.647,;7.670,-7.142,;8.904,-7.995,;8.782,-9.490,;10.016,-10.343,;7.426,-10.132,;9.147,-5.004,;9.268,-3.509,;10.381,-5.857,;11.736,-5.215,;12.970,-6.068,;14.326,-5.426,;15.560,-6.279,;14.447,-3.931,;11.858,-3.720,;10.624,-2.867,;13.214,-3.078,;13.335,-1.583,;14.691,-0.941,;14.812,0.555,;13.578,1.407,;16.168,1.197,;12.101,-0.730,;10.746,-1.372,;12.223,0.765,;10.989,1.618,;9.633,0.976,;8.399,1.829,;7.044,1.186,;8.521,3.324,;11.110,3.113,;12.466,3.755,;9.876,3.966,;9.998,5.461,;11.354,6.103,;12.588,5.250,;8.764,6.314,;7.408,5.672,;8.886,7.809,;10.167,8.589,;9.820,10.049,;8.325,10.170,;7.748,8.786,;6.288,8.440,;5.858,7.003,;5.258,9.530,;3.799,9.184,;2.769,10.275,;3.199,11.712,;1.310,9.928,;0.280,11.019,;0.710,12.456,;-0.320,13.547,;-1.179,10.673,;-1.609,9.236,;-2.209,11.764,)|"
-    engine: rdkit
-    line: >-
-      Laid out with RDKit's depictor so that no bond crosses another and the chain runs from its N-terminus on the
-      left; the structure is PubChem's record for leptin (CID 157010069), a chain of 18 amino acids.
-    from: >-
-      scripts/peptide_layouts.py, run once on 2026-12-01 (RDKit 2026.09.1) on the record's isomeric SMILES (CID
-      157010069): RDKit's own depictor with no guide, the one of 23 layouts tried with the fewest atom labels
-      touching, then the largest drawing; mirrored (left to right) to put the N-terminus on the left; written in
-      canonical SMILES order with three decimals; not run by the build.
-    basis: >-
-      RDKit's own layout of the live drawing overlapped itself: 107 overlaps by the drawings review's check 11 (25
-      atom pairs closer than 0.40 bond lengths, 72 atoms within 0.25 of a bond, 10 crossings), 7 close-contact
-      boxes. This layout: none; closest unbonded atoms 1.00 bond lengths, atom to bond 1.00; bond 13.4 px on the
-      400 px drawing (18.8 before, crumpled); every stereocentre read back from its wedges agrees with the record.
 
 # Tautomers (TRUST-10 section D, 2026-12-01; the chemistry read of 2026-12-01, checked by Cowork). PubChem's one-line
 # structure writes some molecules as a minor tautomer: the same atoms, one or two hydrogens on other atoms and the double
@@ -577,11 +563,13 @@ layouts:
 # structure. No 3D model (has_3d false): PubChem files every tautomer under the record's one CID (read 2026-12-01: the
 # SMILES below answer CID 597 and CID 135398634), and its conformer is of the record's tautomer.
 # Each entry: smiles, form (the tautomer's name), hydrogens_moved, line (the page's notes), from, basis.
-# Checked and left alone: thymine and uracil (drawn as the 2,4-dioxo form found in DNA and RNA). Listed, not changed:
-# adenine (PubChem's record is 7H-adenine; the 9H form is the one in DNA, where N9 carries the sugar) and guanosine
-# triphosphate (its guanine drawn with the ring hydrogen on N3, not N1). The nucleosides and nucleotides with adenine
-# (adenosine, AMP, ADP, ATP, cAMP, NAD, FAD, SAM), zidovudine's thymine and disodium inosinate's hypoxanthine are drawn
-# as the biological form.
+# Checked and left alone: thymine and uracil (drawn as the 2,4-dioxo form found in DNA and RNA). Adenine and guanosine
+# triphosphate joined at the deploy (TRUST-10B, Garrett's word 2026-12-01, ruling 2): adenine's record is 7H-adenine,
+# GTP's guanine has its ring hydrogen on N3; each is drawn as the form in DNA and RNA, without PubChem's 3D model. Checked
+# again at the deploy (2026-12-02), each drawn as the biological form: adenine 9-substituted, amino, in adenosine, AMP,
+# ADP, ATP, cAMP, SAM, NAD, FAD, coenzyme A and acetyl-CoA; citicoline's cytosine N1-substituted, amino-oxo; zidovudine's
+# thymine N1-substituted, N3-H; disodium inosinate's hypoxanthine N1-H, N9-substituted; aciclovir's and valaciclovir's
+# guanine N1-H, N9-substituted. Purine itself (no nucleobase) is drawn 7H and left.
 tautomers:
   cytosine:
     smiles: "NC1=NC(=O)NC=C1"
@@ -611,3 +599,33 @@ tautomers:
       In DNA guanine is the amino-oxo form with N1-H, which gives a hydrogen bond to cytosine, and is attached to the
       sugar at N9; the free base in water is mostly that form. PubChem's record (CID 764) writes the 3H,7H tautomer.
       Found checking the other nucleobases after the cytosine finding (TRUST-10 section D).
+  adenine:
+    smiles: "NC1=NC=NC2=C1N=CN2"
+    form: 9H-purin-6-amine
+    hydrogens_moved: 1
+    line: >-
+      Drawn as the tautomer found in DNA and RNA, 9H-purin-6-amine, with the ring hydrogen on N9, the nitrogen that
+      carries the sugar in a nucleoside; PubChem's one-line structure writes adenine as another tautomer, with that
+      hydrogen on N7.
+    from: >-
+      Written by hand from the record's SMILES (CID 190, C1=NC2=NC=NC(=C2N1)N): the ring hydrogen moved from N7 to N9
+      and the double bonds moved to suit (N7=C8, C4=N3); the atoms, the skeleton and the amino group unchanged. PubChem
+      answers this SMILES with CID 190 (read 2026-12-02).
+    basis: >-
+      In DNA and RNA adenine is attached to the sugar at N9, and the free base is mostly the 9H tautomer. PubChem's
+      record (CID 190) writes 7H-adenine. Listed by TRUST-10 and ruled at the deploy (TRUST-10B, ruling 2).
+  guanosine-triphosphate:
+    smiles: "C1=NC2=C(N1[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O)O)N=C(NC2=O)N"
+    form: its guanine as 2-amino-6-oxo-1,6-dihydropurin-9-yl
+    hydrogens_moved: 1
+    line: >-
+      Its guanine is drawn as the tautomer found in DNA and RNA, with the ring hydrogen on N1, as guanine's own page
+      shows it; PubChem's one-line structure writes it as another tautomer, with that hydrogen on N3.
+    from: >-
+      Written by hand from the record's SMILES (CID 6830): the guanine's ring hydrogen moved from N3 to N1 and the
+      double bonds moved to suit (C2=N3); the atoms, the skeleton, the stereo and the amino group unchanged. PubChem
+      answers this SMILES with CID 135398633, titled Guanosine Triphosphate (read 2026-12-02); the record stays CID 6830.
+    basis: >-
+      In RNA and as the free nucleotide guanine is the amino-oxo form with N1-H, attached to the ribose at N9, the form
+      guanine's page draws. PubChem's record CID 6830 writes the guanine as its 3H tautomer. Listed by TRUST-10 and ruled
+      at the deploy (TRUST-10B, ruling 2).

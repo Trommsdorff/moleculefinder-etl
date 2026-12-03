@@ -46,7 +46,7 @@ never 0. The checks, as the brief numbers them:
                  positions no proof holds (four) is judged by RDKit's own close-contact boxes, CONTACT_FINDING or
                  more. Below the line: counted in a note, never a finding (the thresholds and why: the constants).
 12. radical      an element or metal centre drawn with radical marks: the atoms the radical-marks rule draws bare
-                 (``structures.unmarked_atoms``: a one-atom structure, a metal centre a dative bond reaches) carry no
+                 (``structures.unmarked_atoms``: a one-atom structure, any metal or metalloid atom) carry no
                  dot in the shipped SVG. Any other dot is named in a note (a real radical keeps its mark).
 """
 from __future__ import annotations
@@ -311,8 +311,9 @@ def in_scope(r: dict) -> bool:
 
 # ── the run's findings ──────────────────────────────────────────────────────────────────────────
 class Review:
-    def __init__(self, rulings: dict):
+    def __init__(self, rulings: dict, day: dt.date | None = None):
         self.rulings = rulings
+        self.day = day or dt.date.today()
         self.findings: list[dict] = []
         self.denoms: dict[tuple[str, str], tuple[int, str]] = {}
         self.covered: dict[str, list[tuple[str, str, str]]] = defaultdict(list)   # ruling -> (fact, slug, shape)
@@ -324,6 +325,9 @@ class Review:
 
     def allowed(self, slug: str, fact: str) -> str | None:
         for name, rule in (self.rulings.get("allow") or {}).items():
+            # a ruling with `until` (a hold: insulin's overlap, TRUST-10B ruling 3) covers through that date inclusive
+            if rule.get("until") and self.day > rule["until"]:
+                continue
             if fact in (rule.get("covers") or []) and slug in (rule.get("records") or {}):
                 return name
         return None
@@ -904,14 +908,15 @@ def check_overlaps(rv: Review, recs: dict) -> dict:
             unread.append(slug)
             if k["contact_flags"] >= CONTACT_FINDING:
                 rv.find("overlap", "structure drawing", "a drawing that overlaps itself", slug,
-                        f"positions not provable from the SVG; RDKit's own close-contact boxes: {k['contact_flags']}")
+                        f"positions not provable from the SVG; RDKit's own close-contact boxes: {k['contact_flags']}",
+                        allow_fact="overlap")
             continue
         if k["instances"] >= OVERLAP_FINDING:
             rv.find("overlap", "structure drawing", "a drawing that overlaps itself", slug,
                     f"{k['instances']} overlaps ({len(k['pairs'])} atom pairs under {OVERLAP_ATOM_ATOM}, "
                     f"{len(k['near'])} atoms under {OVERLAP_ATOM_BOND} of a bond, {len(k['crossings'])} crossings); "
                     f"closest atoms {k['atom_atom']}, atom to bond {k['atom_bond']} bond lengths; "
-                    f"close-contact boxes {k['contact_flags']}; bond {k['bond_px']:.1f} px")
+                    f"close-contact boxes {k['contact_flags']}; bond {k['bond_px']:.1f} px", allow_fact="overlap")
         elif k["instances"]:
             below.append((k["instances"], slug))
     if below:
@@ -947,8 +952,8 @@ def check_radicals(rv: Review, recs: dict) -> None:
         if rest:
             other.append(f"{slug} " + "+".join(mol.GetAtomWithIdx(i).GetSymbol() for i in rest))
     if other:
-        rv.notes.append("Check 12: radical marks outside the rule (a real radical keeps its mark; a metal outside a "
-                        "display structure waits for a ruling): " + ", ".join(other) + ".")
+        rv.notes.append("Check 12: radical marks outside the rule (a real radical keeps its mark; every metal and "
+                        "metalloid atom is under the rule): " + ", ".join(other) + ".")
 
 
 # ── check 9: live equals built ──────────────────────────────────────────────────────────────────
@@ -1268,7 +1273,7 @@ def run(snap: Path = SNAP, out: Path = DEFAULT_OUT, day: dt.date | None = None, 
     pairs = json.loads((snap / "compare_drawings.json").read_text()).get("pairs") or {}
     meta = {"time": dt.datetime.now().astimezone().isoformat(timespec="seconds"), "commit": etl_commit(),
             "refreshed": json.loads((snap / "meta.json").read_text()).get("refreshed")}
-    rv = Review(rulings)
+    rv = Review(rulings, day)
     check_drawings(rv, recs, seeds, pairs)
     check_classification(rv, recs)
     check_seeds(rv, recs, seeds)

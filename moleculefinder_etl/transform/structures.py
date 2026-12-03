@@ -860,30 +860,30 @@ def svg_key(smiles: str, width: int = 400, height: int = 300,
 # bonds RDKit counts in its valence, two). On an element page that makes the picture a lone radical atom,
 # and on a metal centre a radical, which neither is: a metal is a lattice of atoms and a bonded metal
 # centre has no unpaired electron to show. So, a deliberate and versioned recipe change: **a bare element
-# atom (a structure of one atom), and a metal centre in a display structure (a metal reached by a dative
-# bond, which only structure_display.yaml ``metal_bonds`` writes), are drawn as their symbol with no
-# radical marks.** Only the dots go: RDKit draws the molecule as before and the build removes each dot
+# atom (a structure of one atom), and every metal or metalloid atom, bonded, bare or an ion, are drawn as their
+# symbol with no radical marks.** (Built on 2026-12-01 for the elements and the metal centres a dative bond
+# reaches; widened before it shipped by Garrett's ruling 1 at the deploy, TRUST-10B, 2026-12-01: every metal and
+# metalloid atom, which cleared bismuth subsalicylate's Bi, stannous fluoride's Sn, copper(II) sulfate's Cu2+ and
+# sucralfate's nine Al.) Only the dots go: RDKit draws the molecule as before and the build removes each dot
 # path of those atoms, so every other byte of the drawing is what it was (a redraw without the electrons
 # would move the label to the canvas centre). A real radical elsewhere keeps its mark (nitric oxide's N).
 RADICAL_MARKS_RECIPE = "2026-12-01.1"
-# Not metals, for the metal-centre half of the rule: the nonmetals, the noble gases and the metalloids.
-NOT_METALS = frozenset({1, 2, 5, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18, 32, 33, 34, 35, 36, 51, 52, 53, 54, 85, 86})
+# The nonmetals and noble gases, whose radical marks stay (a real radical: nitric oxide's N). Every other element is
+# a metal or a metalloid (B, Si, Ge, As, Sb, Te, Po, At among them), drawn without marks wherever it stands.
+NONMETALS = frozenset({1, 2, 6, 7, 8, 9, 10, 15, 16, 17, 18, 34, 35, 36, 53, 54, 86})
 _DOT = re.compile(r"<path class='atom-(\d+)' d='M [^']*Z' style='[^']*' />\n")
 
 
 def unmarked_atoms(mol) -> list[int]:
     """The atoms of ``mol`` the radical-marks rule draws without RDKit's radical dots: the one atom of a
-    one-atom structure, and every metal atom reached by a dative bond; only those RDKit gives an
-    unpaired electron. [] for every other structure."""
-    from rdkit import Chem
-
+    one-atom structure, and every metal or metalloid atom (not in ``NONMETALS``), bonded, bare or an ion;
+    only those RDKit gives an unpaired electron. [] for every other structure."""
     if mol is None:
         return []
     if mol.GetNumAtoms() == 1:
         return [0] if mol.GetAtomWithIdx(0).GetNumRadicalElectrons() else []
     return [a.GetIdx() for a in mol.GetAtoms()
-            if a.GetNumRadicalElectrons() and a.GetAtomicNum() not in NOT_METALS
-            and any(b.GetBondType() == Chem.BondType.DATIVE for b in a.GetBonds())]
+            if a.GetNumRadicalElectrons() and a.GetAtomicNum() not in NONMETALS]
 
 
 _CLEARED: dict[str, bool] = {}
@@ -960,7 +960,7 @@ def recolour(svg: str, smiles: str) -> str:
     Jmol's untuned colour, or black for a radical dot, which RDKit always draws black. Only those
     colours change, so a drawing from a ``RECOLOURABLE`` recipe comes out exactly as this recipe
     would draw it on the machine that drew it (``svg_for`` ends with the same two steps: the paint, then the
-    radical-marks rule, 2026-12-01.1, which takes a bare element's or a metal centre's dots away).
+    radical-marks rule, 2026-12-01.1, which takes a bare element's or a metal or metalloid atom's dots away).
     """
     from rdkit import Chem
 
@@ -996,7 +996,7 @@ def draw(mol, width: int = 400, height: int = 300, **kw):
     d.DrawMolecule(mol)
     d.FinishDrawing()
     # radical dots: RDKit draws them black; the radical-marks rule removes those of a bare element atom
-    # and of a metal centre (``unmarked_atoms``)
+    # and of every metal or metalloid atom (``unmarked_atoms``)
     return without_marks(_paint(d.GetDrawingText(), mol), mol), d
 
 

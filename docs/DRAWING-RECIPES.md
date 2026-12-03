@@ -758,7 +758,7 @@ until 71: the line sits in the gap. It found nine: glucagon 667, VIP 465, cholec
 | tesamorelin | CoordGen, 10, 3 | 0.70 | 0.70 | 5.4 (9.8) | 4 label on label |
 | tirzepatide | CoordGen, 10, 3; the fatty acid out to the upper right | 0.70 | 0.70 | 4.5 (5.4) | 5 label on label, 2 on bond |
 | VIP | CoordGen, 8, 2 | 1.00 | 1.00 | 7.0 (11.7) | 0 |
-| leptin | RDKit's own depictor, no guide, mirrored left to right | 1.00 | 1.00 | 13.4 (18.8) | 0 |
+| leptin (not shipped, below) | RDKit's own depictor, no guide, mirrored left to right | 1.00 | 1.00 | 13.4 (18.8) | 0 |
 
 Every one: 0 overlaps by check 11, every stereocentre agrees, the part layers light the same atoms (counts equal,
 mapped atom for atom). Seven of them join READ_ALONE_FAILS (`tests/test_drawings.py`): their readings are proven byte
@@ -766,13 +766,29 @@ for byte, as calcitonin's. **Insulin is left as it is**: two chains and three di
 bonds, RDKit's depictor 23, a two-row guide (the A chain above the B chain, the A7-B7 and A20-B19 bridges upright) 5 to
 8 with bonds 13 lengths long. A flat drawing of insulin needs a hand layout or a ruling. Tests: `tests/test_trust10.py`.
 
+**At the deploy (TRUST-10B, Garrett's rulings 3 and 4, 2026-12-01).** Seven layouts ship. **Insulin stays as drawn**
+until a hand layout: `drawings_rulings.yaml` allow ruling `hand-layout-wanted` (covers `overlap`, `until: 2027-03-31`;
+an allow ruling past its `until` no longer covers) and `review/fix_holds.yaml` hold `insulin-hand-layout` (the overlap
+line, the same date), so check 11 does not raise it each day. **Leptin's layout does not ship**: its record, CID
+157010069 ("Leptin (human) 146", C87H138N22O28S2, 2004.3 g/mol), is the hormone's last 18 amino acids
+(LQGSLQDMLWQLDLSPGC, residues 129 to 146 of the mature protein), written by PubChem in the iminol form (C(O)=N), not
+the hormone. It takes the shellac path (`structure_none.yaml`, `stand_in: true`): the "No single structure" panel with
+"a protein, a chain of 167 amino acids folded into a compact bundle; it is too large to draw atom by atom.", and no
+formula, weight, SMILES, identifiers, descriptors, 3D model or computed groups. Its curated memberships and CID stay
+(as shellac's). Every other peptide's record is the whole molecule; insulin's (CID 118984375, "Insulin Human",
+C257H383N65O77S6, 5807.6 g/mol) is both chains with their three disulfides.
+
 ## 19. The radical-marks rule (recipe 2026-12-01.1, TRUST-10)
 
-**A bare element atom, and a metal centre in a display structure, is drawn as its symbol with no radical marks.** RDKit
+**A bare element atom, and every metal or metalloid atom, bonded, bare or an ion, is drawn as its symbol with no
+radical marks** (widened at the deploy by Garrett's ruling 1, TRUST-10B, 2026-12-01; first written for bare atoms and
+metal centres in a display structure). RDKit
 gives an atom with no neighbours (or a metal its dative bonds fill) unpaired electrons and draws each as a dot: "Ba"
 with two, gold with one, the Mg of chlorophyll a and magnesium glycinate with two. A metal is a lattice of atoms and a
 bonded metal centre is not a radical, so the dots are wrong. `structures.unmarked_atoms(mol)`: the atom of a one-atom
-structure, or a metal (not in `NOT_METALS`) a dative bond reaches; only an atom with radical electrons. The drawer
+structure, or any atom not in `NONMETALS` (H, He, C, N, O, F, Ne, P, S, Cl, Ar, Se, Br, Kr, I, Xe, Rn), so every metal
+and metalloid (B, Si, Ge, As, Sb, Te, Po, At among them); only an atom with radical electrons. A dot on a nonmetal in a
+molecule of more than one atom (nitric oxide's N) is a real radical and stays. The drawer
 draws as before; `without_marks` then removes exactly those atoms' dot paths and nothing else (it raises if an atom
 carries a count of dots other than its radical electrons, or none). It is the last step of `svg_for` and of
 `recolour`; a drawing this recipe drew before the rule is carried with its dots removed (`assemble`, the radical-marks
@@ -787,9 +803,11 @@ phosphorus 3, polonium 2, potassium 1, protactinium 1, radium 2, rhodium 1, scan
 1, sodium 1, strontium 2, sulfur 2, tantalum 1, technetium 1, tellurium 2, thallium 1, tin 4, vanadium 1, yttrium 1),
 and the Mg centres of chlorophyll a and magnesium glycinate. Each new drawing is byte for byte the shipped one less its
 dot paths. Chlorophyll a's three part layers were remade (their key covers the drawing), lighting the same atoms.
-Kept: nitric oxide's N (a real radical). Listed, not changed (outside the rule; a ruling): bismuth subsalicylate's Bi
-(1), stannous fluoride's Sn (2), copper(II) sulfate's Cu (1), sucralfate's nine Al. The review's check 12 finds a dot
-on an atom the rule clears; the other dots are its note. With the dots gone the 49 drawings' positions read (check 11).
+Kept: nitric oxide's N (a real radical). **At the deploy** the widened rule cleared four more: bismuth subsalicylate's
+Bi (1 dot), stannous fluoride's Sn (2), copper(II) sulfate's Cu2+ (1) and sucralfate's nine Al (19). Each is the shipped
+drawing less its dots, byte for byte. Bismuth subsalicylate's and sucralfate's part layers were remade (the same
+atoms); the reader's redraw (`svg_geometry.draw_prepared`) applies the rule too, or a cleared drawing would not read. The review's check 12 finds a dot
+on an atom the rule clears; the other dots are its note. With the dots gone the 53 drawings' positions read (check 11).
 
 ## 20. A tautomer drawn as the form found in DNA (TRUST-10)
 
@@ -805,10 +823,20 @@ every mapping of the skeleton). Each entry: smiles, form, hydrogens_moved, line,
 and its conformer is of the record's tautomer. The guard names the change "its display structure changed
 (structure_display.yaml tautomers: drawn as <form>)". The ring-system part was remade on both (the same 6 and 9 atoms).
 
-Checked and left: thymine and uracil (2,4-dioxo, the DNA and RNA form); adenosine, AMP, ADP, ATP, cAMP, SAM, NAD and
-FAD (adenine as the 9-substituted amino form); zidovudine's thymine; disodium inosinate's hypoxanthine. Listed, not
-changed: adenine (PubChem's record is 7H-adenine; in DNA N9 carries the sugar) and guanosine triphosphate (its guanine
-drawn with the ring hydrogen on N3). The only pair drawing with a nucleobase, fluorouracil vs uracil, did not move.
+**At the deploy (Garrett's ruling 2, TRUST-10B, 2026-12-01)** two more entries, each with the same kind of notes line:
+adenine `NC1=NC=NC2=C1N=CN2` (9H-purin-6-amine, the ring hydrogen on N9, which carries the sugar in a nucleoside;
+PubChem writes 7H; PubChem answers this SMILES with CID 190, adenine's own), and guanosine triphosphate with its guanine
+as the N1-H form guanine's own page shows (PubChem writes N3-H; it answers the new SMILES with CID 135398633,
+"Guanosine Triphosphate"; the record stays CID 6830). One hydrogen moved in each; neither keeps a 3D model (PubChem's
+conformer is of the other tautomer). Their ring-system parts were remade (the same atoms).
+
+The re-check of every nucleoside and nucleotide, at the deploy: adenine 9H (entry); guanine N1-H, N9-H (entry);
+cytosine N1-H (entry); thymine and uracil 2,4-dioxo, N1-H and N3-H; adenosine, AMP, ADP, ATP, cAMP, SAM, NAD, FAD,
+coenzyme A and acetyl-CoA: adenine 9-substituted, the amino form; GTP: guanine 9-substituted, N1-H (entry); citicoline:
+cytosine N1-substituted, the amino-oxo form; zidovudine: thymine N1-substituted, N3-H; disodium inosinate:
+hypoxanthine 9-substituted, N1-H; aciclovir and valaciclovir: guanine 9-substituted, N1-H. Left: purine itself (no
+sugar to fix its tautomer; drawn 7H, PubChem's record). The only pair drawing with a nucleobase, fluorouracil vs
+uracil, did not move.
 
 ## Seeing a layer
 

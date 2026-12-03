@@ -33,7 +33,9 @@ def test_structure_none_lists_exactly_the_ruled_lattices():
     lattices = {s for s, e in seed.items() if not e.get("stand_in")}
     assert lattices == {"titanium-dioxide", "silicon-dioxide", "zinc-oxide",
                         "calcium-oxide", "magnesium-oxide", "silicon-carbide", "tungsten-carbide"}
-    assert set(seed) - lattices == {"shellac"}
+    # TRUST-10B (2026-12-01, Garrett's ruling 4) added leptin: its PubChem record is the hormone's last 18 amino acids
+    # (tests/test_trust10.py holds it).
+    assert set(seed) - lattices == {"shellac", "leptin"}
 
 
 def test_each_is_drawn_with_nothing_and_keeps_its_formula_unit():
@@ -88,7 +90,8 @@ def test_the_guard_lists_exactly_the_two_drawings_that_leave(tmp_path):
     # 896 and 33 since the wrong-drawings pass (2026-11-26), which test_wrong_drawings.py lists on its own
     # 889 and 40 since the drawing-findings pass (2026-11-27), which tests/test_drawing_findings.py lists on its own
     # 888 and 41 since the drawing findings' deploy (2026-11-27: shellac's panel), listed there too
-    assert v.lines[0] == "structure drawings: 888 carried, 0 repainted, 0 drawn, 41 with no drawing"
+    # 887 and 42 since TRUST-10B (2026-12-01: leptin's panel), tests/test_trust10.py
+    assert v.lines[0] == "structure drawings: 887 carried, 0 repainted, 0 drawn, 42 with no drawing"
 
 
 def test_zinc_oxide_leaves_the_molecule_of_the_week_for_avobenzone():

@@ -446,7 +446,9 @@ def draw_prepared(pm, width: int = 400, height: int = 300, **kw):
     d.drawOptions().prepareMolsBeforeDrawing = False
     d.DrawMolecule(pm)
     d.FinishDrawing()
-    return structures._paint(d.GetDrawingText(), pm), d
+    # The recipe's last step (the radical-marks rule, 2026-12-01.1): a drawing it cleared has no dots on a metal or
+    # metalloid atom, so the redraw that proves a reading must not have them either (TRUST-10B: bismuth subsalicylate).
+    return structures.without_marks(structures._paint(d.GetDrawingText(), pm), pm), d
 
 
 def redraw(dm, pos, scale_px: float):

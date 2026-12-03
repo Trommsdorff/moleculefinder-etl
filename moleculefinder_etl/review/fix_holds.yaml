@@ -54,6 +54,15 @@ holds:
     reason: "a label leaving the findings' set of 300 (Jantoven, Vusion end 2026-12-31): a DECIDE at the freeze release"
     until: 2026-12-31
 
+  # ── drawings that wait for a hand layout (TRUST-10B, Garrett's word 2026-12-01, ruling 3) ─────────────────────────
+  # The drawings review's line key names the class, not the record; insulin is the only drawing the class holds once the
+  # eight peptide layouts ship (the review's own `hand-layout-wanted` ruling covers it through the same date).
+  - id: insulin-hand-layout
+    review: drawings
+    match: '^overlap / structure drawing / '
+    reason: "insulin's drawing overlaps itself: two chains and three disulfide bridges need a hand layout (Garrett's ruling, 2026-12-01)"
+    until: 2027-03-31
+
   # ── standing rules: these classes are rulings or the weekly guards' work, not code to fix ─────────────────────────
   - id: guards-act
     review: sources
