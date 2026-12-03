@@ -2,8 +2,9 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
-## The readable drawings at the deploy, TRUST-10B (2026-12-02; `c04527e` rulings, `297c661` review page; merged `f887fb5`; NOT PUSHED)
+## The readable drawings at the deploy, TRUST-10B (2026-12-02; `c04527e` rulings, `297c661` review page; merged `f887fb5`; DEPLOYED 2026-12-03, `96528cd`)
 Brief `../TRUST-10B-DRAWINGS-DEPLOY-PROMPT.md`. Full record: `../HISTORY.md` ("The readable drawings at the deploy, TRUST-10B").
+- **Deployed 2026-12-03:** pushed by Garrett about 18:25 Eastern (ETL `96528cd`, web `199b7fe`); Vercel deployment 8272017502 (23:28:53 UTC); smoke 35/35; IndexNow 90 submitted, 90 accepted, audit exact; live drawings review 0 classes. Record: `../HISTORY.md`.
 - **Code:** `transform/structures.py` `NONMETALS` (the rule covers every metal and metalloid atom); `transform/svg_geometry.py` `draw_prepared` applies it; `review/drawings.py` an allow ruling's `until`, check 11 answerable by a ruling (`overlap`); `scripts/drawing_overlaps_review_10b.py`.
 - **Seeds:** `structure_display.yaml` tautomers adenine and GTP, leptin's layout removed; `structure_none.yaml` leptin (`stand_in`); `drawings_rulings.yaml` `hand-layout-wanted` (insulin); `review/fix_holds.yaml` `insulin-hand-layout`.
 - **Guard 85; Drawings 887 / 714 / 147 / 11 carried, 42 none.** Checks: 2,203 passed; ruff 132; pinned build twice byte-identical; review drawings 0 classes (no-live); weekly dry run complete.
