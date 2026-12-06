@@ -10,6 +10,7 @@ Brief `../TRUST-11A-AUTOMATION-PROMPT.md`. Full record: `../HISTORY.md` ("The tr
 - **D1** (`chemistry.find_walk_read(since=)`, `mail.live_deploy`): only page reads after the live deploy (the newest production smoke run); unknown, the read and the checker do not run. **D2** (`walk.is_prefetch`, `ACTION_TIMEOUT_MS`, `JOIN_GRACE_S`, `read_at`): link prefetches answered in the browser; timed full walk 2,013 s, 1,143 pages at both widths, 0 not read (12-01: 3,181 s, 1,137 not read).
 - **Queue clearing** (`review/queue_clear.py` `_words`): compares words, not spacing; ipratropium bromide's and fosfomycin's lines were ticked wrongly on 12-02. **Hold** `freeze-chemistry-groups` (to 2026-12-08). `trust-review.sh`: the `checker` case, `MF_TRUST_REF=local` for rehearsals.
 - **Checks:** see the folder record.
+- **Pushed** by Garrett 2026-12-06 15:01 Eastern: ETL `main` 96528cd -> `47766e6`; the real email 15:03 SENT with the new subject.
 
 ## The readable drawings at the deploy, TRUST-10B (2026-12-02; `c04527e` rulings, `297c661` review page; merged `f887fb5`; DEPLOYED 2026-12-03, `96528cd`)
 Brief `../TRUST-10B-DRAWINGS-DEPLOY-PROMPT.md`. Full record: `../HISTORY.md` ("The readable drawings at the deploy, TRUST-10B").
