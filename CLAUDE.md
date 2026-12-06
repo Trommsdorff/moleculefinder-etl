@@ -16,7 +16,7 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
 - **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`) and both mirrors, weekly.
 - **Trust reviews** (read-only, `mfetl review <name>`; Mac `scripts/mac/trust-review.sh <name>`; runbook
   `docs/MAC-TRUST-REVIEWS.md`): 3 `drawings` 06:30 ET; 2 `facts` 06:45, all Tue; 5 `findings` 06:55; 4 `sources`
-  08:15, all Tue; 6 `walk` 07:05, Tue 09:00 (headless Brave). Allowlists and exceptions: a ruling.
+  08:15, all Tue; 6 `walk` 07:05, Tue 09:00 (Brave). Allowlists and exceptions: a ruling.
   **`mail`** 08:45, Tue 09:50; subject `ACTION` only when Garrett must act (docs 9). **7 `chemistry`** Tue 10:30, one
   boxed `claude -p` (Opus), SURE to QUEUE.md (docs 10). **`checker`** 11:50: a second boxed session checks each queued
   chemistry line; `APPROVED by checker <date>` (docs 12). **8 `fix`** 12:30: a gate on QUEUE.md (`review/fix_holds.yaml`),
