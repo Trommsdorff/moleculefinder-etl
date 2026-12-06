@@ -252,7 +252,25 @@ def test_records_only_is_read_from_the_files_the_commits_touch():
     now = dt.datetime.now(ET)
     r = mail.repo_level("ETL", Path("/x"), now, git(["HISTORY.md"]))
     assert r["records_only"] and "records only: they ride the next push" in r["text"]
-    assert not mail.repo_level("ETL", Path("/x"), now, git(["HISTORY.md", "moleculefinder_etl/review/mail.py"]))["records_only"]
+    mixed = mail.repo_level("ETL", Path("/x"), now, git(["HISTORY.md", "moleculefinder_etl/review/mail.py"]))
+    assert not mixed["records_only"] and mixed["code_stale"]
+
+
+def test_old_records_and_new_code_is_not_code_over_a_day_old():
+    """2026-12-06: a 12-03 records commit under today's code commits read as "code over a day old"."""
+    now = dt.datetime.now(ET)
+    old, new = (now - dt.timedelta(days=3)).isoformat(), (now - dt.timedelta(hours=2)).isoformat()
+
+    def g(path, *args):
+        if args[0] == "rev-list":
+            return "3\n" if args[-1] == "origin/main..main" else "0\n"
+        if args[0] == "log":
+            return f"{new}\n" if "--" in args else f"{new}\n{new}\n{old}\n"     # code commits only: today's
+        if args[0] == "diff":
+            return "HISTORY.md\nmoleculefinder_etl/review/mail.py\n"
+        return ""
+    r = mail.repo_level("ETL", Path("/x"), now, g)
+    assert r["stale"] and not r["code_stale"] and cowork.repo_items([r]) == []
 
 
 def test_the_repo_check_reads_the_real_repositories_not_the_jobs_clone(monkeypatch):

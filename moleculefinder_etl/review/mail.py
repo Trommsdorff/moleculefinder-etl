@@ -547,8 +547,16 @@ def repo_level(label: str, path: Path, now: dt.datetime, git=None) -> dict:
     except Exception:                                              # noqa: BLE001 (unknown files: treated as code)
         files = ["(could not be listed)"]
     records = bool(files) and all(Path(f).name in RECORD_FILES for f in files)
+    code_stale = False
+    if not records:                                                # the oldest commit that touches code, not records
+        try:
+            excl = [f":(exclude,glob)**/{n}" for n in RECORD_FILES]
+            cs = [x for x in git(path, "log", "--format=%cI", "origin/main..main", "--", ".", *excl).split() if x]
+            code_stale = bool(cs) and now - min(dt.datetime.fromisoformat(x) for x in cs) > UNPUSHED_STALE
+        except Exception:                                          # noqa: BLE001 (unknown: as old as the oldest)
+            code_stale = now - oldest > UNPUSHED_STALE
     return {"label": label, "state": "ahead", "n": ahead, "oldest": when, "stale": now - oldest > UNPUSHED_STALE,
-            "records_only": records, "files": files,
+            "records_only": records, "code_stale": code_stale, "files": files,
             "text": f"{label} main on the Mac: {ahead} commit{'s' if ahead != 1 else ''} not on GitHub, oldest from {when}"
                     + (" (records only: they ride the next push)" if records else "")}
 

@@ -328,7 +328,7 @@ def repo_items(repos: list[dict] | None) -> list[dict]:
     """Code (not records) on the Mac's main that GitHub does not have, over a day old. Records ride the next push."""
     res = []
     for r in repos or []:
-        if r.get("stale") and not r.get("records_only"):
+        if r.get("stale") and not r.get("records_only") and r.get("code_stale", True):
             res.append(item(f"unpushed:{r['label']}:{r.get('oldest')}", f"{r['text']}: code, not only records, over a day "
                             f"old ({', '.join(r.get('files') or [])[:120]})", f"git log origin/main..main in the {r['label']} repo",
                             "whether a session's push was missed; hand Garrett the push line in a brief if so"))
