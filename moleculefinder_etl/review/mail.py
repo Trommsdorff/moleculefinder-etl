@@ -194,23 +194,92 @@ def _address(c: dict) -> str:
     return ""
 
 
-def new_classes(out: Path, name: str, day: dt.date, data: dict) -> tuple[list[dict], dt.date | None]:
-    """Classes in today's report that the last earlier report did not have; the date compared with (None: no earlier report)."""
+# ── said once, then counted (TRUST-11A A4) ────────────────────────────────────────────────────────────────────────
+#: Every class the email has said, with the day it was first and last seen. A class is "new today" only the first time:
+#: the source check's daily sample is drawn by date, so a class it finds on some pages flickers in and out of the
+#: reports ("an approval's basis / ... no basis" for secobarbital, said new on 2026-12-05 and on earlier days). An
+#: entry not seen for FORGET_DAYS is forgotten, so a class that truly comes back is said again.
+SEEN_FILE = "mail-seen.json"
+FORGET_DAYS = 14
+
+
+def load_seen(out: Path, day: dt.date) -> dict:
+    """The ledger; with none yet, it starts from every class in the reports of the last FORGET_DAYS days (so the first
+    day of the ledger does not call every open class new)."""
+    led = _read_json(out / SEEN_FILE)
+    if isinstance(led, dict):
+        led.setdefault("classes", {})
+        led.setdefault("labels", {})
+        return led
+    led = {"classes": {}, "labels": {}}
+    for name, _, _ in REVIEWS:
+        for f in out.glob(f"{name}-*.json"):
+            m = re.fullmatch(rf"{name}-({DAY_RE})\.json", f.name)
+            if not m or not (0 < (day - dt.date.fromisoformat(m.group(1))).days <= FORGET_DAYS):
+                continue
+            for k in _classes(_read_json(f) or {}):
+                e = led["classes"].setdefault(f"{name}|{k}", {"first": m.group(1), "last": m.group(1)})
+                e["first"], e["last"] = min(e["first"], m.group(1)), max(e["last"], m.group(1))
+    return led
+
+
+def update_seen(led: dict, g: dict) -> dict:
+    """Today's classes and labels into the ledger; entries unseen for FORGET_DAYS dropped. Written by ``run``."""
+    day = g["day"].isoformat()
+    for s in g["steps"]:
+        if s["kind"] == "review" and s["state"] == "ran":
+            for k in _classes(s["data"]):
+                e = led["classes"].setdefault(f"{s['key']}|{k}", {"first": day})
+                e["last"] = day
+    for lab in (g.get("weekly") or {}).get("ending_items") or []:
+        e = led["labels"].setdefault(lab, {"first": day})
+        e["last"] = day
+    for part in ("classes", "labels"):
+        led[part] = {k: v for k, v in led[part].items()
+                     if (g["day"] - dt.date.fromisoformat(v.get("last", v["first"]))).days <= FORGET_DAYS}
+    return led
+
+
+def _hold_for(name: str, key: str, day: dt.date, holds: list[dict] | None):
+    if not holds:
+        return None
+    from . import fix
+    return fix.hold_for({"review": name, "key": key, "title": key}, holds, day)
+
+
+def new_classes(out: Path, name: str, day: dt.date, data: dict, seen: dict | None = None,
+                holds: list[dict] | None = None) -> tuple[list[dict], dt.date | None]:
+    """Classes in today's report that are new: never said before (the ledger ``seen``; without one, not in the last
+    earlier report) and not held (a held class is never new: /in/thiols, 2026-12-02). The date compared with (None:
+    no earlier report and no ledger entry for this review)."""
     prev = previous_report(out, name, day)
-    if prev is None:
-        return [], None
-    before = _classes(prev[1])
-    return [{"name": k, **v} for k, v in _classes(data).items() if k not in before], prev[0]
+    if seen is not None:
+        said = {k.split("|", 1)[1] for k in seen.get("classes", {}) if k.startswith(name + "|")}
+        if prev is None and not said:
+            return [], None
+        compared = prev[0] if prev else day
+    else:
+        if prev is None:
+            return [], None
+        said, compared = set(_classes(prev[1])), prev[0]
+    return [{"name": k, **v} for k, v in _classes(data).items()
+            if k not in said and not _hold_for(name, k, day, holds)], compared
+
+
+def smoke_runs(run=None, limit: int = 20) -> list[dict]:
+    """The web repo's latest ``smoke`` runs that checked production, newest first (read only, through ``gh``). A run
+    GitHub lists as "skipped" is a PREVIEW deploy's (the weekly data PR's branch, 2026-11-30 08:26): the workflow's own
+    filter skipped it, and it says nothing about what readers see. Raises when they cannot be read."""
+    cmd = ["gh", "run", "list", "--repo", WEB_REPO, "--workflow", "smoke.yml", "--limit", str(limit), "--json",
+           "conclusion,status,headSha,createdAt,databaseId,event"]
+    runs = json.loads((run or _gh)(cmd))
+    return [r for r in runs if r.get("conclusion") != "skipped"]
 
 
 def smoke_line(run=None) -> dict:
-    """The web repo's latest ``smoke`` run, read through ``gh`` (read only). ``run(cmd)`` returns stdout (a test's fake)."""
-    cmd = ["gh", "run", "list", "--repo", WEB_REPO, "--workflow", "smoke.yml", "--limit", "1", "--json",
-           "conclusion,status,headSha,createdAt,databaseId"]
+    """The latest production ``smoke`` run. ``run(cmd)`` returns stdout (a test's fake)."""
     try:
-        raw = (run or _gh)(cmd)
-        runs = json.loads(raw)
-        r = runs[0]
+        r = smoke_runs(run)[0]
     except Exception as e:                                         # noqa: BLE001 (say why it could not be read)
         return {"state": "unread", "reason": _short(f"{type(e).__name__}: {e}", 140)}
     when = dt.datetime.fromisoformat(r["createdAt"]).astimezone(ET).strftime("%Y-%m-%d %H:%M")
@@ -220,6 +289,26 @@ def smoke_line(run=None) -> dict:
     ok = r.get("conclusion") == "success"
     return {"state": "pass" if ok else "fail",
             "text": f"{'PASS' if ok else 'FAILED (' + str(r.get('conclusion')) + ')'}: commit {sha}, {when} ET (run {r.get('databaseId')})"}
+
+
+class LiveUnknown(RuntimeError):
+    """Which commit is live cannot be told: an agent review must not read pages it cannot date (TRUST-11A D1)."""
+
+
+def live_deploy(run=None) -> dict:
+    """The commit readers are served now, and since when: the newest production smoke run's commit and start time (the
+    smoke starts when Vercel reports the production deploy live, so any page read at or after ``since`` is that
+    commit's page). Raises ``LiveUnknown`` with the reason when it cannot be told."""
+    try:
+        runs = smoke_runs(run)
+    except Exception as e:
+        raise LiveUnknown(f"the deploy smoke's runs could not be read ({_short(f'{type(e).__name__}: {e}', 120)})") from e
+    deployed = [r for r in runs if r.get("event") in (None, "deployment_status") and r.get("headSha") and r.get("createdAt")]
+    if not deployed:
+        raise LiveUnknown("no production deploy is among the deploy smoke's latest runs")
+    r = deployed[0]
+    return {"sha": r["headSha"], "since": dt.datetime.fromisoformat(r["createdAt"]),
+            "run": r.get("databaseId"), "smoke": r.get("conclusion") or r.get("status")}
 
 
 def _gh(cmd: list[str]) -> str:
@@ -282,6 +371,21 @@ def labels_ending(log_dir: Path, log_path: str) -> str:
     items.sort()
     shown = ", ".join(f"{s} {d}" for d, s in items[:4])
     return f"Labels ending ({n}): {shown}" + (f" and {n - 4} more" if n > 4 else "")
+
+
+def labels_once(line: str, said: set[str]) -> tuple[str, list[str]]:
+    """The Labels ending line with the labels said on an earlier Monday counted, not repeated (TRUST-11A A4).
+    Returns (the line, every label on it as "<slug> <date>")."""
+    m = re.match(r"Labels ending \((\d+)\): (.*?)(?: and (\d+) more)?$", line)
+    if not m:
+        return line, []
+    items = [x.strip() for x in m.group(2).split(", ") if x.strip()]
+    fresh = [x for x in items if x not in said]
+    before = len(items) - len(fresh)
+    if not fresh:
+        return f"Labels ending ({m.group(1)}): none new (all said before)", items
+    return (f"Labels ending ({m.group(1)}): new: {', '.join(fresh)}" + (f"; {before} said before" if before else "")
+            + (f"; and {m.group(3)} more" if m.group(3) else "")), items
 
 
 CHEMISTRY_DAY = 1                   # the weekly chemistry read (review 7) runs Tuesdays 10:30, after the 09:50 email
@@ -399,8 +503,17 @@ def pitched_line(data: dict) -> tuple[str, list[str]]:
 
 
 # ── the Mac's own state: unpushed commits (TRUST-8C 4.1) and the names ledger (TRUST-8C 2) ─────────────────────────────
-REPOS = (("ETL", ROOT), ("web", ROOT.parent / "moleculefinder-web"))
+MF = Path.home() / "137" / "moleculefinder"
 UNPUSHED_STALE = dt.timedelta(days=1)
+#: Files a records-only commit touches (it rides the next push: an action for nobody, TRUST-11A A3).
+RECORD_FILES = ("HISTORY.md", "CLAUDE.md")
+
+
+def repo_paths() -> tuple[tuple[str, Path], ...]:
+    """The REAL repositories on the Mac, whatever checkout this code runs from. Until TRUST-11A this was the code's own
+    folder and its sibling, so the Mac job compared its own clone of origin/main (always "1 commit from 2026-11-27"
+    wrong, and the web line "could not be compared ... cannot change to ...", 2026-12-01 to 12-06)."""
+    return (("ETL", MF / "moleculefinder-etl"), ("web", MF / "moleculefinder-web"))
 
 
 def _git(path: Path, *args: str) -> str:
@@ -429,8 +542,15 @@ def repo_level(label: str, path: Path, now: dt.datetime, git=None) -> dict:
         return {"label": label, "state": "level", "stale": False, "text": f"{label} main on the Mac: level with GitHub{tail}"}
     oldest = min(dt.datetime.fromisoformat(x) for x in stamps)
     when = oldest.astimezone(ET).date().isoformat()
+    try:
+        files = sorted({f for f in git(path, "diff", "--name-only", "origin/main...main").split() if f})
+    except Exception:                                              # noqa: BLE001 (unknown files: treated as code)
+        files = ["(could not be listed)"]
+    records = bool(files) and all(Path(f).name in RECORD_FILES for f in files)
     return {"label": label, "state": "ahead", "n": ahead, "oldest": when, "stale": now - oldest > UNPUSHED_STALE,
-            "text": f"{label} main on the Mac: {ahead} commit{'s' if ahead != 1 else ''} not on GitHub, oldest from {when}"}
+            "records_only": records, "files": files,
+            "text": f"{label} main on the Mac: {ahead} commit{'s' if ahead != 1 else ''} not on GitHub, oldest from {when}"
+                    + (" (records only: they ride the next push)" if records else "")}
 
 
 def names_status(out: Path) -> dict:
@@ -459,22 +579,32 @@ def chemistry_short(x: str) -> str:
 # ── composing ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def gather(out: Path, state_dir: Path, log_dir: Path, day: dt.date, smoke=None, git=None, queue_get=None,
-           dry_run: bool = False) -> dict:
-    """Everything the email says, as data (no wording yet)."""
+           dry_run: bool = False, holds: list[dict] | None = None, issues=None, now: dt.datetime | None = None) -> dict:
+    """Everything the email says, as data (no wording yet). ``holds`` and ``issues`` are a test's fakes."""
+    if holds is None:
+        try:
+            from . import fix
+            holds = fix.load_holds()
+        except Exception:                                          # noqa: BLE001 (no holds read: nothing filtered)
+            holds = []
+    seen = load_seen(out, day)
     steps = []
     smoke_r = smoke_line(smoke)
     steps.append({"key": "smoke", "label": "deploy smoke", "kind": "smoke", **smoke_r})
     weekly = None
     if day.weekday() == 0:
         weekly = weekly_line(state_dir, log_dir, day)
+        if weekly.get("ending"):
+            weekly["ending"], weekly["ending_items"] = labels_once(weekly["ending"], set(seen.get("labels", {})))
         steps.append({"key": "weekly", "label": "weekly refresh", "kind": "weekly", **weekly})
     for name, label, at in REVIEWS:
         s = step_state(out, state_dir, name, day)
         s.update({"key": name, "label": label, "kind": "review", "scheduled": at})
         if s["state"] == "ran":
             data = s["data"]
-            s["new"], s["compared_with"] = new_classes(out, name, day, data)
+            s["new"], s["compared_with"] = new_classes(out, name, day, data, seen, holds)
             s["classes_n"] = len(_classes(data))
+            s["held_n"] = sum(1 for k in _classes(data) if _hold_for(name, k, day, holds))
             if name == "findings":
                 s["pitched"], s["moved"] = pitched_line(data)
             if name == "facts":
@@ -487,114 +617,145 @@ def gather(out: Path, state_dir: Path, log_dir: Path, day: dt.date, smoke=None, 
     chem = chemistry_line(out, day)
     if chem is not None:
         steps.append({"key": "chemistry", "label": "weekly chemistry read", "kind": "chemistry", **chem})
+    steps.append({"key": "checker", "label": "chemistry checker", "kind": "checker", **checker_line(out, day)})
     steps.append({"key": "fix", "label": "fix agent", "kind": "fix", **fix_line(out, day)})
     try:
         qtext, cleared = queue_clear.clear(out, day, get=queue_get, write=not dry_run)
     except Exception as e:                                         # noqa: BLE001 (clearing never blocks the email)
         qtext, cleared = None, [f"not cleared ({type(e).__name__}: {_short(str(e), 100)})"]
     queue, queue_err = queue_items(out, day, qtext)
-    now = dt.datetime.now(ET)
-    repos = [repo_level(label, path, now, git) for label, path in REPOS]
-    return {"day": day, "steps": steps, "smoke": smoke_r, "weekly": weekly, "queue": queue, "queue_err": queue_err,
-            "held": held_count(out.parent), "cleared": cleared, "repos": repos, "names": names_status(out),
-            "fix_branch": fix_branch(out, day)}
+    now = now or dt.datetime.now(ET)
+    repos = [repo_level(label, path, now, git) for label, path in repo_paths()]
+    g = {"day": day, "now": now, "steps": steps, "smoke": smoke_r, "weekly": weekly, "queue": queue, "queue_err": queue_err,
+         "held": held_count(out.parent), "cleared": cleared, "repos": repos, "names": names_status(out),
+         "fix_branch": fix_branch(out, day), "seen": seen, "holds": holds}
+    try:
+        from . import cowork
+        g["cowork_items"] = cowork.collect(out, day, now, state_dir, holds, issues, repos, g["names"], skip=("mail",))
+        g["cowork_shown"], carried = cowork.split(g["cowork_items"], _read_json(out / cowork.STATE) or {}, day)
+        g["cowork_carried"] = len(carried)
+    except Exception as e:                                         # noqa: BLE001 (the email still goes)
+        g["cowork_items"], g["cowork_shown"], g["cowork_carried"] = [], [], 0
+        g["cowork_error"] = f"{type(e).__name__}: {_short(str(e), 120)}"
+    return g
 
 
-def needs_person(g: dict) -> list[tuple[int, str]]:
-    """(rank, words) for what needs a person today, most serious first."""
-    out: list[tuple[int, str]] = []
-    for s in g["steps"]:
-        if s["kind"] == "review" and s["state"] == "ran":
-            moved = s.get("moved") or []
-            if moved or s.get("moved_class"):
-                out.append((RANK_PITCHED, "A pitched number moved: " + ("; ".join(moved) if moved else "see the findings report")
-                            + ". It was told to people outside; Cowork needs to look today."))
-            for a in s.get("alarms", []):
-                out.append((RANK_GONE_SOURCE, f"A source is gone: {_short(a, 120)}. A live page may rest on something that no longer exists."))
-    for s in g["steps"]:
-        if s["kind"] == "chemistry" and s["state"] == "ran" and s.get("sure"):
-            sure = s["sure"]
-            out += [(RANK_NEW, f"Chemistry read, SURE: {chemistry_short(x)}") for x in sure[:6]]
-            out.append((RANK_NEW, (f"Chemistry read: {len(sure) - 6} more SURE findings. Each" if len(sure) > 6 else "Chemistry read: each")
-                        + " is in the chemistry report and QUEUE.md; Cowork checks it before anything changes"))
-        if s["kind"] == "chemistry" and s["state"] == "did not run":
-            why = _short(s["text"].split("DID NOT RUN: ", 1)[-1], 160)
-            out.append((RANK_NOT_RUN, f"The weekly chemistry read did not run ({why}). It runs again next Tuesday."))
-    for s in g["steps"]:
-        if s["kind"] != "fix":
-            continue
-        for r in s.get("rulings") or []:
-            out.append((RANK_NEW, (f"Fix agent needs a ruling: {_short(r.get('title'), 90)}. It recommends: "
-                                  f"{_short(r.get('recommend') or r.get('choice'), 120)}")))
-        if s.get("error"):
-            out.append((RANK_NOT_RUN, f"The fix agent could not run ({_short(s['text'].split('DID NOT RUN: ', 1)[-1], 160)})."))
-    fb = g.get("fix_branch")
-    if fb and fb["days"] > FIX_WAIT_DAYS:
-        out.append((RANK_NEW, (f"The fix branch of {fb['date']} has waited {fb['days']} days: publish it (the line under FIX "
-                              f"BRANCH READY) or say discard. No other fix starts while it waits.")))
-    if g["smoke"]["state"] == "fail":
-        out.append((RANK_FAILED, f"The last deploy's smoke FAILED: {g['smoke']['text']}. The site may be serving something wrong."))
-    if g["weekly"] and g["weekly"]["state"] in ("failed", "did not run"):
-        out.append((RANK_FAILED, f"The weekly refresh did not publish: {g['weekly']['text']}"))
+def checker_line(out: Path, day: dt.date) -> dict:
+    """The chemistry checker (TRUST-11A C), on the morning after a run: what it ruled. Nothing to check is one short line."""
+    hb = _read_json(out / "checker-last-run.json")
+    hb_day = _iso_day(hb.get("time")) if isinstance(hb, dict) else None
+    if hb_day is None:
+        return {"state": "ran", "text": "checker  no run recorded yet"}
+    when = "today" if hb_day == day else WEEKDAYS[hb_day.weekday()]
+    if hb.get("state") in ("ran", "nothing to check"):
+        return {"state": "ran", "text": f"checker  {when}: {_short(_verdict(hb.get('verdict') or ''), 200)}"}
+    return {"state": "did not run", "text": f"checker  {when}: DID NOT RUN: {_short(hb.get('reason') or hb.get('verdict'), 200)}"}
+
+
+# ── whose move it is (TRUST-11A A) ───────────────────────────────────────────────────────────────────────────────────
+#: A failure only Garrett's own hands can clear, by what its reason says, and the exact thing he types or does.
+HANDS = (
+    ("the mail key", re.compile(r"RESEND_API_KEY|Resend answered HTTP 401|restricted_api_key|API key is invalid|mail key", re.IGNORECASE),
+     ("In Resend, API Keys, Create API Key, \"MoleculeFinder reviews\", Sending access, Copy. Then type in Terminal: "
+      "/Users/garrettpoe/137/moleculefinder/moleculefinder-etl/.venv/bin/python3 "
+      "/Users/garrettpoe/137/moleculefinder/moleculefinder-etl/scripts/set_resend_key_from_clipboard.py")),
+    ("the GitHub login", re.compile(r"gh: not logged in|gh auth login|Bad credentials|HTTP 401|not logged into any GitHub", re.IGNORECASE),
+     "In Terminal type: /opt/homebrew/bin/gh auth login and sign in as Trommsdorff."),
+    ("the Claude login", re.compile(r"could not log in|not logged in|please run /login|authentication_error|OAuth token|invalid x-api-key", re.IGNORECASE),
+     "In Terminal type: /Users/garrettpoe/.local/bin/claude and then /login, and sign in as before."),
+    ("the VPN", re.compile(r"\bVPN\b"), "Turn the VPN off on the Mac mini."),
+    ("a macOS permission", re.compile(r"Operation not permitted|Full Disk Access|not authorized to send Apple events", re.IGNORECASE),
+     "Open System Settings, Privacy & Security, and allow what the reason names; Cowork will say which if unsure."),
+)
+
+
+def hands(reason: str) -> tuple[str, str] | None:
+    for what, rx, line in HANDS:
+        if rx.search(reason or ""):
+            return what, line
+    return None
+
+
+def _reasons(g: dict) -> list[tuple[str, str]]:
+    """(the step, its reason) for every step that failed or could not be read."""
+    out = []
     for s in g["steps"]:
         if s["kind"] == "review" and s["state"] == "did not run":
-            if s.get("twice"):
-                out.append((RANK_NOT_RUN, f"The {s['label']} review has not run two days running ({s['reason']}). It needs a person."))
-            else:
-                out.append((RANK_NOT_RUN, f"The {s['label']} review did not run today ({s['reason']}). It needs a person if it misses tomorrow too."))
-    if g["smoke"]["state"] == "unread":
-        out.append((RANK_SMOKE_UNREAD, f"The last deploy's smoke could not be read ({g['smoke']['reason']}). Check it on GitHub."))
-    new = sum(len(s.get("new", [])) for s in g["steps"])
-    if new:
-        out.append((RANK_NEW, f"{new} new finding class{'es' if new != 1 else ''} today (below); Cowork reads them and briefs a fix."))
-    for r in g.get("repos") or []:
-        if r.get("stale"):
-            out.append((RANK_NEW, f"{r['text']}: over a day old. Push them, or say they stay."))
-    nm = g.get("names") or {}
-    if nm.get("pending_check"):
-        out.append((RANK_NEW, (f"{nm['pending_check']} name{'s' if nm['pending_check'] != 1 else ''} judged by the "
-                               f"chemistry read wait for Cowork's check ({', '.join(nm['files'])})")))
+            out.append((f"the {s['label']} review", s.get("reason", "")))
+        elif s["kind"] in ("chemistry", "checker", "fix") and s["state"] == "did not run":
+            out.append((f"the {s['label']}", s.get("text", "")))
+        elif s["kind"] == "smoke" and s["state"] == "unread":
+            out.append(("the deploy smoke's reading", s.get("reason", "")))
+        elif s["kind"] == "weekly" and s["state"] in ("failed", "did not run"):
+            out.append(("the weekly refresh", s.get("text", "")))
     if g.get("previous_mail_not_sent"):
-        out.append((RANK_NEW, g["previous_mail_not_sent"]))
-    return sorted(out, key=lambda x: -x[0])
+        out.append(("yesterday's email", g["previous_mail_not_sent"]))
+    return out
+
+
+def for_garrett(g: dict) -> list[dict]:
+    """What GARRETT himself must do today, each with the exact line. Only two kinds earn it: a fix branch waiting for his
+    paste, and a job that needs his hands (a login, a key, the VPN, a permission). Everything else is Cowork's or
+    nobody's (``for_cowork``; a records-only commit rides the next push and is said under ON THE MAC only)."""
+    acts = []
+    fb = g.get("fix_branch")
+    if fb:
+        n = len(fb["fixes"])
+        acts.append({"short": f"publish the fix branch ({n} fix{'es' if n != 1 else ''})",
+                     "text": f"A fix branch is ready: {n} fix{'es' if n != 1 else ''}, waiting since {fb['date']}. Paste into "
+                             f"Claude Code: Read {fb['accept']} and follow it exactly."})
+    done = set()
+    for step, why in _reasons(g):
+        h = hands(why)
+        if h and h[0] not in done:
+            done.add(h[0])
+            acts.append({"short": f"{h[0]} needs you", "text": f"{step[0].upper() + step[1:]} needs {h[0]} ({_short(why, 120)}). {h[1]}"})
+    return acts
+
+
+def for_cowork(g: dict) -> list[str]:
+    """The items COWORK-TODAY.md shows today (new or changed), one line each; the unchanged ones are counted."""
+    return [x["what"] for x in g.get("cowork_shown") or []]
 
 
 def worst_state(g: dict) -> tuple[int, str]:
-    """(rank, the words the subject carries): the worst state wins."""
-    np = needs_person(g)
+    """(rank, words): the state of the reviews at a glance; the worst wins."""
     n_not_run = sum(1 for s in g["steps"] if s["kind"] in ("review", "chemistry") and s["state"] == "did not run")
-    states = {r for r, _ in np}
-    if RANK_PITCHED in states:
+    pitched = any(s.get("moved") or s.get("moved_class") for s in g["steps"] if s["kind"] == "review")
+    if pitched:
         return RANK_PITCHED, "A PITCHED NUMBER MOVED"
     if g["smoke"]["state"] == "fail":
         return RANK_FAILED, "the deploy smoke FAILED"
     if g["weekly"] and g["weekly"]["state"] in ("failed", "did not run"):
         return RANK_FAILED, "the weekly refresh DID NOT PUBLISH"
-    if RANK_GONE_SOURCE in states:
+    if any(s.get("alarms") for s in g["steps"]):
         return RANK_GONE_SOURCE, "A SOURCE IS GONE"
     if n_not_run:
         return RANK_NOT_RUN, f"{n_not_run} review{'s' if n_not_run != 1 else ''} DID NOT RUN"
     if g["smoke"]["state"] == "unread":
         return RANK_SMOKE_UNREAD, "the deploy smoke COULD NOT BE READ"
     new = sum(len(s.get("new", [])) for s in g["steps"])
-    chem = sum(len(s.get("sure") or []) for s in g["steps"] if s["kind"] == "chemistry" and s["state"] == "ran")
-    words = []
     if new:
-        words.append(f"{new} new finding class{'es' if new != 1 else ''}")
-    if chem:
-        words.append(f"{chem} SURE chemistry finding{'s' if chem != 1 else ''}")
-    if g.get("fix_branch"):
-        words.append("a fix branch is ready")
-    if words:
-        return RANK_NEW, " and ".join(words)
+        return RANK_NEW, f"{new} new finding class{'es' if new != 1 else ''}"
     return RANK_CLEAR, "all clear"
 
 
 def subject_of(g: dict) -> str:
+    """Two shapes only (TRUST-11A A1): ``ACTION <date>: <what Garrett must do>`` when he must act today, else
+    ``reviews <date>: no action for you (<one clause>)``."""
+    day = g["day"].isoformat()
+    acts = for_garrett(g)
+    if acts:
+        more = f" and {len(acts) - 1} more" if len(acts) > 1 else ""
+        return f"MoleculeFinder ACTION {day}: {acts[0]['short']}{more}"
     _, words = worst_state(g)
+    n = len(for_cowork(g))
+    if n:
+        words = (words if words != "all clear" else "nothing new") + f"; {n} item{'s' if n != 1 else ''} for Cowork"
     running = [s["label"] for s in g["steps"] if s["state"] == "still running"]
-    tail = f" ({len(running)} still running)" if running else ""
-    return f"MoleculeFinder reviews {g['day'].isoformat()}: {words}{tail}"
+    if running:
+        words += f"; {len(running)} still running"
+    return f"MoleculeFinder reviews {day}: no action for you ({words})"
 
 
 def _step_line(s: dict) -> str:
@@ -606,8 +767,8 @@ def _step_line(s: dict) -> str:
         return "weekly   " + s["text"]
     if s["kind"] == "chemistry":
         return "chem     " + s["text"]
-    if s["kind"] == "fix":
-        return "fix      " + s["text"]
+    if s["kind"] in ("fix", "checker"):
+        return ("fix      " if s["kind"] == "fix" else "") + s["text"]
     label = f"{s['label']:<12}"
     if s["state"] == "ran":
         extra = ""
@@ -622,17 +783,20 @@ def _step_line(s: dict) -> str:
 def body_lines(g: dict) -> list[str]:
     """The email's lines, in order. Hard wrapping is left to the reader's mail client (a phone wraps its own)."""
     day = g["day"]
-    L: list[str] = [f"MoleculeFinder trust reviews, {day.isoformat()}", ""]
-    np = needs_person(g)
-    L.append("NEEDS A PERSON TODAY" if np else "Nothing needs a person today.")
-    for i, (_, words) in enumerate(np, 1):
-        L.append(f"{i}. {words}")
+    L: list[str] = [f"MoleculeFinder trust reviews, {day.isoformat()}", "", "FOR GARRETT"]
+    acts = for_garrett(g)
+    L += [f"{i}. {a['text']}" for i, a in enumerate(acts, 1)] or ["Nothing."]
+    L += ["", "FOR COWORK"]
+    cw = for_cowork(g)
+    if g.get("cowork_error"):
+        L.append(f"- the list could not be made ({g['cowork_error']})")
+    L += [f"- {_short(w, 160)}" for w in cw]
+    L.append(f"{'Nothing new' if not cw else 'In COWORK-TODAY.md'}; {g.get('cowork_carried', 0)} still open from earlier days.")
     fb = g.get("fix_branch")
     if fb:
         n = len(fb["fixes"])
         L += ["", f"FIX BRANCH READY: {n} fix{'es' if n != 1 else ''} (since {fb['date']})"]
         L += [f"- {_short(f.get('title'), 110)}" for f in fb["fixes"]]
-        L.append(f"To publish, paste into Claude Code: Read {fb['accept']} and follow it exactly.")
     L += ["", "STEPS (time, then what it found)"]
     for s in g["steps"]:
         L.append(_step_line(s))
@@ -656,10 +820,8 @@ def body_lines(g: dict) -> list[str]:
             any_new = True
             addr = _address(c)
             L.append(f"- {s['label']}: {_short(c['name'], 110)} ({_denominator(c)}{', e.g. ' + addr if addr else ''})")
-        if s["compared_with"] != day - dt.timedelta(days=1) and s["new"]:
-            L.append(f"  (compared with the {s['compared_with'].isoformat()} report: yesterday's was not written)")
     if not any_new:
-        L.append("- No finding class that was not in yesterday's report.")
+        L.append("- No finding class said for the first time today (held ones and ones said before are never new).")
     L += ["", f"STILL OPEN (QUEUE.md, {len(g['queue'])} line{'s' if len(g['queue']) != 1 else ''} not ticked, oldest first)"]
     if g.get("cleared"):
         L.append(f"- Ticked today, gone from two runs in a row or from the live page: {len(g['cleared'])}")
@@ -695,7 +857,7 @@ def render(g: dict, sender_note: str | None = None) -> tuple[str, str, str]:
     return subject, text, to_html(DASHES.sub("-", "\n".join(lines)), subject)
 
 
-HEADINGS = ("NEEDS A PERSON TODAY", "FIX BRANCH READY", "STEPS (", "NEW TODAY", "STILL OPEN (")
+HEADINGS = ("FOR GARRETT", "FOR COWORK", "FIX BRANCH READY", "STEPS (", "ON THE MAC", "NEW TODAY", "STILL OPEN (")
 
 
 def to_html(text: str, title: str) -> str:
@@ -816,7 +978,12 @@ def follow_up(out: Path, state_dir: Path, day: dt.date, waiting: list[str], env:
             lines.append(f"- {label}: ended without a report today ({_short((hb or {}).get('reason') or (hb or {}).get('verdict') or 'no reason recorded', 120)})")
             found += 1
             continue
-        new, _ = new_classes(out, name, day, data)
+        try:
+            from . import fix
+            holds = fix.load_holds()
+        except Exception:                                          # noqa: BLE001
+            holds = []
+        new, _ = new_classes(out, name, day, data, load_seen(out, day), holds)
         for c in new:
             found += 1
             addr = _address(c)
@@ -824,7 +991,7 @@ def follow_up(out: Path, state_dir: Path, day: dt.date, waiting: list[str], env:
     if not found:
         return {"sent": False, "reason": "the reviews that were still running found nothing new; no second email"}
     key, to = env.get(KEY_NAME, ""), env.get(TO_NAME, "")
-    subject = DASHES.sub("-", f"MoleculeFinder reviews {day.isoformat()}: {found} new after the first email")
+    subject = DASHES.sub("-", f"MoleculeFinder reviews {day.isoformat()}: no action for you ({found} new after the first email)")
     text = DASHES.sub("-", "\n".join(["These reviews were still running when this morning's email went. Now they have ended, and found:", ""]
                                      + lines + ["", "Everything else is in this morning's email."])) + "\n"
     r = send(key, sender, to, subject, text, to_html(text, subject))
@@ -843,7 +1010,7 @@ def run(out: Path = DEFAULT_OUT, env_file: Path | None = None, state_dir: Path =
     g = gather(out, state_dir, log_dir, day, smoke, git=git, queue_get=queue_get, dry_run=dry_run)
     prev = _read_json(out / f"{NAME}-last-run.json")
     if isinstance(prev, dict) and str(prev.get("state", "")).lower() == "not sent" and _iso_day(prev.get("time")) != day:
-        g["previous_mail_not_sent"] = f"The last morning email was NOT SENT ({_short(prev.get('verdict', ''), 120)}). Check the mail key."
+        g["previous_mail_not_sent"] = f"The last morning email was NOT SENT ({_short(prev.get('verdict', ''), 120)})."
     if dry_run:
         subject, text, body = render(g, None)
         return {"sent": False, "dry_run": True, "subject": subject, "text": text, "html": body, "g": g}
@@ -860,8 +1027,23 @@ def run(out: Path = DEFAULT_OUT, env_file: Path | None = None, state_dir: Path =
                                          f"{'sent' if res['follow_up']['sent'] else res['follow_up']['reason']}", txt)
     else:
         write_heartbeat(out, "not sent", f"NOT SENT: {res['reason']}", txt, reason=res["reason"])
+    _after(out, g, state_dir)
     res["g"] = g
     return res
+
+
+def _after(out: Path, g: dict, state_dir: Path) -> None:
+    """Once the email has gone (or not): today's classes into the said-once ledger, and COWORK-TODAY.md written with
+    the email's own state known. Neither may stop the step."""
+    try:
+        (out / SEEN_FILE).write_text(json.dumps(update_seen(g["seen"], g), indent=1, ensure_ascii=False) + "\n")
+    except Exception as e:                                         # noqa: BLE001
+        print(f"review mail: the said-once ledger was not written ({type(e).__name__}: {e})", file=sys.stderr)
+    from . import cowork
+    r = cowork.refresh(out, "the morning email", g["day"], dt.datetime.now(ET), state_dir=state_dir, holds=g.get("holds"),
+                       repos=g.get("repos"), names=g.get("names"))
+    if r.get("error"):
+        print(f"review mail: COWORK-TODAY.md was not written ({r['error']})", file=sys.stderr)
 
 
 def main(argv: list[str] | None = None) -> int:

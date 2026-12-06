@@ -33,6 +33,11 @@ holds:
     match: '^/m/(sodium-benzoate|kojic-acid|celecoxib|glucosamine) '
     reason: "hub membership (salts filed as organic acids, the phenol and amine patterns, glucosamine's bucket): a DECIDE at the freeze release"
     until: 2026-12-08
+  - id: freeze-chemistry-groups
+    review: chemistry
+    match: '^(/m/(potassium-iodide|ipratropium-bromide|fosfomycin|magnesium-chloride|choline|cholesterol|androstenone|chitin)|/vs/hydrogen-peroxide-vs-sodium-hypochlorite) '
+    reason: "the 2026-12-01 group and family findings (Halogenated on salts, fosfomycin, choline, the sterols) and potassium iodide's frozen description: ONE audit of every pattern and family at the freeze release (FREEZE-RELEASE-2026-12-08.md); added by TRUST-11A so a checker's AGREE cannot make them eligible before it"
+    until: 2026-12-08
   - id: freeze-fluorine
     review: chemistry
     match: '^/m/fluorine '

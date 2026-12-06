@@ -142,6 +142,8 @@ MAX_STRIPS = 30
 TEXT_WIDTH = 1280                  # the width whose page text is saved beside the strips (review 7 reads it)
 CHUNK_H = 8000                     # a tall page is shot in pieces this tall (the browser's own limit is near 16,384)
 NAV_TIMEOUT_MS = 45_000
+ACTION_TIMEOUT_MS = 30_000         # every other browser call on a page (a screenshot, a click, a wait): never unbounded
+JOIN_GRACE_S = 5 * 60              # after the read's time is up, a width still busy this long is left (its pages "not read")
 IDLE_TIMEOUT_MS = 8_000
 SETTLE_MS = 500
 MODEL_WAIT_MS = 20_000
@@ -425,9 +427,19 @@ class Blocker:
         self.page = None                       # the address being read, for the record
         self.cache: dict[str, tuple] = {}      # immutable files, fetched once a run (routing turns the HTTP cache off)
         self.cache_hits = 0
+        self.prefetches = 0                    # link prefetches answered in the browser (``is_prefetch``)
 
     def __call__(self, route) -> None:
         req = route.request
+        if is_prefetch(req):
+            # Next.js prefetches every link in view once a page has loaded (16 to 121 requests a page, measured
+            # 2026-12-06): nothing the walk checks reads them, and waiting for them to end made "network idle" half of
+            # every page's time and up to its 8-second cap on 2026-12-01 (TRUST-11A). Answered empty in the browser,
+            # as a reader's browser that had them cached would; a click (no prefetch header) still goes to the server.
+            with self.lock:
+                self.prefetches += 1
+            route.fulfill(status=204, body="")
+            return
         why = blocked_reason(req.method, req.resource_type, req.url, self.site)
         if why is None:
             if req.method == "GET" and req.resource_type in CACHED_TYPES and IMMUTABLE.search(req.url):
@@ -469,6 +481,14 @@ class Blocker:
 
 IMMUTABLE = re.compile(r"^https://cdn\.jsdelivr\.net/npm/[^/]+@\d|/_next/static/|\.(?:avif|webp|png|jpe?g|gif|svg|woff2?|ico)(?:\?|$)")
 CACHED_TYPES = ("script", "stylesheet", "image", "font")
+
+
+def is_prefetch(req) -> bool:
+    """A Next.js router prefetch (the ``Next-Router-Prefetch: 1`` header on an RSC fetch), never a page the reader opened."""
+    try:
+        return (req.headers or {}).get("next-router-prefetch") == "1"
+    except Exception:                              # noqa: BLE001
+        return False
 
 
 class Walker:
@@ -522,6 +542,7 @@ class Walker:
     def read(self, path: str, actions: tuple[str, ...] = (), expect_status: int = 200) -> dict:
         self.blocker.page = path
         page = self.ctx.new_page()
+        page.set_default_timeout(ACTION_TIMEOUT_MS)    # a call that would hang (2026-12-03: an hour, no report) fails instead
         console, errors, failed = [], [], []
         site_host = urllib.parse.urlsplit(self.site).netloc
         page.on("console", lambda m: console.append({"type": m.type, "text": m.text[:300],
@@ -780,6 +801,7 @@ def save_text(folder: Path, path: str, width: int, day: dt.date, probe: dict, se
     folder.mkdir(parents=True, exist_ok=True)
     name = text_name(path, width)
     (folder / name).write_text(json.dumps({"address": path, "width": width, "date": day.isoformat(),
+                                           "read_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
                                            **page_text(probe, served)}, indent=1, ensure_ascii=False) + "\n")
     return name
 
@@ -1434,8 +1456,9 @@ def render_md(d: dict) -> str:
     w("## Timing")
     w("")
     for wd, t in d["timing"].items():
-        w(f"- {wd} px: {t['pages']:,} pages in {t['seconds']:.0f} s ({t['per_page']:.1f} s a page); {t.get('cached_files', 0):,} "
-          f"versioned files fetched once and answered {t.get('cache_hits', 0):,} times from memory.")
+        w(f"- {wd} px: {t.get('walked', t['pages']):,} of {t['pages']:,} pages walked in {t['seconds']:.0f} s ({t['per_page']:.1f} s a "
+          f"page walked); {t.get('cached_files', 0):,} versioned files fetched once and answered {t.get('cache_hits', 0):,} times "
+          f"from memory; {t.get('prefetches_answered', 0):,} link prefetches answered in the browser.")
     w("")
     w("## The pinned set (walked every day)")
     w("")
@@ -1487,7 +1510,9 @@ def walk_width(width: int, paths: list[str], site: str, executable: str | None, 
                 results.append(r)
     finally:
         state[width].update(blocked=wk.blocker.blocked, leaked=wk.blocker.leaked, seconds=time.monotonic() - started,
-                            pages=len(paths), cached_files=len(wk.blocker.cache), cache_hits=wk.blocker.cache_hits)
+                            pages=len(paths), walked=sum(1 for r in results if r.get("width") == width and not r.get("why")),
+                            cached_files=len(wk.blocker.cache), cache_hits=wk.blocker.cache_hits,
+                            prefetches=wk.blocker.prefetches)
         wk.close()
 
 
@@ -1538,8 +1563,16 @@ def run(out: Path = DEFAULT_OUT, snap: Path = SNAP, day: dt.date | None = None, 
                                                              actions, expect, deadline), daemon=True) for w in WIDTHS]
         for t in threads:
             t.start()
-        for t in threads:
-            t.join()
+        for t in threads:                          # a width that hangs past its time cannot hold the report back
+            t.join(timeout=max(1.0, deadline - time.monotonic()) + JOIN_GRACE_S)
+        hung = [w for w, t in zip(WIDTHS, threads) if t.is_alive()]
+        if hung:
+            with lock:
+                done = {(r["path"], r.get("width")) for r in results}
+                results += [{"path": p, "width": w, "why": "not read: the browser at this width stopped answering"}
+                            for w in hung for p in paths if (p, w) not in done]
+                results = list(results)            # the hung thread's later appends land in the old list, not the report
+            rv.notes.append(f"the browser at {', '.join(f'{w} px' for w in hung)} stopped answering; its unread pages are listed")
         errs = {w: s["error"] for w, s in state.items() if "error" in s}
         if len(errs) == len(WIDTHS):
             engine = f"the browser would not start: {errs[WIDTHS[0]]}"
@@ -1611,9 +1644,11 @@ def run(out: Path = DEFAULT_OUT, snap: Path = SNAP, day: dt.date | None = None, 
     queued = queue(out, classes, prev, day)
     folder = shots / day.isoformat()
     files = list(folder.glob("*.jpg")) if folder.exists() else []
-    timing = {str(w): {"pages": s.get("pages", 0), "seconds": s.get("seconds", 0.0),
+    timing = {str(w): {"pages": s.get("pages", 0), "walked": s.get("walked", s.get("pages", 0)), "seconds": s.get("seconds", 0.0),
                        "cached_files": s.get("cached_files", 0), "cache_hits": s.get("cache_hits", 0),
-                       "per_page": (s.get("seconds", 0.0) / s["pages"]) if s.get("pages") else 0.0}
+                       "prefetches_answered": s.get("prefetches", 0),
+                       # per page WALKED (2026-12-01 divided 3,000 s by 1,143 pages when 590 were walked: "2.6 s", really 5.1)
+                       "per_page": (s.get("seconds", 0.0) / max(1, s.get("walked", s.get("pages", 0)))) if s.get("pages") else 0.0}
               for w, s in sorted(state.items()) if "seconds" in s}
     data = {
         "verdict": verdict, "date": day.isoformat(), "time": now.isoformat(timespec="seconds"), "site": site,

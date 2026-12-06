@@ -357,9 +357,22 @@ def record_for(page: dict, cat: Catalog, findings_dir: Path | None = None) -> di
     return {}
 
 
-def find_walk_read(out: Path, path: str, day: dt.date, own: Path) -> dict | None:
+def read_time(tf: Path) -> dt.datetime | None:
+    """When a page's text was read: its ``read_at`` (the walk writes it since TRUST-11A), else the file's own time."""
+    try:
+        at = (_read_json(tf) or {}).get("read_at")
+        if at:
+            return dt.datetime.fromisoformat(at)
+        return dt.datetime.fromtimestamp(tf.stat().st_mtime).astimezone()
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def find_walk_read(out: Path, path: str, day: dt.date, own: Path, since: dt.datetime | None = None) -> dict | None:
     """The newest read of ``path`` at 1280 px within ``WALK_MAX_AGE_DAYS``: the walk's (``walk-shots``) or this review's own
-    (``chemistry-shots``). Its text file and its first strip."""
+    (``chemistry-shots``). Its text file and its first strip. With ``since`` (the live deploy's time), a read made before
+    it is not taken: it is the page of a commit no longer served (TRUST-11A D1: on 2026-12-01 five pages came from this
+    review's own reads of 11-29, made before the 11-30 deploy changed them, and four findings were about old text)."""
     best = None
     for base, who in ((out / "walk-shots", "the reader walk"), (own, "this review, the walk's way")):
         if not base.exists():
@@ -373,6 +386,10 @@ def find_walk_read(out: Path, path: str, day: dt.date, own: Path) -> dict | None
                 continue
             tf = folder / walk.text_name(path)
             strips = sorted(folder.glob(f"{walk.shot_name(path)}__1280px__strip-01-of-*.jpg"))
+            if tf.exists() and since is not None:
+                at = read_time(tf)
+                if at is None or at < since:
+                    continue
             if tf.exists() and (best is None or d > best["date"]):
                 best = {"date": d, "text": tf, "strip": strips[0] if strips else None, "who": who}
     return best
@@ -515,7 +532,7 @@ def audit_folder(work: Path, secrets: list[str] = ()) -> list[str]:
 
 
 def prepare(work: Path, pages: list[dict], cat: Catalog, out: Path, day: dt.date, site: str = SITE,
-            browser: str | None = "auto", get=None) -> dict:
+            browser: str | None = "auto", get=None, since: dt.datetime | None = None) -> dict:
     """The session's folder: MANIFEST.md, one Markdown file per page, its pictures, and result.jsonl (holding only the
     END line). Nothing else. Returns what was prepared and how."""
     if work.exists():
@@ -523,7 +540,7 @@ def prepare(work: Path, pages: list[dict], cat: Catalog, out: Path, day: dt.date
     (work / "pages").mkdir(parents=True)
     own = out / "chemistry-shots"
     executable = walk.find_browser() if browser == "auto" else browser
-    have = {p["path"]: find_walk_read(out, p["path"], day, own) for p in pages}
+    have = {p["path"]: find_walk_read(out, p["path"], day, own, since) for p in pages}
     missing = [p for p, h in have.items() if h is None]
     reread = {}
     if missing and browser is not None:
@@ -532,7 +549,7 @@ def prepare(work: Path, pages: list[dict], cat: Catalog, out: Path, day: dt.date
             reread = read_missing(missing, own, day, site, executable)
         except ImportError:
             reread = {"error": "Playwright is not installed"}
-        have.update({p["path"]: find_walk_read(out, p["path"], day, own) for p in pages if have[p["path"]] is None})
+        have.update({p["path"]: find_walk_read(out, p["path"], day, own, since) for p in pages if have[p["path"]] is None})
     draw_jobs, notes, texts = [], [], {}
     for i, p in enumerate(pages, 1):
         stem = f"{i:02d}-{walk.shot_name(p['path'])}"
@@ -981,6 +998,10 @@ def render_md(d: dict) -> str:
     L = [d["verdict"], "", f"# The weekly chemistry read, {d['date']}", "",
          (f"Run {d['time']}; snapshot refreshed {d.get('snapshot_refreshed')}; ETL {d.get('etl_commit')}; model {d.get('model')}; "
          f"session: {d.get('session_words')}."), ""]
+    lv = d.get("live") or {}
+    if lv.get("sha"):
+        L += [(f"Pages read against the live deploy: web commit {lv['sha'][:7]}, live since {lv['since']} (deploy smoke run "
+               f"{lv.get('smoke_run')}); no page read before that time was used."), ""]
     L += ["## Findings (SURE first)", ""]
     n = 0
     for sure in ("SURE", "CHECK"):
@@ -1120,7 +1141,8 @@ def run(out: Path = DEFAULT_OUT, snap: Path = SNAP, day: dt.date | None = None, 
         state_dir: Path = DEFAULT_STATE, log_dir: Path = DEFAULT_LOGS, env_file: Path | None = None,
         claude: str | None = None, model: str = MODEL, browser: str | None = "auto", dry_run: bool = False,
         prove_only: bool = False, time_limit: float = TIME_LIMIT_S, max_turns: int = MAX_TURNS,
-        molecules: int = MOLECULES_PER_WEEK, get=None, fetch=None, sitemap_xml: str | None = None) -> dict:
+        molecules: int = MOLECULES_PER_WEEK, get=None, fetch=None, sitemap_xml: str | None = None,
+        deploy: dict | None = None) -> dict:
     now = _now()
     day = day or now.date()
     out.mkdir(parents=True, exist_ok=True)
@@ -1139,6 +1161,19 @@ def run(out: Path = DEFAULT_OUT, snap: Path = SNAP, day: dt.date | None = None, 
     state = _read_json(out / STATE_FILE, {}) or {}
     cat = Catalog(snap)
     notes: list[str] = []
+    # TRUST-11A D1: the pages read must be the live commit's. Which commit is live is the deploy smoke's; unknown, the
+    # review does not run (a read of pages it cannot date is how 2026-12-01 queued findings about text already gone).
+    if deploy is None:
+        from .mail import LiveUnknown, live_deploy
+        try:
+            deploy = live_deploy()
+        except LiveUnknown as e:
+            if dry_run:
+                deploy = {"sha": None, "since": None, "unknown": str(e)}
+            else:
+                v = f"VERDICT: DID NOT RUN: cannot tell which commit is live: {e}"
+                heartbeat(out, "did not run", v, 2, reason=f"cannot tell which commit is live: {e}")
+                return {"date": day.isoformat(), "verdict": v, "state": "did not run"}
     try:
         st, xml = (200, sitemap_xml) if sitemap_xml is not None else (get or walk.http_get)(site + "/sitemap.xml")
         smap = sitemap_paths(xml, site) if st == 200 else []
@@ -1150,9 +1185,11 @@ def run(out: Path = DEFAULT_OUT, snap: Path = SNAP, day: dt.date | None = None, 
     ch = choose(cat, state, f_fps, live, molecules=molecules)
     pages = ch["pages"]
     work = root / (day.isoformat() + ("-dry-run" if dry_run else ""))   # a dry run never touches a real read's folder
-    prep = prepare(work, pages, cat, out, day, site, browser, get)
+    prep = prepare(work, pages, cat, out, day, site, browser, get, since=deploy.get("since"))
     problems = audit_folder(work, list(env.values()))
     base = {"date": day.isoformat(), "time": now.isoformat(timespec="seconds"), "site": site, "model": model,
+            "live": {"sha": deploy.get("sha"), "since": deploy["since"].isoformat() if deploy.get("since") else None,
+                     "smoke_run": deploy.get("run"), "unknown": deploy.get("unknown")},
             "etl_commit": shared.etl_commit(), "snapshot_refreshed": cat.meta.get("refreshed"), "work": str(work),
             "pages": [{k: v for k, v in p.items() if k in ("path", "family", "why", "read_by", "file")} for p in pages],
             "changed": {k: v for k, v in ch["changed"].items()}, "findings_changed": ch["findings_changed"],

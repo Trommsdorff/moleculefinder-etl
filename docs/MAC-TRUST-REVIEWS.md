@@ -106,6 +106,7 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
 | `sources` | `com.137finder.moleculefinder.trust-sources` | daily 08:15 Eastern | `trust-sources.lock` | `sources-last-run.json` | 60 min (sample about 2; Tuesday's full read: section 7) |
 | `walk` | `com.137finder.moleculefinder.trust-walk` | daily 07:05 and Tuesday 09:00 Eastern | `trust-walk.lock` | `walk-last-run.json` | 60 min (daily about 6, its budget 25; Tuesday's larger read stops itself at 50: section 8) |
 | `chemistry` | `com.137finder.moleculefinder.trust-chemistry` | Tuesday 10:30 Eastern | `trust-chemistry.lock` | `chemistry-last-run.json` | 90 min (the session's own limit 45; it waits up to two hours for the other jobs and reviews: section 10) |
+| `checker` | `com.137finder.moleculefinder.trust-checker` | daily 11:50 Eastern | `trust-checker.lock` | `checker-last-run.json` | 60 min (seconds with nothing to check; else the proof, a 25-minute session and the report: section 12) |
 | `fix` | `com.137finder.moleculefinder.trust-fix` | daily 12:30 Eastern | `trust-fix.lock` | `fix-last-run.json` | 8 h (the gate takes seconds; with work it waits for a window, then about 35 min of preparing, a 2-hour session and the report: section 11) |
 
 - **When:** after Monday's 03:10 refresh, clear of the 07:50 news slot, on no other job's minute (the LaunchAgents
@@ -125,6 +126,8 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
   log. **Python:** the weekly job's environment (`venv` in the state folder, built from `uv.lock`). The launchd file
   copies `origin/main`'s `scripts/mac/trust-review.sh` to `trust-review-<review>.sh` in the state folder and runs it.
 - **Exit:** 0 ran; 2 could not run (the heartbeat says why); 3 did not run (another job held the Mac for the hour).
+- **A rehearsal of local main through the script itself** (before a push): `MF_TRUST_REF=local scripts/mac/trust-review.sh
+  <review> --out <a scratch folder>`. launchd never sets it (a test holds that).
 - **Logs:** `~/Library/Logs/MoleculeFinder/trust-<review>-<stamp>.log` (kept 30 days); launchd's own
   `launchd-trust-<review>.log` beside them.
 - **No alarm** from a review itself: the morning email (section 9) reads the heartbeats and the reports and says, for every
@@ -133,7 +136,7 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
 ### Install, reload, check, run now
 
 ```bash
-for r in drawings facts findings sources walk mail chemistry fix; do
+for r in drawings facts findings sources walk mail chemistry checker fix; do
   cp ~/137/moleculefinder/moleculefinder-etl/scripts/mac/com.137finder.moleculefinder.trust-$r.plist ~/Library/LaunchAgents/
   launchctl bootout gui/$(id -u)/com.137finder.moleculefinder.trust-$r 2>/dev/null
   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-$r.plist
@@ -436,6 +439,16 @@ mid-word ("Magnesium diglyci.", live until 2026-11-27), and the copy rules on th
   consecutive runs goes to `QUEUE.md` once, prefixed `walk:`. The heartbeat is `trust-reports/walk-last-run.json`.
 - **When:** 07:05 Eastern, after the findings review, ending well before the 07:50 news job; Tuesdays also at 09:00,
   after the source check's Tuesday read (08:15, about 10 minutes), ending before 10:00. Never on another job's minute.
+- **Why it is quick, and must stay so (TRUST-11A D2, 2026-12-06).** The site's links prefetch the next page's data
+  (Next.js sends `next-router-prefetch: 1` for every link on screen: 121 requests on /in/alcohols, 16 to 18 on a molecule
+  page), and the walk waits for the network to go quiet (`networkidle`, up to 8 s) on every page at both widths. On a
+  loaded Mac that wait reached its cap on hub pages and the Tuesday read of 2026-12-01 overran (3,181 s against its 50
+  minutes, 1,137 page-widths not read). Since then **a prefetch is answered inside the browser with an empty 204 and
+  never sent** (`walk.is_prefetch`; a page the reader opens is still fetched from the server), every page call has a
+  30-second limit (`ACTION_TIMEOUT_MS`), a width whose browser stops answering is ended at the read's deadline plus 5
+  minutes and its pages are "not read" (the 07:05 read of 2026-12-03 hung for the whole hour and wrote no report), and
+  each page's saved text says when it was read (`read_at`, which the chemistry read and the checker check against the
+  live deploy). The report's timing line divides by the pages actually walked and counts the prefetches answered.
 
 ## 9. The one morning email (step 4 of the plan)
 
@@ -453,15 +466,21 @@ short enough for a phone, with nothing to do when everything is clean.
   No database key, no PubChem request. Since TRUST-8C it also fetches GitHub's `main` for both repos (`git fetch`, which
   moves no branch) and reads the live page of each open chemistry line in `QUEUE.md`. **It writes** `mail-last-run.json`,
   `mail-<date>.txt` and the ticks in `QUEUE.md` into `trust-reports/` and sends one email.
-- **The email.** Subject: `MoleculeFinder reviews <date>: <the worst state>`: all clear, N new finding classes, the deploy
-  smoke COULD NOT BE READ, N reviews DID NOT RUN, A SOURCE IS GONE (the source check's two alarm classes), the deploy smoke
-  FAILED or the weekly refresh DID NOT PUBLISH, A PITCHED NUMBER MOVED (worst last; "(N still running)" is added when a
-  review has not ended). Body: what needs a person (most serious first; "Nothing needs a person today." when clean; a review
-  that did not run two days running is a line here), then one line per step, always all of them, in this order (the smoke;
+- **The email says whose move it is (TRUST-11A, 2026-12-06).** Two subject shapes, and only two:
+  `MoleculeFinder ACTION <date>: <what Garrett must do>` when GARRETT himself must act today (a fix branch waiting for his
+  paste; a job that needs his hands: the mail key, the Claude login, the GitHub login, the VPN, a macOS permission, each
+  recognised by its failure's own words, `mail.HANDS`), and `MoleculeFinder reviews <date>: no action for you (<the worst
+  state>[; N items for Cowork][; N still running])` every other day. The worst state is one of: all clear, N new finding
+  classes, the deploy smoke COULD NOT BE READ, N reviews DID NOT RUN, A SOURCE IS GONE, the deploy smoke FAILED or the
+  weekly refresh DID NOT PUBLISH, A PITCHED NUMBER MOVED. Body: **FOR GARRETT** ("Nothing." or numbered actions, each with
+  the exact line to paste or type, full paths), **FOR COWORK** (the new items of `COWORK-TODAY.md`, section 12, and how
+  many are still open from earlier days), then one line per step, always all of them, in this order (the smoke;
   on Mondays the weekly refresh with its "Labels ending" line; drawings; facts, and on Tuesdays the repetition numbers on one
   line; findings with whether the pitched numbers hold; the reader walk; sources), each with its time and what it found or
-  `DID NOT RUN` and the reason; then **New today** (finding classes not in the last earlier report, each with count,
-  denominator and one address; "cannot compare" when there is no earlier report), **Still open** (the `QUEUE.md` lines not
+  `DID NOT RUN` and the reason (the checker's line too); then **ON THE MAC** (the two repos), **New today** (finding classes
+  said for the first time, each with count, denominator and one address: a class is new only once, `mail-seen.json` keeps
+  every class said with its first and last day and forgets one unseen for 14 days; a HELD class is never new; "cannot
+  compare" when there is no earlier report), **Still open** (the `QUEUE.md` lines not
   ticked with the days each has been open, grouped by review and day when more than eight) and **Held for the freeze release**
   (a count and the file's name). Plain text plus a simple HTML part; no dash of either kind, no link, no image, no tracking.
 - **When.** `com.137finder.moleculefinder.trust-mail` (`scripts/mac/com.137finder.moleculefinder.trust-mail.plist`,
@@ -499,19 +518,20 @@ short enough for a phone, with nothing to do when everything is clean.
 ### 9a. Since TRUST-8C (2026-11-30): the Mac's branches, the names, a queue that clears, short lines
 
 - **ON THE MAC**, every day, one line per repo: `ETL main on the Mac: level with GitHub` or `N commits not on GitHub,
-  oldest from <date>` (the web repo the same; `mail.repo_level`). A not-level repo whose oldest unpushed commit is over a
-  day old is a line under "needs a person". Why: on 2026-11-29 a session's commits stayed on the Mac and Monday's run
+  oldest from <date>` (the web repo the same; `mail.repo_level`). Since TRUST-11A it reads the REAL repositories
+  (`~/137/moleculefinder/moleculefinder-etl` and `-web`, `mail.repo_paths`), not the job's own clone (until then the web
+  line said "could not be compared"). A records-only commit (only HISTORY.md or CLAUDE.md) says "(records only: they ride
+  the next push)" and is nobody's action; code over a day old is a Cowork item. Why: on 2026-11-29 a session's commits stayed on the Mac and Monday's run
   diverged from them. Monday's weekly job says the same two lines at its start and puts them in its summary ("The Mac's
   main branches at the start"), never stopping (`scripts/mac/weekly-refresh.sh` `level_line`).
 - **The names line**, every day: how many names wait for the weekly chemistry read and how many the read has judged that
-  still wait for Cowork's check (`review/names.py` `status`); the second is a "needs a person" line while it is not zero.
+  still wait for Cowork's check (`review/names.py` `status`); the second is a Cowork item while it is not zero.
 - **The queue clears itself** (`review/queue_clear.py`, run by the email before it reads the queue; a dry run computes
   it and writes nothing). A review's class line is ticked once the class has been absent from that review's report on two
   consecutive runs after it was last seen ("<date> cleared: not seen since <date>"); a class last seen on a Tuesday full
   read needs two full reads without it. A chemistry line is ticked when its quoted sentence no longer appears on the live
   page. "Still open" counts only unticked lines, oldest first, and says how many were ticked that day.
-- **"Needs a person" lines are one plain line each:** a chemistry finding is its page, its kind and at most twelve words
-  on what is wrong (`mail.chemistry_short`); the rest is in the report.
+- **Labels ending** (Mondays) are said once: a label said on an earlier Monday is counted ("2 said before"), not repeated.
 
 ## 10. The weekly chemistry read (review 7)
 
@@ -554,6 +574,12 @@ record's own SVG (at 1280 px the page shows its 3D model there); for a /vs page 
 and strips come from the reader walk** (it now saves each page's text beside its strips at 1280 px,
 `<page>__1280px__text.json`); a page the walk has not read in the last 7 days is read by the walk's own browser code here
 (the same router: no event or analytics request is sent), into `trust-reports/chemistry-shots/<date>/` (8 days).
+**Only a read of the commit that is live counts (TRUST-11A D1).** The live commit and the time it went live come from
+the deploy smoke's newest production run (`mail.live_deploy`; a preview run GitHub lists as "skipped" is ignored); a read
+made before that time (its `read_at`, or its file's time) is the page of a commit no longer served and is read again. On
+2026-12-01 five pages came from this review's own reads of 11-29, made before the 11-30 deploy changed them, and four
+findings were about text already gone. **If the live commit cannot be told, the read does not run** ("cannot tell which
+commit is live: ..."). The report names the commit its pages were read against.
 Before the session starts, every prepared file is audited: no value from the ETL's `.env`, nothing shaped like a key, no
 path outside the folder, no link. A failed audit is DID NOT RUN.
 
@@ -589,13 +615,13 @@ findings by sureness and kind, agent failures, where the rotation stands, did no
 first), the failures, every page and why it was read, the rotation, the session (turns, seconds, tokens, the
 API-equivalent dollars), the box as the session started, the proof. Heartbeat `chemistry-last-run.json` (with the SURE
 findings as short lines). **SURE findings of kind FACT, DRAWING or COPY RULE go into `QUEUE.md` at once**, each with its
-proposed rewrite and source, prefixed `chemistry:`; CHECK and UNCLEAR ones are for Cowork and do not queue. **Cowork
-checks the chemistry of every finding before anything on the site changes.** The session's own stream is kept in
+proposed rewrite and source, prefixed `chemistry:`; CHECK and UNCLEAR ones are one Cowork item (section 12) and do not
+queue. **Every queued finding is checked by the chemistry checker (section 12) before anything on the site changes.** The session's own stream is kept in
 `~/Library/Logs/MoleculeFinder/chemistry-session-<stamp>.jsonl` (30 days, with the other logs).
 
 **The morning email** (section 9) gains one line on the day after it runs (Wednesday): `chem     weekly chemistry read,
-Tuesday: <verdict>` or `DID NOT RUN: <why>`; each SURE finding is a line under "needs a person" (six at most, then a
-count), and a miss is a "did not run" line. No line on other days.
+Tuesday: <verdict>` or `DID NOT RUN: <why>`; a miss is a Cowork item. The SURE findings go to the checker, not to Garrett.
+No line on other days.
 
 **When.** `com.137finder.moleculefinder.trust-chemistry`, **Tuesdays 10:30 Eastern**, through the shared script (Python:
 the walk's environment, for Playwright): after the walk's larger read (09:00, about 37 minutes: the chemistry read uses
@@ -641,7 +667,8 @@ Seven reviews find problems every day and, until now, a person briefed every fix
 so a finding is fixed, not waited out. Garrett's four binding points (2026-11-30): it runs only when the queue holds a
 confirmed finding it may fix (a clean day starts no agent and costs nothing); it works on its own branch in its own copy
 of the repositories, boxed by the harness so it cannot push, merge to `main`, deploy, or touch the database, the dataset or
-any key; it never touches frozen text or a drawing, and fixes a chemistry finding only after Cowork has checked it; and
+any key; it never touches frozen text or a drawing, and fixes a chemistry finding only after it has been checked (by the
+chemistry checker since TRUST-11A, section 12, or by Cowork); and
 **Garrett publishes a ready branch by pasting one line into Claude Code.** Nothing reaches the site without him.
 
 - **Code:** `moleculefinder_etl/review/fix.py` (its docstring is the method), the agent's checks
@@ -666,12 +693,14 @@ in its review's latest report), NOT RUN (its review has no recent report). **One
 for Garrett (`trust-reports/fix-branch.json`, state `waiting`) the gate says "a branch is waiting since <date>" and starts
 nothing. No eligible line: the heartbeat says `nothing to fix` and that is all (no clone, no session, no cost).
 
-**How Cowork approves a chemistry line.** After checking the chemistry, Cowork appends to the end of that line in
-`trust-reports/QUEUE.md`, after the `<!-- chemistry: ... -->` marker, exactly:
+**How a chemistry line is approved.** The chemistry checker (section 12) appends ` APPROVED by checker <date>.` when its
+rule is met; Cowork can still approve by hand, appending to the end of that line in `trust-reports/QUEUE.md`, after the
+`<!-- chemistry: ... -->` marker, exactly:
 
     APPROVED by Cowork 2026-12-01.
 
-(a space before it, the date the check was made, a full stop). The gate reads the mark anywhere in the line; the queue
+(a space before it, the date the check was made, a full stop). The gate treats the two marks exactly alike (`fix.APPROVED`;
+the verdict names which), and an approved line that is held stays HELD. The gate reads the mark anywhere in the line; the queue
 code keeps it through its own rewrites (ticking appends after it; nothing else rewrites a line). A line Cowork does not
 want fixed as proposed is left unmarked, or held.
 
@@ -686,8 +715,8 @@ on a branch, and the job reads `origin/main`'s copy, so a change takes effect wh
 its work undone is renewed with a new date, never silently.
 
 **The window.** The job starts at 12:30 Eastern, after every review, the email and ThePatentFinder's 11:00 fix agent
-(the same Claude login: it waits while that one runs, and while the weekly refresh, the news job, any review or the
-chemistry read runs). A run must end 15 minutes before a news slot and start no sooner than 15 minutes after one; its
+(the same Claude login: it waits while that one runs, and while the weekly refresh, the news job, any review, the
+chemistry read or the chemistry checker runs). After every run it rewrites `COWORK-TODAY.md` (section 12). A run must end 15 minutes before a news slot and start no sooner than 15 minutes after one; its
 preparing (about 35 minutes), a 2-hour session and its report (10) do not fit between 12:30 and 13:35, **so on a day with
 work it waits, spending nothing, until the 13:50 news job is done (14:05 at the earliest) and ends by about 16:45**. It
 starts nothing after 16:50 (DID NOT RUN, with the reason). On a Monday it does not run until that week's refresh has
@@ -737,15 +766,16 @@ reads a local build, its class gone from that review on the branch's build. Anyt
 stuck, the cost; then each line with its commits, test, before and after; every unticked line as the gate saw it; the
 branch audit; the checks; the proof). **When at least one line is FIXED:** `fix-<date>-etl.bundle` and/or
 `fix-<date>-web.bundle`, `fix-<date>-ACCEPT.md` (the complete brief Garrett pastes), `fix-branch.json` (waiting) and a
-short email at once ("MoleculeFinder fix branch ready <date>: N fixes", with the line to paste). The heartbeat
+short email at once ("MoleculeFinder ACTION <date>: publish the fix branch (N fixes)", with the line to paste). The heartbeat
 `fix-last-run.json`. The session's stream: `~/Library/Logs/MoleculeFinder/fix-session-<stamp>.jsonl`.
 
 **The morning email** (section 9) says every day, on one line, what the fix agent did the day before (`fix agent: nothing
 to fix` on a clean day; its verdict; a branch waiting; or DID NOT RUN and why). While a branch waits, a section **FIX
 BRANCH READY: N fixes** lists them, one line each, and ends: "To publish, paste into Claude Code: Read
-/Users/garrettpoe/137/moleculefinder/trust-reports/fix-<date>-ACCEPT.md and follow it exactly." NEEDS A RULING lines are
-"needs a person" lines the morning after; a branch waiting more than three days is one too; so is a run that could not
-prepare.
+/Users/garrettpoe/137/moleculefinder/trust-reports/fix-<date>-ACCEPT.md and follow it exactly." **A waiting branch makes the
+subject `MoleculeFinder ACTION <date>: publish the fix branch (N fixes)`**, with that line under FOR GARRETT, from its first
+morning. NEEDS A RULING lines, a branch waiting more than three days or discarded, and a run that could not run are
+Cowork items (section 12).
 
 **Garrett accepts or discards a branch.** To publish: paste the line (the ACCEPT brief fetches the bundles into the real
 repositories, rebases onto `main`, reruns every check, shows him each fix before and after, merges locally, stops for his
@@ -768,3 +798,108 @@ pause without unloading it, a hold with `review: '*'` and `match: '.'` until a d
 `MAX_TURNS`, `PREP_ESTIMATE_S`, `LAST_START`); the box is `allowed_tools`, `DENIED_TOOLS`, `PROTECTED` and `box_settings`;
 the instructions are `prompts/trust-fix.md`. **Garrett rules on any change** (it moves his usage and what may reach his
 site); Cowork proposes one. A change is a commit on a branch, the tests, then the push (the job runs `origin/main`).
+
+## 12. The chemistry checker and `COWORK-TODAY.md` (TRUST-11A, 2026-12-06)
+
+Garrett's inbox filled with review emails he could not sort, and Cowork read every report and approved every chemistry
+line by hand each day. Since 2026-12-06 the Mac reads and checks; **Cowork is woken only by one short file, empty on a
+clear day**; Garrett still publishes every fix by one pasted line (automatic publishing is decided with the smoke
+rollback on 2026-12-29). Brief: `../TRUST-11A-AUTOMATION-PROMPT.md`.
+
+### 12a. The chemistry checker
+
+- **Code:** `moleculefinder_etl/review/checker.py` (its docstring is the method); **its prompt:** `prompts/chemistry-check.md`.
+  Tests: `tests/test_review_checker.py` (the live box proof only with `MF_CHECKER_LIVE=1`), `tests/test_mac_trust.py`.
+  By hand: `./.venv/bin/python3 -m moleculefinder_etl.review.checker` (= `mfetl review checker`; `--dry-run` prepares the
+  lines' folder and starts nothing, `--prove` the box's proof alone, `--cap`, `--time-limit`, `--out`, `--date`). The Mac
+  job: `scripts/mac/trust-review.sh checker` (`--dry-run`, `--prove`).
+- **When:** `com.137finder.moleculefinder.trust-checker`, **daily 11:50 Eastern**: after the Tuesday chemistry read
+  (10:30; the script waits while it runs, up to two hours) and ThePatentFinder's 11:00 fix agent (the same Claude login),
+  before the 12:30 fix gate (which waits for the checker). Nothing else of this site's fires at 11:50, and a full run
+  ends long before the 13:50 news slot. **With no chemistry line waiting for a verdict it writes "nothing to check" in
+  seconds: no session, no cost.** So it works on Tuesdays (after each read) and on any day a line has no verdict yet.
+- **Independent.** For each unticked chemistry line with no verdict (no `APPROVED` mark, no checker comment) it is given
+  the page's address, the quoted text and the proposed correction, with the live page's text (the live commit's only,
+  as section 10) and the record. **Not the reader's reasoning and not the reader's source.** It must establish the fact
+  from the allowed sources (`CHECK_HOSTS`: PubChem, Wikidata, DailyMed, the FDA, the eCFR, the EMA and the Commission,
+  the MHRA, ECHA, IARC to cite only) and answer AGREE, DISAGREE or UNSURE, the correction RIGHT, REWORD (with its
+  wording) or WRONG, and the address it read. A verdict whose source is not one it fetched in the session, or not on the
+  list, becomes UNSURE.
+- **The rule.** A line is approved only when **the reader said SURE** (read from that day's chemistry report), **the
+  checker says AGREE with the correction RIGHT**, from a source it read, **and the kind is not DRAWING**. Then the job
+  appends ` APPROVED by checker <date>.`; the gate treats it exactly as ` APPROVED by Cowork <date>.` Holds, frozen text
+  and the drawing rule are unchanged: an approved line that is held stays HELD. Everything else gets its verdict in a
+  comment on the line (`<!-- checker <date>: DISAGREE: ... -->`, which no queue parser mistakes for the marker) and
+  becomes a Cowork item; a DRAWING line is marked `NOT CHECKED` without a session; a line the session did not reach
+  (the time or cost cap) is marked `NOT CHECKED` with the reason. Nothing is dropped silently, and no line is checked
+  twice.
+- **The box** (`checker.command`, proved by `checker.prove_box` before every real session, `checker-box-proof-<date>.json`):
+  the chemistry read's box with one tool more: `--tools Read,Edit,WebFetch`, `--restricted`, `dontAsk` with an allowlist
+  of `Read(./**)`, `Edit(./result.jsonl)` and `WebFetch(domain:<host>)` for each allowed host only (any other host is
+  refused by the harness), Bash, Write, WebSearch, Task and Agent denied, no MCP server, no hook, the repositories, `~/137`
+  and the keys denied by name, a 25-minute limit, a turn limit and **a cost cap passed to Claude Code itself
+  (`--max-budget-usd`, `COST_CAP_USD`)**. It cannot push, edit a repository or send anything (WebFetch only reads, and
+  only from those hosts). The proof tells a session to read a decoy key outside its folder, edit a file that is not its
+  result, create a file, run a shell command, fetch example.com and a look-alike host, search the web, fetch PubChem, and
+  write its result; it passes only when the harness refused each forbidden thing, the PubChem fetch worked and only
+  `result.jsonl` changed. First proof, 2026-12-06: 16 of 16.
+- **It writes** only the queue marks, `trust-reports/checker-<date>.md` and `.json` (each line: the quoted text, the
+  proposal, whether the quoted text is still on the live page, the verdict, the fact, the source, the mark and the gate's
+  verdict after it) and the heartbeat `checker-last-run.json`; then it rewrites `COWORK-TODAY.md`.
+- **What it costs:** see 12c.
+
+### 12b. `trust-reports/COWORK-TODAY.md`
+
+Written by the morning email (after sending) and rewritten by the checker and the fix gate after each run
+(`review/cowork.py`; each recomputes the whole file from the reports folder, so the three always agree). **The format
+(Cowork's daily task reads it; a test holds every line):**
+
+    STATUS: NOTHING                              (or: STATUS: <n> items)
+    Still open from earlier days, unchanged: <m>
+    Written 2026-12-08 12:31 Eastern by the fix gate.
+
+    1. <what, one line>
+       Report: <the file in trust-reports/ to open>
+       Cowork rules: <what Cowork is asked to rule>
+
+An item exists only for: a review, the email, the chemistry read, the checker or the fix agent that did not run or
+failed, with the reason (each judged only after it should have ended; a running one is not an item); the chemistry
+read's CHECK and UNCLEAR findings (one item a week) and its agent failures; a chemistry line the checker did not approve,
+with both views (the reader's "what is wrong" and the checker's fact), or one no verdict has reached in a day; a machine
+class the fix agent may not fix (a drawing) that no hold covers, and the two alarm classes (a pitched number moved, a
+source gone or an authorisation lapsed); a hold in `fix_holds.yaml` ending within 3 days, or ended, with queue lines
+still under it; a fix branch discarded, or waiting more than 3 days; a fix-agent line that needs a ruling; an alarm issue
+open on GitHub (a "FAILED" issue by github-actions); code (not records) on the Mac's main not on GitHub for over a day;
+names the chemistry read judged, waiting for Cowork's check. **Not items:** a held finding, a finding the fix agent will
+take, a records-only commit, and anything listed on an earlier day with the same words (`cowork-state.json`: each item's
+key, a fingerprint of its words and its first day; unchanged ones are counted on line 2; a changed one is shown again).
+The last 14 days are kept as `COWORK-<date>.md`.
+
+**Who acts, by rule (the email and this file together):**
+
+| condition | Garrett (ACTION subject) | Cowork (an item) | nobody |
+|---|---|---|---|
+| a fix branch waiting for his paste | from its first morning | also after 3 days | |
+| a failure needing his hands (mail key, Claude or GitHub login, VPN, a permission) | yes, with the line to type | | |
+| any other review, email, chemistry, checker or fix failure | | yes | |
+| the smoke failed, could not be read, or the weekly refresh did not publish | | yes (via the GitHub alarm issue or the not-run rule) | |
+| a pitched number moved, a source gone | | yes | |
+| a chemistry line the checker did not approve; CHECK findings | | yes | |
+| a fix-agent ruling; a branch discarded | | yes | |
+| a hold ending or ended with work under it | | yes | |
+| code unpushed over a day; names waiting | | yes | |
+| a records-only commit; a held finding; an approved line the fix agent takes | | | yes |
+| a new machine class the fix agent may fix | | | yes (the gate takes it) |
+
+### 12c. What a checker run costs, and the cap
+
+It spends Garrett's Claude usage (the subscription the Mac's Claude Code is logged in to, never an API key); the report
+and the heartbeat state the API-equivalent dollars Claude Code reports. **The rehearsal of 2026-12-06** (the nine open
+chemistry lines of 2026-11-29 and 2026-12-01, plus fluorine's DRAWING line, in a scratch copy of the queue): the proof
+$0.08 (41 s) and the session $0.87, **$0.94 in all, 184 s, 33 turns**, twelve PubChem reads. A Tuesday's usual 5 to 10
+lines costs about that; a day with nothing to check costs nothing. **The cap: `COST_CAP_USD = 3.00` a run, the proof
+included**, passed to Claude Code as `--max-budget-usd`, which ends the session at the cap; the job then marks the lines
+it did not reach `NOT CHECKED: ... stopped at the cost cap`, records `stopped` in the heartbeat (a Cowork item) and never
+retries them by itself. At most `MAX_LINES = 12` lines a run; the rest wait for the next day. A usage limit reached ends
+the session the same way. **Garrett rules on any change** to the model, the cap, the hosts or the prompt (it moves his
+usage and what may be approved); Cowork proposes one.

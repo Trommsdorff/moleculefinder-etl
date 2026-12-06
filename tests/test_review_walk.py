@@ -554,3 +554,43 @@ def test_the_probe_leaves_out_what_the_page_marks_as_a_label_quote():
     if marker:                                    # the snapshot carries it once exported (trust 6B)
         name, value = marker.split("=")
         assert f"[{name}='{value.strip(chr(34))}']" in walk.PROBE
+
+
+# ── TRUST-11A (2026-12-06): the Tuesday read overran because every page waited for Next.js's link prefetches ────────────
+class _Req:
+    def __init__(self, headers, method="GET", rtype="fetch", url="https://moleculefinder.com/m/caffeine?_rsc=x"):
+        self.headers, self.method, self.resource_type, self.url, self.post_data = headers, method, rtype, url, None
+
+
+class _Route:
+    def __init__(self, req):
+        self.request, self.fulfilled, self.continued = req, None, False
+
+    def fulfill(self, **kw):
+        self.fulfilled = kw
+
+    def continue_(self):
+        self.continued = True
+
+
+def test_a_link_prefetch_is_answered_in_the_browser_and_never_sent():
+    b = walk.Blocker("https://moleculefinder.com")
+    r = _Route(_Req({"next-router-prefetch": "1", "rsc": "1"}))
+    b(r)
+    assert r.fulfilled == {"status": 204, "body": ""} and not r.continued
+    assert b.prefetches == 1 and not b.blocked          # counted on its own, never mixed with events and analytics
+
+
+def test_a_page_the_reader_opens_still_goes_to_the_server():
+    b = walk.Blocker("https://moleculefinder.com")
+    nav = _Route(_Req({"rsc": "1"}))                     # a click's RSC fetch: no prefetch header
+    doc = _Route(_Req({}, rtype="document", url="https://moleculefinder.com/m/caffeine"))
+    b(nav)
+    b(doc)
+    assert nav.continued and doc.continued and b.prefetches == 0
+
+
+def test_the_saved_page_text_says_when_it_was_read(tmp_path):
+    name = walk.save_text(tmp_path, "/m/caffeine", 1280, dt.date(2026, 12, 6), {"blocks": []}, "")
+    d = json.loads((tmp_path / name).read_text())
+    assert dt.datetime.fromisoformat(d["read_at"]).tzinfo is not None   # the chemistry read keeps only reads after the deploy

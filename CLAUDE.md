@@ -17,11 +17,11 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
 - **Trust reviews** (read-only, `mfetl review <name>`; Mac `scripts/mac/trust-review.sh <name>`; runbook
   `docs/MAC-TRUST-REVIEWS.md`): 3 `drawings` 06:30 ET; 2 `facts` 06:45, all Tue; 5 `findings` 06:55; 4 `sources`
   08:15, all Tue; 6 `walk` 07:05, Tue 09:00 (headless Brave). Allowlists and exceptions: a ruling.
-  **`mail`**: the one morning email, 08:45, Tue 09:50 (docs 9). **7 `chemistry`**: Tue 10:30, one boxed `claude -p`
-  (Opus, 45 min), `prompts/chemistry-read.md`, SURE to QUEUE.md (docs 10). **8 `fix`**: daily 12:30, a gate on QUEUE.md
-  (`review/fix_holds.yaml`; a chemistry line needs `APPROVED by Cowork <date>`); with work, after 14:05, one boxed
-  `claude -p` (Opus, 2 h, `prompts/trust-fix.md`) on `trust-fix-<date>` in its own clones; never pushes; a ready
-  branch is `trust-reports/fix-<date>-ACCEPT.md`, which Garrett pastes (docs 11).
+  **`mail`** 08:45, Tue 09:50; subject `ACTION` only when Garrett must act (docs 9). **7 `chemistry`** Tue 10:30, one
+  boxed `claude -p` (Opus), SURE to QUEUE.md (docs 10). **`checker`** 11:50: a second boxed session checks each queued
+  chemistry line; `APPROVED by checker <date>` (docs 12). **8 `fix`** 12:30: a gate on QUEUE.md (`review/fix_holds.yaml`),
+  then one boxed session on `trust-fix-<date>`; Garrett pastes `fix-<date>-ACCEPT.md` (docs 11). **Cowork reads only
+  `trust-reports/COWORK-TODAY.md`** (`STATUS: NOTHING` on a clear day; docs 12).
 - **Names ledger (8C):** `seeds/names_ledger.yaml`: a name shows only once kept. **Held for 12-08:** `canon.FLUORINE_F2_HELD`
   (flip; one run with `MFETL_ALLOW_REGRESSION=1`); `names_ledger.TITLE_SYNONYMS_HELD`. **Deferred:** monthly
   tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon, gated on `/dashboard`.

@@ -381,6 +381,7 @@ def test_the_ready_email_says_the_line_to_paste(tmp_path):
                         lambda *a: sent.append(a) or {"ok": True, "id": "1"})
     assert r["sent"] and len(sent) == 1
     assert f"Read {d['accept']} and follow it exactly." in sent[0][4]
+    assert sent[0][3] == f"MoleculeFinder ACTION {d['date']}: publish the fix branch (1 fix)"      # TRUST-11A: his move
     assert not any(c in sent[0][4] for c in "–—")
 
 
@@ -403,10 +404,13 @@ def test_the_morning_email_reports_the_fix_agent(tmp_path):
          "repos": [], "names": None, "fix_branch": mail.fix_branch(out, day)}
     text = "\n".join(mail.body_lines(g))
     assert "FIX BRANCH READY: 1 fix (since 2026-11-28)" in text
-    assert "To publish, paste into Claude Code: Read /x/fix-2026-11-28-ACCEPT.md and follow it exactly." in text
-    assert "Fix agent needs a ruling: a frozen title. It recommends: retitle on 12-08" in text
-    assert "has waited 5 days" in text
-    assert "a fix branch is ready" in mail.subject_of(g)
+    # TRUST-11A: the paste is Garrett's (FOR GARRETT); the ruling and the long wait are Cowork's (COWORK-TODAY.md)
+    assert "Paste into Claude Code: Read /x/fix-2026-11-28-ACCEPT.md and follow it exactly." in text.split("FOR COWORK")[0]
+    assert mail.subject_of(g) == "MoleculeFinder ACTION 2026-12-03: publish the fix branch (1 fix)"
+    from moleculefinder_etl.review import cowork
+    keys = [x["key"] for x in cowork.fix_items(out, day, dt.datetime(2026, 12, 3, 13, 30, tzinfo=mail.ET))
+            + cowork.branch_items(out, day)]
+    assert keys == ["ruling:q2", "branch-waiting:2026-11-28"]
 
 
 # ── the live proof (spends a little usage: only with MF_FIX_LIVE=1) ─────────────────────────────────────────────────
