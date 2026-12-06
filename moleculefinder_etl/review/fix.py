@@ -108,7 +108,9 @@ LOCAL_REVIEWS = ("facts", "findings", "walk", "drawings")     # can read a local
 #: The drawing review's checks that are about what a picture shows: a fix would change a drawing (never this agent's).
 DRAWING_CHECKS = ("atoms", "metal floating", "lattice as molecule", "fragments", "stereo", "part layer",
                   "overlap", "radical marks")       # checks 11 and 12 (TRUST-10, 2026-12-01)
-APPROVED = re.compile(r"\bAPPROVED by Cowork (\d{4}-\d\d-\d\d)\b")
+#: Cowork's mark by hand, or the chemistry checker's (TRUST-11A C: written only when the reader said SURE, the
+#: checker said AGREE and the kind is not DRAWING). The gate treats the two exactly alike.
+APPROVED = re.compile(r"\bAPPROVED by (Cowork|checker) (\d{4}-\d\d-\d\d)\b")
 STATE_FILE = "fix-branch.json"
 REPORT_FILE = "fix-report.json"
 
@@ -172,7 +174,8 @@ def parse_queue(text: str) -> list[dict]:
         d = {"n": n, "ticked": m.group("tick") != " ", "opened": m.group("opened"), "review": review, "key": key,
              "title": m.group("title"), "text": ln, "id": line_id(review, key)}
         a = APPROVED.search(ln)
-        d["approved"] = a.group(1) if a else None
+        d["approved"] = a.group(2) if a else None
+        d["approved_by"] = a.group(1) if a else None
         if review == "chemistry":
             k = CHEM_KIND.match(m.group("title"))
             d["page"], d["kind"] = (k.group(1), k.group(2).strip()) if k else (key.split(" | ")[0], "")
@@ -253,9 +256,10 @@ def plan(out: Path, day: dt.date, holds: list[dict] | None = None, queue_text: s
             v["verdict"], v["why"], v["hold"] = "HELD", f"{h['reason']} (held through {h['until'].isoformat()})", h.get("id")
         elif ln["review"] == "chemistry":
             if ln.get("approved"):
-                v["verdict"], v["why"] = "ELIGIBLE", f"APPROVED by Cowork {ln['approved']}"
+                v["verdict"], v["why"] = "ELIGIBLE", f"APPROVED by {ln['approved_by']} {ln['approved']}"
             else:
-                v["verdict"], v["why"] = "NOT APPROVED", "waits for Cowork's check (the mark APPROVED by Cowork <date>)"
+                v["verdict"], v["why"] = "NOT APPROVED", ("waits for the checker's AGREE or Cowork's check (the mark "
+                                                          "APPROVED by checker <date> or APPROVED by Cowork <date>)")
         elif st is None:
             v["verdict"], v["why"] = "UNKNOWN", f"a queue line of a review this job does not know ({ln['review']})"
         elif st[0] == "present":
@@ -347,7 +351,7 @@ def busy(state_dir: Path) -> str | None:
     for lock, what in (("running.lock", "the weekly refresh"), ("news.lock", "the news job")):
         if chem_pid_alive(state_dir / lock / "pid"):
             held.append(what)
-    for r in ("drawings", "facts", "findings", "sources", "walk", "mail", "chemistry"):
+    for r in ("drawings", "facts", "findings", "sources", "walk", "mail", "chemistry", "checker"):
         if chem_pid_alive(state_dir / f"trust-{r}.lock" / "pid"):
             held.append(f"the {r} review")
     try:
@@ -1410,6 +1414,12 @@ def main(argv: list[str] | None = None) -> int:
         heartbeat(a.out, "could not run", f"VERDICT: COULD NOT RUN: {type(e).__name__}: {_short(e, 200)}", 2,
                   reason=f"{type(e).__name__}: {e}"[:300])
         raise
+    finally:
+        # TRUST-11A B: the gate's verdict (a branch waiting or discarded, a run that failed) can change Cowork's file
+        from . import cowork
+        r = cowork.refresh(a.out, "the fix gate", state_dir=a.state_dir, holds=load_holds(a.holds))
+        if r.get("error"):
+            print(f"COWORK-TODAY.md was not written ({r['error']})", file=sys.stderr)
     if a.no_mail and d.get("accept"):
         r = ready_email(d, {}, None)
         print(f"\n(the ready email, not sent)\nSubject: {r['subject']}\n\n{r['text']}")

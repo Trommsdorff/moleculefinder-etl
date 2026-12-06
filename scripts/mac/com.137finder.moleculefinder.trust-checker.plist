@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- MoleculeFinder's chemistry checker on the Mac mini (TRUST-11A, 2026-12-06; docs/MAC-TRUST-REVIEWS.md section 12;
+     brief ../TRUST-11A-AUTOMATION-PROMPT.md).
+     Source of truth: moleculefinder-etl/scripts/mac/com.137finder.moleculefinder.trust-checker.plist; the installed copy
+     is ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-checker.plist.
+     It runs ORIGIN/MAIN's scripts/mac/trust-review.sh with the argument `checker`, as the reviews do; until origin/main's
+     script names `checker` it takes the interactive repository's local main's copy, read only.
+     Fires daily at 11:50 Eastern: after the Tuesday chemistry read (10:30; the script waits while it runs, up to two
+     hours) and ThePatentFinder's 11:00 fix agent (the same Claude login), and before the 12:30 fix gate (which waits for
+     it). With no chemistry line waiting for a verdict it writes "nothing to check" in seconds (no session, no cost).
+     Clear of the news slots (07:50 and 13:50): even a full run, the proof, 25 minutes of session and the report, ends
+     long before 13:35. Of this site's jobs nothing else fires at 11:50. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.137finder.moleculefinder.trust-checker</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>R=/Users/garrettpoe/137/moleculefinder/moleculefinder-etl; D="/Users/garrettpoe/Library/Application Support/MoleculeFinder"; C="$D/trust-checkout"; S=scripts/mac/trust-review.sh; F="$D/trust-review-checker.sh"; mkdir -p "$D"; export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1; if [ -d "$C/.git" ]; then /usr/bin/perl -e 'alarm 60; exec @ARGV' /opt/homebrew/bin/git -c credential.helper= -C "$C" fetch --quiet --depth 1 --no-tags origin +refs/heads/main:refs/remotes/origin/main 2&gt;/dev/null; fi; { /opt/homebrew/bin/git -C "$C" show origin/main:$S 2&gt;/dev/null | /usr/bin/grep -q "^ *checker)" &amp;&amp; /opt/homebrew/bin/git -C "$C" show origin/main:$S || /opt/homebrew/bin/git -C "$R" show main:$S; } &gt; "$F.tmp" &amp;&amp; [ -s "$F.tmp" ] &amp;&amp; mv "$F.tmp" "$F"; rm -f "$F.tmp"; exec /bin/bash "$F" checker</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>11</integer><key>Minute</key><integer>50</integer></dict>
+  <key>ExitTimeOut</key><integer>60</integer>
+  <key>StandardOutPath</key><string>/Users/garrettpoe/Library/Logs/MoleculeFinder/launchd-trust-checker.log</string>
+  <key>StandardErrorPath</key><string>/Users/garrettpoe/Library/Logs/MoleculeFinder/launchd-trust-checker.log</string>
+</dict>
+</plist>

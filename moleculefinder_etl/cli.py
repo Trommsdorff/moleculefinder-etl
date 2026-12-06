@@ -36,12 +36,13 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="mfetl", description="MoleculeFinder ETL")
     p.add_argument("stage", choices=[*STAGES, "migrate", "sync-inputs", "licences", "dataset", "zenodo", "mirrors", "review"],
                    help="pipeline stage to run")
-    p.add_argument("review_what", nargs="?", choices=["drawings", "facts", "findings", "sources", "walk", "mail", "chemistry", "fix"], default=None,
+    p.add_argument("review_what", nargs="?", choices=["drawings", "facts", "findings", "sources", "walk", "mail", "chemistry", "checker", "fix"], default=None,
                    help="review: which trust review (drawings: moleculefinder_etl/review/drawings.py; facts: "
                         "moleculefinder_etl/review/facts.py; findings: moleculefinder_etl/review/findings.py; sources: "
                         "moleculefinder_etl/review/sources.py; walk: moleculefinder_etl/review/walk.py; mail: the "
                         "morning email, moleculefinder_etl/review/mail.py; chemistry: the weekly chemistry read, "
-                        "moleculefinder_etl/review/chemistry.py; fix: the fix agent, moleculefinder_etl/review/fix.py)")
+                        "moleculefinder_etl/review/chemistry.py; checker: the chemistry checker, "
+                        "moleculefinder_etl/review/checker.py; fix: the fix agent, moleculefinder_etl/review/fix.py)")
     p.add_argument("--target", type=int, default=None, help="canon size (default from env)")
     p.add_argument("--apply", action="store_true", help="migrate: apply pending migrations (default: list them)")
     p.add_argument("--version", dest="dataset_version", default=None,
@@ -100,6 +101,10 @@ def main(argv: list[str] | None = None) -> int:
         # Trust review 7, the weekly chemistry read: ONE boxed headless Claude Code session (`mfetl review chemistry --help`).
         from .review import chemistry as review_chemistry
         return review_chemistry.main(argv[2:])
+    if argv[:2] == ["review", "checker"]:
+        # The chemistry checker (TRUST-11A): ONE boxed session checks each queued chemistry line (`mfetl review checker --help`).
+        from .review import checker as review_checker
+        return review_checker.main(argv[2:])
     if argv[:2] == ["review", "facts"]:
         # Trust review 2, one fact on every surface (read-only; `mfetl review facts --help`). No database key.
         from .review import facts as review_facts

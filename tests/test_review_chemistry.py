@@ -364,7 +364,11 @@ def test_the_queue_takes_sure_facts_drawings_and_copy_rules_once_and_never_check
 # ── a whole run ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def _run(snap, tmp_path, claude, **kw):
     return chem.run(out=tmp_path / "out", snap=snap, day=DAY, state_dir=tmp_path / "state", log_dir=tmp_path / "logs",
-                    claude=claude, browser=None, get=fake_get, fetch=lambda u: "200", molecules=4, **kw)
+                    claude=claude, browser=None, get=fake_get, fetch=lambda u: "200", molecules=4,
+                    **{"deploy": LIVE, **kw})
+
+
+LIVE = {"sha": "199b7fe0000000000000000000000000000000aa", "since": dt.datetime(2026, 11, 30, 21, 39, tzinfo=dt.UTC), "run": 1}
 
 
 def test_a_whole_run_reports_queues_and_advances_only_what_finished(snap, tmp_path, fake_claude):
@@ -417,3 +421,61 @@ def test_the_prompt_file_says_what_the_brief_asks():
                   "Plain simplification for a general reader is NOT an error", "Report nothing you are not prepared to defend",
                   "END-OF-RESULTS", "result.jsonl", "no advice, no dosing"):
         assert words.lower() in text.lower(), words
+
+
+# ── TRUST-11A D1: the pages read are the live commit's ─────────────────────────────────────────────────────────────
+def _text(folder: Path, path: str, read_at: str | None):
+    folder.mkdir(parents=True, exist_ok=True)
+    d = {"path": path, "text": "x"}
+    if read_at:
+        d["read_at"] = read_at
+    (folder / chem.walk.text_name(path)).write_text(json.dumps(d))
+
+
+def test_a_read_made_before_the_live_deploy_is_never_used(tmp_path):
+    """2026-12-01: five pages came from this review's own reads of 11-29, before the 11-30 deploy changed them. The old
+    code took any read within seven days by its folder's date; it must take only one made after the deploy went live."""
+    out, own = tmp_path / "out", tmp_path / "out" / "chemistry-shots"
+    since = dt.datetime(2026, 11, 30, 14, 43, tzinfo=dt.UTC)
+    _text(own / "2026-11-29", "/m/gold", "2026-11-29T10:50:00-05:00")
+    assert chem.find_walk_read(out, "/m/gold", DAY, own) is not None                  # the old rule: taken
+    assert chem.find_walk_read(out, "/m/gold", DAY, own, since) is None               # before the deploy: not taken
+    _text(out / "walk-shots" / "2026-12-01", "/m/gold", "2026-12-01T09:05:00-05:00")
+    got = chem.find_walk_read(out, "/m/gold", DAY, own, since)
+    assert got["who"] == "the reader walk" and got["date"] == DAY
+
+
+def test_a_read_with_no_read_at_is_dated_by_its_file(tmp_path):
+    import os
+    out, own = tmp_path / "out", tmp_path / "out" / "chemistry-shots"
+    _text(out / "walk-shots" / "2026-11-30", "/m/rutin", None)
+    tf = out / "walk-shots" / "2026-11-30" / chem.walk.text_name("/m/rutin")
+    t = dt.datetime(2026, 11, 30, 9, 0, tzinfo=dt.UTC).timestamp()
+    os.utime(tf, (t, t))
+    assert chem.find_walk_read(out, "/m/rutin", DAY, own, dt.datetime(2026, 11, 30, 14, 43, tzinfo=dt.UTC)) is None
+    assert chem.find_walk_read(out, "/m/rutin", DAY, own, dt.datetime(2026, 11, 30, 8, 0, tzinfo=dt.UTC)) is not None
+
+
+def test_when_the_live_commit_cannot_be_told_the_read_does_not_run(snap, tmp_path, monkeypatch):
+    from moleculefinder_etl.review import mail
+
+    def boom(run=None):
+        raise mail.LiveUnknown("the deploy smoke's runs could not be read (RuntimeError: gh: not logged in)")
+    monkeypatch.setattr(mail, "live_deploy", boom)
+    d = chem.run(out=tmp_path / "out", snap=snap, day=DAY, state_dir=tmp_path / "state", log_dir=tmp_path / "logs",
+                 claude="/bin/false", browser=None, get=fake_get, molecules=4)
+    assert d["state"] == "did not run" and "cannot tell which commit is live" in d["verdict"]
+    hb = json.loads((tmp_path / "out" / "chemistry-last-run.json").read_text())
+    assert hb["state"] == "did not run" and "gh: not logged in" in hb["reason"]
+
+
+def test_the_live_deploy_is_the_newest_production_smoke_and_a_preview_is_skipped():
+    from moleculefinder_etl.review import mail
+    runs = [{"conclusion": "skipped", "status": "completed", "headSha": "2bdd725", "createdAt": "2026-11-30T08:26:58Z", "event": "deployment_status"},
+            {"conclusion": "success", "status": "completed", "headSha": "37d4fe3", "createdAt": "2026-11-30T08:29:35Z", "event": "deployment_status"}]
+    lv = mail.live_deploy(lambda cmd: json.dumps(runs))
+    assert lv["sha"] == "37d4fe3" and lv["since"] == dt.datetime(2026, 11, 30, 8, 29, 35, tzinfo=dt.UTC)
+    assert mail.smoke_line(lambda cmd: json.dumps(runs))["state"] == "pass"           # the old line said FAILED (skipped)
+    import pytest as _p
+    with _p.raises(mail.LiveUnknown):
+        mail.live_deploy(lambda cmd: json.dumps(runs[:1]))

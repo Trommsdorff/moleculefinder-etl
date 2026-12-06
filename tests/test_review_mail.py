@@ -52,8 +52,10 @@ def level_git(path, *args):
 
 @pytest.fixture(autouse=True)
 def _no_network(monkeypatch):
+    from moleculefinder_etl.review import cowork
     monkeypatch.setattr(mail, "_git", level_git)
     monkeypatch.setattr(mail.queue_clear, "_get", lambda url: None)
+    monkeypatch.setattr(cowork, "gh_issues", lambda run=None: [])      # no GitHub in a test
 
 
 @pytest.fixture
@@ -67,6 +69,7 @@ def world(tmp_path):
             report(out, name, day)
         heartbeat(out, name, WED)
     heartbeat(out, "chemistry", TUE, at="11:20", verdict="VERDICT: 38 of 38 pages read, 38 clean; findings: 0 SURE, 0 CHECK; agent failures: 0.")
+    heartbeat(out, "fix", TUE, state="nothing to fix", at="12:30")
     report(out, "findings", WED, pitched=[{"figure": "headline", "value": 112, "of": 300, "live": 112, "live_of": 300, "holds": True}])
     (out / "QUEUE.md").write_text("# Trust reviews: the queue\n\nOne line per class.\n\n")
     (tmp_path / mail.FREEZE_FILE).write_text("# held\n\n## Ruled\n- one\n  more words\n- two\n\n## DECIDE\n- three\n")
@@ -84,34 +87,35 @@ def gather(w, day=WED, smoke=PASS):
 
 def test_a_clean_day_is_all_clear_and_says_nothing_needs_a_person(world):
     g = gather(world)
-    assert mail.subject_of(g) == "MoleculeFinder reviews 2026-12-02: all clear"
+    assert mail.subject_of(g) == "MoleculeFinder reviews 2026-12-02: no action for you (all clear)"
     text = mail.render(g)[1]
-    assert "Nothing needs a person today." in text and "NEEDS A PERSON" not in text
+    assert text.split("\n")[2:4] == ["FOR GARRETT", "Nothing."]
+    assert "FOR COWORK\nNothing new; 0 still open from earlier days." in text and "NEEDS A PERSON" not in text
 
 
 def test_new_findings_in_the_subject(world):
     report(world["out"], "facts", WED, {"weight / x": _cls(), "weight / y": _cls()})
-    assert mail.subject_of(gather(world)).endswith(": 2 new finding classes")
+    assert mail.subject_of(gather(world)).split("no action for you (")[1].startswith("2 new finding classes")
 
 
 def test_a_review_that_did_not_run_beats_new_findings(world):
     report(world["out"], "facts", WED, {"weight / x": _cls()})
     heartbeat(world["out"], "walk", TUE)                                    # the walk's last heartbeat is yesterday's
     s = mail.subject_of(gather(world))
-    assert s.endswith(": 1 review DID NOT RUN"), s
+    assert s.split("no action for you (")[1].startswith("1 review DID NOT RUN"), s
 
 
 def test_two_reviews_not_run_is_counted(world):
     for n in ("walk", "sources"):
         heartbeat(world["out"], n, TUE)
-    assert mail.subject_of(gather(world)).endswith(": 2 reviews DID NOT RUN")
+    assert mail.subject_of(gather(world)).split("no action for you (")[1].startswith("2 reviews DID NOT RUN")
 
 
 def test_a_failed_smoke_beats_a_review_that_did_not_run(world):
     heartbeat(world["out"], "walk", TUE)
     fail = lambda cmd: json.dumps([{"conclusion": "failure", "status": "completed", "headSha": "abcdef1234", "createdAt": "2026-12-02T01:00:00Z", "databaseId": 5}])
     g = gather(world, smoke=fail)
-    assert mail.subject_of(g).endswith(": the deploy smoke FAILED")
+    assert mail.subject_of(g).split("no action for you (")[1].startswith("the deploy smoke FAILED")
     assert "FAILED" in mail.render(g)[1]
 
 
@@ -121,22 +125,25 @@ def test_a_pitched_number_moved_beats_everything(world):
     report(world["out"], "findings", WED, {"a pitched number moved / headline": _cls(count=1, of=1)},
            pitched=[{"figure": "headline", "value": 112, "of": 300, "live": 111, "live_of": 300, "holds": False}])
     g = gather(world, smoke=fail)
-    assert mail.subject_of(g).endswith(": A PITCHED NUMBER MOVED")
-    first = mail.needs_person(g)[0][1]
-    assert "pitched number moved" in first.lower() and "headline: pitched 112 of 300, live 111 of 300" in first
+    assert mail.subject_of(g).split("no action for you (")[1].startswith("A PITCHED NUMBER MOVED")
+    assert any(w.startswith("ALARM, findings: a pitched number moved") for w in mail.for_cowork(g))
 
 
 def test_a_gone_source_ranks_above_a_missed_review_and_below_a_failed_smoke(world):
     report(world["out"], "sources", WED, {"x / a live page rests on a label that has ended or gone / y": _cls(count=1, of=72)})
     heartbeat(world["out"], "walk", TUE)
-    assert mail.subject_of(gather(world)).endswith(": A SOURCE IS GONE")
+    assert mail.subject_of(gather(world)).split("no action for you (")[1].startswith("A SOURCE IS GONE")
 
 
 def test_a_smoke_that_cannot_be_read_is_said_not_hidden(world):
     def boom(cmd):
         raise RuntimeError("gh: not logged in")
     g = gather(world, smoke=boom)
-    assert mail.subject_of(g).endswith(": the deploy smoke COULD NOT BE READ")
+    # a gh that is logged out needs Garrett's hands (TRUST-11A A1): an ACTION, with the line he types
+    assert mail.subject_of(g) == "MoleculeFinder ACTION 2026-12-02: the GitHub login needs you"
+    assert "/opt/homebrew/bin/gh auth login" in mail.render(g)[1].split("FOR COWORK")[0]
+    other = gather(world, smoke=lambda cmd: (_ for _ in ()).throw(RuntimeError("HTTP 502 from api.github.com")))
+    assert mail.subject_of(other).split("no action for you (")[1].startswith("the deploy smoke COULD NOT BE READ")
     assert "smoke    could not be read: RuntimeError: gh: not logged in" in mail.render(g)[1]
 
 
@@ -145,7 +152,7 @@ def test_a_review_still_running_is_named_in_the_subject_and_never_a_miss(world):
     lock.mkdir()
     (lock / "pid").write_text(str(os.getpid()))
     g = gather(world)
-    assert mail.subject_of(g) == "MoleculeFinder reviews 2026-12-02: all clear (1 still running)"
+    assert mail.subject_of(g) == "MoleculeFinder reviews 2026-12-02: no action for you (all clear; 1 still running)"
     assert "STILL RUNNING at send time" in mail.render(g)[1]
 
 
@@ -182,7 +189,7 @@ def test_weekly_refresh_has_its_line_on_mondays_only(world):
         "- /whats-in/zinc-sheer (Z): every package has an end date; the last ends 2027-04-15\n\n## Run\n")
     mon = mail.render(gather(world, day=MON))[1]
     assert "weekly   ran, published at 03:29: ETL abc1234, web PR #17 merged and live (Wikidata held 39, products held 1, LD50s held 1)" in mon
-    assert "Labels ending (3): jantoven 2026-12-30, vusion 2026-12-31, zinc-sheer 2027-04-15" in mon
+    assert "Labels ending (3): new: jantoven 2026-12-30, vusion 2026-12-31, zinc-sheer 2027-04-15" in mon
     wed = mail.render(gather(world, day=WED))[1]
     assert "weekly" not in wed.replace("weekly refresh", "").replace("weekly chemistry read", "")
     assert "weekly   " not in wed
@@ -191,7 +198,7 @@ def test_weekly_refresh_has_its_line_on_mondays_only(world):
 def test_weekly_refresh_with_no_attempt_or_no_success_is_loud(world):
     g = gather(world, day=MON)
     assert "DID NOT RUN: no attempt is recorded this week" in mail.render(g)[1]
-    assert mail.subject_of(g).endswith("the weekly refresh DID NOT PUBLISH")
+    assert mail.subject_of(g).split("no action for you (")[1].startswith("the weekly refresh DID NOT PUBLISH")
     (world["state"] / "week-2026-W49").write_text("attempt 2026-11-30T08:10:08Z /x/weekly-20261130-031005.log\n")
     g = gather(world, day=MON)
     assert "NOT PUBLISHED: 1 attempt this week, no success recorded" in mail.render(g)[1]
@@ -216,15 +223,15 @@ def test_not_run_two_days_running_is_a_line_under_needs_a_person(world):
     (world["out"] / f"walk-{TUE.isoformat()}.json").unlink()
     heartbeat(world["out"], "walk", dt.date(2026, 11, 30))
     text = mail.render(gather(world))[1]
-    assert "NEEDS A PERSON TODAY" in text
-    assert "The reader walk review has not run two days running" in text
-    assert "needs a person if it misses tomorrow too" not in text
+    cw = text.split("FOR COWORK")[1].split("STEPS (")[0]
+    assert "The reader walk review did not run today" in cw            # TRUST-11A: Cowork's, not Garrett's
+    assert text.split("FOR GARRETT\n")[1].startswith("Nothing.")
 
 
 def test_one_missed_day_is_said_to_need_a_person_only_if_it_repeats(world):
     heartbeat(world["out"], "walk", TUE)
     text = mail.render(gather(world))[1]
-    assert "The reader walk review did not run today" in text and "needs a person if it misses tomorrow too" in text
+    assert "The reader walk review did not run today" in text.split("FOR COWORK")[1]
 
 
 # ── new today, against yesterday ────────────────────────────────────────────────────────────────────────────────
@@ -242,7 +249,7 @@ def test_new_today_compares_with_the_last_earlier_report_and_says_when_it_is_not
     report(world["out"], "facts", dt.date(2026, 11, 30), {})
     report(world["out"], "facts", WED, {"weight / fresh": _cls("fresh")})
     new = mail.render(gather(world))[1].split("NEW TODAY")[1].split("STILL OPEN")[0]
-    assert "weight / fresh" in new and "compared with the 2026-11-30 report" in new
+    assert "weight / fresh" in new
 
 
 def test_new_today_with_no_earlier_report_says_it_cannot_compare(world):
@@ -374,7 +381,7 @@ def test_it_sends_one_email_through_the_first_sender_when_resend_accepts_it(worl
     assert "Sent from" not in calls[0]["text"]
     hb = json.loads((world["out"] / "mail-last-run.json").read_text())
     assert hb["state"] == "sent" and hb["exit"] == 0 and "id-1" in hb["verdict"]
-    assert (world["out"] / "mail-2026-12-02.txt").read_text().startswith("Subject: MoleculeFinder reviews 2026-12-02: all clear")
+    assert (world["out"] / "mail-2026-12-02.txt").read_text().startswith("Subject: MoleculeFinder reviews 2026-12-02: no action for you (all clear)")
 
 
 def test_an_unverified_domain_moves_on_to_the_networks_sender_and_the_email_says_so(world, tmp_path):
@@ -409,7 +416,7 @@ def test_no_key_is_not_sent_and_saves_the_email_it_would_have_sent(world, tmp_pa
     hb = json.loads((world["out"] / "mail-last-run.json").read_text())
     assert hb["state"] == "not sent" and "no RESEND_API_KEY" in hb["verdict"]
     saved = (world["out"] / "mail-2026-12-02.txt").read_text()
-    assert saved.startswith("Subject: MoleculeFinder reviews 2026-12-02: all clear") and "STEPS" in saved
+    assert saved.startswith("Subject: MoleculeFinder reviews 2026-12-02: no action for you (all clear)") and "STEPS" in saved
 
 
 def test_no_recipient_or_no_env_file_is_not_sent_too(world, tmp_path):
@@ -584,7 +591,7 @@ def test_the_chemistry_read_has_a_line_the_day_after_it_runs(world):
     text = mail.render(gather(world))[1]
     line = next(ln for ln in text.splitlines() if "weekly chemistry read, Tuesday:" in ln)
     assert "38 of 38 pages read, 38 clean" in line and "VERDICT" not in line
-    assert mail.subject_of(gather(world)) == "MoleculeFinder reviews 2026-12-02: all clear"
+    assert mail.subject_of(gather(world)) == "MoleculeFinder reviews 2026-12-02: no action for you (all clear)"
 
 
 def test_no_chemistry_line_on_other_days(world):
@@ -606,17 +613,15 @@ def test_the_chemistry_read_that_did_not_run_says_so(world):
     assert "weekly chemistry read, Tuesday: DID NOT RUN: the weekly refresh (pid 1) still running after 120 min" in text
 
 
-def test_the_chemistry_reads_sure_findings_need_a_person(world):
+def test_the_chemistry_reads_sure_findings_go_to_the_checker_not_to_garrett(world):
+    """TRUST-11A C: a SURE finding is the checker's to rule; nothing for Garrett, and the step line still says it."""
     heartbeat(world["out"], "chemistry", TUE, at="11:20", verdict="VERDICT: 38 of 38 pages read, 36 clean; findings: 2 SURE",
               sure=["/m/tungsten-carbide: FACT: it is a ceramic compound, not an alloy", "/m/shellac: DRAWING: an acid it is not made of"])
     g = gather(world)
     subject, text, _ = mail.render(g)
-    assert subject == "MoleculeFinder reviews 2026-12-02: 2 SURE chemistry findings"
-    need = text.split("STEPS (")[0]
-    # TRUST-8C 4.3: one plain line each, the page, the kind, at most twelve words
-    assert "NEEDS A PERSON TODAY" in need and "1. Chemistry read, SURE: /m/tungsten-carbide, fact: it is a ceramic compound, not an alloy\n" in need
-    assert "/m/shellac, drawing: an acid it is not made of" in need
-    assert not mail.DASHES.search(text)
+    assert subject == "MoleculeFinder reviews 2026-12-02: no action for you (all clear)"
+    assert "chem     weekly chemistry read, Tuesday: 38 of 38 pages read, 36 clean; findings: 2 SURE" in text
+    assert text.split("FOR GARRETT\n")[1].startswith("Nothing.") and not mail.DASHES.search(text)
 
 
 # ── TRUST-8C: the Mac's main branches, the names, the queue clearing, the short lines ─────────────────────────────
@@ -633,8 +638,8 @@ def test_each_repo_gets_a_line_every_day_and_a_stale_one_needs_a_person(world):
         return f"{old}\n{old}\n{old}\n" if args[0] == "log" else ""
     r = mail.repo_level("ETL", ROOT, dt.datetime.now(mail.ET), ahead)
     assert r["text"].startswith("ETL main on the Mac: 3 commits not on GitHub, oldest from ") and r["stale"]
-    g["repos"] = [r]
-    assert any("over a day old" in w for _, w in mail.needs_person(g))
+    from moleculefinder_etl.review import cowork
+    assert [x["key"].split(":")[0] for x in cowork.repo_items([r])] == ["unpushed"]      # code: Cowork's, never an ACTION
 
     def broken(path, *args):
         raise RuntimeError("no network")

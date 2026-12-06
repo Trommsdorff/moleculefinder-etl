@@ -23,7 +23,7 @@ JOBS = {"drawings": {"Hour": 6, "Minute": 30}, "facts": {"Hour": 6, "Minute": 45
         "sources": {"Hour": 8, "Minute": 15},
         "walk": [{"Hour": 7, "Minute": 5}, {"Weekday": 2, "Hour": 9, "Minute": 0}],
         "chemistry": [{"Weekday": 2, "Hour": 10, "Minute": 30}],
-        "fix": {"Hour": 12, "Minute": 30}}
+        "checker": {"Hour": 11, "Minute": 50}, "fix": {"Hour": 12, "Minute": 30}}
 
 
 def _code(text: str) -> str:
@@ -177,7 +177,7 @@ def test_the_chemistry_read_waits_two_hours_and_for_every_other_review_too():
     assert 'WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-7200}"' in CODE
     assert 'others="drawings facts findings sources walk mail"' in CODE and "for other in $others; do" in CODE
     assert 'CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR" --claude "$CLAUDE_BIN")' in CODE
-    assert 'if [ "$REVIEW" = walk ] || [ "$REVIEW" = chemistry ]; then' in CODE           # the walk's Python (Playwright)
+    assert 'if [ "$REVIEW" = walk ] || [ "$REVIEW" = chemistry ] || [ "$REVIEW" = checker ]; then' in CODE   # the walk's Python (Playwright)
 
 
 def test_the_chemistry_read_waits_while_another_review_runs_then_did_not_run(tmp_path):
@@ -192,7 +192,8 @@ def test_the_chemistry_read_waits_while_another_review_runs_then_did_not_run(tmp
     assert hb["state"] == "did not run" and "the walk review" in hb["reason"] and "next Tuesday 10:30" in hb["reason"]
     assert (state / "trust-walk.lock" / "pid").exists()
     # the other reviews never wait for it: only the two agents (the chemistry read, the fix agent) read the other reviews' locks
-    assert 'if [ "$REVIEW" = chemistry ] || [ "$REVIEW" = fix ]; then' in CODE and "trust-chemistry.lock" not in CODE
+    assert 'if [ "$REVIEW" = chemistry ] || [ "$REVIEW" = checker ] || [ "$REVIEW" = fix ]; then' in CODE
+    assert "trust-chemistry.lock" not in CODE
 
 
 def test_the_fix_agent_runs_daily_after_the_reviews_the_email_and_thepatentfinders_agent():
@@ -208,7 +209,7 @@ def test_the_fix_agent_runs_daily_after_the_reviews_the_email_and_thepatentfinde
 
 
 def test_the_fix_agent_waits_for_every_review_the_chemistry_read_and_thepatentfinders_agent():
-    assert 'others="drawings facts findings sources walk mail"; [ "$REVIEW" = fix ] && others="$others chemistry"' in CODE
+    assert '[ "$REVIEW" = fix ] && others="$others chemistry checker"' in CODE
     assert "pgrep -f 'scripts/daily_fix\\.py'" in CODE
     assert '[ "$REVIEW" = fix ] && CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR" --claude "$CLAUDE_BIN")' in CODE
     assert re.search(r'3\) \[ "\$REVIEW" = fix \]', CODE)                                       # its "did not run" is exit 3
@@ -224,3 +225,36 @@ def test_the_fix_agent_waits_while_the_chemistry_read_runs_then_did_not_run(tmp_
     assert r.returncode == 3
     hb = json.loads((out / "fix-last-run.json").read_text())
     assert hb["state"] == "did not run" and "the chemistry review" in hb["reason"] and "12:30 tomorrow" in hb["reason"]
+
+
+# ── the chemistry checker (TRUST-11A, 2026-12-06) ─────────────────────────────────────────────────────────────────
+def test_the_checker_runs_after_the_chemistry_read_and_before_the_fix_gate_clear_of_the_news_slots():
+    from moleculefinder_etl.review import checker
+    at = lambda r: (JOBS[r][0] if isinstance(JOBS[r], list) else JOBS[r])["Hour"] * 60 + (JOBS[r][0] if isinstance(JOBS[r], list) else JOBS[r])["Minute"]
+    assert at("chemistry") < at("checker") < at("fix") and at("checker") > 11 * 60          # after ThePatentFinder's 11:00 agent
+    assert at("checker") >= 7 * 60 + 50 + 15 and at("checker") + checker.TIME_LIMIT_S / 60 + 10 <= 13 * 60 + 50 - 15
+    assert re.search(r'^\s*checker\)\s+NEXT_START="11:50 tomorrow"; LIMIT_SECONDS=3600', CODE, re.MULTILINE)
+    assert checker.TIME_LIMIT_S + 2 * checker.PROOF_TIME_S <= 3600
+    cmd = plistlib.loads((ROOT / "scripts" / "mac" / "com.137finder.moleculefinder.trust-checker.plist").read_bytes())["ProgramArguments"][-1]
+    assert 'grep -q "^ *checker)"' in cmd
+    assert '[ "$REVIEW" = checker ] && others="$others chemistry"' in CODE
+    assert '{ [ "$REVIEW" = fix ] || [ "$REVIEW" = checker ]; } && pgrep' in CODE
+
+
+def test_the_checker_waits_while_the_chemistry_read_runs_and_the_fix_gate_waits_for_the_checker(tmp_path):
+    for review, lock, words in (("checker", "trust-chemistry.lock", "the chemistry review"), ("fix", "trust-checker.lock", "the checker review")):
+        state, out, logs = tmp_path / review / "state", tmp_path / review / "out", tmp_path / review / "logs"
+        (state / lock).mkdir(parents=True)
+        (state / lock / "pid").write_text(str(os.getpid()))
+        env = {**os.environ, "MF_TRUST_STATE_DIR": str(state), "MF_TRUST_OUT": str(out), "MF_TRUST_LOG_DIR": str(logs),
+               "MF_TRUST_WAIT_SECONDS": "0", "MF_TRUST_POLL_SECONDS": "1"}
+        r = subprocess.run(["/bin/bash", str(SCRIPT), review], env=env, capture_output=True, text=True, timeout=60, check=False)
+        assert r.returncode == 3
+        hb = json.loads((out / f"{review}-last-run.json").read_text())
+        assert hb["state"] == "did not run" and words in hb["reason"]
+
+
+def test_a_rehearsal_can_run_local_main_through_the_script_and_launchd_never_asks_for_it():
+    assert 'if [ "${MF_TRUST_REF:-}" = local ] ||' in CODE
+    for f in (ROOT / "scripts" / "mac").glob("com.137finder.moleculefinder.trust-*.plist"):
+        assert "MF_TRUST_REF" not in f.read_text()
