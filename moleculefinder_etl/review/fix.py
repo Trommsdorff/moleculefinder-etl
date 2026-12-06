@@ -1148,7 +1148,8 @@ def ready_email(d: dict, env: dict, send=None) -> dict:
     key, to = env.get(mail.KEY_NAME, ""), env.get(mail.TO_NAME, "")
     fixed = [x for x in d["lines"] if x["verdict"] == "FIXED"]
     q = {e["id"]: e for e in d["eligible"]}
-    subject = f"MoleculeFinder fix branch ready {d['date']}: {len(fixed)} fix{'es' if len(fixed) != 1 else ''}"
+    # TRUST-11A: a branch waiting for his paste is Garrett's action, so the subject is the ACTION shape
+    subject = f"MoleculeFinder ACTION {d['date']}: publish the fix branch ({len(fixed)} fix{'es' if len(fixed) != 1 else ''})"
     lines = [f"The fix agent made a branch with {len(fixed)} fix{'es' if len(fixed) != 1 else ''}:", ""]
     lines += [f"- {_short(q.get(x['id'], {}).get('title'), 110)}" for x in fixed]
     lines += ["", "To publish, paste into Claude Code:", f"Read {d['accept']} and follow it exactly.", "",

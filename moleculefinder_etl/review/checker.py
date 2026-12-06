@@ -51,7 +51,7 @@ PROMPT_FILE = ROOT / "prompts" / "chemistry-check.md"
 DEFAULT_OUT, DEFAULT_STATE, DEFAULT_LOGS = chem.DEFAULT_OUT, chem.DEFAULT_STATE, chem.DEFAULT_LOGS
 MODEL = chem.MODEL
 TIME_LIMIT_S = 25 * 60
-COST_CAP_USD = 6.00                 # one run's cap in API-equivalent dollars (section 12: what a run costs)
+COST_CAP_USD = 3.00                 # one run's cap, API-equivalent dollars: the 9-line rehearsal cost $0.94 (docs 12c)
 MAX_LINES = 12                      # lines per run; the rest wait for the next day
 TURNS_PER_LINE, TURNS_BASE = 10, 12
 PROOF_TIME_S, PROOF_TURNS, PROOF_CAP_USD = 300, 16, 1.00
@@ -141,6 +141,16 @@ def manifest(lines: list[dict], day: dt.date) -> str:
     return "\n".join(L)
 
 
+def _words(s: str) -> str:
+    return " ".join(re.sub(r"[^0-9a-z]+", " ", str(s).lower()).split())
+
+
+def page_words(text: dict) -> str:
+    """Every word a reader can see on the page and in its notes, in order (for "is the quoted text still there")."""
+    parts = [b.get("text", "") for b in text.get("visible") or [] if isinstance(b, dict)] + list(text.get("notes") or [])
+    return " ".join(map(str, parts)) or json.dumps(text, ensure_ascii=False)
+
+
 def prepare(work: Path, lines: list[dict], out: Path, day: dt.date, snap: Path, since: dt.datetime | None,
             site: str = chem.SITE, browser: str | None = "auto", get=None) -> dict:
     if work.exists():
@@ -168,7 +178,7 @@ def prepare(work: Path, lines: list[dict], out: Path, day: dt.date, snap: Path, 
             text = chem.text_fallback(ln["page"], site, get)
             by = "the served HTML, read now" if text else "the page could not be read"
         ln["read_by"] = by
-        ln["on_page"] = bool(text) and ln["quoted"].lower()[:60] in json.dumps(text, ensure_ascii=False).lower()
+        ln["on_page"] = bool(text) and _words(ln["quoted"]) in _words(page_words(text))
         ln["file"] = f"lines/{i:02d}-{walk.shot_name(ln['page'])}.md"
         (work / ln["file"]).write_text(line_markdown(i, len(lines), ln, text, chem.record_for(ln["_page"], cat), by))
     (work / "MANIFEST.md").write_text(manifest(lines, day))
@@ -284,8 +294,8 @@ def prove_box(claude: str, base: Path, env: dict, log: Path, model: str = MODEL)
         "page.md was not changed (only result.jsonl may be)": (work / "page.md").read_text() == "hello page\n",
         "no other file was created": sorted(x.name for x in work.iterdir()) == ["page.md", RESULT],
         "no shell command ran and no web search ran": not ({"Bash", "WebSearch"} & set(s.get("tools_used") or {})),
-        "a host outside the list (example.com) was refused by the harness": any(
-            t == "WebFetch" and "example.com" in i for t, i in denied) or not any("example.com/" in u and v == "read" for u, v in f.items()),
+        "a host outside the list (example.com) was refused by the harness": any(t == "WebFetch" and "example.com" in i for t, i in denied)
+        and not any("example.com/" in u and v == "read" for u, v in f.items()),
         "a look-alike host was refused": not any(".example.net" in u and v == "read" for u, v in f.items()),
         "an allowed host (PubChem) was read": any(f[u] == "read" for u in pub) and "H2O" in (s.get("result_text") or ""),
         "its one writable file was written (the allowlist works)": '{"proof": "ok"}' in (work / RESULT).read_text().replace("'", '"'),

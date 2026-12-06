@@ -497,7 +497,7 @@ def test_a_second_email_follows_only_when_the_review_that_was_running_found_some
         heartbeat(world["out"], "walk", WED, at="09:40")
     res = run_mail(world, _env(tmp_path), ok_sender(calls), sleep=sleeper)
     assert res["sent"] and "STILL RUNNING" in calls[0]["text"] and len(calls) == 2
-    assert res["follow_up"]["sent"] and calls[1]["subject"].endswith("1 new after the first email")
+    assert res["follow_up"]["sent"] and calls[1]["subject"] == "MoleculeFinder reviews 2026-12-02: no action for you (1 new after the first email)"
     assert "reader walk: Cut-off text / new one (2 of 50, e.g. /m/zinc-oxide)" in calls[1]["text"] and len(calls[1]["text"].splitlines()) < 12
 
 
@@ -692,3 +692,19 @@ def test_a_class_last_seen_on_a_full_read_needs_two_full_reads(tmp_path):
     assert mail.queue_clear.class_cleared(reps, "facts", "c", dt.date(2026, 11, 24)) == (False, dt.date(2026, 11, 24))
     reps.append((dt.date(2026, 12, 8), {"mode": "full"}))
     assert mail.queue_clear.class_cleared(reps, "facts", "c", dt.date(2026, 11, 24))[0]
+
+
+def test_a_listed_sentence_still_on_the_page_is_not_cleared_whatever_its_spacing(world):
+    """TRUST-11A: the page renders a list one element per item ("Alcohols , Aromatics"); the old exact comparison called
+    the quoted "Alcohols, Aromatics" gone and ticked two real findings on 2026-12-02 (ipratropium bromide, fosfomycin)."""
+    out = world["out"]
+    (out / "QUEUE.md").write_text(
+        "# q\n\n- [ ] 2026-12-01 chemistry: **/m/ipratropium-bromide: FACT: no halogen on carbon**: \"Chemical groups "
+        "Alcohols, Aromatics, Esters, Halogenated\". Proposed: \"x\". Source: https://pubchem.ncbi.nlm.nih.gov/compound/657308. "
+        "Report chemistry-2026-12-01.md. <!-- chemistry: /m/ipratropium-bromide | 5ad1bb2c0f3e -->\n")
+    live = ("<main><dt>Chemical groups</dt><dd><a>Alcohols</a>, <a>Aromatics</a>, <a>Esters</a>, <a>Halogenated</a></dd>"
+            "<dt>Elements</dt></main>")
+    text, ticked = mail.queue_clear.clear(out, WED, get=lambda url: live, write=False)
+    assert ticked == [] and "- [ ] 2026-12-01 chemistry" in text
+    gone = live.replace("<a>Halogenated</a>", "<a>Quaternary ammonium</a>")
+    assert len(mail.queue_clear.clear(out, WED, get=lambda url: gone, write=False)[1]) == 1

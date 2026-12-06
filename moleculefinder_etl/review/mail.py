@@ -991,7 +991,7 @@ def follow_up(out: Path, state_dir: Path, day: dt.date, waiting: list[str], env:
     if not found:
         return {"sent": False, "reason": "the reviews that were still running found nothing new; no second email"}
     key, to = env.get(KEY_NAME, ""), env.get(TO_NAME, "")
-    subject = DASHES.sub("-", f"MoleculeFinder reviews {day.isoformat()}: {found} new after the first email")
+    subject = DASHES.sub("-", f"MoleculeFinder reviews {day.isoformat()}: no action for you ({found} new after the first email)")
     text = DASHES.sub("-", "\n".join(["These reviews were still running when this morning's email went. Now they have ended, and found:", ""]
                                      + lines + ["", "Everything else is in this morning's email."])) + "\n"
     r = send(key, sender, to, subject, text, to_html(text, subject))

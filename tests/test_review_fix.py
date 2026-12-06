@@ -381,6 +381,7 @@ def test_the_ready_email_says_the_line_to_paste(tmp_path):
                         lambda *a: sent.append(a) or {"ok": True, "id": "1"})
     assert r["sent"] and len(sent) == 1
     assert f"Read {d['accept']} and follow it exactly." in sent[0][4]
+    assert sent[0][3] == f"MoleculeFinder ACTION {d['date']}: publish the fix branch (1 fix)"      # TRUST-11A: his move
     assert not any(c in sent[0][4] for c in "–—")
 
 

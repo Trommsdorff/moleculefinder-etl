@@ -72,6 +72,13 @@ def _norm(s: str) -> str:
     return " ".join(s.split())
 
 
+def _words(s: str) -> str:
+    """Words only, in order (case, punctuation and spacing ignored). A page renders a list as one element per item, so its
+    text reads "Alcohols , Aromatics" where the quoted sentence reads "Alcohols, Aromatics": compared as they were, the
+    sentence looked gone and two real findings (ipratropium bromide, fosfomycin) were ticked on 2026-12-02 (TRUST-11A)."""
+    return " " + " ".join(re.findall(r"[0-9a-z]+", _norm(s).lower())) + " "
+
+
 def _get(url: str) -> str | None:
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -107,7 +114,7 @@ def clear(out: Path, day: dt.date, get=None, write: bool = True, site: str = SIT
             if page not in pages:
                 raw = get(site + page)
                 pages[page] = page_text(raw) if raw else None
-            if pages[page] is not None and _norm(s.group(1)) not in pages[page]:
+            if pages[page] is not None and _words(s.group(1)) not in _words(pages[page]):
                 note = f"{day.isoformat()} cleared: its sentence no longer appears on the live page."
         else:
             if review not in cache:
