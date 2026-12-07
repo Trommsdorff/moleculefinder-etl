@@ -2760,8 +2760,8 @@
    "class": "prescription",
    "labeler": "Novartis Pharmaceuticals Corporation",
    "setid": "000dc81d-ab91-450c-8eae-8eb74e72296f",
-   "version": 25,
-   "effective": "20260706",
+   "version": 26,
+   "effective": "20261120",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=000dc81d-ab91-450c-8eae-8eb74e72296f",
    "routes": [
     "ORAL"
@@ -3567,8 +3567,8 @@
    "class": "prescription",
    "labeler": "H2-Pharma, LLC",
    "setid": "cfa0d79a-843c-4b88-95a1-e9511d649ca1",
-   "version": 6,
-   "effective": "20251201",
+   "version": 7,
+   "effective": "20261203",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cfa0d79a-843c-4b88-95a1-e9511d649ca1",
    "routes": [
     "ORAL"
@@ -5496,8 +5496,8 @@
    "class": "prescription",
    "labeler": "Otsuka America Pharmaceutical, Inc.",
    "setid": "2d301358-6291-4ec1-bd87-37b4ad9bd850",
-   "version": 26,
-   "effective": "20260506",
+   "version": 28,
+   "effective": "20261124",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2d301358-6291-4ec1-bd87-37b4ad9bd850",
    "routes": [
     "ORAL"
@@ -5724,8 +5724,8 @@
    "class": "otc",
    "labeler": "Hisamitsu America, Inc.",
    "setid": "f439445d-046e-4220-a4a7-13d750ee0949",
-   "version": 5,
-   "effective": "20241114",
+   "version": 6,
+   "effective": "20261127",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f439445d-046e-4220-a4a7-13d750ee0949",
    "routes": [
     "TOPICAL"
@@ -6038,8 +6038,8 @@
    "class": "prescription",
    "labeler": "Gilead Sciences, Inc.",
    "setid": "e5652804-29c4-40d7-aeb2-0142ed2a7b5b",
-   "version": 14,
-   "effective": "20260827",
+   "version": 15,
+   "effective": "20261110",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5652804-29c4-40d7-aeb2-0142ed2a7b5b",
    "routes": [
     "ORAL",
