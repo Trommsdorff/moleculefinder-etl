@@ -231,6 +231,34 @@ def class_items(out: Path, day: dt.date, holds: list[dict]) -> list[dict]:
     return res
 
 
+def waiting_items(out: Path, day: dt.date) -> list[dict]:
+    """ONE line for every class waiting on the weekly refresh today (review/refresh_wait.py): never one item each."""
+    from . import refresh_wait
+    from .mail import REVIEWS
+    n, names = 0, []
+    for name, label, _ in REVIEWS:
+        k = len(refresh_wait.waiting_keys(_read_json(out / f"{name}-{day.isoformat()}.json") or {}))
+        if k:
+            n += k
+            names.append(f"{label} {k}")
+    if not n:
+        return []
+    return [item(f"waiting-refresh:{day}", f"{n} class{'es' if n != 1 else ''} {refresh_wait.WORDS} ({', '.join(names)}): "
+                 "the live site is on older data than main's", "the facts and findings reports (waiting_on_refresh)",
+                 "nothing for these; if the refresh has not published, the refresh-failure issue says why")]
+
+
+def smoke_items(smoke: dict | None) -> list[dict]:
+    """A production deploy smoke that did not START (no job ran: it checked nothing): once, keyed by its run, so it is
+    said the day it happens and carried after (C2, 2026-12-08). A smoke that ran and FAILED is the email's own alarm."""
+    if not smoke or smoke.get("state") != "not started":
+        return []
+    return [item(f"smoke-not-started:{smoke.get('run')}", f"The deploy smoke {smoke.get('text')}",
+                 f"gh run view {smoke.get('run')} --repo Trommsdorff/moleculefinder-web",
+                 "whether that production deploy is live and needs its smoke run by hand (workflow_dispatch); nothing "
+                 "treats it as live until a smoke passes")]
+
+
 def hold_items(day: dt.date, holds: list[dict], queue_text: str | None) -> list[dict]:
     """A hold ending within HOLD_WARN_DAYS, or already ended, that still has unticked queue lines under it."""
     from . import fix
@@ -345,7 +373,8 @@ def names_items(names: dict | None) -> list[dict]:
 
 
 def collect(out: Path, day: dt.date, now: dt.datetime, state_dir: Path | None = None, holds: list[dict] | None = None,
-            issues=None, repos: list[dict] | None = None, names: dict | None = None, skip: tuple[str, ...] = ()) -> list[dict]:
+            issues=None, repos: list[dict] | None = None, names: dict | None = None, skip: tuple[str, ...] = (),
+            smoke: dict | None = None) -> list[dict]:
     """Every item, from the files in the reports folder (and GitHub's issues). ``skip`` leaves out a writer's own step
     while it is still running (the email does not report itself unsent before it has sent)."""
     from . import fix
@@ -358,6 +387,7 @@ def collect(out: Path, day: dt.date, now: dt.datetime, state_dir: Path | None = 
     if "mail" not in skip:
         res += mail_items(out, day, now)
     res += chemistry_items(out, day, now) + checker_items(out, day, now, qtext, holds) + class_items(out, day, holds)
+    res += waiting_items(out, day) + smoke_items(smoke)
     res += hold_items(day, holds, qtext) + branch_items(out, day)
     if "fix" not in skip:
         res += fix_items(out, day, now)
@@ -423,6 +453,8 @@ def refresh(out: Path, writer: str, day: dt.date | None = None, now: dt.datetime
             kw["repos"] = [mail.repo_level(label, path, now) for label, path in mail.repo_paths()]
         if kw.get("names") is None:
             kw["names"] = mail.names_status(out)
+        if kw.get("smoke") is None:                # the email's smoke line, so a later writer keeps its item
+            kw["smoke"] = mail.smoke_line()
         return write(out, day, now, writer, collect(out, day, now, **kw))
     except Exception as e:                         # noqa: BLE001 (the step it rides on must never fail for this)
         return {"error": f"{type(e).__name__}: {_short(str(e), 200)}"}

@@ -79,6 +79,7 @@ import yaml
 
 from ..transform import medicine_status, relationships
 from . import drawings as shared
+from . import refresh_wait
 
 ROOT = Path(__file__).resolve().parents[2]
 SNAP = ROOT / "data" / "snapshots"
@@ -566,6 +567,7 @@ class Review:
         self.excused: dict[str, list] = defaultdict(list)
         self.unattributed: Counter = Counter()          # fact -> values found in prose with no molecule to own them
         self.notes: list[str] = []
+        self.live_dates: Counter = Counter()            # the data dates the live pages state (refresh_wait)
 
     def check(self, fact: str, surface: str, against: str, subject: str, path: str, shape: str | None,
               detail: str = "", **ctx) -> bool:
@@ -1225,6 +1227,7 @@ def check_dates(rv: Review, page: Page) -> None:
         ctx = (p.text() if p is not None else "")
         if re.search(r"refreshed|updated|as of", ctx, re.IGNORECASE):
             d = n.attrs.get("datetime") or n.attrs.get("dateTime") or n.text()
+            rv.live_dates[d[:10]] += 1
             rv.check("data date", "data refreshed line", "meta.json", page.path, page.path,
                      None if d[:10] == t.refreshed else "two different values",
                      f"shows {d[:10]}, meta.json {t.refreshed}")
@@ -1652,6 +1655,9 @@ def write_report(out: Path, day: dt.date, rv: Review, live: dict, meta: dict, re
             c["added"] = sorted(set(c["records"]) - set(before["records"]))[:20]
             c["left"] = sorted(set(before["records"]) - set(c["records"]))[:20]
     gone = sorted(set(pc) - set(classes)) if prev else []
+    # while the week's refresh is unpublished, the data-date classes are that, not a fault (refresh_wait.py)
+    live_date = rv.live_dates.most_common(1)[0][0] if rv.live_dates else None
+    waiting = refresh_wait.mark(NAME, classes, live_date, rv.truth.refreshed)
     verdict = verdict_line(classes, rv.total(), len(live["read"]), len(live["not_read"]))
     queued = shared.queue_new(out, classes, prev, day, name=NAME, recommend=lambda c: FACTS[c["fact"]][2])
     by_fact = Counter()
@@ -1662,7 +1668,8 @@ def write_report(out: Path, day: dt.date, rv: Review, live: dict, meta: dict, re
         pages_by_fact[f] = len(ps)
     data = {
         "verdict": verdict, "date": day.isoformat(), "time": meta["time"], "etl_commit": meta["commit"],
-        "snapshot_refreshed": rv.truth.refreshed, "records": len(rv.truth.recs), "mode": live["mode"],
+        "snapshot_refreshed": rv.truth.refreshed, "live_data_date": live_date, "waiting_on_refresh": waiting,
+        "records": len(rv.truth.recs), "mode": live["mode"],
         "seconds": live.get("seconds"), "classes": classes, "gone_since_last_run": gone,
         "previous_run": (prev or {}).get("date"),
         "facts_compared": {f: {"facts": by_fact[f], "pages": pages_by_fact.get(f, 0)} for f in FACTS if by_fact[f]},

@@ -1124,6 +1124,8 @@ def queue_new(out: Path, classes: dict, prev: dict | None, day: dt.date, name: s
     added = []
     for k, c in classes.items():
         marker = f"<!-- {name}: {k} -->"
+        if c.get("waiting"):                  # waiting on the weekly refresh (refresh_wait.py): never a queue line
+            continue
         if k in (prev.get("classes") or {}) and marker not in text:
             line = (f"- [ ] {day.isoformat()} {name}: **{k}**: {c['count']} of {c['of']} {c['noun']} "
                     f"({', '.join(c['records'][:5])}{', ...' if c['count'] > 5 else ''}). "

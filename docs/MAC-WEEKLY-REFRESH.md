@@ -33,6 +33,18 @@ check (`ci / verify` on the data PR) is what failed, it also names the failed st
 lines appear in the ETL's public issue). A Mac notification too. The site stays up with last week's data. **Do not re-run to make it go green**: read the log, find the input that
 moved, fix it on a branch. The next green run closes the issue itself.
 
+**A failed check is not retried (since 2026-12-08).** The issue's **Kind** line says which of two it was. *A FAILED
+CHECK*: the website's own check (verify-snapshot, typecheck or the tests) rejected the data or the code, and the issue
+names the failing test. A retry cannot pass (2026-12-07 ran the same red test eight times), so the run writes
+`stopped <time> check etl=<code> web=<main> <test>` into the week's state file and every later start that week steps
+aside quietly (no try, no alarm) while the code is the same: the ETL's main less its own data commits and the records
+(`*.md`), and the web's main. Fix the cause on a branch, with a test, and merge it; the next scheduled start (Monday's
+retries, or 03:10 any day) then runs the refresh again, its tries counted afresh. *A TRANSIENT FAULT* (a network error, a
+429 or a 5xx in the check's log, a step outside the checks such as `npm ci`, a check cancelled, timed out or never
+started) and any failure outside the website's check are retried as before. To see what a start would do with a
+stopped week: `scripts/mac/weekly-refresh.sh --stop-check <state file> "etl=<sha> web=<sha>"` prints the stop while
+the code is unchanged, and nothing once it moved.
+
 **If the Mac is off.** Nothing runs, so nothing on the Mac can complain. The GitHub watchdog (`watchdog.yml`, daily
 13:00 UTC, on GitHub's machines) sees no new refresh commit and opens an issue (and emails) once MoleculeFinder is 8
 days past its last good refresh: in practice on the Wednesday after a missed Monday, if the Tuesday and Wednesday
@@ -389,3 +401,24 @@ now held for a week rather than shipped at once.
 right for this molecule, a reported LD50 can be pinned only to one a displayable source reports (the curated
 `dose_poison` pin), so the answer is to leave it to the hold. Never set `MFETL_ALLOW_REGRESSION`, never edit the
 snapshot or `ld50_held.json` by hand, never delete a cache entry to change the outcome.
+
+## 11. A title held (since 2026-12-08)
+
+**Why.** Monday 2026-12-07's refresh would have changed four frozen page titles: cannabidiol "(CBD)", dihydrotestosterone
+"(DHT)", lenacapavir "(Sunlenca)" and pembrolizumab "(Keytruda)" lost their parenthetical because Wikidata editors removed
+those aliases on 2026-11-25 (the 7-day rule held the removals on 2026-11-30 and let them ship on 2026-12-07, as it should).
+Nothing in the run looked at titles; the data PR stopped only because a web test happened to pin orforglipron's names.
+
+**The rule** (`transform/title_hold.py`). `data/seed/titles_shipped.json` holds each molecule's published `title` and
+`title_synonym` (the parenthetical); it was written on 2026-12-08 from the LIVE site's snapshot (web main 199b7fe), not
+the ETL's own last snapshot, because the ETL commits a refresh before the web publishes it. A title changes only when a
+person decided it: the old parenthetical is on the do-not-use list or dropped by the names ledger (the freeze release's
+six move this way once `TITLE_SYNONYMS_HELD` is off), or `sources/seeds/title_changes.yaml` lists the slug with exactly
+the new values and who ruled. Any other change is HELD: the page keeps its published title, the summary's **Titles held**
+section names it (`kept "Cannabidiol (CBD)"; this run would have made it "Cannabidiol"`), and `data/seed/titles_held.json`
+lists it. Never a stop. A case change the page prints the same ("norethindrone" for "Norethindrone") is not a change.
+
+**What to do when a title is held.** Nothing for the site: it is unchanged. To let one move, add its line to
+`title_changes.yaml` with Garrett's ruling (titles are frozen through the redesign's Search Console read), commit, and
+the next run ships it and updates `titles_shipped.json`.
+

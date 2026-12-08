@@ -46,7 +46,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import names as names_mod
-from . import queue_clear
+from . import queue_clear, refresh_wait
 
 NAME = "mail"
 ROOT = Path(__file__).resolve().parents[2]
@@ -263,17 +263,20 @@ def new_classes(out: Path, name: str, day: dt.date, data: dict, seen: dict | Non
             return [], None
         said, compared = set(_classes(prev[1])), prev[0]
     return [{"name": k, **v} for k, v in _classes(data).items()
-            if k not in said and not _hold_for(name, k, day, holds)], compared
+            if k not in said and not _hold_for(name, k, day, holds) and not refresh_wait.is_waiting(v)], compared
 
 
 def smoke_runs(run=None, limit: int = 20) -> list[dict]:
-    """The web repo's latest ``smoke`` runs that checked production, newest first (read only, through ``gh``). A run
-    GitHub lists as "skipped" is a PREVIEW deploy's (the weekly data PR's branch, 2026-11-30 08:26): the workflow's own
-    filter skipped it, and it says nothing about what readers see. Raises when they cannot be read."""
+    """The web repo's latest ``smoke`` runs for PRODUCTION, newest first (read only, through ``gh``). A run GitHub lists
+    as "skipped" is a PREVIEW deploy's (the weekly data PR's branch, 2026-11-30 08:26): the workflow's own filter skipped
+    it. So is any run of a branch other than ``main``, whatever its conclusion: on 2026-12-07 a preview of the data PR's
+    commit 219f88c (a build that failed and never went live) gave a run that failed to START (``startup_failure``, no
+    job), which the "skipped" test let through, so the email said "smoke FAILED" and the chemistry read and the checker
+    took 219f88c as the live commit. Production is built from ``main`` alone. Raises when they cannot be read."""
     cmd = ["gh", "run", "list", "--repo", WEB_REPO, "--workflow", "smoke.yml", "--limit", str(limit), "--json",
-           "conclusion,status,headSha,createdAt,databaseId,event"]
+           "conclusion,status,headSha,createdAt,databaseId,event,headBranch"]
     runs = json.loads((run or _gh)(cmd))
-    return [r for r in runs if r.get("conclusion") != "skipped"]
+    return [r for r in runs if r.get("conclusion") != "skipped" and r.get("headBranch") in (None, "main")]
 
 
 def smoke_line(run=None) -> dict:
@@ -286,6 +289,10 @@ def smoke_line(run=None) -> dict:
     sha = (r.get("headSha") or "")[:7]
     if r.get("status") != "completed":
         return {"state": "running", "text": f"still running: commit {sha}, started {when} ET (run {r.get('databaseId')})"}
+    if r.get("conclusion") == "startup_failure":         # no job ran: it checked nothing, so it neither passed nor failed
+        return {"state": "not started", "run": r.get("databaseId"),
+                "text": (f"DID NOT START (startup_failure): commit {sha}, {when} ET (run {r.get('databaseId')}); the live "
+                         "commit stays the last production deploy whose smoke passed")}
     ok = r.get("conclusion") == "success"
     return {"state": "pass" if ok else "fail",
             "text": f"{'PASS' if ok else 'FAILED (' + str(r.get('conclusion')) + ')'}: commit {sha}, {when} ET (run {r.get('databaseId')})"}
@@ -296,16 +303,19 @@ class LiveUnknown(RuntimeError):
 
 
 def live_deploy(run=None) -> dict:
-    """The commit readers are served now, and since when: the newest production smoke run's commit and start time (the
-    smoke starts when Vercel reports the production deploy live, so any page read at or after ``since`` is that
-    commit's page). Raises ``LiveUnknown`` with the reason when it cannot be told."""
+    """The commit readers are served now, and since when: the newest production deploy whose smoke PASSED, its commit
+    and the smoke's start time (the smoke starts when Vercel reports the production deploy live, so any page read at or
+    after ``since`` is that commit's page). A smoke that failed, was cancelled or never started proves nothing live
+    (2026-12-07: a preview's run that never started made 219f88c "live"). Raises ``LiveUnknown`` when it cannot be
+    told."""
     try:
         runs = smoke_runs(run)
     except Exception as e:
         raise LiveUnknown(f"the deploy smoke's runs could not be read ({_short(f'{type(e).__name__}: {e}', 120)})") from e
-    deployed = [r for r in runs if r.get("event") in (None, "deployment_status") and r.get("headSha") and r.get("createdAt")]
+    deployed = [r for r in runs if r.get("event") in (None, "deployment_status") and r.get("headSha") and r.get("createdAt")
+                and r.get("conclusion") == "success"]
     if not deployed:
-        raise LiveUnknown("no production deploy is among the deploy smoke's latest runs")
+        raise LiveUnknown("no production deploy whose smoke passed is among the deploy smoke's latest runs")
     r = deployed[0]
     return {"sha": r["headSha"], "since": dt.datetime.fromisoformat(r["createdAt"]),
             "run": r.get("databaseId"), "smoke": r.get("conclusion") or r.get("status")}
@@ -516,9 +526,18 @@ def repo_paths() -> tuple[tuple[str, Path], ...]:
     return (("ETL", MF / "moleculefinder-etl"), ("web", MF / "moleculefinder-web"))
 
 
+#: GitHub's credentials from ``gh``, as the weekly job reads them (scripts/mac/weekly-refresh.sh): the web repository is
+#: private, and the trust wrapper blanks git's credential helper (its other fetches are of the public ETL), so before
+#: 2026-12-08 the web line said "could not read Username for 'https://github.com'". No keychain, never a prompt.
+GH_BIN = "/opt/homebrew/bin/gh"
+GIT_ENV = {"GIT_TERMINAL_PROMPT": "0", "GH_PROMPT_DISABLED": "1", "GIT_CONFIG_COUNT": "2",
+           "GIT_CONFIG_KEY_0": "credential.helper", "GIT_CONFIG_VALUE_0": "",
+           "GIT_CONFIG_KEY_1": "credential.helper", "GIT_CONFIG_VALUE_1": f"!{GH_BIN} auth git-credential"}
+
+
 def _git(path: Path, *args: str) -> str:
     r = subprocess.run(["git", "-C", str(path), *args], capture_output=True, text=True, timeout=90, check=False,
-                       env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+                       env={**os.environ, **GIT_ENV})
     if r.returncode != 0:
         raise RuntimeError(((r.stderr or r.stdout).strip().splitlines() or [f"git exited {r.returncode}"])[0])
     return r.stdout
@@ -612,6 +631,7 @@ def gather(out: Path, state_dir: Path, log_dir: Path, day: dt.date, smoke=None, 
             data = s["data"]
             s["new"], s["compared_with"] = new_classes(out, name, day, data, seen, holds)
             s["classes_n"] = len(_classes(data))
+            s["waiting"] = refresh_wait.waiting_keys(data)
             s["held_n"] = sum(1 for k in _classes(data) if _hold_for(name, k, day, holds))
             if name == "findings":
                 s["pitched"], s["moved"] = pitched_line(data)
@@ -639,7 +659,8 @@ def gather(out: Path, state_dir: Path, log_dir: Path, day: dt.date, smoke=None, 
          "fix_branch": fix_branch(out, day), "seen": seen, "holds": holds}
     try:
         from . import cowork
-        g["cowork_items"] = cowork.collect(out, day, now, state_dir, holds, issues, repos, g["names"], skip=("mail",))
+        g["cowork_items"] = cowork.collect(out, day, now, state_dir, holds, issues, repos, g["names"], skip=("mail",),
+                                           smoke=smoke_r)
         g["cowork_shown"], carried = cowork.split(g["cowork_items"], _read_json(out / cowork.STATE) or {}, day)
         g["cowork_carried"] = len(carried)
     except Exception as e:                                         # noqa: BLE001 (the email still goes)
@@ -788,6 +809,21 @@ def _step_line(s: dict) -> str:
     return f"{lead}{label}DID NOT RUN: {s['reason']}"
 
 
+def waiting_line(steps: list[dict]) -> str | None:
+    """ONE line for every class waiting on the weekly refresh (review/refresh_wait.py), never one each, never new."""
+    by: dict[str, int] = {}
+    for s in steps:
+        if s.get("kind") == "review" and s.get("state") == "ran":
+            for _ in s.get("waiting") or []:
+                by[s["label"]] = by.get(s["label"], 0) + 1
+    n = sum(by.values())
+    if not n:
+        return None
+    return (f"- {refresh_wait.WORDS}: {n} class{'es' if n != 1 else ''} ({', '.join(f'{k} {v}' for k, v in by.items())}) "
+            "compare the live site with main's newer data; not new, not for the fix agent; they clear when the refresh "
+            "publishes.")
+
+
 def body_lines(g: dict) -> list[str]:
     """The email's lines, in order. Hard wrapping is left to the reader's mail client (a phone wraps its own)."""
     day = g["day"]
@@ -817,6 +853,9 @@ def body_lines(g: dict) -> list[str]:
         L.append(g["names"]["text"])
     L += ["", "NEW TODAY"]
     any_new = False
+    wl = waiting_line(g["steps"])
+    if wl:
+        L.append(wl)
     for s in g["steps"]:
         if s["kind"] != "review" or s["state"] != "ran":
             continue
@@ -1049,7 +1088,7 @@ def _after(out: Path, g: dict, state_dir: Path) -> None:
         print(f"review mail: the said-once ledger was not written ({type(e).__name__}: {e})", file=sys.stderr)
     from . import cowork
     r = cowork.refresh(out, "the morning email", g["day"], dt.datetime.now(ET), state_dir=state_dir, holds=g.get("holds"),
-                       repos=g.get("repos"), names=g.get("names"))
+                       repos=g.get("repos"), names=g.get("names"), smoke=g.get("smoke"))
     if r.get("error"):
         print(f"review mail: COWORK-TODAY.md was not written ({r['error']})", file=sys.stderr)
 

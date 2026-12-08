@@ -533,6 +533,23 @@ short enough for a phone, with nothing to do when everything is clean.
   page. "Still open" counts only unticked lines, oldest first, and says how many were ticked that day.
 - **Labels ending** (Mondays) are said once: a label said on an earlier Monday is counted ("2 said before"), not repeated.
 
+### 9b. Since 2026-12-08: waiting on the weekly refresh, the smoke that did not start, GitHub for the web line
+
+- **Waiting on the weekly refresh** (`review/refresh_wait.py`). When a week's refresh has committed to the ETL's main but
+  not yet published (on 2026-12-07 its data PR stopped on a red test), the live site is on older data than main's. A
+  class whose only comparison is the live site against main's data (facts: the data date against meta.json; findings:
+  the live findings files against the snapshot, the label set, the data's own date) is then marked **waiting**: the
+  report's change reads "waiting on the weekly refresh", it is never new, never added to `QUEUE.md`, the fix gate gives a
+  line already queued for it the verdict **WAITING** (never ELIGIBLE, on any day), the email says them all on ONE line
+  under NEW TODAY, and Cowork's file has ONE item. "Unpublished" is decided by evidence each run: the live site's data
+  date (the pages' "Data refreshed" line; the live findings files' `snapshot_date`) older than main's `meta.json`
+  `refreshed`. Once the refresh publishes, the classes leave by themselves; one that stays is a real fault.
+- **The smoke line.** Only production smokes count: runs of `main` (`mail.smoke_runs`). A production smoke that did not
+  start (`startup_failure`: no job ran, it checked nothing) is said as `DID NOT START`, never as FAILED, and is one Cowork
+  item keyed by its run (said once). The live commit stays the last production deploy whose smoke passed.
+- **The web line under ON THE MAC** reads GitHub with `gh`'s credentials, as the weekly job does (`mail.GIT_ENV`): the web
+  repository is private, and until 2026-12-08 it said "could not read Username for 'https://github.com'".
+
 ## 10. The weekly chemistry read (review 7)
 
 The six machine reviews check that facts agree, drawings match formulas, sources answer and pages work. None can tell
@@ -575,7 +592,9 @@ and strips come from the reader walk** (it now saves each page's text beside its
 `<page>__1280px__text.json`); a page the walk has not read in the last 7 days is read by the walk's own browser code here
 (the same router: no event or analytics request is sent), into `trust-reports/chemistry-shots/<date>/` (8 days).
 **Only a read of the commit that is live counts (TRUST-11A D1).** The live commit and the time it went live come from
-the deploy smoke's newest production run (`mail.live_deploy`; a preview run GitHub lists as "skipped" is ignored); a read
+the newest production deploy whose smoke PASSED (`mail.live_deploy`; since 2026-12-08 only runs of `main`, and only a
+`success`: on 2026-12-07 a preview of the data PR's commit 219f88c, a build that failed and never went live, gave a smoke
+run that failed to start, and the read and the checker took 219f88c as live); a read
 made before that time (its `read_at`, or its file's time) is the page of a commit no longer served and is read again. On
 2026-12-01 five pages came from this review's own reads of 11-29, made before the 11-30 deploy changed them, and four
 findings were about text already gone. **If the live commit cannot be told, the read does not run** ("cannot tell which
@@ -689,7 +708,7 @@ chemistry checker since TRUST-11A, section 12, or by Cowork); and
   drawing-review class about what a picture shows (atoms, metal floating, lattice as molecule, fragments, stereo, part
   layer, overlap, radical marks). Drawings change only by a briefed session and the drawing guard.
 Every other unticked line is reported with why: HELD (the hold's reason and date), DRAWING, NOT APPROVED, GONE (no longer
-in its review's latest report), NOT RUN (its review has no recent report). **One branch at a time:** while a branch waits
+in its review's latest report), NOT RUN (its review has no recent report), WAITING (below). **One branch at a time:** while a branch waits
 for Garrett (`trust-reports/fix-branch.json`, state `waiting`) the gate says "a branch is waiting since <date>" and starts
 nothing. No eligible line: the heartbeat says `nothing to fix` and that is all (no clone, no session, no cost).
 

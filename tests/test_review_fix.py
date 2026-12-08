@@ -79,12 +79,13 @@ def test_only_the_latest_report_counts_so_a_full_read_class_is_eligible_on_its_t
 
 def test_a_hold_names_a_line_through_its_until_date_inclusive(out):
     write_queue(out, qline("2026-11-28", "facts", HOLD_KEY))
-    report(out, "facts", "2026-12-08", {HOLD_KEY: {}})
-    report(out, "facts", "2026-12-09", {HOLD_KEY: {}})
+    # the freeze holds were renewed to 2026-12-15 on 2026-12-08 (Cowork's ruling; the weekly-failure brief, D)
+    report(out, "facts", "2026-12-15", {HOLD_KEY: {}})
+    report(out, "facts", "2026-12-16", {HOLD_KEY: {}})
     holds = fix.load_holds()
-    on = fix.plan(out, dt.date(2026, 12, 8), holds)["lines"][0]
-    after = fix.plan(out, dt.date(2026, 12, 9), holds)["lines"][0]
-    assert on["verdict"] == "HELD" and on["hold"] == "freeze-title-promises" and "2026-12-08" in on["why"]
+    on = fix.plan(out, dt.date(2026, 12, 15), holds)["lines"][0]
+    after = fix.plan(out, dt.date(2026, 12, 16), holds)["lines"][0]
+    assert on["verdict"] == "HELD" and on["hold"] == "freeze-title-promises" and "2026-12-15" in on["why"]
     assert after["verdict"] == "ELIGIBLE"
 
 

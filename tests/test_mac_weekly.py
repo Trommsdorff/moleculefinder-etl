@@ -270,3 +270,105 @@ def test_the_red_ci_check_detail_reaches_the_alarm_and_the_failure_line():
     alarm = code.split("alarm() {", 1)[1].split("failed_heartbeat() {", 1)[0]
     assert "${CI_DETAIL:+" in alarm and "$ci_text" in alarm
     assert "redacted" in alarm.split("ci_text=", 1)[1].split("tail_text=", 1)[0]   # keys redacted there too
+
+
+# ── a failed check is not retried; a transient fault is (the weekly-failure brief, 2026-12-08) ──────────────────────
+# 2026-12-07 ran the same red web test (lib/answers.test.ts) eight times, two hours apart, each time with a new ETL
+# commit and the same alarm. A failed `verify` (the data or the code is wrong) now stops the week until a fix reaches
+# main; a network fault, a 429 or a 5xx is retried as before.
+def _kind_functions() -> str:
+    text = SCRIPT.read_text()
+    keep = [line for line in text.splitlines() if re.match(r"^(CI_CHECK_STEPS|CI_TRANSIENT)=", line)]
+    body = text.split("\nci_failure_kind() {", 1)[1].split("\n}\n", 1)[0]
+    return "\n".join(keep) + "\nci_failure_kind() {" + body + "\n}\n"
+
+
+def _kind(tmp_path: Path, conclusion: str, steps: str, log: str) -> tuple[str, str]:
+    (tmp_path / "ci-failed.txt").write_text(log)
+    script = _kind_functions() + f"""
+RUN_DIR="{tmp_path}"; CI_FAILED_STEPS="{steps}"
+ci_failure_kind {conclusion}
+printf '%s\\n%s\\n' "$CI_KIND" "$CI_FAILED_TEST"
+"""
+    out = subprocess.run(["/bin/bash", "-c", script], capture_output=True, text=True, check=True)
+    kind, test = (out.stdout.split("\n") + ["", ""])[:2]
+    return kind, test
+
+
+_RED_TEST = """ci run 47942060207: https://github.com/Trommsdorff/moleculefinder-web/actions/runs/47942060207
+Failed step: verify / Run npm test
+Failed tests:
+  × worked examples > iodine: its Wikidata name only 28ms
+  FAIL  lib/answers.test.ts > worked examples > iodine: its Wikidata name only, no PubChem trade names
+ Test Files  1 failed | 72 passed | 8 skipped (81)
+      Tests  1 failed | 504 passed | 137 skipped (729)
+"""
+
+
+@needs_bash
+def test_a_red_test_is_a_failed_check_and_names_the_test(tmp_path):
+    kind, test = _kind(tmp_path, "failure", "verify / Run npm test", _RED_TEST)
+    assert kind == "check"
+    assert test == "lib/answers.test.ts > worked examples > iodine: its Wikidata name only, no PubChem trade names"
+    assert _kind(tmp_path, "failure", "verify / Run npm run typecheck", "error TS2322")[0] == "check"
+    assert _kind(tmp_path, "failure", "verify / Run npm run verify-snapshot, verify / Run npm test", "bad")[0] == "check"
+
+
+@needs_bash
+@pytest.mark.parametrize("conclusion, steps, log", [
+    ("failure", "verify / Run npm ci", "npm error code ECONNRESET"),                           # the install
+    ("failure", "verify / Run npm test", _RED_TEST + "npm error 504 Gateway Timeout\n"),        # a network fault in a step
+    ("failure", "verify / Run npm test", "FAIL x\nError: Request failed with status code 429\n"),
+    ("failure", "verify / Run actions/checkout@v6", "fatal: unable to access"),                 # a step outside the checks
+    ("failure", "", "gh could not read the jobs"),                                              # no step named
+    ("cancelled", "verify / Run npm test", _RED_TEST),
+    ("startup_failure", "", ""),
+    ("timed_out", "verify / Run npm test", ""),
+])
+def test_anything_else_is_a_transient_fault_and_is_retried(tmp_path, conclusion, steps, log):
+    assert _kind(tmp_path, conclusion, steps, log) == ("transient", "")
+
+
+def _stop(state: Path, key: str) -> str:
+    out = subprocess.run(["/bin/bash", str(SCRIPT), "--stop-check", str(state), key],
+                         capture_output=True, text=True, check=True)
+    return out.stdout.strip()
+
+
+STOPPED = "stopped 2026-12-07T08:21:29Z check etl=47766e6 web=199b7fe lib/answers.test.ts > worked examples > iodine\n"
+
+
+@needs_bash
+def test_a_stopped_week_waits_while_the_code_is_the_same_and_runs_once_it_moved(tmp_path):
+    state = tmp_path / "week-2026-W50"
+    state.write_text("attempt 2026-12-07T08:10:06Z x\nheartbeat 2026-12-07T08:21:31Z\n" + STOPPED)
+    said = _stop(state, "etl=47766e6 web=199b7fe")
+    assert said.startswith("stopped on a failed check at 2026-12-07T08:21:29Z (lib/answers.test.ts")
+    assert _stop(state, "etl=1234567 web=199b7fe") == ""            # a fix reached the ETL's main
+    assert _stop(state, "etl=47766e6 web=abcdef0") == ""            # or the web's
+    state.write_text(STOPPED + "attempt 2026-12-08T08:10:00Z y\n")   # a try after the stop: its own outcome rules
+    assert _stop(state, "etl=47766e6 web=199b7fe") == ""
+    state.write_text("attempt 2026-12-07T08:10:06Z x\n")             # a plain failure: retried as before
+    assert _stop(state, "etl=47766e6 web=199b7fe") == ""
+
+
+@needs_bash
+def test_tries_count_afresh_after_a_stop(tmp_path):
+    when = datetime(2026, 12, 8, 3, 10, tzinfo=ET)
+    (tmp_path / "week-2026-W50").write_text("attempt x\n" * 8 + STOPPED)
+    assert "run=yes" in _check(when, tmp_path)
+    (tmp_path / "week-2026-W50").write_text("attempt x\n" * 8 + STOPPED + "attempt y\n" * 8)
+    assert "run=no reason=8 tries this week" in _check(when, tmp_path)
+
+
+def test_the_failed_check_writes_the_stop_and_the_start_checks_it_before_building():
+    code = _code(SCRIPT.read_text())
+    wait = code.split('STEP="waiting for \'ci / verify\'', 1)[1].split("squash-merge the data PR", 1)[0]
+    assert wait.index('ci_failure_kind "$con"') < wait.index('echo "stopped ') < wait.index("concluded '$con' at:")
+    assert '[ "$DRY" = 0 ] && echo "stopped ' in wait                           # a dry run never writes state
+    start = code.split('cp "$STATE" "$RUN_DIR/state-before"', 1)[1]
+    assert start.index('echo "attempt ') < start.index('stop_waiting "$RUN_DIR/state-before"') < start.index("worktree add")
+    assert 'step_aside "this week $last_stop' in start                         # quiet: no try, no alarm
+    alarm = code.split("alarm() {", 1)[1].split("failed_heartbeat() {", 1)[0]
+    assert "**Kind:** ${KIND_TEXT}" in alarm and "**Failing test:**" in alarm
+    assert "a FAILED CHECK" in alarm and "a TRANSIENT FAULT" in alarm

@@ -67,7 +67,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import chemistry as chem
-from . import queue_clear
+from . import queue_clear, refresh_wait
 
 NAME = "fix"
 ROOT = Path(__file__).resolve().parents[2]
@@ -230,7 +230,9 @@ def is_drawing(line: dict) -> bool:
 
 def plan(out: Path, day: dt.date, holds: list[dict] | None = None, queue_text: str | None = None) -> dict:
     """The gate. Every unticked line with its verdict: ELIGIBLE, HELD, DRAWING, NOT APPROVED, GONE (no longer in its
-    review's latest report), NOT RUN (its review has no recent report) or UNKNOWN (a review this job does not know)."""
+    review's latest report), NOT RUN (its review has no recent report), WAITING (a class that only compares the live
+    site with main's data while the week's refresh is unpublished: refresh_wait.py; never eligible, on any day) or
+    UNKNOWN (a review this job does not know)."""
     holds = load_holds() if holds is None else holds
     try:
         text = queue_text if queue_text is not None else (out / "QUEUE.md").read_text()
@@ -262,6 +264,8 @@ def plan(out: Path, day: dt.date, holds: list[dict] | None = None, queue_text: s
                                                           "APPROVED by checker <date> or APPROVED by Cowork <date>)")
         elif st is None:
             v["verdict"], v["why"] = "UNKNOWN", f"a queue line of a review this job does not know ({ln['review']})"
+        elif st[0] == "present" and refresh_wait.is_waiting(st[2]):
+            v["verdict"], v["why"] = "WAITING", f"{st[2]['waiting']}: no fix; it clears when the refresh publishes"
         elif st[0] == "present":
             v["verdict"], v["why"] = "ELIGIBLE", st[1]
         elif st[0] == "gone":

@@ -27,7 +27,7 @@ from .config import (Settings, SEED_DIR, RAW_CACHE, CURATED_DIR, PUBCHEM_BATCH, 
 from .transform import canon as canon_stage
 from .transform import toxicity, ghs, assemble, leaderboards, relationships, featured, products, products_hold, findings
 from .transform import presence, claims, doors, drawings, drawing_guard
-from .transform import wikidata_age, ld50_hold, medicine_status, names_ledger
+from .transform import wikidata_age, ld50_hold, medicine_status, names_ledger, title_hold
 from .sources import cache, fda_unii, pubchem
 from .load import supabase_loader, snapshot_export, snapshot_guard
 from . import freshness, inputs
@@ -260,6 +260,28 @@ def _report_presence_unmarked(unmarked: list[dict]) -> None:
                         "sources/seeds/presence_wikidata.yaml.\n\n")
                 f.writelines(f"- {line}\n" for line in lines)
                 f.write("\n")
+
+
+def _report_titles_held(held: list[dict], shipped: dict) -> None:
+    """Titles the run kept as published (``transform/title_hold.py``, 2026-12-08): one line each in the log, the
+    committed ``data/seed/titles_held.json``, and on the weekly run a section of its summary, "none" included. Never a
+    stop: a person decides each (``sources/seeds/title_changes.yaml``)."""
+    title_hold.write(held, shipped)
+    lines = [title_hold.report_line(h) for h in held]
+    log.info("  titles: %d title(s) held as published", len(held))
+    for line in lines:
+        log.info("  titles held: %s", line)
+    summary = summary_path()
+    if summary and weekly_run():
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write(f"### Titles held ({len(held)})\n\n"
+                    "A page title changes only by a person's decision (a seed that rules the name out, or "
+                    "sources/seeds/title_changes.yaml). This run would have changed these; each keeps its published "
+                    "title (transform/title_hold.py). Never a stop.\n\n")
+            f.writelines(f"- {line}\n" for line in lines)
+            if not lines:
+                f.write("- none\n")
+            f.write("\n")
 
 
 def _report_names(n: dict, records: list[dict]) -> None:
@@ -597,6 +619,9 @@ def stage_transform(settings: Settings) -> list[dict]:
     # The names ledger (TRUST-8C, 2026-11-30): a name is shown on "Also called" only after a read has kept it. A name
     # with no entry waits (counted, never a stop); a shown name with no keeping read stops the build.
     _report_names(names_ledger.apply(kept, labels), kept)
+    # The title hold (the weekly-failure brief, 2026-12-08): a page title moves only by a person's decision (a seed that
+    # rules the parenthetical out, or title_changes.yaml); any other change keeps the published title, reported.
+    _report_titles_held(*title_hold.hold(kept))
     # 2026-11-28: a number a record carries as its CID that is not a PubChem compound (pembrolizumab's is a substance
     # id): the page links no PubChem compound (sources/seeds/pubchem_not_compound.yaml).
     log.info("  pubchem: no compound link for %s", ", ".join(relationships.attach_pubchem_not_compound(kept)) or "none")

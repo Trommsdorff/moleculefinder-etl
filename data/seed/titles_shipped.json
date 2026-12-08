@@ -1,0 +1,3718 @@
+{
+ "1-1-difluoroethane": {
+  "title": "1,1-Difluoroethane",
+  "title_synonym": null
+ },
+ "11-cis-retinal": {
+  "title": "11-cis retinal",
+  "title_synonym": null
+ },
+ "2-nonenal": {
+  "title": "2-Nonenal",
+  "title_synonym": null
+ },
+ "4-aminobenzoic-acid": {
+  "title": "4-Aminobenzoic acid",
+  "title_synonym": null
+ },
+ "5-hydroxytryptophan": {
+  "title": "5-Hydroxytryptophan",
+  "title_synonym": null
+ },
+ "9-methyl-beta-carboline": {
+  "title": "9-Methyl-β-carboline",
+  "title_synonym": null
+ },
+ "acamprosate": {
+  "title": "Acamprosate",
+  "title_synonym": null
+ },
+ "acemannan": {
+  "title": "Acemannan",
+  "title_synonym": null
+ },
+ "acesulfame-potassium": {
+  "title": "Acesulfame potassium",
+  "title_synonym": null
+ },
+ "acetaldehyde": {
+  "title": "Acetaldehyde",
+  "title_synonym": null
+ },
+ "acetaminophen": {
+  "title": "Acetaminophen",
+  "title_synonym": "paracetamol"
+ },
+ "acetazolamide": {
+  "title": "Acetazolamide",
+  "title_synonym": "Diamox"
+ },
+ "acetic-acid": {
+  "title": "Acetic acid",
+  "title_synonym": null
+ },
+ "acetone": {
+  "title": "Acetone",
+  "title_synonym": null
+ },
+ "acetophenone": {
+  "title": "Acetophenone",
+  "title_synonym": null
+ },
+ "acetyl-coa": {
+  "title": "Acetyl-CoA",
+  "title_synonym": "acetyl coenzyme A"
+ },
+ "acetylcarnitine": {
+  "title": "Acetylcarnitine",
+  "title_synonym": "ALCAR"
+ },
+ "acetylcholine": {
+  "title": "Acetylcholine",
+  "title_synonym": null
+ },
+ "acetylcysteine": {
+  "title": "Acetylcysteine",
+  "title_synonym": "N-acetyl-L-cysteine"
+ },
+ "acetylene": {
+  "title": "Acetylene",
+  "title_synonym": null
+ },
+ "aciclovir": {
+  "title": "Aciclovir",
+  "title_synonym": null
+ },
+ "acrylamide": {
+  "title": "Acrylamide",
+  "title_synonym": null
+ },
+ "acrylonitrile-butadiene-styrene": {
+  "title": "Acrylonitrile butadiene styrene",
+  "title_synonym": "ABS"
+ },
+ "adapalene": {
+  "title": "Adapalene",
+  "title_synonym": "Differin"
+ },
+ "adenine": {
+  "title": "Adenine",
+  "title_synonym": null
+ },
+ "adenosine": {
+  "title": "Adenosine",
+  "title_synonym": null
+ },
+ "adenosine-diphosphate": {
+  "title": "Adenosine diphosphate",
+  "title_synonym": null
+ },
+ "adenosine-monophosphate": {
+  "title": "Adenosine monophosphate",
+  "title_synonym": null
+ },
+ "adenosine-triphosphate": {
+  "title": "Adenosine triphosphate",
+  "title_synonym": null
+ },
+ "agar": {
+  "title": "Agar",
+  "title_synonym": null
+ },
+ "agaritine": {
+  "title": "Agaritine",
+  "title_synonym": null
+ },
+ "agmatine": {
+  "title": "Agmatine",
+  "title_synonym": null
+ },
+ "agomelatine": {
+  "title": "Agomelatine",
+  "title_synonym": "Valdoxan"
+ },
+ "alanine": {
+  "title": "Alanine",
+  "title_synonym": null
+ },
+ "albendazole": {
+  "title": "Albendazole",
+  "title_synonym": "Albenza"
+ },
+ "albumin": {
+  "title": "Albumin",
+  "title_synonym": null
+ },
+ "aldosterone": {
+  "title": "Aldosterone",
+  "title_synonym": null
+ },
+ "allantoin": {
+  "title": "Allantoin",
+  "title_synonym": null
+ },
+ "allicin": {
+  "title": "Allicin",
+  "title_synonym": null
+ },
+ "allomatrine": {
+  "title": "Allomatrine",
+  "title_synonym": null
+ },
+ "allopregnanolone": {
+  "title": "Allopregnanolone",
+  "title_synonym": null
+ },
+ "allopurinol": {
+  "title": "Allopurinol",
+  "title_synonym": null
+ },
+ "allulose": {
+  "title": "Allulose",
+  "title_synonym": "D-psicose"
+ },
+ "allura-red-ac": {
+  "title": "Allura Red AC",
+  "title_synonym": null
+ },
+ "allyl-isothiocyanate": {
+  "title": "Allyl isothiocyanate",
+  "title_synonym": null
+ },
+ "alpha-linolenic-acid": {
+  "title": "α-Linolenic acid",
+  "title_synonym": null
+ },
+ "alpha-pinene": {
+  "title": "α-Pinene",
+  "title_synonym": null
+ },
+ "alprazolam": {
+  "title": "Alprazolam",
+  "title_synonym": null
+ },
+ "aluminium": {
+  "title": "Aluminium",
+  "title_synonym": null
+ },
+ "aluminium-hydroxide": {
+  "title": "Aluminium hydroxide",
+  "title_synonym": null
+ },
+ "aluminium-oxide": {
+  "title": "Aluminium oxide",
+  "title_synonym": null
+ },
+ "aluminum-chlorohydrate": {
+  "title": "Aluminum chlorohydrate",
+  "title_synonym": null
+ },
+ "aluminum-sesquichlorohydrate": {
+  "title": "Aluminum sesquichlorohydrate",
+  "title_synonym": null
+ },
+ "aluminum-zirconium-octachlorohydrex-gly": {
+  "title": "Aluminum zirconium octachlorohydrex gly",
+  "title_synonym": null
+ },
+ "aluminum-zirconium-tetrachlorohydrex-gly": {
+  "title": "Aluminum zirconium tetrachlorohydrex gly",
+  "title_synonym": null
+ },
+ "aluminum-zirconium-trichlorohydrex-gly": {
+  "title": "Aluminum zirconium trichlorohydrex gly",
+  "title_synonym": null
+ },
+ "amantadine": {
+  "title": "Amantadine",
+  "title_synonym": null
+ },
+ "amaranth-dye": {
+  "title": "Amaranth (dye)",
+  "title_synonym": null
+ },
+ "ambroxide": {
+  "title": "Ambroxide",
+  "title_synonym": null
+ },
+ "americium": {
+  "title": "Americium",
+  "title_synonym": null
+ },
+ "amitriptyline": {
+  "title": "Amitriptyline",
+  "title_synonym": null
+ },
+ "amlodipine": {
+  "title": "Amlodipine",
+  "title_synonym": null
+ },
+ "ammonia": {
+  "title": "Ammonia",
+  "title_synonym": null
+ },
+ "ammonium-bicarbonate": {
+  "title": "Ammonium bicarbonate",
+  "title_synonym": null
+ },
+ "ammonium-carbonate": {
+  "title": "Ammonium carbonate",
+  "title_synonym": "baker's ammonia"
+ },
+ "ammonium-chloride": {
+  "title": "Ammonium chloride",
+  "title_synonym": null
+ },
+ "amobarbital": {
+  "title": "Amobarbital",
+  "title_synonym": "Amytal"
+ },
+ "amoxicillin": {
+  "title": "Amoxicillin",
+  "title_synonym": null
+ },
+ "amphetamine": {
+  "title": "Amphetamine",
+  "title_synonym": null
+ },
+ "amygdalin": {
+  "title": "Amygdalin",
+  "title_synonym": null
+ },
+ "amylopectin": {
+  "title": "Amylopectin",
+  "title_synonym": null
+ },
+ "amylose": {
+  "title": "Amylose",
+  "title_synonym": null
+ },
+ "anandamide": {
+  "title": "Anandamide",
+  "title_synonym": null
+ },
+ "androstenedione": {
+  "title": "Androstenedione",
+  "title_synonym": null
+ },
+ "androstenone": {
+  "title": "Androstenone",
+  "title_synonym": null
+ },
+ "anethole": {
+  "title": "Anethole",
+  "title_synonym": null
+ },
+ "annonacin": {
+  "title": "Annonacin",
+  "title_synonym": null
+ },
+ "anthranilic-acid": {
+  "title": "Anthranilic acid",
+  "title_synonym": null
+ },
+ "antimony": {
+  "title": "Antimony",
+  "title_synonym": null
+ },
+ "apigenin": {
+  "title": "Apigenin",
+  "title_synonym": null
+ },
+ "apixaban": {
+  "title": "Apixaban",
+  "title_synonym": "Eliquis"
+ },
+ "apomorphine": {
+  "title": "Apomorphine",
+  "title_synonym": null
+ },
+ "arachidonic-acid": {
+  "title": "Arachidonic acid",
+  "title_synonym": null
+ },
+ "arginine": {
+  "title": "Arginine",
+  "title_synonym": null
+ },
+ "argon": {
+  "title": "Argon",
+  "title_synonym": null
+ },
+ "aripiprazole": {
+  "title": "Aripiprazole",
+  "title_synonym": "Abilify"
+ },
+ "armodafinil": {
+  "title": "Armodafinil",
+  "title_synonym": "Nuvigil"
+ },
+ "arsenic": {
+  "title": "Arsenic",
+  "title_synonym": null
+ },
+ "artemisinin": {
+  "title": "Artemisinin",
+  "title_synonym": null
+ },
+ "ascorbic-acid": {
+  "title": "Vitamin C",
+  "title_synonym": null
+ },
+ "asparagine": {
+  "title": "Asparagine",
+  "title_synonym": null
+ },
+ "aspartame": {
+  "title": "Aspartame",
+  "title_synonym": null
+ },
+ "aspartic-acid": {
+  "title": "Aspartic acid",
+  "title_synonym": null
+ },
+ "aspirin": {
+  "title": "Aspirin",
+  "title_synonym": "acetylsalicylic acid"
+ },
+ "astatine": {
+  "title": "Astatine",
+  "title_synonym": null
+ },
+ "astaxanthin": {
+  "title": "Astaxanthin",
+  "title_synonym": null
+ },
+ "atenolol": {
+  "title": "Atenolol",
+  "title_synonym": null
+ },
+ "atomoxetine": {
+  "title": "Atomoxetine",
+  "title_synonym": null
+ },
+ "atorvastatin": {
+  "title": "Atorvastatin",
+  "title_synonym": null
+ },
+ "avobenzone": {
+  "title": "Avobenzone",
+  "title_synonym": null
+ },
+ "azelaic-acid": {
+  "title": "Azelaic acid",
+  "title_synonym": null
+ },
+ "azelastine": {
+  "title": "Azelastine",
+  "title_synonym": null
+ },
+ "azithromycin": {
+  "title": "Azithromycin",
+  "title_synonym": "Zithromax"
+ },
+ "azodicarbonamide": {
+  "title": "Azodicarbonamide",
+  "title_synonym": null
+ },
+ "baclofen": {
+  "title": "Baclofen",
+  "title_synonym": null
+ },
+ "barium": {
+  "title": "Barium",
+  "title_synonym": null
+ },
+ "benfotiamine": {
+  "title": "Benfotiamine",
+  "title_synonym": null
+ },
+ "benzaldehyde": {
+  "title": "Benzaldehyde",
+  "title_synonym": null
+ },
+ "benzene": {
+  "title": "Benzene",
+  "title_synonym": null
+ },
+ "benzocaine": {
+  "title": "Benzocaine",
+  "title_synonym": null
+ },
+ "benzoic-acid": {
+  "title": "Benzoic acid",
+  "title_synonym": null
+ },
+ "benzonatate": {
+  "title": "Benzonatate",
+  "title_synonym": "Tessalon"
+ },
+ "benzophenone": {
+  "title": "Benzophenone",
+  "title_synonym": null
+ },
+ "benzoyl-peroxide": {
+  "title": "Benzoyl peroxide",
+  "title_synonym": null
+ },
+ "benzyl-alcohol": {
+  "title": "Benzyl alcohol",
+  "title_synonym": null
+ },
+ "benzyl-benzoate": {
+  "title": "Benzyl benzoate",
+  "title_synonym": null
+ },
+ "berberine": {
+  "title": "Berberine",
+  "title_synonym": null
+ },
+ "beryllium": {
+  "title": "Beryllium",
+  "title_synonym": null
+ },
+ "beta-alanine": {
+  "title": "β-Alanine",
+  "title_synonym": null
+ },
+ "beta-carotene": {
+  "title": "β-Carotene",
+  "title_synonym": null
+ },
+ "beta-hydroxy-beta-methylbutyric-acid": {
+  "title": "β-Hydroxy β-methylbutyric acid",
+  "title_synonym": "HMB"
+ },
+ "beta-hydroxybutyric-acid": {
+  "title": "β-Hydroxybutyric acid",
+  "title_synonym": null
+ },
+ "beta-ionone": {
+  "title": "β-Ionone",
+  "title_synonym": null
+ },
+ "beta-santalol": {
+  "title": "β-Santalol",
+  "title_synonym": null
+ },
+ "betahistine": {
+  "title": "Betahistine",
+  "title_synonym": null
+ },
+ "betamethasone": {
+  "title": "Betamethasone",
+  "title_synonym": null
+ },
+ "betanin": {
+  "title": "Betanin",
+  "title_synonym": null
+ },
+ "bicarbonate": {
+  "title": "Bicarbonate",
+  "title_synonym": null
+ },
+ "bilastine": {
+  "title": "Bilastine",
+  "title_synonym": null
+ },
+ "bilirubin": {
+  "title": "Bilirubin",
+  "title_synonym": null
+ },
+ "biliverdin": {
+  "title": "Biliverdin",
+  "title_synonym": null
+ },
+ "biotin": {
+  "title": "Biotin",
+  "title_synonym": null
+ },
+ "bisacodyl": {
+  "title": "Bisacodyl",
+  "title_synonym": "Dulcolax"
+ },
+ "bismuth": {
+  "title": "Bismuth",
+  "title_synonym": null
+ },
+ "bismuth-subsalicylate": {
+  "title": "Bismuth subsalicylate",
+  "title_synonym": "Pepto-Bismol"
+ },
+ "bisoprolol": {
+  "title": "Bisoprolol",
+  "title_synonym": null
+ },
+ "bisphenol-a": {
+  "title": "Bisphenol A",
+  "title_synonym": null
+ },
+ "borax": {
+  "title": "Borax",
+  "title_synonym": null
+ },
+ "boric-acid": {
+  "title": "Boric acid",
+  "title_synonym": null
+ },
+ "boron": {
+  "title": "Boron",
+  "title_synonym": null
+ },
+ "bradykinin": {
+  "title": "Bradykinin",
+  "title_synonym": null
+ },
+ "brexpiprazole": {
+  "title": "Brexpiprazole",
+  "title_synonym": "Rexulti"
+ },
+ "brilliant-blue-fcf": {
+  "title": "Brilliant blue FCF",
+  "title_synonym": null
+ },
+ "bromazepam": {
+  "title": "Bromazepam",
+  "title_synonym": null
+ },
+ "brompheniramine": {
+  "title": "Brompheniramine",
+  "title_synonym": null
+ },
+ "budesonide": {
+  "title": "Budesonide",
+  "title_synonym": null
+ },
+ "buprenorphine": {
+  "title": "Buprenorphine",
+  "title_synonym": null
+ },
+ "bupropion": {
+  "title": "Bupropion",
+  "title_synonym": null
+ },
+ "buspirone": {
+  "title": "Buspirone",
+  "title_synonym": null
+ },
+ "butane": {
+  "title": "Butane",
+  "title_synonym": null
+ },
+ "butylated-hydroxyanisole": {
+  "title": "Butylated hydroxyanisole",
+  "title_synonym": "BHA"
+ },
+ "butylated-hydroxytoluene": {
+  "title": "Butylated hydroxytoluene",
+  "title_synonym": "BHT"
+ },
+ "butyric-acid": {
+  "title": "Butyric acid",
+  "title_synonym": null
+ },
+ "cabergoline": {
+  "title": "Cabergoline",
+  "title_synonym": "Dostinex"
+ },
+ "cadaverine": {
+  "title": "Cadaverine",
+  "title_synonym": null
+ },
+ "cadmium": {
+  "title": "Cadmium",
+  "title_synonym": null
+ },
+ "caesium": {
+  "title": "Caesium",
+  "title_synonym": null
+ },
+ "caffeic-acid": {
+  "title": "Caffeic acid",
+  "title_synonym": null
+ },
+ "caffeine": {
+  "title": "Caffeine",
+  "title_synonym": null
+ },
+ "calcitonin": {
+  "title": "Calcitonin",
+  "title_synonym": null
+ },
+ "calcitriol": {
+  "title": "Calcitriol",
+  "title_synonym": null
+ },
+ "calcium": {
+  "title": "Calcium",
+  "title_synonym": null
+ },
+ "calcium-acetate": {
+  "title": "Calcium acetate",
+  "title_synonym": null
+ },
+ "calcium-beta-hydroxy-beta-methylbutyrate": {
+  "title": "Calcium β-hydroxy-β-methylbutyrate",
+  "title_synonym": null
+ },
+ "calcium-carbonate": {
+  "title": "Calcium carbonate",
+  "title_synonym": null
+ },
+ "calcium-chloride": {
+  "title": "Calcium chloride",
+  "title_synonym": null
+ },
+ "calcium-citrate": {
+  "title": "Calcium citrate",
+  "title_synonym": null
+ },
+ "calcium-gluconate": {
+  "title": "Calcium gluconate",
+  "title_synonym": null
+ },
+ "calcium-hydroxide": {
+  "title": "Calcium hydroxide",
+  "title_synonym": "slaked lime"
+ },
+ "calcium-oxalate": {
+  "title": "Calcium oxalate",
+  "title_synonym": null
+ },
+ "calcium-oxide": {
+  "title": "Calcium oxide",
+  "title_synonym": "quicklime"
+ },
+ "californium": {
+  "title": "Californium",
+  "title_synonym": null
+ },
+ "camphor": {
+  "title": "Camphor",
+  "title_synonym": null
+ },
+ "candesartan": {
+  "title": "Candesartan",
+  "title_synonym": null
+ },
+ "cannabidiol": {
+  "title": "Cannabidiol",
+  "title_synonym": "CBD"
+ },
+ "cannabigerol": {
+  "title": "Cannabigerol",
+  "title_synonym": "CBG"
+ },
+ "cannabinol": {
+  "title": "Cannabinol",
+  "title_synonym": null
+ },
+ "caprylic-acid": {
+  "title": "Caprylic acid",
+  "title_synonym": null
+ },
+ "capsaicin": {
+  "title": "Capsaicin",
+  "title_synonym": null
+ },
+ "carbamazepine": {
+  "title": "Carbamazepine",
+  "title_synonym": null
+ },
+ "carbon": {
+  "title": "Carbon",
+  "title_synonym": null
+ },
+ "carbon-dioxide": {
+  "title": "Carbon dioxide",
+  "title_synonym": null
+ },
+ "carbon-monoxide": {
+  "title": "Carbon monoxide",
+  "title_synonym": null
+ },
+ "carboxymethyl-cellulose": {
+  "title": "Carboxymethyl cellulose",
+  "title_synonym": null
+ },
+ "cariprazine": {
+  "title": "Cariprazine",
+  "title_synonym": null
+ },
+ "carisoprodol": {
+  "title": "Carisoprodol",
+  "title_synonym": null
+ },
+ "carmine": {
+  "title": "Carmine",
+  "title_synonym": null
+ },
+ "carnitine": {
+  "title": "Carnitine",
+  "title_synonym": null
+ },
+ "carnosine": {
+  "title": "Carnosine",
+  "title_synonym": null
+ },
+ "carrageenan": {
+  "title": "Carrageenan",
+  "title_synonym": null
+ },
+ "carvacrol": {
+  "title": "Carvacrol",
+  "title_synonym": null
+ },
+ "carvedilol": {
+  "title": "Carvedilol",
+  "title_synonym": null
+ },
+ "carvone": {
+  "title": "Carvone",
+  "title_synonym": null
+ },
+ "caryophyllene": {
+  "title": "Caryophyllene",
+  "title_synonym": null
+ },
+ "casein": {
+  "title": "Casein",
+  "title_synonym": null
+ },
+ "catechin": {
+  "title": "Catechin",
+  "title_synonym": null
+ },
+ "cefalexin": {
+  "title": "Cefalexin",
+  "title_synonym": null
+ },
+ "cefdinir": {
+  "title": "Cefdinir",
+  "title_synonym": null
+ },
+ "ceftazidime": {
+  "title": "Ceftazidime",
+  "title_synonym": "Fortaz"
+ },
+ "ceftriaxone": {
+  "title": "Ceftriaxone",
+  "title_synonym": null
+ },
+ "cefuroxime": {
+  "title": "Cefuroxime",
+  "title_synonym": "Ceftin"
+ },
+ "celecoxib": {
+  "title": "Celecoxib",
+  "title_synonym": "Celebrex"
+ },
+ "cellulose": {
+  "title": "Cellulose",
+  "title_synonym": null
+ },
+ "cetirizine": {
+  "title": "Cetirizine",
+  "title_synonym": null
+ },
+ "chitin": {
+  "title": "Chitin",
+  "title_synonym": null
+ },
+ "chitosan": {
+  "title": "Chitosan",
+  "title_synonym": null
+ },
+ "chloral-hydrate": {
+  "title": "Chloral hydrate",
+  "title_synonym": null
+ },
+ "chloramphenicol": {
+  "title": "Chloramphenicol",
+  "title_synonym": null
+ },
+ "chlordiazepoxide": {
+  "title": "Chlordiazepoxide",
+  "title_synonym": null
+ },
+ "chlorhexidine": {
+  "title": "Chlorhexidine",
+  "title_synonym": null
+ },
+ "chlorogenic-acid": {
+  "title": "Chlorogenic acid",
+  "title_synonym": null
+ },
+ "chlorophyll-a": {
+  "title": "Chlorophyll a",
+  "title_synonym": null
+ },
+ "chlorphenamine": {
+  "title": "Chlorphenamine",
+  "title_synonym": null
+ },
+ "chlorpromazine": {
+  "title": "Chlorpromazine",
+  "title_synonym": null
+ },
+ "cholecalciferol": {
+  "title": "Cholecalciferol",
+  "title_synonym": null
+ },
+ "cholecystokinin": {
+  "title": "Cholecystokinin",
+  "title_synonym": null
+ },
+ "cholesterol": {
+  "title": "Cholesterol",
+  "title_synonym": null
+ },
+ "choline": {
+  "title": "Choline",
+  "title_synonym": null
+ },
+ "choline-chloride": {
+  "title": "Choline chloride",
+  "title_synonym": null
+ },
+ "chromium": {
+  "title": "Chromium",
+  "title_synonym": "Chrome"
+ },
+ "chromium-iii-picolinate": {
+  "title": "Chromium(III) picolinate",
+  "title_synonym": null
+ },
+ "ciclosporin": {
+  "title": "Ciclosporin",
+  "title_synonym": null
+ },
+ "cimetidine": {
+  "title": "Cimetidine",
+  "title_synonym": null
+ },
+ "cinnamaldehyde": {
+  "title": "Cinnamaldehyde",
+  "title_synonym": null
+ },
+ "cinnamic-acid": {
+  "title": "Cinnamic acid",
+  "title_synonym": null
+ },
+ "ciprofloxacin": {
+  "title": "Ciprofloxacin",
+  "title_synonym": null
+ },
+ "cisplatin": {
+  "title": "Cisplatin",
+  "title_synonym": null
+ },
+ "citalopram": {
+  "title": "Citalopram",
+  "title_synonym": null
+ },
+ "citicoline": {
+  "title": "Citicoline",
+  "title_synonym": null
+ },
+ "citral": {
+  "title": "Citral",
+  "title_synonym": null
+ },
+ "citric-acid": {
+  "title": "Citric acid",
+  "title_synonym": null
+ },
+ "citrulline": {
+  "title": "Citrulline",
+  "title_synonym": null
+ },
+ "clarithromycin": {
+  "title": "Clarithromycin",
+  "title_synonym": "Biaxin"
+ },
+ "clenbuterol": {
+  "title": "Clenbuterol",
+  "title_synonym": null
+ },
+ "clindamycin": {
+  "title": "Clindamycin",
+  "title_synonym": null
+ },
+ "clobetasol-propionate": {
+  "title": "Clobetasol propionate",
+  "title_synonym": "Clobex"
+ },
+ "clomifene": {
+  "title": "Clomifene",
+  "title_synonym": null
+ },
+ "clomipramine": {
+  "title": "Clomipramine",
+  "title_synonym": null
+ },
+ "clonazepam": {
+  "title": "Clonazepam",
+  "title_synonym": "Klonopin"
+ },
+ "clonidine": {
+  "title": "Clonidine",
+  "title_synonym": null
+ },
+ "clopidogrel": {
+  "title": "Clopidogrel",
+  "title_synonym": null
+ },
+ "clostebol": {
+  "title": "Clostebol",
+  "title_synonym": null
+ },
+ "clotrimazole": {
+  "title": "Clotrimazole",
+  "title_synonym": "Canesten"
+ },
+ "clozapine": {
+  "title": "Clozapine",
+  "title_synonym": null
+ },
+ "cobalt": {
+  "title": "Cobalt",
+  "title_synonym": null
+ },
+ "codeine": {
+  "title": "Codeine",
+  "title_synonym": null
+ },
+ "coenzyme-a": {
+  "title": "Coenzyme A",
+  "title_synonym": null
+ },
+ "coenzyme-q10": {
+  "title": "Coenzyme Q10",
+  "title_synonym": "ubidecarenone"
+ },
+ "colchicine": {
+  "title": "Colchicine",
+  "title_synonym": null
+ },
+ "collagen": {
+  "title": "Collagen",
+  "title_synonym": null
+ },
+ "copper": {
+  "title": "Copper",
+  "title_synonym": null
+ },
+ "copper-ii-sulfate": {
+  "title": "Copper(II) sulfate",
+  "title_synonym": null
+ },
+ "cortisol": {
+  "title": "Cortisol",
+  "title_synonym": null
+ },
+ "cortisone": {
+  "title": "Cortisone",
+  "title_synonym": null
+ },
+ "coumarin": {
+  "title": "Coumarin",
+  "title_synonym": null
+ },
+ "creatine": {
+  "title": "Creatine",
+  "title_synonym": null
+ },
+ "creatinine": {
+  "title": "Creatinine",
+  "title_synonym": null
+ },
+ "curcumin": {
+  "title": "Curcumin",
+  "title_synonym": null
+ },
+ "cyanidin": {
+  "title": "Cyanidin",
+  "title_synonym": null
+ },
+ "cyanocobalamin": {
+  "title": "Cyanocobalamin",
+  "title_synonym": null
+ },
+ "cyclamate": {
+  "title": "Cyclamate",
+  "title_synonym": null
+ },
+ "cyclic-adenosine-monophosphate": {
+  "title": "Cyclic adenosine monophosphate",
+  "title_synonym": null
+ },
+ "cyclizine": {
+  "title": "Cyclizine",
+  "title_synonym": null
+ },
+ "cyclobenzaprine": {
+  "title": "Cyclobenzaprine",
+  "title_synonym": null
+ },
+ "cyclophosphamide": {
+  "title": "Cyclophosphamide",
+  "title_synonym": null
+ },
+ "cyproheptadine": {
+  "title": "Cyproheptadine",
+  "title_synonym": null
+ },
+ "cyproterone-acetate": {
+  "title": "Cyproterone acetate",
+  "title_synonym": "Androcur"
+ },
+ "cysteine": {
+  "title": "Cysteine",
+  "title_synonym": null
+ },
+ "cystine": {
+  "title": "Cystine",
+  "title_synonym": null
+ },
+ "cytosine": {
+  "title": "Cytosine",
+  "title_synonym": null
+ },
+ "daidzein": {
+  "title": "Daidzein",
+  "title_synonym": null
+ },
+ "dapagliflozin": {
+  "title": "Dapagliflozin",
+  "title_synonym": null
+ },
+ "dapoxetine": {
+  "title": "Dapoxetine",
+  "title_synonym": null
+ },
+ "daraxonrasib": {
+  "title": "Daraxonrasib",
+  "title_synonym": null
+ },
+ "daridorexant": {
+  "title": "Daridorexant",
+  "title_synonym": "Quviviq"
+ },
+ "deet": {
+  "title": "DEET",
+  "title_synonym": "diethyltoluamide"
+ },
+ "dehydroepiandrosterone": {
+  "title": "Dehydroepiandrosterone",
+  "title_synonym": "DHEA"
+ },
+ "deoxyribose": {
+  "title": "Deoxyribose",
+  "title_synonym": null
+ },
+ "desvenlafaxine": {
+  "title": "Desvenlafaxine",
+  "title_synonym": null
+ },
+ "dexamethasone": {
+  "title": "Dexamethasone",
+  "title_synonym": null
+ },
+ "dexmedetomidine": {
+  "title": "Dexmedetomidine",
+  "title_synonym": null
+ },
+ "dexmethylphenidate": {
+  "title": "Dexmethylphenidate",
+  "title_synonym": null
+ },
+ "dexpanthenol": {
+  "title": "Dexpanthenol",
+  "title_synonym": null
+ },
+ "dextroamphetamine": {
+  "title": "Dextroamphetamine",
+  "title_synonym": "Dexedrine"
+ },
+ "dextromethorphan": {
+  "title": "Dextromethorphan",
+  "title_synonym": "DM"
+ },
+ "diacetyl": {
+  "title": "Diacetyl",
+  "title_synonym": null
+ },
+ "diazepam": {
+  "title": "Diazepam",
+  "title_synonym": null
+ },
+ "dicalcium-phosphate": {
+  "title": "Dicalcium phosphate",
+  "title_synonym": null
+ },
+ "dichloromethane": {
+  "title": "Dichloromethane",
+  "title_synonym": "Methylene chloride"
+ },
+ "diclofenac": {
+  "title": "Diclofenac",
+  "title_synonym": null
+ },
+ "dicycloverine": {
+  "title": "Dicycloverine",
+  "title_synonym": "dicyclomine"
+ },
+ "digoxin": {
+  "title": "Digoxin",
+  "title_synonym": null
+ },
+ "dihydrocapsaicin": {
+  "title": "Dihydrocapsaicin",
+  "title_synonym": null
+ },
+ "dihydrocodeine": {
+  "title": "Dihydrocodeine",
+  "title_synonym": null
+ },
+ "dihydrotestosterone": {
+  "title": "Dihydrotestosterone",
+  "title_synonym": "DHT"
+ },
+ "dihydroxyacetone": {
+  "title": "Dihydroxyacetone",
+  "title_synonym": "DHA"
+ },
+ "diltiazem": {
+  "title": "Diltiazem",
+  "title_synonym": null
+ },
+ "dimenhydrinate": {
+  "title": "Dimenhydrinate",
+  "title_synonym": "Dramamine"
+ },
+ "dimethyl-disulfide": {
+  "title": "Dimethyl disulfide",
+  "title_synonym": null
+ },
+ "dimethyl-sulfide": {
+  "title": "Dimethyl sulfide",
+  "title_synonym": null
+ },
+ "diosmin": {
+  "title": "Diosmin",
+  "title_synonym": null
+ },
+ "diphenhydramine": {
+  "title": "Diphenhydramine",
+  "title_synonym": null
+ },
+ "dipotassium-phosphate": {
+  "title": "Dipotassium phosphate",
+  "title_synonym": null
+ },
+ "disodium-inosinate": {
+  "title": "Disodium inosinate",
+  "title_synonym": null
+ },
+ "disodium-phosphate": {
+  "title": "Disodium phosphate",
+  "title_synonym": "dibasic sodium phosphate"
+ },
+ "disulfiram": {
+  "title": "Disulfiram",
+  "title_synonym": "Antabuse"
+ },
+ "docosahexaenoic-acid": {
+  "title": "Docosahexaenoic acid",
+  "title_synonym": "DHA"
+ },
+ "docusate": {
+  "title": "Docusate",
+  "title_synonym": null
+ },
+ "domperidone": {
+  "title": "Domperidone",
+  "title_synonym": null
+ },
+ "donepezil": {
+  "title": "Donepezil",
+  "title_synonym": "Aricept"
+ },
+ "dopamine": {
+  "title": "Dopamine",
+  "title_synonym": null
+ },
+ "doxepin": {
+  "title": "Doxepin",
+  "title_synonym": null
+ },
+ "doxorubicin": {
+  "title": "Doxorubicin",
+  "title_synonym": "adriamycin"
+ },
+ "doxycycline": {
+  "title": "Doxycycline",
+  "title_synonym": null
+ },
+ "doxylamine": {
+  "title": "Doxylamine",
+  "title_synonym": null
+ },
+ "duloxetine": {
+  "title": "Duloxetine",
+  "title_synonym": null
+ },
+ "dutasteride": {
+  "title": "Dutasteride",
+  "title_synonym": "Avodart"
+ },
+ "eicosapentaenoic-acid": {
+  "title": "Eicosapentaenoic acid",
+  "title_synonym": null
+ },
+ "empagliflozin": {
+  "title": "Empagliflozin",
+  "title_synonym": null
+ },
+ "endorphin": {
+  "title": "Endorphin",
+  "title_synonym": null
+ },
+ "ephedrine": {
+  "title": "Ephedrine",
+  "title_synonym": null
+ },
+ "epigallocatechin-gallate": {
+  "title": "Epigallocatechin gallate",
+  "title_synonym": "EGCG"
+ },
+ "epinephrine": {
+  "title": "Adrenaline",
+  "title_synonym": "epinephrine"
+ },
+ "ergocalciferol": {
+  "title": "Ergocalciferol",
+  "title_synonym": null
+ },
+ "ergosterol": {
+  "title": "Ergosterol",
+  "title_synonym": null
+ },
+ "ergothioneine": {
+  "title": "Ergothioneine",
+  "title_synonym": null
+ },
+ "erucic-acid": {
+  "title": "Erucic acid",
+  "title_synonym": null
+ },
+ "erythritol": {
+  "title": "Erythritol",
+  "title_synonym": null
+ },
+ "erythromycin": {
+  "title": "Erythromycin",
+  "title_synonym": null
+ },
+ "erythrosine": {
+  "title": "Erythrosine",
+  "title_synonym": null
+ },
+ "escitalopram": {
+  "title": "Escitalopram",
+  "title_synonym": null
+ },
+ "esketamine": {
+  "title": "Esketamine",
+  "title_synonym": null
+ },
+ "esomeprazole": {
+  "title": "Esomeprazole",
+  "title_synonym": null
+ },
+ "estradiol": {
+  "title": "Estradiol",
+  "title_synonym": null
+ },
+ "estradiol-medication": {
+  "title": "Estradiol (medication)",
+  "title_synonym": null
+ },
+ "estrone": {
+  "title": "Estrone",
+  "title_synonym": null
+ },
+ "eszopiclone": {
+  "title": "Eszopiclone",
+  "title_synonym": "Lunesta"
+ },
+ "ethanethiol": {
+  "title": "Ethanethiol",
+  "title_synonym": null
+ },
+ "ethanol": {
+  "title": "Ethanol",
+  "title_synonym": null
+ },
+ "ethyl-acetate": {
+  "title": "Ethyl acetate",
+  "title_synonym": null
+ },
+ "ethyl-maltol": {
+  "title": "Ethyl maltol",
+  "title_synonym": null
+ },
+ "ethylene": {
+  "title": "Ethylene",
+  "title_synonym": null
+ },
+ "ethylene-glycol": {
+  "title": "Ethylene glycol",
+  "title_synonym": null
+ },
+ "ethylenediaminetetraacetic-acid": {
+  "title": "Ethylenediaminetetraacetic acid",
+  "title_synonym": "edetic acid"
+ },
+ "etomidate": {
+  "title": "Etomidate",
+  "title_synonym": null
+ },
+ "etoricoxib": {
+  "title": "Etoricoxib",
+  "title_synonym": "Arcoxia"
+ },
+ "eucalyptol": {
+  "title": "Eucalyptol",
+  "title_synonym": null
+ },
+ "eugenol": {
+  "title": "Eugenol",
+  "title_synonym": null
+ },
+ "ezetimibe": {
+  "title": "Ezetimibe",
+  "title_synonym": "Zetia"
+ },
+ "famotidine": {
+  "title": "Famotidine",
+  "title_synonym": null
+ },
+ "fenofibrate": {
+  "title": "Fenofibrate",
+  "title_synonym": "Lipantil"
+ },
+ "fentanyl": {
+  "title": "Fentanyl",
+  "title_synonym": "Duragesic"
+ },
+ "ferulic-acid": {
+  "title": "Ferulic acid",
+  "title_synonym": null
+ },
+ "fexofenadine": {
+  "title": "Fexofenadine",
+  "title_synonym": null
+ },
+ "fibrin": {
+  "title": "Fibrin",
+  "title_synonym": null
+ },
+ "finasteride": {
+  "title": "Finasteride",
+  "title_synonym": "Propecia"
+ },
+ "flavin-adenine-dinucleotide": {
+  "title": "Flavin adenine dinucleotide",
+  "title_synonym": "FAD"
+ },
+ "flecainide": {
+  "title": "Flecainide",
+  "title_synonym": "Tambocor"
+ },
+ "flibanserin": {
+  "title": "Flibanserin",
+  "title_synonym": "Addyi"
+ },
+ "flucloxacillin": {
+  "title": "Flucloxacillin",
+  "title_synonym": null
+ },
+ "fluconazole": {
+  "title": "Fluconazole",
+  "title_synonym": "Diflucan"
+ },
+ "flunitrazepam": {
+  "title": "Flunitrazepam",
+  "title_synonym": "Rohypnol"
+ },
+ "fluorine": {
+  "title": "Fluorine",
+  "title_synonym": null
+ },
+ "fluorouracil": {
+  "title": "Fluorouracil",
+  "title_synonym": null
+ },
+ "fluoxetine": {
+  "title": "Fluoxetine",
+  "title_synonym": "Prozac"
+ },
+ "fluticasone-propionate": {
+  "title": "Fluticasone propionate",
+  "title_synonym": "Flonase"
+ },
+ "fluvoxamine": {
+  "title": "Fluvoxamine",
+  "title_synonym": null
+ },
+ "folic-acid": {
+  "title": "Folate",
+  "title_synonym": "folic acid"
+ },
+ "formaldehyde": {
+  "title": "Formaldehyde",
+  "title_synonym": null
+ },
+ "formic-acid": {
+  "title": "Formic acid",
+  "title_synonym": null
+ },
+ "fosfomycin": {
+  "title": "Fosfomycin",
+  "title_synonym": null
+ },
+ "francium": {
+  "title": "Francium",
+  "title_synonym": null
+ },
+ "fructose": {
+  "title": "Fructose",
+  "title_synonym": "fruit sugar"
+ },
+ "fumaric-acid": {
+  "title": "Fumaric acid",
+  "title_synonym": null
+ },
+ "furaneol": {
+  "title": "Furaneol",
+  "title_synonym": "dimethylhydroxy furanone"
+ },
+ "furfural": {
+  "title": "Furfural",
+  "title_synonym": null
+ },
+ "furosemide": {
+  "title": "Furosemide",
+  "title_synonym": null
+ },
+ "gabapentin": {
+  "title": "Gabapentin",
+  "title_synonym": "Neurontin"
+ },
+ "galactose": {
+  "title": "Galactose",
+  "title_synonym": "D-galactopyranose"
+ },
+ "gallic-acid": {
+  "title": "Gallic acid",
+  "title_synonym": null
+ },
+ "gallium": {
+  "title": "Gallium",
+  "title_synonym": null
+ },
+ "gamma-aminobutyric-acid": {
+  "title": "GABA",
+  "title_synonym": "γ-aminobutyric acid"
+ },
+ "gelatin": {
+  "title": "Gelatin",
+  "title_synonym": null
+ },
+ "genistein": {
+  "title": "Genistein",
+  "title_synonym": null
+ },
+ "geosmin": {
+  "title": "Geosmin",
+  "title_synonym": null
+ },
+ "geraniol": {
+  "title": "Geraniol",
+  "title_synonym": null
+ },
+ "germanium": {
+  "title": "Germanium",
+  "title_synonym": null
+ },
+ "ghrelin": {
+  "title": "Ghrelin",
+  "title_synonym": null
+ },
+ "gingerol": {
+  "title": "Gingerol",
+  "title_synonym": null
+ },
+ "glucagon": {
+  "title": "Glucagon",
+  "title_synonym": null
+ },
+ "gluconic-acid": {
+  "title": "Gluconic acid",
+  "title_synonym": null
+ },
+ "glucono-delta-lactone": {
+  "title": "Glucono-δ-lactone",
+  "title_synonym": "gluconolactone"
+ },
+ "glucosamine": {
+  "title": "Glucosamine",
+  "title_synonym": null
+ },
+ "glucose": {
+  "title": "Glucose",
+  "title_synonym": "D-glucopyranose"
+ },
+ "glutamic-acid": {
+  "title": "Glutamic acid",
+  "title_synonym": null
+ },
+ "glutamine": {
+  "title": "Glutamine",
+  "title_synonym": null
+ },
+ "glutathione": {
+  "title": "Glutathione",
+  "title_synonym": null
+ },
+ "gluten": {
+  "title": "Gluten",
+  "title_synonym": null
+ },
+ "glycerol": {
+  "title": "Glycerol",
+  "title_synonym": null
+ },
+ "glycerophosphorylcholine": {
+  "title": "Glycerophosphorylcholine",
+  "title_synonym": null
+ },
+ "glycine": {
+  "title": "Glycine",
+  "title_synonym": null
+ },
+ "glycogen": {
+  "title": "Glycogen",
+  "title_synonym": null
+ },
+ "glycolic-acid": {
+  "title": "Glycolic acid",
+  "title_synonym": "hydroxyacetic acid"
+ },
+ "glycyrrhizin": {
+  "title": "Glycyrrhizin",
+  "title_synonym": null
+ },
+ "glyphosate": {
+  "title": "Glyphosate",
+  "title_synonym": null
+ },
+ "gold": {
+  "title": "Gold",
+  "title_synonym": null
+ },
+ "guaiacol": {
+  "title": "Guaiacol",
+  "title_synonym": null
+ },
+ "guaifenesin": {
+  "title": "Guaifenesin",
+  "title_synonym": null
+ },
+ "guanfacine": {
+  "title": "Guanfacine",
+  "title_synonym": "Intuniv"
+ },
+ "guanine": {
+  "title": "Guanine",
+  "title_synonym": null
+ },
+ "guanosine-triphosphate": {
+  "title": "Guanosine triphosphate",
+  "title_synonym": "GTP"
+ },
+ "guar-gum": {
+  "title": "Guar gum",
+  "title_synonym": null
+ },
+ "haloperidol": {
+  "title": "Haloperidol",
+  "title_synonym": null
+ },
+ "helium": {
+  "title": "Helium",
+  "title_synonym": null
+ },
+ "hemoglobin": {
+  "title": "Hemoglobin",
+  "title_synonym": null
+ },
+ "hesperidin": {
+  "title": "Hesperidin",
+  "title_synonym": null
+ },
+ "hexane": {
+  "title": "Hexane",
+  "title_synonym": null
+ },
+ "histamine": {
+  "title": "Histamine",
+  "title_synonym": null
+ },
+ "histidine": {
+  "title": "Histidine",
+  "title_synonym": null
+ },
+ "homocapsaicin": {
+  "title": "Homocapsaicin",
+  "title_synonym": null
+ },
+ "homocysteine": {
+  "title": "Homocysteine",
+  "title_synonym": null
+ },
+ "homodihydrocapsaicin": {
+  "title": "Homodihydrocapsaicin",
+  "title_synonym": null
+ },
+ "homosalate": {
+  "title": "Homosalate",
+  "title_synonym": null
+ },
+ "huperzine-a": {
+  "title": "Huperzine A",
+  "title_synonym": null
+ },
+ "hyaluronic-acid": {
+  "title": "Hyaluronic acid",
+  "title_synonym": null
+ },
+ "hydralazine": {
+  "title": "Hydralazine",
+  "title_synonym": null
+ },
+ "hydrochlorothiazide": {
+  "title": "Hydrochlorothiazide",
+  "title_synonym": null
+ },
+ "hydrocodone": {
+  "title": "Hydrocodone",
+  "title_synonym": null
+ },
+ "hydrogen-peroxide": {
+  "title": "Hydrogen peroxide",
+  "title_synonym": null
+ },
+ "hydrogen-sulfide": {
+  "title": "Hydrogen sulfide",
+  "title_synonym": null
+ },
+ "hydromorphone": {
+  "title": "Hydromorphone",
+  "title_synonym": null
+ },
+ "hydroxocobalamin": {
+  "title": "Hydroxocobalamin",
+  "title_synonym": null
+ },
+ "hydroxychloroquine": {
+  "title": "Hydroxychloroquine",
+  "title_synonym": null
+ },
+ "hydroxymethylfurfural": {
+  "title": "Hydroxymethylfurfural",
+  "title_synonym": null
+ },
+ "hydroxyzine": {
+  "title": "Hydroxyzine",
+  "title_synonym": null
+ },
+ "hyoscine-butylbromide": {
+  "title": "Hyoscine butylbromide",
+  "title_synonym": "butylscopolamine bromide"
+ },
+ "hypochlorous-acid": {
+  "title": "Hypochlorous acid",
+  "title_synonym": null
+ },
+ "ibuprofen": {
+  "title": "Ibuprofen",
+  "title_synonym": "Advil"
+ },
+ "imatinib": {
+  "title": "Imatinib",
+  "title_synonym": null
+ },
+ "imipramine": {
+  "title": "Imipramine",
+  "title_synonym": null
+ },
+ "indigo-carmine": {
+  "title": "Indigo carmine",
+  "title_synonym": null
+ },
+ "indium": {
+  "title": "Indium",
+  "title_synonym": null
+ },
+ "indole": {
+  "title": "Indole",
+  "title_synonym": null
+ },
+ "indometacin": {
+  "title": "Indometacin",
+  "title_synonym": null
+ },
+ "inositol": {
+  "title": "Inositol",
+  "title_synonym": null
+ },
+ "inositol-trisphosphate": {
+  "title": "Inositol trisphosphate",
+  "title_synonym": null
+ },
+ "insulin": {
+  "title": "Insulin",
+  "title_synonym": null
+ },
+ "inulin": {
+  "title": "Inulin",
+  "title_synonym": null
+ },
+ "iodine": {
+  "title": "Iodine",
+  "title_synonym": null
+ },
+ "ipratropium-bromide": {
+  "title": "Ipratropium bromide",
+  "title_synonym": "Atrovent"
+ },
+ "iridium": {
+  "title": "Iridium",
+  "title_synonym": null
+ },
+ "iron": {
+  "title": "Iron",
+  "title_synonym": null
+ },
+ "iron-ii-sulfate": {
+  "title": "Iron(II) sulfate",
+  "title_synonym": null
+ },
+ "iso-e-super": {
+  "title": "Iso E Super",
+  "title_synonym": null
+ },
+ "isoamyl-acetate": {
+  "title": "Isoamyl acetate",
+  "title_synonym": null
+ },
+ "isoamyl-alcohol": {
+  "title": "Isoamyl alcohol",
+  "title_synonym": null
+ },
+ "isoleucine": {
+  "title": "Isoleucine",
+  "title_synonym": null
+ },
+ "isomalt": {
+  "title": "Isomalt",
+  "title_synonym": null
+ },
+ "isopropyl-alcohol": {
+  "title": "Isopropyl alcohol",
+  "title_synonym": "Rubbing Alcohol"
+ },
+ "isotretinoin": {
+  "title": "Isotretinoin",
+  "title_synonym": "Accutane"
+ },
+ "ivermectin": {
+  "title": "Ivermectin",
+  "title_synonym": null
+ },
+ "juglone": {
+  "title": "Juglone",
+  "title_synonym": null
+ },
+ "keratin": {
+  "title": "Keratin",
+  "title_synonym": null
+ },
+ "ketoconazole": {
+  "title": "Ketoconazole",
+  "title_synonym": "Nizoral"
+ },
+ "ketorolac": {
+  "title": "Ketorolac",
+  "title_synonym": null
+ },
+ "ketotifen": {
+  "title": "Ketotifen",
+  "title_synonym": null
+ },
+ "kojic-acid": {
+  "title": "Kojic acid",
+  "title_synonym": null
+ },
+ "krypton": {
+  "title": "Krypton",
+  "title_synonym": null
+ },
+ "l-dopa": {
+  "title": "L-DOPA",
+  "title_synonym": "levodopa"
+ },
+ "lactic-acid": {
+  "title": "Lactic acid",
+  "title_synonym": null
+ },
+ "lactose": {
+  "title": "Lactose",
+  "title_synonym": "Milk sugar"
+ },
+ "lactulose": {
+  "title": "Lactulose",
+  "title_synonym": "Duphalac"
+ },
+ "lamotrigine": {
+  "title": "Lamotrigine",
+  "title_synonym": "Lamictal"
+ },
+ "lanthanum": {
+  "title": "Lanthanum",
+  "title_synonym": null
+ },
+ "lauric-acid": {
+  "title": "Lauric acid",
+  "title_synonym": null
+ },
+ "lead": {
+  "title": "Lead",
+  "title_synonym": null
+ },
+ "lecithin": {
+  "title": "Lecithin",
+  "title_synonym": null
+ },
+ "lemborexant": {
+  "title": "Lemborexant",
+  "title_synonym": "Dayvigo"
+ },
+ "lenacapavir": {
+  "title": "Lenacapavir",
+  "title_synonym": "Sunlenca"
+ },
+ "leptin": {
+  "title": "Leptin",
+  "title_synonym": null
+ },
+ "letrozole": {
+  "title": "Letrozole",
+  "title_synonym": "Femara"
+ },
+ "leucine": {
+  "title": "Leucine",
+  "title_synonym": null
+ },
+ "levetiracetam": {
+  "title": "Levetiracetam",
+  "title_synonym": "Keppra"
+ },
+ "levocetirizine": {
+  "title": "Levocetirizine",
+  "title_synonym": null
+ },
+ "levofloxacin": {
+  "title": "Levofloxacin",
+  "title_synonym": "Levaquin"
+ },
+ "levomethamphetamine": {
+  "title": "Levomethamphetamine",
+  "title_synonym": "L-methamphetamine"
+ },
+ "levonorgestrel": {
+  "title": "Levonorgestrel",
+  "title_synonym": null
+ },
+ "levothyroxine": {
+  "title": "Levothyroxine",
+  "title_synonym": "L-thyroxine"
+ },
+ "lidocaine": {
+  "title": "Lidocaine",
+  "title_synonym": "xylocaine"
+ },
+ "limonene": {
+  "title": "Limonene",
+  "title_synonym": null
+ },
+ "linalool": {
+  "title": "Linalool",
+  "title_synonym": null
+ },
+ "linezolid": {
+  "title": "Linezolid",
+  "title_synonym": "Zyvox"
+ },
+ "linoleic-acid": {
+  "title": "Linoleic acid",
+  "title_synonym": null
+ },
+ "lipoic-acid": {
+  "title": "Lipoic acid",
+  "title_synonym": null
+ },
+ "liraglutide": {
+  "title": "Liraglutide",
+  "title_synonym": "Saxenda"
+ },
+ "lisdexamfetamine": {
+  "title": "Lisdexamfetamine",
+  "title_synonym": null
+ },
+ "lisinopril": {
+  "title": "Lisinopril",
+  "title_synonym": null
+ },
+ "lithium": {
+  "title": "Lithium",
+  "title_synonym": null
+ },
+ "lithium-orotate": {
+  "title": "Lithium orotate",
+  "title_synonym": null
+ },
+ "loperamide": {
+  "title": "Loperamide",
+  "title_synonym": "Imodium"
+ },
+ "loratadine": {
+  "title": "Loratadine",
+  "title_synonym": "Claritin"
+ },
+ "lorazepam": {
+  "title": "Lorazepam",
+  "title_synonym": "Ativan"
+ },
+ "losartan": {
+  "title": "Losartan",
+  "title_synonym": null
+ },
+ "lugduname": {
+  "title": "Lugduname",
+  "title_synonym": null
+ },
+ "lumateperone": {
+  "title": "Lumateperone",
+  "title_synonym": null
+ },
+ "lurasidone": {
+  "title": "Lurasidone",
+  "title_synonym": null
+ },
+ "lutein": {
+  "title": "Lutein",
+  "title_synonym": null
+ },
+ "luteolin": {
+  "title": "Luteolin",
+  "title_synonym": null
+ },
+ "lycopene": {
+  "title": "Lycopene",
+  "title_synonym": null
+ },
+ "lysine": {
+  "title": "Lysine",
+  "title_synonym": null
+ },
+ "magnesium": {
+  "title": "Magnesium",
+  "title_synonym": null
+ },
+ "magnesium-carbonate": {
+  "title": "Magnesium carbonate",
+  "title_synonym": null
+ },
+ "magnesium-chloride": {
+  "title": "Magnesium chloride",
+  "title_synonym": null
+ },
+ "magnesium-citrate": {
+  "title": "Magnesium citrate",
+  "title_synonym": null
+ },
+ "magnesium-glycinate": {
+  "title": "Magnesium glycinate",
+  "title_synonym": null
+ },
+ "magnesium-hydroxide": {
+  "title": "Magnesium hydroxide",
+  "title_synonym": "milk of magnesia"
+ },
+ "magnesium-l-threonate": {
+  "title": "Magnesium L-threonate",
+  "title_synonym": null
+ },
+ "magnesium-oxide": {
+  "title": "Magnesium oxide",
+  "title_synonym": null
+ },
+ "magnesium-stearate": {
+  "title": "Magnesium stearate",
+  "title_synonym": null
+ },
+ "magnesium-sulfate": {
+  "title": "Magnesium sulfate",
+  "title_synonym": "epsom salt"
+ },
+ "malic-acid": {
+  "title": "Malic acid",
+  "title_synonym": null
+ },
+ "maltitol": {
+  "title": "Maltitol",
+  "title_synonym": null
+ },
+ "maltodextrin": {
+  "title": "Maltodextrin",
+  "title_synonym": null
+ },
+ "maltol": {
+  "title": "Maltol",
+  "title_synonym": null
+ },
+ "maltose": {
+  "title": "Maltose",
+  "title_synonym": null
+ },
+ "manganese": {
+  "title": "Manganese",
+  "title_synonym": null
+ },
+ "mannitol": {
+  "title": "Mannitol",
+  "title_synonym": null
+ },
+ "meclizine": {
+  "title": "Meclizine",
+  "title_synonym": null
+ },
+ "medroxyprogesterone-acetate": {
+  "title": "Medroxyprogesterone acetate",
+  "title_synonym": "Depo-Provera"
+ },
+ "mefenamic-acid": {
+  "title": "Mefenamic acid",
+  "title_synonym": null
+ },
+ "melamine": {
+  "title": "Melamine",
+  "title_synonym": null
+ },
+ "melanin": {
+  "title": "Melanin",
+  "title_synonym": null
+ },
+ "melatonin": {
+  "title": "Melatonin",
+  "title_synonym": null
+ },
+ "meldonium": {
+  "title": "Meldonium",
+  "title_synonym": "Mildronate"
+ },
+ "meloxicam": {
+  "title": "Meloxicam",
+  "title_synonym": null
+ },
+ "memantine": {
+  "title": "Memantine",
+  "title_synonym": null
+ },
+ "menthol": {
+  "title": "Menthol",
+  "title_synonym": null
+ },
+ "meprobamate": {
+  "title": "Meprobamate",
+  "title_synonym": null
+ },
+ "mercury": {
+  "title": "Mercury",
+  "title_synonym": null
+ },
+ "mesembrine": {
+  "title": "Mesembrine",
+  "title_synonym": null
+ },
+ "metamizole": {
+  "title": "Metamizole",
+  "title_synonym": null
+ },
+ "metformin": {
+  "title": "Metformin",
+  "title_synonym": null
+ },
+ "methadone": {
+  "title": "Methadone",
+  "title_synonym": null
+ },
+ "methane": {
+  "title": "Methane",
+  "title_synonym": null
+ },
+ "methanethiol": {
+  "title": "Methanethiol",
+  "title_synonym": "methyl mercaptan"
+ },
+ "methanol": {
+  "title": "Methanol",
+  "title_synonym": "wood alcohol"
+ },
+ "methionine": {
+  "title": "Methionine",
+  "title_synonym": null
+ },
+ "methocarbamol": {
+  "title": "Methocarbamol",
+  "title_synonym": null
+ },
+ "methotrexate": {
+  "title": "Methotrexate",
+  "title_synonym": null
+ },
+ "methoxyflurane": {
+  "title": "Methoxyflurane",
+  "title_synonym": null
+ },
+ "methyl-anthranilate": {
+  "title": "Methyl anthranilate",
+  "title_synonym": null
+ },
+ "methyl-cellulose": {
+  "title": "Methyl cellulose",
+  "title_synonym": null
+ },
+ "methyl-salicylate": {
+  "title": "Methyl salicylate",
+  "title_synonym": "Oil of wintergreen"
+ },
+ "methylcobalamin": {
+  "title": "Methylcobalamin",
+  "title_synonym": null
+ },
+ "methylene-blue": {
+  "title": "Methylene blue",
+  "title_synonym": null
+ },
+ "methylglyoxal": {
+  "title": "Methylglyoxal",
+  "title_synonym": null
+ },
+ "methylphenidate": {
+  "title": "Methylphenidate",
+  "title_synonym": null
+ },
+ "methylprednisolone": {
+  "title": "Methylprednisolone",
+  "title_synonym": null
+ },
+ "methylsulfonylmethane": {
+  "title": "Methylsulfonylmethane",
+  "title_synonym": "dimethyl sulfone"
+ },
+ "metoclopramide": {
+  "title": "Metoclopramide",
+  "title_synonym": null
+ },
+ "metoprolol": {
+  "title": "Metoprolol",
+  "title_synonym": null
+ },
+ "metronidazole": {
+  "title": "Metronidazole",
+  "title_synonym": null
+ },
+ "miconazole": {
+  "title": "Miconazole",
+  "title_synonym": null
+ },
+ "midazolam": {
+  "title": "Midazolam",
+  "title_synonym": null
+ },
+ "midodrine": {
+  "title": "Midodrine",
+  "title_synonym": null
+ },
+ "mifepristone": {
+  "title": "Mifepristone",
+  "title_synonym": "Mifeprex"
+ },
+ "minoxidil": {
+  "title": "Minoxidil",
+  "title_synonym": null
+ },
+ "mirabegron": {
+  "title": "Mirabegron",
+  "title_synonym": "Betmiga"
+ },
+ "mirtazapine": {
+  "title": "Mirtazapine",
+  "title_synonym": null
+ },
+ "misoprostol": {
+  "title": "Misoprostol",
+  "title_synonym": "Cytotec"
+ },
+ "mk-7": {
+  "title": "MK-7",
+  "title_synonym": null
+ },
+ "modafinil": {
+  "title": "Modafinil",
+  "title_synonym": "Provigil"
+ },
+ "mogroside-v": {
+  "title": "Mogroside V",
+  "title_synonym": null
+ },
+ "molybdenum": {
+  "title": "Molybdenum",
+  "title_synonym": null
+ },
+ "mometasone": {
+  "title": "Mometasone",
+  "title_synonym": "Elocon"
+ },
+ "monosodium-glutamate": {
+  "title": "Monosodium glutamate",
+  "title_synonym": null
+ },
+ "monosodium-phosphate": {
+  "title": "Monosodium phosphate",
+  "title_synonym": null
+ },
+ "montelukast": {
+  "title": "Montelukast",
+  "title_synonym": "Singulair"
+ },
+ "morphine": {
+  "title": "Morphine",
+  "title_synonym": null
+ },
+ "mupirocin": {
+  "title": "Mupirocin",
+  "title_synonym": null
+ },
+ "myrcene": {
+  "title": "Myrcene",
+  "title_synonym": null
+ },
+ "myristic-acid": {
+  "title": "Myristic acid",
+  "title_synonym": null
+ },
+ "myristicin": {
+  "title": "Myristicin",
+  "title_synonym": null
+ },
+ "n-acetylglucosamine": {
+  "title": "N-Acetylglucosamine",
+  "title_synonym": null
+ },
+ "naloxone": {
+  "title": "Naloxone",
+  "title_synonym": null
+ },
+ "naltrexone": {
+  "title": "Naltrexone",
+  "title_synonym": null
+ },
+ "naphthalene": {
+  "title": "Naphthalene",
+  "title_synonym": "Mothballs"
+ },
+ "naproxen": {
+  "title": "Naproxen",
+  "title_synonym": null
+ },
+ "naratriptan": {
+  "title": "Naratriptan",
+  "title_synonym": null
+ },
+ "naringin": {
+  "title": "Naringin",
+  "title_synonym": null
+ },
+ "natamycin": {
+  "title": "Natamycin",
+  "title_synonym": null
+ },
+ "nebivolol": {
+  "title": "Nebivolol",
+  "title_synonym": null
+ },
+ "nefopam": {
+  "title": "Nefopam",
+  "title_synonym": null
+ },
+ "neodymium": {
+  "title": "Neodymium",
+  "title_synonym": null
+ },
+ "neon": {
+  "title": "Neon",
+  "title_synonym": null
+ },
+ "nepetalactone": {
+  "title": "Nepetalactone",
+  "title_synonym": null
+ },
+ "niacin": {
+  "title": "Nicotinic acid",
+  "title_synonym": null
+ },
+ "nickel": {
+  "title": "Nickel",
+  "title_synonym": null
+ },
+ "nicotinamide": {
+  "title": "Nicotinamide",
+  "title_synonym": "niacinamide"
+ },
+ "nicotinamide-adenine-dinucleotide": {
+  "title": "Nicotinamide adenine dinucleotide",
+  "title_synonym": null
+ },
+ "nicotinamide-mononucleotide": {
+  "title": "Nicotinamide mononucleotide",
+  "title_synonym": "nicotinamide ribotide"
+ },
+ "nicotinamide-riboside": {
+  "title": "Nicotinamide riboside",
+  "title_synonym": "N-ribosylnicotinamide"
+ },
+ "nicotine": {
+  "title": "Nicotine",
+  "title_synonym": null
+ },
+ "nifedipine": {
+  "title": "Nifedipine",
+  "title_synonym": null
+ },
+ "niobium": {
+  "title": "Niobium",
+  "title_synonym": null
+ },
+ "nitrazepam": {
+  "title": "Nitrazepam",
+  "title_synonym": "Mogadon"
+ },
+ "nitric-oxide": {
+  "title": "Nitric oxide",
+  "title_synonym": null
+ },
+ "nitrofurantoin": {
+  "title": "Nitrofurantoin",
+  "title_synonym": null
+ },
+ "nitrous-oxide": {
+  "title": "Nitrous oxide",
+  "title_synonym": "laughing gas"
+ },
+ "nonivamide": {
+  "title": "Nonivamide",
+  "title_synonym": null
+ },
+ "nordihydrocapsaicin": {
+  "title": "Nordihydrocapsaicin",
+  "title_synonym": null
+ },
+ "norepinephrine": {
+  "title": "Norepinephrine",
+  "title_synonym": "noradrenaline"
+ },
+ "norethisterone": {
+  "title": "Norethisterone",
+  "title_synonym": "Norethindrone"
+ },
+ "nortriptyline": {
+  "title": "Nortriptyline",
+  "title_synonym": null
+ },
+ "nuciferine": {
+  "title": "Nuciferine",
+  "title_synonym": null
+ },
+ "nystatin": {
+  "title": "Nystatin",
+  "title_synonym": null
+ },
+ "octinoxate": {
+  "title": "Octinoxate",
+  "title_synonym": null
+ },
+ "octisalate": {
+  "title": "Octisalate",
+  "title_synonym": null
+ },
+ "octocrylene": {
+  "title": "Octocrylene",
+  "title_synonym": null
+ },
+ "olanzapine": {
+  "title": "Olanzapine",
+  "title_synonym": null
+ },
+ "oleic-acid": {
+  "title": "Oleic acid",
+  "title_synonym": null
+ },
+ "oleuropein": {
+  "title": "Oleuropein",
+  "title_synonym": null
+ },
+ "olmesartan": {
+  "title": "Olmesartan",
+  "title_synonym": null
+ },
+ "omeprazole": {
+  "title": "Omeprazole",
+  "title_synonym": null
+ },
+ "ondansetron": {
+  "title": "Ondansetron",
+  "title_synonym": null
+ },
+ "orforglipron": {
+  "title": "Orforglipron",
+  "title_synonym": "Foundayo"
+ },
+ "ornithine": {
+  "title": "Ornithine",
+  "title_synonym": null
+ },
+ "oseltamivir": {
+  "title": "Oseltamivir",
+  "title_synonym": null
+ },
+ "osmium": {
+  "title": "Osmium",
+  "title_synonym": null
+ },
+ "oxalic-acid": {
+  "title": "Oxalic acid",
+  "title_synonym": null
+ },
+ "oxazepam": {
+  "title": "Oxazepam",
+  "title_synonym": "Serax"
+ },
+ "oxcarbazepine": {
+  "title": "Oxcarbazepine",
+  "title_synonym": "Trileptal"
+ },
+ "oxybenzone": {
+  "title": "Oxybenzone",
+  "title_synonym": null
+ },
+ "oxybutynin": {
+  "title": "Oxybutynin",
+  "title_synonym": null
+ },
+ "oxycodone": {
+  "title": "Oxycodone",
+  "title_synonym": "Oxycontin"
+ },
+ "oxymetazoline": {
+  "title": "Oxymetazoline",
+  "title_synonym": "Afrin"
+ },
+ "oxymetholone": {
+  "title": "Oxymetholone",
+  "title_synonym": null
+ },
+ "oxytocin": {
+  "title": "Oxytocin",
+  "title_synonym": null
+ },
+ "ozone": {
+  "title": "Ozone",
+  "title_synonym": null
+ },
+ "p-menthane-3-8-diol": {
+  "title": "P-Menthane-3,8-diol",
+  "title_synonym": "PMD"
+ },
+ "paclitaxel": {
+  "title": "Paclitaxel",
+  "title_synonym": "taxol"
+ },
+ "palladium": {
+  "title": "Palladium",
+  "title_synonym": null
+ },
+ "palmitic-acid": {
+  "title": "Palmitic acid",
+  "title_synonym": null
+ },
+ "palmitoylethanolamide": {
+  "title": "Palmitoylethanolamide",
+  "title_synonym": "palmidrol"
+ },
+ "panthenol": {
+  "title": "Panthenol",
+  "title_synonym": null
+ },
+ "pantoprazole": {
+  "title": "Pantoprazole",
+  "title_synonym": null
+ },
+ "pantothenic-acid": {
+  "title": "Pantothenic acid",
+  "title_synonym": null
+ },
+ "paraxanthine": {
+  "title": "Paraxanthine",
+  "title_synonym": null
+ },
+ "paroxetine": {
+  "title": "Paroxetine",
+  "title_synonym": null
+ },
+ "pectin": {
+  "title": "Pectin",
+  "title_synonym": null
+ },
+ "pembrolizumab": {
+  "title": "Pembrolizumab",
+  "title_synonym": "Keytruda"
+ },
+ "pentadecylic-acid": {
+  "title": "Pentadecylic acid",
+  "title_synonym": "pentadecanoic acid"
+ },
+ "pentobarbital": {
+  "title": "Pentobarbital",
+  "title_synonym": null
+ },
+ "perfluorohexanesulfonic-acid": {
+  "title": "Perfluorohexanesulfonic acid",
+  "title_synonym": "PFHxS"
+ },
+ "perfluorononanoic-acid": {
+  "title": "Perfluorononanoic acid",
+  "title_synonym": "PFNA"
+ },
+ "perfluorooctanesulfonic-acid": {
+  "title": "Perfluorooctanesulfonic acid",
+  "title_synonym": "PFOS"
+ },
+ "perfluorooctanoic-acid": {
+  "title": "Perfluorooctanoic acid",
+  "title_synonym": "PFOA"
+ },
+ "permethrin": {
+  "title": "Permethrin",
+  "title_synonym": null
+ },
+ "pethidine": {
+  "title": "Pethidine",
+  "title_synonym": "meperidine"
+ },
+ "phenazopyridine": {
+  "title": "Phenazopyridine",
+  "title_synonym": null
+ },
+ "phenethylamine": {
+  "title": "Phenethylamine",
+  "title_synonym": null
+ },
+ "phenibut": {
+  "title": "Phenibut",
+  "title_synonym": null
+ },
+ "phenobarbital": {
+  "title": "Phenobarbital",
+  "title_synonym": null
+ },
+ "phenol": {
+  "title": "Phenol",
+  "title_synonym": "carbolic acid"
+ },
+ "phentermine": {
+  "title": "Phentermine",
+  "title_synonym": null
+ },
+ "phenylacetic-acid": {
+  "title": "Phenylacetic acid",
+  "title_synonym": null
+ },
+ "phenylalanine": {
+  "title": "Phenylalanine",
+  "title_synonym": null
+ },
+ "phenylephrine": {
+  "title": "Phenylephrine",
+  "title_synonym": null
+ },
+ "phenytoin": {
+  "title": "Phenytoin",
+  "title_synonym": null
+ },
+ "phosphocreatine": {
+  "title": "Phosphocreatine",
+  "title_synonym": null
+ },
+ "phosphoric-acid": {
+  "title": "Phosphoric acid",
+  "title_synonym": null
+ },
+ "phosphorus": {
+  "title": "Phosphorus",
+  "title_synonym": null
+ },
+ "phylloquinone": {
+  "title": "Phylloquinone",
+  "title_synonym": null
+ },
+ "phytic-acid": {
+  "title": "Phytic acid",
+  "title_synonym": "inositol hexaphosphate"
+ },
+ "pioglitazone": {
+  "title": "Pioglitazone",
+  "title_synonym": "Actos"
+ },
+ "piperine": {
+  "title": "Piperine",
+  "title_synonym": null
+ },
+ "piperonal": {
+  "title": "Piperonal",
+  "title_synonym": null
+ },
+ "piracetam": {
+  "title": "Piracetam",
+  "title_synonym": "Nootropil"
+ },
+ "plutonium": {
+  "title": "Plutonium",
+  "title_synonym": null
+ },
+ "polonium": {
+  "title": "Polonium",
+  "title_synonym": null
+ },
+ "poly-methyl-methacrylate": {
+  "title": "Poly(methyl methacrylate)",
+  "title_synonym": null
+ },
+ "polysorbate-80": {
+  "title": "Polysorbate 80",
+  "title_synonym": null
+ },
+ "ponceau-4r": {
+  "title": "Ponceau 4R",
+  "title_synonym": null
+ },
+ "potassium": {
+  "title": "Potassium",
+  "title_synonym": null
+ },
+ "potassium-bicarbonate": {
+  "title": "Potassium bicarbonate",
+  "title_synonym": null
+ },
+ "potassium-bitartrate": {
+  "title": "Potassium bitartrate",
+  "title_synonym": null
+ },
+ "potassium-chloride": {
+  "title": "Potassium chloride",
+  "title_synonym": null
+ },
+ "potassium-citrate": {
+  "title": "Potassium citrate",
+  "title_synonym": null
+ },
+ "potassium-hydroxide": {
+  "title": "Potassium hydroxide",
+  "title_synonym": "caustic potash"
+ },
+ "potassium-iodide": {
+  "title": "Potassium iodide",
+  "title_synonym": null
+ },
+ "potassium-nitrate": {
+  "title": "Potassium nitrate",
+  "title_synonym": "Saltpeter"
+ },
+ "potassium-permanganate": {
+  "title": "Potassium permanganate",
+  "title_synonym": null
+ },
+ "potassium-sodium-tartrate": {
+  "title": "Potassium sodium tartrate",
+  "title_synonym": "Rochelle salt"
+ },
+ "potassium-sorbate": {
+  "title": "Potassium sorbate",
+  "title_synonym": null
+ },
+ "povidone-iodine": {
+  "title": "Povidone-iodine",
+  "title_synonym": "Betadine"
+ },
+ "pramipexole": {
+  "title": "Pramipexole",
+  "title_synonym": "Mirapex"
+ },
+ "prazosin": {
+  "title": "Prazosin",
+  "title_synonym": "Minipress"
+ },
+ "prednisolone": {
+  "title": "Prednisolone",
+  "title_synonym": null
+ },
+ "prednisone": {
+  "title": "Prednisone",
+  "title_synonym": null
+ },
+ "pregabalin": {
+  "title": "Pregabalin",
+  "title_synonym": "Lyrica"
+ },
+ "pregnenolone": {
+  "title": "Pregnenolone",
+  "title_synonym": null
+ },
+ "prochlorperazine": {
+  "title": "Prochlorperazine",
+  "title_synonym": null
+ },
+ "progesterone": {
+  "title": "Progesterone",
+  "title_synonym": null
+ },
+ "proline": {
+  "title": "Proline",
+  "title_synonym": null
+ },
+ "promethazine": {
+  "title": "Promethazine",
+  "title_synonym": null
+ },
+ "propane": {
+  "title": "Propane",
+  "title_synonym": null
+ },
+ "propionate": {
+  "title": "Propionate",
+  "title_synonym": null
+ },
+ "propionic-acid": {
+  "title": "Propionic acid",
+  "title_synonym": null
+ },
+ "propofol": {
+  "title": "Propofol",
+  "title_synonym": "Diprivan"
+ },
+ "propranolol": {
+  "title": "Propranolol",
+  "title_synonym": null
+ },
+ "propylene-glycol": {
+  "title": "Propylene glycol",
+  "title_synonym": null
+ },
+ "prostaglandin-e2": {
+  "title": "Prostaglandin E2",
+  "title_synonym": null
+ },
+ "protactinium": {
+  "title": "Protactinium",
+  "title_synonym": null
+ },
+ "pseudoephedrine": {
+  "title": "Pseudoephedrine",
+  "title_synonym": null
+ },
+ "purine": {
+  "title": "Purine",
+  "title_synonym": null
+ },
+ "putrescine": {
+  "title": "Putrescine",
+  "title_synonym": null
+ },
+ "pyrazine": {
+  "title": "Pyrazine",
+  "title_synonym": null
+ },
+ "pyridoxal-phosphate": {
+  "title": "Pyridoxal phosphate",
+  "title_synonym": null
+ },
+ "pyridoxine": {
+  "title": "Pyridoxine",
+  "title_synonym": null
+ },
+ "pyrroloquinoline-quinone": {
+  "title": "Pyrroloquinoline quinone",
+  "title_synonym": null
+ },
+ "pyruvic-acid": {
+  "title": "Pyruvic acid",
+  "title_synonym": null
+ },
+ "quercetin": {
+  "title": "Quercetin",
+  "title_synonym": null
+ },
+ "quetiapine": {
+  "title": "Quetiapine",
+  "title_synonym": "Seroquel"
+ },
+ "quinine": {
+  "title": "Quinine",
+  "title_synonym": null
+ },
+ "radium": {
+  "title": "Radium",
+  "title_synonym": null
+ },
+ "radon": {
+  "title": "Radon",
+  "title_synonym": null
+ },
+ "ramipril": {
+  "title": "Ramipril",
+  "title_synonym": "Tritace"
+ },
+ "raspberry-ketone": {
+  "title": "Raspberry ketone",
+  "title_synonym": null
+ },
+ "rebaudioside-a": {
+  "title": "Rebaudioside A",
+  "title_synonym": null
+ },
+ "remdesivir": {
+  "title": "Remdesivir",
+  "title_synonym": "Veklury"
+ },
+ "resiniferatoxin": {
+  "title": "Resiniferatoxin",
+  "title_synonym": null
+ },
+ "resveratrol": {
+  "title": "Resveratrol",
+  "title_synonym": null
+ },
+ "retinal": {
+  "title": "Retinal",
+  "title_synonym": null
+ },
+ "retinol": {
+  "title": "Retinol",
+  "title_synonym": null
+ },
+ "rhodium": {
+  "title": "Rhodium",
+  "title_synonym": null
+ },
+ "riboflavin": {
+  "title": "Riboflavin",
+  "title_synonym": null
+ },
+ "ribose": {
+  "title": "Ribose",
+  "title_synonym": "D-ribopyranose"
+ },
+ "rifampicin": {
+  "title": "Rifampicin",
+  "title_synonym": null
+ },
+ "rifaximin": {
+  "title": "Rifaximin",
+  "title_synonym": "Xifaxan"
+ },
+ "rilmenidine": {
+  "title": "Rilmenidine",
+  "title_synonym": "Hyperium"
+ },
+ "risperidone": {
+  "title": "Risperidone",
+  "title_synonym": "Risperdal"
+ },
+ "ritonavir": {
+  "title": "Ritonavir",
+  "title_synonym": null
+ },
+ "rivaroxaban": {
+  "title": "Rivaroxaban",
+  "title_synonym": "Xarelto"
+ },
+ "ropinirole": {
+  "title": "Ropinirole",
+  "title_synonym": null
+ },
+ "rosuvastatin": {
+  "title": "Rosuvastatin",
+  "title_synonym": null
+ },
+ "rutin": {
+  "title": "Rutin",
+  "title_synonym": null
+ },
+ "s-adenosyl-methionine": {
+  "title": "S-Adenosyl methionine",
+  "title_synonym": "SAMe"
+ },
+ "saccharin": {
+  "title": "Saccharin",
+  "title_synonym": null
+ },
+ "safrole": {
+  "title": "Safrole",
+  "title_synonym": null
+ },
+ "salicin": {
+  "title": "Salicin",
+  "title_synonym": null
+ },
+ "salicylic-acid": {
+  "title": "Salicylic acid",
+  "title_synonym": null
+ },
+ "scandium": {
+  "title": "Scandium",
+  "title_synonym": null
+ },
+ "scopolamine": {
+  "title": "Scopolamine",
+  "title_synonym": null
+ },
+ "secobarbital": {
+  "title": "Secobarbital",
+  "title_synonym": null
+ },
+ "selegiline": {
+  "title": "Selegiline",
+  "title_synonym": "Emsam"
+ },
+ "selenium": {
+  "title": "Selenium",
+  "title_synonym": null
+ },
+ "selenocysteine": {
+  "title": "Selenocysteine",
+  "title_synonym": null
+ },
+ "semaglutide": {
+  "title": "Semaglutide",
+  "title_synonym": "Ozempic"
+ },
+ "serine": {
+  "title": "Serine",
+  "title_synonym": null
+ },
+ "serotonin": {
+  "title": "Serotonin",
+  "title_synonym": null
+ },
+ "sertraline": {
+  "title": "Sertraline",
+  "title_synonym": null
+ },
+ "shellac": {
+  "title": "Shellac",
+  "title_synonym": null
+ },
+ "shogaol": {
+  "title": "Shogaol",
+  "title_synonym": null
+ },
+ "sildenafil": {
+  "title": "Sildenafil",
+  "title_synonym": null
+ },
+ "silibinin": {
+  "title": "Silibinin",
+  "title_synonym": null
+ },
+ "silicon": {
+  "title": "Silicon",
+  "title_synonym": null
+ },
+ "silicon-carbide": {
+  "title": "Silicon carbide",
+  "title_synonym": "Carborundum"
+ },
+ "silicon-dioxide": {
+  "title": "Silicon dioxide",
+  "title_synonym": null
+ },
+ "silver": {
+  "title": "Silver",
+  "title_synonym": null
+ },
+ "simeticone": {
+  "title": "Simeticone",
+  "title_synonym": null
+ },
+ "simvastatin": {
+  "title": "Simvastatin",
+  "title_synonym": "Zocor"
+ },
+ "sirolimus": {
+  "title": "Sirolimus",
+  "title_synonym": "rapamycin"
+ },
+ "skatole": {
+  "title": "Skatole",
+  "title_synonym": null
+ },
+ "sodium": {
+  "title": "Sodium",
+  "title_synonym": null
+ },
+ "sodium-acetate": {
+  "title": "Sodium acetate",
+  "title_synonym": null
+ },
+ "sodium-benzoate": {
+  "title": "Sodium benzoate",
+  "title_synonym": null
+ },
+ "sodium-bicarbonate": {
+  "title": "Sodium bicarbonate",
+  "title_synonym": "baking soda"
+ },
+ "sodium-bisulfite": {
+  "title": "Sodium bisulfite",
+  "title_synonym": "Sodium hydrogen sulfite"
+ },
+ "sodium-carbonate": {
+  "title": "Sodium carbonate",
+  "title_synonym": "washing soda"
+ },
+ "sodium-chloride": {
+  "title": "Sodium chloride",
+  "title_synonym": "salt"
+ },
+ "sodium-ferrocyanide": {
+  "title": "Sodium ferrocyanide",
+  "title_synonym": null
+ },
+ "sodium-fluoride": {
+  "title": "Sodium fluoride",
+  "title_synonym": null
+ },
+ "sodium-hydroxide": {
+  "title": "Sodium hydroxide",
+  "title_synonym": "lye"
+ },
+ "sodium-hypochlorite": {
+  "title": "Sodium hypochlorite",
+  "title_synonym": "bleach"
+ },
+ "sodium-iodide": {
+  "title": "Sodium iodide",
+  "title_synonym": null
+ },
+ "sodium-lauryl-sulfate": {
+  "title": "Sodium lauryl sulfate",
+  "title_synonym": "SLS"
+ },
+ "sodium-metabisulfite": {
+  "title": "Sodium metabisulfite",
+  "title_synonym": null
+ },
+ "sodium-monofluorophosphate": {
+  "title": "Sodium monofluorophosphate",
+  "title_synonym": null
+ },
+ "sodium-nitrate": {
+  "title": "Sodium nitrate",
+  "title_synonym": null
+ },
+ "sodium-nitrite": {
+  "title": "Sodium nitrite",
+  "title_synonym": null
+ },
+ "sodium-sulfite": {
+  "title": "Sodium sulfite",
+  "title_synonym": null
+ },
+ "sodium-thiopental": {
+  "title": "Sodium thiopental",
+  "title_synonym": null
+ },
+ "solanine": {
+  "title": "Solanine",
+  "title_synonym": null
+ },
+ "solifenacin": {
+  "title": "Solifenacin",
+  "title_synonym": null
+ },
+ "sorbic-acid": {
+  "title": "Sorbic acid",
+  "title_synonym": null
+ },
+ "sorbitol": {
+  "title": "Sorbitol",
+  "title_synonym": null
+ },
+ "sotolon": {
+  "title": "Sotolon",
+  "title_synonym": null
+ },
+ "spermidine": {
+  "title": "Spermidine",
+  "title_synonym": null
+ },
+ "squalene": {
+  "title": "Squalene",
+  "title_synonym": null
+ },
+ "stannous-fluoride": {
+  "title": "Stannous fluoride",
+  "title_synonym": null
+ },
+ "starch": {
+  "title": "Starch",
+  "title_synonym": null
+ },
+ "stearic-acid": {
+  "title": "Stearic acid",
+  "title_synonym": null
+ },
+ "stevioside": {
+  "title": "Stevioside",
+  "title_synonym": null
+ },
+ "strontium": {
+  "title": "Strontium",
+  "title_synonym": null
+ },
+ "substance-p": {
+  "title": "Substance P",
+  "title_synonym": null
+ },
+ "succinic-acid": {
+  "title": "Succinic acid",
+  "title_synonym": null
+ },
+ "sucralfate": {
+  "title": "Sucralfate",
+  "title_synonym": null
+ },
+ "sucralose": {
+  "title": "Sucralose",
+  "title_synonym": "Splenda"
+ },
+ "sucrose": {
+  "title": "Sucrose",
+  "title_synonym": "sugar"
+ },
+ "sulfamethoxazole": {
+  "title": "Sulfamethoxazole",
+  "title_synonym": null
+ },
+ "sulforaphane": {
+  "title": "Sulforaphane",
+  "title_synonym": null
+ },
+ "sulfur": {
+  "title": "Sulfur",
+  "title_synonym": null
+ },
+ "sulfur-dioxide": {
+  "title": "Sulfur dioxide",
+  "title_synonym": null
+ },
+ "sulfuric-acid": {
+  "title": "Sulfuric acid",
+  "title_synonym": null
+ },
+ "sumatriptan": {
+  "title": "Sumatriptan",
+  "title_synonym": null
+ },
+ "sunset-yellow-fcf": {
+  "title": "Sunset yellow FCF",
+  "title_synonym": null
+ },
+ "suvorexant": {
+  "title": "Suvorexant",
+  "title_synonym": "Belsomra"
+ },
+ "suzetrigine": {
+  "title": "Suzetrigine",
+  "title_synonym": null
+ },
+ "synephrine": {
+  "title": "Synephrine",
+  "title_synonym": "oxedrine"
+ },
+ "tacrolimus": {
+  "title": "Tacrolimus",
+  "title_synonym": null
+ },
+ "tadalafil": {
+  "title": "Tadalafil",
+  "title_synonym": "Cialis"
+ },
+ "tamoxifen": {
+  "title": "Tamoxifen",
+  "title_synonym": null
+ },
+ "tamsulosin": {
+  "title": "Tamsulosin",
+  "title_synonym": null
+ },
+ "tannic-acid": {
+  "title": "Tannic acid",
+  "title_synonym": null
+ },
+ "tantalum": {
+  "title": "Tantalum",
+  "title_synonym": null
+ },
+ "tapentadol": {
+  "title": "Tapentadol",
+  "title_synonym": null
+ },
+ "tartaric-acid": {
+  "title": "Tartaric acid",
+  "title_synonym": null
+ },
+ "tartrazine": {
+  "title": "Tartrazine",
+  "title_synonym": null
+ },
+ "taurine": {
+  "title": "Taurine",
+  "title_synonym": null
+ },
+ "technetium": {
+  "title": "Technetium",
+  "title_synonym": null
+ },
+ "tellurium": {
+  "title": "Tellurium",
+  "title_synonym": null
+ },
+ "telmisartan": {
+  "title": "Telmisartan",
+  "title_synonym": "Micardis"
+ },
+ "temazepam": {
+  "title": "Temazepam",
+  "title_synonym": null
+ },
+ "terbinafine": {
+  "title": "Terbinafine",
+  "title_synonym": "Lamisil at"
+ },
+ "tert-butylhydroquinone": {
+  "title": "Tert-Butylhydroquinone",
+  "title_synonym": "TBHQ"
+ },
+ "tesamorelin": {
+  "title": "Tesamorelin",
+  "title_synonym": "Egrifta"
+ },
+ "testosterone": {
+  "title": "Testosterone",
+  "title_synonym": null
+ },
+ "testosterone-cypionate": {
+  "title": "Testosterone cypionate",
+  "title_synonym": "Depo-Testosterone"
+ },
+ "testosterone-enanthate": {
+  "title": "Testosterone enanthate",
+  "title_synonym": null
+ },
+ "tetracycline": {
+  "title": "Tetracycline",
+  "title_synonym": null
+ },
+ "tetrahydrocannabinol": {
+  "title": "Tetrahydrocannabinol",
+  "title_synonym": "THC"
+ },
+ "tetrahydrocannabinolic-acid": {
+  "title": "Tetrahydrocannabinolic acid",
+  "title_synonym": null
+ },
+ "tetrahydrocannabivarin": {
+  "title": "Tetrahydrocannabivarin",
+  "title_synonym": "THCV"
+ },
+ "thallium": {
+  "title": "Thallium",
+  "title_synonym": null
+ },
+ "theanine": {
+  "title": "Theanine",
+  "title_synonym": null
+ },
+ "theobromine": {
+  "title": "Theobromine",
+  "title_synonym": null
+ },
+ "theophylline": {
+  "title": "Theophylline",
+  "title_synonym": null
+ },
+ "thiamine": {
+  "title": "Thiamine",
+  "title_synonym": null
+ },
+ "thiomersal": {
+  "title": "Thiomersal",
+  "title_synonym": null
+ },
+ "thorium": {
+  "title": "Thorium",
+  "title_synonym": null
+ },
+ "threonine": {
+  "title": "Threonine",
+  "title_synonym": null
+ },
+ "thujone": {
+  "title": "Thujone",
+  "title_synonym": null
+ },
+ "thymine": {
+  "title": "Thymine",
+  "title_synonym": null
+ },
+ "thymol": {
+  "title": "Thymol",
+  "title_synonym": null
+ },
+ "thymoquinone": {
+  "title": "Thymoquinone",
+  "title_synonym": null
+ },
+ "thyrotropin-releasing-hormone": {
+  "title": "Thyrotropin-releasing hormone",
+  "title_synonym": null
+ },
+ "thyroxine": {
+  "title": "Thyroxine",
+  "title_synonym": null
+ },
+ "tianeptine": {
+  "title": "Tianeptine",
+  "title_synonym": null
+ },
+ "ticagrelor": {
+  "title": "Ticagrelor",
+  "title_synonym": "Brilinta"
+ },
+ "tin": {
+  "title": "Tin",
+  "title_synonym": null
+ },
+ "tirzepatide": {
+  "title": "Tirzepatide",
+  "title_synonym": "Zepbound"
+ },
+ "titanium": {
+  "title": "Titanium",
+  "title_synonym": null
+ },
+ "titanium-dioxide": {
+  "title": "Titanium dioxide",
+  "title_synonym": null
+ },
+ "tizanidine": {
+  "title": "Tizanidine",
+  "title_synonym": null
+ },
+ "tocopherol": {
+  "title": "Tocopherol",
+  "title_synonym": null
+ },
+ "toluene": {
+  "title": "Toluene",
+  "title_synonym": null
+ },
+ "topiramate": {
+  "title": "Topiramate",
+  "title_synonym": "Topamax"
+ },
+ "tramadol": {
+  "title": "Tramadol",
+  "title_synonym": null
+ },
+ "tranexamic-acid": {
+  "title": "Tranexamic acid",
+  "title_synonym": null
+ },
+ "trazodone": {
+  "title": "Trazodone",
+  "title_synonym": null
+ },
+ "trehalose": {
+  "title": "Trehalose",
+  "title_synonym": null
+ },
+ "tretinoin": {
+  "title": "Tretinoin",
+  "title_synonym": null
+ },
+ "triamcinolone": {
+  "title": "Triamcinolone",
+  "title_synonym": null
+ },
+ "triamcinolone-acetonide": {
+  "title": "Triamcinolone acetonide",
+  "title_synonym": "Nasacort"
+ },
+ "triazolam": {
+  "title": "Triazolam",
+  "title_synonym": "Halcion"
+ },
+ "tricalcium-phosphate": {
+  "title": "Tricalcium phosphate",
+  "title_synonym": null
+ },
+ "triclosan": {
+  "title": "Triclosan",
+  "title_synonym": null
+ },
+ "triiodothyronine": {
+  "title": "Triiodothyronine",
+  "title_synonym": null
+ },
+ "trimetazidine": {
+  "title": "Trimetazidine",
+  "title_synonym": null
+ },
+ "trimethylamine": {
+  "title": "Trimethylamine",
+  "title_synonym": null
+ },
+ "trimethylamine-n-oxide": {
+  "title": "Trimethylamine N-oxide",
+  "title_synonym": "TMAO"
+ },
+ "trimethylglycine": {
+  "title": "Trimethylglycine",
+  "title_synonym": "betaine"
+ },
+ "trisodium-citrate": {
+  "title": "Trisodium citrate",
+  "title_synonym": null
+ },
+ "tryptamine": {
+  "title": "Tryptamine",
+  "title_synonym": null
+ },
+ "tryptophan": {
+  "title": "Tryptophan",
+  "title_synonym": null
+ },
+ "tungsten": {
+  "title": "Tungsten",
+  "title_synonym": null
+ },
+ "tungsten-carbide": {
+  "title": "Tungsten carbide",
+  "title_synonym": null
+ },
+ "tyramine": {
+  "title": "Tyramine",
+  "title_synonym": null
+ },
+ "tyrosine": {
+  "title": "Tyrosine",
+  "title_synonym": null
+ },
+ "ubiquinol": {
+  "title": "Ubiquinol",
+  "title_synonym": null
+ },
+ "uracil": {
+  "title": "Uracil",
+  "title_synonym": null
+ },
+ "uranium": {
+  "title": "Uranium",
+  "title_synonym": null
+ },
+ "urea": {
+  "title": "Urea",
+  "title_synonym": null
+ },
+ "uric-acid": {
+  "title": "Uric acid",
+  "title_synonym": null
+ },
+ "urolithin-a": {
+  "title": "Urolithin A",
+  "title_synonym": null
+ },
+ "ursodeoxycholic-acid": {
+  "title": "Ursodeoxycholic acid",
+  "title_synonym": "ursodiol"
+ },
+ "valaciclovir": {
+  "title": "Valaciclovir",
+  "title_synonym": null
+ },
+ "valeric-acid": {
+  "title": "Valeric acid",
+  "title_synonym": null
+ },
+ "valine": {
+  "title": "Valine",
+  "title_synonym": null
+ },
+ "valproate": {
+  "title": "Valproate",
+  "title_synonym": "valproic acid"
+ },
+ "valsartan": {
+  "title": "Valsartan",
+  "title_synonym": "Diovan"
+ },
+ "vanadium": {
+  "title": "Vanadium",
+  "title_synonym": null
+ },
+ "vancomycin": {
+  "title": "Vancomycin",
+  "title_synonym": null
+ },
+ "vanillin": {
+  "title": "Vanillin",
+  "title_synonym": null
+ },
+ "varenicline": {
+  "title": "Varenicline",
+  "title_synonym": "Chantix"
+ },
+ "vasoactive-intestinal-peptide": {
+  "title": "Vasoactive intestinal peptide",
+  "title_synonym": null
+ },
+ "vasopressin": {
+  "title": "Vasopressin",
+  "title_synonym": "antidiuretic hormone"
+ },
+ "venlafaxine": {
+  "title": "Venlafaxine",
+  "title_synonym": null
+ },
+ "verapamil": {
+  "title": "Verapamil",
+  "title_synonym": null
+ },
+ "vilazodone": {
+  "title": "Vilazodone",
+  "title_synonym": null
+ },
+ "viloxazine": {
+  "title": "Viloxazine",
+  "title_synonym": null
+ },
+ "vitamin-b12": {
+  "title": "Vitamin B12",
+  "title_synonym": "cobalamin"
+ },
+ "vortioxetine": {
+  "title": "Vortioxetine",
+  "title_synonym": "Trintellix"
+ },
+ "water": {
+  "title": "Water",
+  "title_synonym": null
+ },
+ "xanthan-gum": {
+  "title": "Xanthan gum",
+  "title_synonym": null
+ },
+ "xanthine": {
+  "title": "Xanthine",
+  "title_synonym": null
+ },
+ "xenon": {
+  "title": "Xenon",
+  "title_synonym": null
+ },
+ "xylitol": {
+  "title": "Xylitol",
+  "title_synonym": null
+ },
+ "yohimbic-acid": {
+  "title": "Yohimbic acid",
+  "title_synonym": null
+ },
+ "yttrium": {
+  "title": "Yttrium",
+  "title_synonym": null
+ },
+ "zeaxanthin": {
+  "title": "Zeaxanthin",
+  "title_synonym": null
+ },
+ "zidovudine": {
+  "title": "Zidovudine",
+  "title_synonym": "AZT"
+ },
+ "zinc": {
+  "title": "Zinc",
+  "title_synonym": null
+ },
+ "zinc-oxide": {
+  "title": "Zinc oxide",
+  "title_synonym": null
+ },
+ "zinc-sulfate": {
+  "title": "Zinc sulfate",
+  "title_synonym": null
+ },
+ "zingerone": {
+  "title": "Zingerone",
+  "title_synonym": null
+ },
+ "zirconium": {
+  "title": "Zirconium",
+  "title_synonym": null
+ },
+ "zolpidem": {
+  "title": "Zolpidem",
+  "title_synonym": "Ambien"
+ },
+ "zopiclone": {
+  "title": "Zopiclone",
+  "title_synonym": null
+ }
+}

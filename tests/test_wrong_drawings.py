@@ -84,7 +84,9 @@ def test_also_called_keeps_the_everyday_names_and_never_the_false_molecules():
     # The display lines as they stand: everyday, mineral and compositional names only. Tungsten carbide's two
     # "methanidylidyne" names (the WC molecule that does not exist) are in drop_names; its line is empty anyway.
     assert _rec("calcium-oxide")["display_synonyms"] == ["caustic lime", "quicklime", "calx", "calcium monoxide"]
-    assert _rec("magnesium-oxide")["display_synonyms"] == ["magnesia", "MgO", "Magmitt", "Animag"]
+    # 2026-12-07: Wikidata's aliases for magnesium oxide (Q214769) changed on 2026-11-25 ("MgO" gone, "Magmitt" lower
+    # case); the 7-day rule held that on 2026-11-30 and shipped it on 2026-12-07 (wikidata_held.json at fd9180c)
+    assert _rec("magnesium-oxide")["display_synonyms"] == ["magnesia", "magmitt", "Animag", "Anscor P"]
     assert _rec("silicon-carbide")["display_synonyms"] == ["carbon silicide", "Carborundum", "silicon monocarbide",
                                                           "SiC"]
     wc = _rec("tungsten-carbide")

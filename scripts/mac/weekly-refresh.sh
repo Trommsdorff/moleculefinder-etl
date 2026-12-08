@@ -27,6 +27,15 @@
 # clock the snapshot's `refreshed` date and so the molecule of the week use) has no success and fewer than
 # MAX_ATTEMPTS tries, so the extra starts are retries and catch-ups and cost nothing when the week is done.
 #
+# A FAILED CHECK IS NOT RETRIED (2026-12-08; 2026-12-07 ran the same red test eight times). When the web's
+# `ci / verify` fails in its own checks (verify-snapshot, typecheck, the tests) with no sign of a network fault, the
+# data or the code is wrong and a retry cannot pass: the run writes `stopped <time> check etl=<code> web=<main> <test>`
+# into the week's state and alarms once, naming the test. Every later start that week fetches, compares the code
+# (the ETL's main less its own data commits and the records, and the web's main) and, while nothing has moved, steps
+# aside quietly (no try, no alarm). Once a fix reaches main the next scheduled start runs the refresh again, with its
+# tries counted afresh. A transient fault (a 429, a 5xx, a network error, a cancelled or never-started check) is
+# retried as before. The alarm issue says which of the two it was.
+#
 # NO PROMPTS: every git call takes GitHub's credentials from `gh` (GIT_CONFIG_* below: no keychain helper, no
 # "allow access?" dialog; GravityFinder's 2026-11-11 run waited five hours behind one), never prompts
 # (GIT_TERMINAL_PROMPT=0, GH_PROMPT_DISABLED=1), and every network call has a time limit.
@@ -104,10 +113,25 @@ DATASET_CHECK_TRIES=6                                      # the public check af
 week_of() { date -u -r "$1" +%G-W%V; }
 gate() {
   grep -q '^success' "$1" 2>/dev/null && { echo "this week already succeeded"; return; }
-  local tries; tries=$(grep -c '^attempt' "$1" 2>/dev/null || true)
+  # tries since the last `stopped` line (2026-12-08): a week stopped on a failed check counts afresh once a fix has
+  # reached main (the stop itself is checked after the fetch, where the code can be compared)
+  local tries; tries=$(awk '/^stopped/ {n = 0} /^attempt/ {n++} END {print n + 0}' "$1" 2>/dev/null || true)
   [ "${tries:-0}" -ge "$MAX_ATTEMPTS" ] && { echo "$tries tries this week"; return; }
   echo ""
 }
+# stop_waiting <state file> <code key>: when the week's latest try ended in `stopped` with this same code (nothing a
+# retry could change), the stop's words; else nothing
+stop_waiting() {
+  awk -v key="$2" '/^(attempt|stopped)/ {last = $0} END {
+    n = split(last, f, " "); if (f[1] != "stopped") exit
+    if (f[4] " " f[5] != key) exit
+    t = ""; for (i = 6; i <= n; i++) t = t (t == "" ? "" : " ") f[i]
+    print "stopped on a failed check at " f[2] " (" t "; code " f[4] " " f[5] ")"
+  }' "$1" 2>/dev/null
+}
+if [ "${1:-}" = "--stop-check" ]; then          # for tests/test_mac_weekly.py: stop_waiting on a state file
+  stop_waiting "${2:?--stop-check STATE KEY}" "${3:?--stop-check STATE KEY}"; exit 0
+fi
 if [ "${1:-}" = "--schedule-check" ]; then
   e="${2:?--schedule-check EPOCH [STATE_DIR]}"; sd="${3:-$STATE_DIR}"; w=$(week_of "$e"); why=$(gate "$sd/week-$w")
   echo "at=$(date -r "$e" '+%a %F %T %Z') week=$w run=$([ -z "$why" ] && echo yes || echo no)${why:+ reason=$why}"
@@ -159,6 +183,7 @@ STEP="start"; WATCHDOG=""; CAUSE=""; PUBLISHED=0; HELD="unknown"; PRODUCTS_HELD=
 DRAWINGS_TEXT="unknown: the run failed before the drawing guard ran"
 RUN_CACHE="$CACHE"; SCRATCH_CACHE=""; PR=""; PR_URL=""; SNAP_SHA=""; MERGE_SHA=""; CI_DETAIL=""
 DATASET_READY=0                                            # 1 once this run's data is live (or, dry, would be)
+FAILURE_KIND=""; CI_FAILED_TEST=""; STOP_KEY=""            # a failed check or a transient fault (the alarm says which)
 DATASET_OK=0                                               # 1 once the dataset step ended green (Zenodo is current)
 RUN_DIR="$STATE_DIR/run-$STAMP"                             # this run's report files, outside every checkout
 mkdir -p "$RUN_DIR"
@@ -194,10 +219,46 @@ $(printf '%s\n' "$log" | awk '/^##\[error\]Process completed with exit code/ {ex
 }
 # gh's --log-failed lines are "job<TAB>step<TAB>timestamp text": keep the text, without the timestamp or colour.
 ci_log_clean() { cut -f3- | /usr/bin/perl -pe 's/^\xEF\xBB\xBF//; s/^\d{4}-\d\d-\d\dT[\d:.]+Z ?//; s/(?:\e|\^\[)\[[0-9;]*[A-Za-z]//g'; }
+# ci_failure_kind <conclusion>: after ci_failure_detail, sets CI_KIND to "check" (the web's own checks failed: the data
+# or the code is wrong, a retry cannot pass) or "transient" (anything else: a step outside the checks, a run that was
+# cancelled, timed out or never started, or a log that shows a network fault, a 429 or a 5xx: retried as before).
+CI_CHECK_STEPS='Run npm test|Run npm run typecheck|Run npm run verify-snapshot'
+CI_TRANSIENT='ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket hang up|Too Many Requests|Bad Gateway|Service Unavailable|Gateway Time-?out|HTTP (error )?(429|5[0-9][0-9])|status code (429|5[0-9][0-9])|rate limit|lost communication with the server|runner has received a shutdown'
+ci_failure_kind() {
+  local con="$1" step rest
+  CI_KIND=transient; CI_FAILED_TEST=""
+  [ "$con" = "failure" ] || return 0
+  [ -n "${CI_FAILED_STEPS:-}" ] || return 0
+  grep -Eiq "$CI_TRANSIENT" "$RUN_DIR/ci-failed.txt" 2>/dev/null && return 0
+  rest="$CI_FAILED_STEPS"
+  while [ -n "$rest" ]; do
+    step="${rest%%, *}"; if [ "$step" = "$rest" ]; then rest=""; else rest="${rest#*, }"; fi
+    printf '%s\n' "${step#* / }" | grep -Eqx "$CI_CHECK_STEPS" || return 0
+  done
+  CI_KIND=check
+  CI_FAILED_TEST=$(grep -E '^ *FAIL ' "$RUN_DIR/ci-failed.txt" 2>/dev/null | head -1 | sed -E 's/^ *FAIL +//')
+  [ -n "$CI_FAILED_TEST" ] || CI_FAILED_TEST="$CI_FAILED_STEPS"
+}
+# code_key: what a fix would move. The ETL's main less the job's own data commits (data/) and the records (*.md),
+# and the web's main (data PRs merge there only on success). Both repos are fetched before it is read.
+code_key() {
+  echo "etl=$(git -C "$ETL_REPO" log -1 --format=%h origin/main -- . ':(exclude)data' ':(exclude,glob)**/*.md' 2>/dev/null || echo '?') web=$(git -C "$WEB_REPO" rev-parse --short origin/main 2>/dev/null || echo '?')"
+}
 
 # ── the alarm: the workflow's `alarm` job, from the Mac ──
 alarm() {
-  local why="$1" tail_text ci_text body existing title="MoleculeFinder ETL FAILED"
+  local why="$1" tail_text ci_text body existing title="MoleculeFinder ETL FAILED" KIND_TEXT RETRY_TEXT
+  case "${FAILURE_KIND:-}" in
+    check)
+      KIND_TEXT="a FAILED CHECK: the website's own check rejects this data or this code (the failing test is named below). A retry cannot pass, so the Mac does not retry this week until a fix reaches main."
+      RETRY_TEXT="The Mac does NOT retry this week while nothing has changed: every start compares the code (the ETL's main, less its data commits and records, and the web's main) with this run's ($(echo "${STOP_KEY:-}" | tilde)) and steps aside quietly. Fix the cause on a branch, with a test, and merge it to main; the next scheduled start (Monday's retries, or 03:10 any day) then runs the refresh once more, and the next green run closes this issue." ;;
+    transient)
+      KIND_TEXT="a TRANSIENT FAULT in the website's check (a network error, a 429 or a 5xx, or a check that was cancelled, timed out or never started): the Mac retries as scheduled."
+      RETRY_TEXT="The Mac retries every two hours on Monday (06:10 to 18:10 Eastern) and at 03:10 on the following days until a run succeeds; the next green run closes this issue." ;;
+    *)
+      KIND_TEXT="the run failed outside the website's check (the line above says where): the Mac retries as scheduled."
+      RETRY_TEXT="The Mac retries every two hours on Monday (06:10 to 18:10 Eastern) and at 03:10 on the following days until a run succeeds; the next green run closes this issue." ;;
+  esac
   ci_text=$(printf '%s\n' "$CI_DETAIL" | tilde | sed 's/```/` ` `/g' \
               | sed -E 's/(eyJ[A-Za-z0-9_-]{20,}|sb_secret_[A-Za-z0-9_-]+)/[redacted]/g')
   tail_text=$(tail -n 80 "$LOG" | tilde | sed 's/```/` ` `/g' \
@@ -205,7 +266,9 @@ alarm() {
   body="The weekly MoleculeFinder refresh on the Mac mini did not finish with a deploy.
 
 **What happened:** $(echo "$why" | tilde)
-**Log on the Mac mini:** \`$(echo "$LOG" | tilde)\` (summary: \`$(echo "$SUMMARY" | tilde)\`)
+**Kind:** ${KIND_TEXT}
+${CI_FAILED_TEST:+**Failing test:** \`$(echo "$CI_FAILED_TEST" | tilde)\`
+}**Log on the Mac mini:** \`$(echo "$LOG" | tilde)\` (summary: \`$(echo "$SUMMARY" | tilde)\`)
 **Week:** $WEEK (attempt $(n=$(grep -c '^attempt' "$STATE" 2>/dev/null || true); echo "${n:-0}") of at most $MAX_ATTEMPTS)
 ${PR_URL:+**Data PR:** $PR_URL
 }${CI_DETAIL:+
@@ -233,8 +296,7 @@ reuses the old merge and cannot pick up a fix on main; close and reopen
 the PR to get a fresh check. Do not re-run a stopped refresh to make it go
 green: read the log, find the input that moved, fix it on a branch.
 
-The Mac retries every two hours on Monday (06:10 to 18:10 Eastern) and at 03:10 on the
-following days until a run succeeds; the next green run closes this issue.
+${RETRY_TEXT}
 
 <details><summary>Last 80 log lines</summary>
 
@@ -639,6 +701,7 @@ gh_running=$(cd "$STATE_DIR" && tgh run list --repo "$ETL_GH" --workflow etl.yml
 [ "$gh_running" = "?" ] && fail "could not ask GitHub whether the backup workflow etl.yml is running"
 [ "$gh_running" = 0 ] || step_aside "a GitHub run of etl.yml (the manual backup) is in progress"
 
+cp "$STATE" "$RUN_DIR/state-before" 2>/dev/null || : > "$RUN_DIR/state-before"   # the week before this try (the stop check)
 [ "$DRY" = 0 ] && [ "$SEED_ONLY" = 0 ] && { echo "attempt $(date -u +%FT%TZ) $LOG" >> "$STATE"; ATTEMPT_RECORDED=1; }
 
 # ── the time limit: a run that hangs is stopped, and alarmed as a timeout ──
@@ -662,6 +725,12 @@ level_line() {   # level_line <label> <repo>
   || say "WARNING: could not fetch the web repo for the level check (the run goes on)"
 LEVEL_ETL=$(level_line ETL "$ETL_REPO"); LEVEL_WEB=$(level_line web "$WEB_REPO")
 say "$LEVEL_ETL"; say "$LEVEL_WEB"
+
+# ── a week stopped on a failed check waits for a fix (2026-12-08): the same code would fail the same way ──
+if [ "$DRY" = 0 ] && [ "$FORCE" = 0 ]; then
+  last_stop=$(stop_waiting "$RUN_DIR/state-before" "$(code_key)")
+  [ -z "$last_stop" ] || step_aside "this week $last_stop, and no fix has reached main since"
+fi
 remove_worktree "$ETL_REPO" "$WORK/etl" || fail "an earlier run's checkout at $WORK/etl could not be removed"
 mkdir -p "$WORK"
 run "checkout of $REF (ETL)" git -C "$ETL_REPO" worktree add --quiet --detach "$WORK/etl" "$REF"
@@ -883,6 +952,14 @@ it stays open and the refresh raises its alarm instead."
     if [ "$con" != "success" ]; then
       ci_failure_detail "$id"
       say "what broke on the website's check:"; printf '%s\n' "$CI_DETAIL"
+      ci_failure_kind "$con"; FAILURE_KIND="$CI_KIND"
+      if [ "$CI_KIND" = check ]; then
+        STOP_KEY=$(code_key)
+        say "a FAILED CHECK (${CI_FAILED_TEST}): no retry this week until a fix reaches main ($STOP_KEY)"
+        [ "$DRY" = 0 ] && echo "stopped $(date -u +%FT%TZ) check $STOP_KEY $CI_FAILED_TEST" >> "$STATE"
+      else
+        say "a transient fault in the check (or a step outside the checks): retried as scheduled"
+      fi
       fail "ci run $id for ${SHA:0:7} concluded '$con' at: ${CI_FAILED_STEPS:-an unknown step}; the PR is left OPEN ($PR_URL); read the failing check, never weaken it"
     fi
     job=$(tgh run view "$id" --repo "$WEB_GH" --json jobs --jq '.jobs[] | select(.name == "verify") | .conclusion' 2>/dev/null | head -1)

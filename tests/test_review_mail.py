@@ -597,7 +597,10 @@ def test_the_chemistry_read_has_a_line_the_day_after_it_runs(world):
 def test_no_chemistry_line_on_other_days(world):
     g = mail.gather(world["out"], world["state"], world["logs"], TUE, PASS)
     assert not any(s["kind"] == "chemistry" for s in g["steps"])
-    assert "chemistry" not in mail.render(g)[1]
+    # every line but the names line, which reads the committed snapshot and may rightly say names wait "for the weekly
+    # chemistry read" (it did from 2026-12-07, when that week's refresh put new names on main)
+    text = "\n".join(ln for ln in mail.render(g)[1].splitlines() if not ln.startswith("names "))
+    assert "chemistry" not in text
 
 
 def test_the_chemistry_read_that_did_not_run_says_so(world):

@@ -1,0 +1,9 @@
+# Title changes a person has ruled (transform/title_hold.py, 2026-12-08). A molecule page's title (`title`, also the H1)
+# and its parenthetical (`title_synonym`) move only by a decision: a name ruled out by synonym_do_not_use.yaml or dropped
+# by the names ledger ships on its own; any other change ships only when it is listed here with exactly the new values.
+# Otherwise the weekly run keeps the published title and lists it under "Titles held" in its summary.
+#
+#   <slug>: {title: "New title", title_synonym: "New name" (or null), ruled: "Garrett, <date>: <why>"}
+#
+# An entry may be removed once the change has shipped (data/seed/titles_shipped.json then carries it).
+{}

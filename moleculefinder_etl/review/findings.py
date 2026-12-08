@@ -72,6 +72,7 @@ from pathlib import Path
 import yaml
 
 from . import drawings as shared
+from . import refresh_wait
 from .facts import Node, _Builder, href_of, read_all, sitemap_paths
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1544,7 +1545,7 @@ def queue(out: Path, classes: dict, prev: dict | None, day: dt.date) -> list[str
     added = []
     for k, c in classes.items():
         marker = f"<!-- {NAME}: {k} -->"
-        if marker in text:
+        if marker in text or refresh_wait.is_waiting(c):
             continue
         if c["check"] in IMMEDIATE or k in ((prev or {}).get("classes") or {}):
             loud = "**A PITCHED NUMBER MOVED** " if c["check"] == "pitched" else ""
@@ -1803,6 +1804,9 @@ def run(snap: Path = SNAP, out: Path = DEFAULT_OUT, day: dt.date | None = None, 
             c["added"] = sorted(set(map(str, c["records"])) - set(map(str, before["records"])))[:20]
             c["left"] = sorted(set(map(str, before["records"])) - set(map(str, c["records"])))[:20]
     gone = sorted(set(pc) - set(classes)) if prev else []
+    # while the week's refresh is unpublished, the live files and labels lag main's: that, not a fault (refresh_wait.py)
+    live_date = (D or {}).get("snapshot_date") or (F or {}).get("snapshot_date")
+    waiting = refresh_wait.mark(NAME, classes, live_date, refreshed)
     n_read = len(pages) + len(body) + sum("why" not in r for r in whats_in.values()) + n_share + \
         sum(1 for s in cit["urls"].values() if not s.startswith("not read"))
     verdict = verdict_line(classes, rv.total(), n_read, len(not_read))
@@ -1815,7 +1819,8 @@ def run(snap: Path = SNAP, out: Path = DEFAULT_OUT, day: dt.date | None = None, 
     a = RD["all"] if RD else {}
     data = {
         "verdict": verdict, "date": day.isoformat(), "time": meta["time"], "etl_commit": meta["commit"],
-        "snapshot_refreshed": refreshed, "seconds": time.monotonic() - started, "classes": classes,
+        "snapshot_refreshed": refreshed, "live_data_date": live_date, "waiting_on_refresh": waiting,
+        "seconds": time.monotonic() - started, "classes": classes,
         "gone_since_last_run": gone, "previous_run": (prev or {}).get("date"), "pitched": ptable,
         "recomputation": {"origin": rec["origin"], "gaps": rec["gaps"], "cache": str(getattr(spl, "root", None) or "none"),
                           "compared": len(compared), "differ": sum(c["count"] for c in classes.values()
