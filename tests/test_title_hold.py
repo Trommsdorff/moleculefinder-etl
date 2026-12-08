@@ -16,6 +16,9 @@ class _Ledger:
     def status(self, slug, name):
         return names_ledger.DROPPED if (slug, name.casefold()) in self.dropped else names_ledger.KEPT
 
+    def kept(self, slug, name):
+        return self.status(slug, name) == names_ledger.KEPT
+
 
 def _go(records, shipped, changes=None, dropped=(), skip=frozenset()):
     return title_hold.hold(records, shipped=shipped, changes=changes or {}, ledger=_Ledger(dropped), do_not_use=skip)
@@ -95,3 +98,40 @@ def test_the_published_titles_cover_the_four_the_12_07_refresh_would_have_change
 
 def test_the_ruled_changes_file_loads():
     assert isinstance(title_hold.load_changes(), dict)
+
+
+def test_a_held_name_goes_back_first_on_both_name_lines():
+    # The first catch-up of 2026-12-08 stopped on the web's verify-snapshot check 11: the title kept "(CBD)" but the
+    # line under the H1 no longer carried CBD. A held parenthetical stands first on both lines, as published.
+    recs = [{"slug": "cannabidiol", "title": "Cannabidiol", "title_synonym": None,
+             "display_synonyms": ["CBD Oil", "Epidiolex", "Melody Cloverstrip", "NanoCDB"], "also_called": []},
+            {"slug": "pembrolizumab", "title": "Pembrolizumab", "title_synonym": None,
+             "display_synonyms": [], "also_called": []},
+            {"slug": "dihydrotestosterone", "title": "Dihydrotestosterone", "title_synonym": None,
+             "display_synonyms": ["androstanolone", "dht", "stanolone"], "also_called": ["androstanolone"]}]
+    shipped = {"cannabidiol": {"title": "Cannabidiol", "title_synonym": "CBD"},
+               "pembrolizumab": {"title": "Pembrolizumab", "title_synonym": "Keytruda"},
+               "dihydrotestosterone": {"title": "Dihydrotestosterone", "title_synonym": "DHT"}}
+    held, _ = _go(recs, shipped)
+    assert len(held) == 3
+    cbd, keytruda, dht = recs
+    assert cbd["display_synonyms"] == ["CBD", "CBD Oil", "Epidiolex", "Melody Cloverstrip"]   # still four
+    assert cbd["also_called"] == ["CBD"]
+    assert keytruda["display_synonyms"] == ["Keytruda"] and keytruda["also_called"] == ["Keytruda"]
+    assert dht["display_synonyms"] == ["DHT", "androstanolone", "stanolone"]                  # never twice
+    assert dht["also_called"] == ["DHT", "androstanolone"]
+    for r in recs:                                                                            # web check 11
+        assert r["title_synonym"] in r["display_synonyms"]
+
+
+def test_a_held_name_the_ledger_does_not_keep_stays_off_also_called():
+    recs = [{"slug": "cannabidiol", "title": "Cannabidiol", "title_synonym": "Epidiolex",
+             "display_synonyms": ["Epidiolex"], "also_called": ["Epidiolex"]}]
+    class _NotKept(_Ledger):
+        def kept(self, slug, name):
+            return name != "CBD"
+    title_hold.hold(recs, shipped={"cannabidiol": {"title": "Cannabidiol", "title_synonym": "CBD"}}, changes={},
+                    ledger=_NotKept(), do_not_use=frozenset())
+    assert recs[0]["title_synonym"] == "CBD" and recs[0]["display_synonyms"][0] == "CBD"
+    assert recs[0]["also_called"] == ["Epidiolex"]
+

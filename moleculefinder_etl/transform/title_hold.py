@@ -21,7 +21,10 @@ Each run, after the names ledger has chosen the parenthetical:
   exactly the new title and parenthetical and who ruled it;
 * any other change is HELD: the record keeps the published title and parenthetical, the log says so, the run summary has
   a section "Titles held", and ``data/seed/titles_held.json`` lists each. Never a stop: an outside edit must not break
-  Monday, and the page keeps its title until a person decides;
+  Monday, and the page keeps its title until a person decides. The held parenthetical also goes back FIRST on the two
+  name lines the page prints under its title (first is where the title's name always stands): the line under the H1
+  (``display_synonyms``, at most four names; the web's verify-snapshot check 11 requires the parenthetical on it, which
+  stopped the first catch-up of 2026-12-08) and "Also called" (``also_called``, when the names ledger keeps the name);
 * a molecule new to the catalog takes its computed title, and joins the file.
 
 An entry is never removed (a molecule leaving the catalog keeps its line; the file only grows), and an allowed change
@@ -89,6 +92,25 @@ def ruled_out(slug: str, name, ledger=None, do_not_use=None) -> bool:
     return ledger.status(slug, name) == names_ledger.DROPPED
 
 
+def _first(names, name: str, cap: int | None = None) -> list[str]:
+    """``name`` first on a line, an existing entry of it (compared case-insensitively) taken off, the line cut to ``cap``."""
+    rest = [n for n in (names or []) if str(n).casefold() != name.casefold()]
+    out = [name, *rest]
+    return out[:cap] if cap else out
+
+
+def _keep_on_lines(rec: dict, ledger=None) -> None:
+    """A held parenthetical stays on the page's name lines, as published (see THE RULE)."""
+    name = rec.get("title_synonym")
+    if not name:
+        return
+    from . import assemble, names_ledger
+    rec["display_synonyms"] = _first(rec.get("display_synonyms"), name, assemble.DISPLAY_SYNONYMS_MAX)
+    ledger = ledger if ledger is not None else names_ledger.load()
+    if isinstance(rec.get("also_called"), list) and ledger.kept(rec["slug"], name):
+        rec["also_called"] = _first(rec["also_called"], name)
+
+
 def hold(records: list[dict], shipped: dict[str, dict] | None = None, changes: dict[str, dict] | None = None,
          ledger=None, do_not_use=None) -> tuple[list[dict], dict[str, dict]]:
     """Apply the rule in place. Returns (held, the new shipped map); each held item is
@@ -119,6 +141,7 @@ def hold(records: list[dict], shipped: dict[str, dict] | None = None, changes: d
                      "computed": [rec.get("title"), rec.get("title_synonym")]})
         for f in FIELDS:
             rec[f] = old.get(f)
+        _keep_on_lines(rec, ledger)
     held.sort(key=lambda h: h["slug"])
     return held, shipped
 
