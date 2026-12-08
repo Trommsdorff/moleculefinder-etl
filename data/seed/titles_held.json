@@ -1,0 +1,46 @@
+[
+ {
+  "slug": "cannabidiol",
+  "shipped": [
+   "Cannabidiol",
+   "CBD"
+  ],
+  "computed": [
+   "Cannabidiol",
+   null
+  ]
+ },
+ {
+  "slug": "dihydrotestosterone",
+  "shipped": [
+   "Dihydrotestosterone",
+   "DHT"
+  ],
+  "computed": [
+   "Dihydrotestosterone",
+   null
+  ]
+ },
+ {
+  "slug": "lenacapavir",
+  "shipped": [
+   "Lenacapavir",
+   "Sunlenca"
+  ],
+  "computed": [
+   "Lenacapavir",
+   null
+  ]
+ },
+ {
+  "slug": "pembrolizumab",
+  "shipped": [
+   "Pembrolizumab",
+   "Keytruda"
+  ],
+  "computed": [
+   "Pembrolizumab",
+   null
+  ]
+ }
+]
