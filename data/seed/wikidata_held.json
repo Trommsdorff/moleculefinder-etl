@@ -148,83 +148,7 @@
    "cæsium",
    "element 55"
   ],
-  "modified": "2026-12-07T07:50:26Z"
- },
- {
-  "slug": "calcitriol",
-  "cid": 5280453,
-  "qid": "Q139195",
-  "field": "aliases",
-  "shipped": [
-   "Calcijex®",
-   "Rocaltrol®",
-   "(1S,3R,5Z,7E)-9,10-secocholesta-5,7,10-triene-1,3,25-triol",
-   "1alpha,25-dihydroxyvitamin D3",
-   "(1alpha,3beta,5Z,7E)-9,10-secocholesta-5,7,10(19)-triene-1,3,25-triol",
-   "(5Z,7E)-(1S,3R)-9,10-secocholesta-5,7,10(19)-triene-1,3,25-triol",
-   "1alpha,25-dihydroxycholecalciferol",
-   "1-alpha-25-Dihydroxyvitamin D3",
-   "1,25-Dihydroxyvitamin D3",
-   "Ro 21-5535",
-   "1a,25-Dihydroxyvitamin D3",
-   "Silkis",
-   "1,25-Dihydroxyvitamin D",
-   "1,25 Dihydroxycholecalciferol",
-   "(1R,3S,5Z)-5-{2-[(1R,3aS,4E,7aR)-1-[(2R)-6-hydroxy-6-methylheptan-2-yl]-7a-methyl-octahydro-1H-inden-4-ylidene]ethylidene}-4-methylidenecyclohexane-1,3-diol",
-   "Toptriol",
-   "1-alpha,25-Dihydroxyvitamin D3",
-   "(3b,5Z,7E)-9,10-Secocholesta-5,7,10(19)-trienetriol",
-   "Rocaltrol",
-   "Soltriol",
-   "25-Dihydroxycholecalciferol",
-   "Topitriol",
-   "1a,25-Dihydroxycholecalciferol",
-   "1,25-Dihydroxycholecalciferol",
-   "Calcijex",
-   "Dihydroxyvitamin D3",
-   "1α,25-dihydroxycholecalciferol",
-   "1α,25-dihydroxyvitamin D3",
-   "5-{2-[1-(5-hydroxy-1,5-dimethyl-hexyl)-7a-methyl-octahydro-inden-4-ylidene]-ethylidene}-4-methylene-cyclohexane-1,3-diol",
-   "Calcitriolum",
-   "Decostriol",
-   "1,25-dihydroxycholecalciferol",
-   "(1α,3β,5Z,7E)-9,10-secocholesta-5,7,10(19)-triene-1,3,25-triol",
-   "cholecalcitriol"
-  ],
-  "held": [
-   "(1S,3R,5Z,7E)-9,10-secocholesta-5,7,10-triene-1,3,25-triol",
-   "1alpha,25-dihydroxyvitamin D3",
-   "(1alpha,3beta,5Z,7E)-9,10-secocholesta-5,7,10(19)-triene-1,3,25-triol",
-   "(5Z,7E)-(1S,3R)-9,10-secocholesta-5,7,10(19)-triene-1,3,25-triol",
-   "1alpha,25-dihydroxycholecalciferol",
-   "1-alpha-25-dihydroxyvitamin D3",
-   "1,25-dihydroxyvitamin D3",
-   "1a,25-dihydroxyvitamin D3",
-   "1,25-dihydroxyvitamin D",
-   "1,25 dihydroxycholecalciferol",
-   "(1R,3S,5Z)-5-{2-[(1R,3aS,4E,7aR)-1-[(2R)-6-hydroxy-6-methylheptan-2-yl]-7a-methyl-octahydro-1H-inden-4-ylidene]ethylidene}-4-methylidenecyclohexane-1,3-diol",
-   "1-alpha,25-dihydroxyvitamin D3",
-   "(3b,5Z,7E)-9,10-secocholesta-5,7,10(19)-trienetriol",
-   "25-dihydroxycholecalciferol",
-   "1a,25-dihydroxycholecalciferol",
-   "1,25-dihydroxycholecalciferol",
-   "dihydroxyvitamin D3",
-   "1α,25-dihydroxycholecalciferol",
-   "1α,25-dihydroxyvitamin D3",
-   "5-{2-[1-(5-hydroxy-1,5-dimethyl-hexyl)-7a-methyl-octahydro-inden-4-ylidene]-ethylidene}-4-methylene-cyclohexane-1,3-diol",
-   "(1α,3β,5Z,7E)-9,10-secocholesta-5,7,10(19)-triene-1,3,25-triol",
-   "cholecalcitriol"
-  ],
-  "modified": "2026-12-01T10:14:37Z"
- },
- {
-  "slug": "calcitriol",
-  "cid": 5280453,
-  "qid": "Q139195",
-  "field": "description",
-  "shipped": "vitamin D",
-  "held": "chemical compound",
-  "modified": "2026-12-01T10:14:37Z"
+  "modified": "2026-12-08T16:26:08Z"
  },
  {
   "slug": "californium",
@@ -239,7 +163,7 @@
   "held": [
    "element 98"
   ],
-  "modified": "2026-12-02T12:42:22Z"
+  "modified": "2026-12-08T15:21:34Z"
  },
  {
   "slug": "carbon-dioxide",
@@ -442,7 +366,7 @@
    "5-chloro-3-(4-methanesulfonyl-phenyl)-6′-methyl-[2,3′]bipyridinyl",
    "5-chloro-2-(6-methylpyridin-3-yl)-3-[4-(methylsulfonyl)phenyl]pyridine"
   ],
-  "modified": "2026-12-01T20:24:42Z"
+  "modified": "2026-12-08T03:38:02Z"
  },
  {
   "slug": "francium",
@@ -463,7 +387,7 @@
    "catium",
    "eka-caesium"
   ],
-  "modified": "2026-12-02T12:53:50Z"
+  "modified": "2026-12-08T16:14:05Z"
  },
  {
   "slug": "furaneol",
@@ -600,7 +524,7 @@
   "held": [
    "element 77"
   ],
-  "modified": "2026-12-02T13:02:22Z"
+  "modified": "2026-12-08T17:02:45Z"
  },
  {
   "slug": "krypton",
@@ -662,7 +586,7 @@
   "held": [
    "mecobalamin"
   ],
-  "modified": "2026-12-01T20:28:35Z"
+  "modified": "2026-12-08T03:40:02Z"
  },
  {
   "slug": "methylene-blue",
@@ -854,7 +778,7 @@
   "held": [
    "element 88"
   ],
-  "modified": "2026-12-02T14:56:50Z"
+  "modified": "2026-12-08T15:47:34Z"
  },
  {
   "slug": "scandium",
@@ -927,21 +851,7 @@
   "held": [
    "element 73"
   ],
-  "modified": "2026-12-02T15:20:46Z"
- },
- {
-  "slug": "tesamorelin",
-  "cid": 16137828,
-  "qid": "Q7705415",
-  "field": "aliases",
-  "shipped": [
-   "TH9507",
-   "N-(trans-3-Hexenoyl)-Human Growth Hormone Releasing Factor (1-44) Acetate",
-   "Tesamorelin Acetate",
-   "Egrifta"
-  ],
-  "held": [],
-  "modified": "2026-12-01T18:02:55Z"
+  "modified": "2026-12-08T17:21:18Z"
  },
  {
   "slug": "tretinoin",
@@ -1027,7 +937,7 @@
    "element 74",
    "wolfram"
   ],
-  "modified": "2026-12-02T15:25:36Z"
+  "modified": "2026-12-08T17:19:13Z"
  },
  {
   "slug": "vancomycin",
