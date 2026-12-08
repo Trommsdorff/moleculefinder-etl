@@ -67,7 +67,7 @@ code build. **The build here is checked by running it twice: byte-identical, and
 ./.venv/bin/ruff check .
 ./.venv/bin/python3 -m moleculefinder_etl.cli migrate [--apply]
 ```
-Fresh setup: `uv sync --frozen --extra dev`. No pip: `uv pip install --python .venv/bin/python3 ...`. After a run, refresh the web's copy with `npm run sync-data` there.
+Fresh setup: `uv sync --frozen --extra dev` (no pip). After a run, `npm run sync-data` in the web.
 
 ## How it flows (disk-to-disk, resumable)
 - `stage_seed` → `data/seed/canon.parquet` (marquee names→CID + curated CIDs + Wikidata notability, ranked by pageviews).
@@ -89,8 +89,8 @@ Fresh setup: `uv sync --frozen --extra dev`. No pip: `uv pip install --python .v
   on that exact commit and squash-merges (the deploy), waits for Vercel's Production success. A failure (or a red check,
   named in the alarm) dispatches `mac-alarm.yml`: the refresh-failure issue and an email. Log
   `~/Library/Logs/MoleculeFinder/`. **`etl.yml`** does the same on GitHub, from its button only (no schedule; uv.lock
-  frozen); `WEB_REPO_TOKEN` needs Contents, Pull requests, Actions: Read, Issues: RW. The news job (never prints a
-  headline) alarms through `mac-alarm.yml` with label `news-failure`. Build and test on this Mac, not GitHub.
+  frozen); `WEB_REPO_TOKEN` needs Contents, Pull requests, Actions: Read, Issues: RW. The news job alarms through
+  `mac-alarm.yml` (label `news-failure`).
 - **A run stopped or its PR held:** never re-run it or merge a held PR by hand (close and reopen the PR after a fix).
   Read the log or summary, find the input that moved, fix it on a branch.
 
@@ -104,7 +104,10 @@ Fresh setup: `uv sync --frozen --extra dev`. No pip: `uv pip install --python .v
 - **Wikidata text ages 7 days** (`transform/wikidata_age.py`, Garrett's ruling, trust run 8): a CHANGE to a Wikidata text
   field the site shows (description, label, aliases) ships only once the revision that introduced it is at least 7 days
   old; until then the shipped value stands. A brand-new molecule takes the current value; a reverted edit never ships.
-  Held values: run summary and `data/seed/wikidata_held.json`.
+  Held: the summary, `data/seed/wikidata_held.json`.
+- **Titles are held** (`transform/title_hold.py`, 2026-12-08): a title or its parenthetical changes only by a seed
+  decision (do-not-use, a ledger drop) or `title_changes.yaml`; else the published one (`data/seed/titles_shipped.json`)
+  stands ("Titles held"). **A failed web check is not retried:** the week stops until a fix reaches main.
 - **Product pages are held, not dropped** (`transform/products_hold.py`, gate hold): a product the SHIPPED snapshot has,
   whose row is still in `products.yaml`, and which this run would drop, is published again from what shipped, logged
   `held:`, in the run summary and `data/seed/products_held.json`. A product leaves ONLY by removing its row from
@@ -187,18 +190,17 @@ Fresh setup: `uv sync --frozen --extra dev`. No pip: `uv pip install --python .v
   Project ref `nzhhjdbgogfidjrsuqiv`. It powers only `/api/e`, `/dashboard` and the news feed.
 - **DDL/migrations run from this Mac with `mfetl migrate` (lists pending) / `--apply`. NEVER ask Garrett to paste SQL into
   the Supabase dashboard.** Each migration grants explicitly by name (`tests/test_migration_grants.py`); `event` and
-  `ingest_run` stay unreadable to anon. Needs `psycopg[binary]` (the `db` extra) via uv.
+  `ingest_run` stay unreadable to anon. Needs the `db` extra (psycopg).
 - **Never `source` or `.` the `.env` in a shell** (its unquoted password breaks parsing and the error prints it); read it with
   python-dotenv. Password rotation: Garrett's one dashboard step, then `scripts/set_db_password_from_clipboard.py`.
 
 ## Working on this Mac
-- Blank the database keys on every local build, test and server; stop only what your session started, by process id.
 - `data/raw_cache` holds the inputs; `sync-inputs` swaps the artifact in (one cache, never a second copy).
 - PubChem: read `SMILES` + `ConnectivitySMILES`; batched POSTs take ONE comma-separated `cid=1,2,3`.
 
 ## Where things live
 - `moleculefinder_etl/`: `cli.py`, `pipeline.py`, `inputs.py`, `migrate.py`, `news.py`, `dataset.py`; `sources/`
-  (`registry.py`, `pubchem.py`, `wikidata.py`, `dailymed.py`, and `seeds/`); `transform/` (`assemble.py`, `structures.py`,
+  (`registry.py`, the fetchers, `seeds/`); `transform/` (`assemble.py`, `structures.py`,
   `drawings.py`, `drawing_guard.py`, `doors.py`, `presence.py`, `claims.py`, `products.py`, `products_hold.py`,
   `wikidata_age.py`, `licence_gate.py`, `toxicity.py`, `relationships.py`); `load/` (`snapshot_guard.py`, the loaders).
 - **Seeds** (`moleculefinder_etl/sources/seeds/`): `scope_b_core.csv`, `deferred_rows.csv`, `approvals.yaml`,
