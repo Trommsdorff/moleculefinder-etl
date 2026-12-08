@@ -416,7 +416,7 @@ person decided it: the old parenthetical is on the do-not-use list or dropped by
 six move this way once `TITLE_SYNONYMS_HELD` is off), or `sources/seeds/title_changes.yaml` lists the slug with exactly
 the new values and who ruled. Any other change is HELD: the page keeps its published title, the summary's **Titles held**
 section names it (`kept "Cannabidiol (CBD)"; this run would have made it "Cannabidiol"`), and `data/seed/titles_held.json`
-lists it. Never a stop. A case change the page prints the same ("norethindrone" for "Norethindrone") is not a change.
+lists it. The held name also goes back first on the two name lines under the title (`display_synonyms`, at most four; `also_called`, when the names ledger keeps it): the web's verify-snapshot requires the parenthetical on the first, and the first catch-up of 2026-12-08 stopped there. Never a stop. A case change the page prints the same ("norethindrone" for "Norethindrone") is not a change.
 
 **What to do when a title is held.** Nothing for the site: it is unchanged. To let one move, add its line to
 `title_changes.yaml` with Garrett's ruling (titles are frozen through the redesign's Search Console read), commit, and
