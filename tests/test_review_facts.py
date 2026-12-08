@@ -280,6 +280,25 @@ def test_data_date_found_and_not(snap):
     assert len([f for f in bad if f["fact"] == "data date"]) == 2
 
 
+def _feed(build: str) -> str:
+    return (f"<rss version=\"2.0\"><channel><title>t</title><lastBuildDate>{build}</lastBuildDate></channel></rss>")
+
+
+def test_the_feed_build_date_is_the_monday_of_the_data_s_week(snap):
+    # lib/motw.ts: lastBuildDate is the Monday that opens the week. A refresh published on a Tuesday (the catch-up of
+    # 2026-12-08) is not a difference; a feed from another week is.
+    (snap / "meta.json").write_text(json.dumps({"refreshed": "2026-11-24"}))         # a Tuesday
+    rv = review(snap)
+    facts.check_feed(rv, _feed("Mon, 23 Nov 2026 00:00:00 GMT"), "/molecule-of-the-week/feed.xml")
+    assert not rv.findings
+    facts.check_feed(rv, _feed("Mon, 16 Nov 2026 00:00:00 GMT"), "/molecule-of-the-week/feed.xml")
+    assert [f["shape"] for f in rv.findings] == ["two different values"]
+    (snap / "meta.json").write_text(json.dumps({"refreshed": "2026-11-23"}))         # a Monday, as usual
+    rv = review(snap)
+    facts.check_feed(rv, _feed("Mon, 23 Nov 2026 00:00:00 GMT"), "/molecule-of-the-week/feed.xml")
+    assert not rv.findings
+
+
 # ── 7. text about a missing fact ────────────────────────────────────────────────────────────────
 def test_text_naming_a_formula_the_page_lacks(snap):
     rv = review(snap)

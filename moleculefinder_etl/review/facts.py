@@ -1432,8 +1432,17 @@ def check_feed(rv: Review, body: str, path: str) -> None:
             d = dt.datetime.strptime(lb.text.strip(), "%a, %d %b %Y %H:%M:%S %Z").date().isoformat()
         except ValueError:
             d = lb.text.strip()
+        # The feed's lastBuildDate is the Monday that opens the snapshot's week, by design (web lib/motw.ts buildRss),
+        # so it equals meta.json's date only when the refresh is dated a Monday. The Tuesday catch-up of 2026-12-08
+        # (data 2026-12-08, feed Mon 07 Dec) showed it as a difference, and the line became ELIGIBLE for the fix agent.
+        try:
+            r = dt.date.fromisoformat(t.refreshed)
+            monday = (r - dt.timedelta(days=r.weekday())).isoformat()
+        except (TypeError, ValueError):
+            monday = t.refreshed
         rv.check("data date", "RSS build date", "meta.json", path, path,
-                 None if d == t.refreshed else "two different values", f"shows {d}, meta.json {t.refreshed}")
+                 None if d == monday else "two different values",
+                 f"shows {d}, meta.json {t.refreshed} (its week's Monday {monday})")
     for item in root.iter("item"):
         link = (item.findtext("link") or "").strip()
         slug = link.rsplit("/m/", 1)[-1] if "/m/" in link else None
