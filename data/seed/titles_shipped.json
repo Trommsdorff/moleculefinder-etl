@@ -801,7 +801,7 @@
  },
  "cefuroxime": {
   "title": "Cefuroxime",
-  "title_synonym": "Ceftin"
+  "title_synonym": null
  },
  "celecoxib": {
   "title": "Celecoxib",
@@ -2296,7 +2296,7 @@
   "title_synonym": null
  },
  "mometasone": {
-  "title": "Mometasone",
+  "title": "Mometasone furoate",
   "title_synonym": "Elocon"
  },
  "monosodium-glutamate": {
@@ -2345,7 +2345,7 @@
  },
  "naphthalene": {
   "title": "Naphthalene",
-  "title_synonym": "Mothballs"
+  "title_synonym": null
  },
  "naproxen": {
   "title": "Naproxen",

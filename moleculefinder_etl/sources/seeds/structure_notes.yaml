@@ -36,3 +36,11 @@ molecules:
       C47H72O14 (B1b). The proportions are the FDA label's (DailyMed, public domain; Stromectol, setid
       681888c9-af79-4b7d-ae80-c3f4f6f1effd, version 21, effective 2024-09-20, read 2026-11-27): "a mixture containing
       at least 90% 5-O-demethyl-22,23-dihydroavermectin A1a and less than 10% ... 22,23-dihydroavermectin B1a and B1b".
+  mometasone:
+    line: >-
+      Mometasone itself is the free 17-alcohol, C22H28Cl2O4; the medicine is its furoate ester.
+    basis: >-
+      The chemistry read of 2026-12-08 (finding 2; Cowork's ruling for release A, 2026-12-13): the record (PubChem CID
+      441336, C27H30Cl2O6, 521.4 g/mol) and its drawing are mometasone furoate, the 17-furoate ester sold in Nasonex,
+      Elocon and Asmanex. The page is titled Mometasone furoate (curated/mometasone.yaml) and keeps its drawing; this
+      line says what mometasone without the ester is.

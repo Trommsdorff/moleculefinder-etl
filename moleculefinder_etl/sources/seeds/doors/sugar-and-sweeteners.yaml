@@ -70,7 +70,7 @@ stops:
   - heading: "One carbon apart: xylitol and erythritol"
     nav: "Xylitol and erythritol"
     items:
-      - {molecule: xylitol, mark: {list: sugar-free-gum}, number: {sweetness: xylitol}, text: {why: xylitol, pin: "016e85fa121b"}}
+      - {molecule: xylitol, mark: {list: sugar-free-gum}, number: {sweetness: xylitol}, text: {why: xylitol, pin: "497552720a10"}}
       - {molecule: erythritol, mark: {list: sugar-free-gum}, number: {sweetness: erythritol}, text: {why: erythritol, pin: "95503205db92"}}
     more:
       - {answer: xylitol-vs-erythritol, pin: "2e96626f90c8"}

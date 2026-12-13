@@ -325,7 +325,7 @@ def test_adenine_and_gtp_are_drawn_as_the_form_in_dna_and_rna():
 def test_leptin_has_the_no_drawing_panel_and_none_of_the_fragments_values():
     r = rec("leptin")
     assert r["cid"] == 157010069 and r["structure_svg"] is None and r["structure_parts"] is None
-    assert r["structure_none"]["line"] == ("a protein, a chain of 167 amino acids folded into a compact bundle; it is too "
+    assert r["structure_none"]["line"] == ("a protein, a chain of 146 amino acids folded into a compact bundle; it is too "
                                            "large to draw atom by atom.")
     for k in ("molecular_formula", "molecular_weight", "isomeric_smiles", "canonical_smiles", "inchi", "inchikey",
               "structure_display"):

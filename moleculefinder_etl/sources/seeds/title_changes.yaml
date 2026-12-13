@@ -6,4 +6,4 @@
 #   <slug>: {title: "New title", title_synonym: "New name" (or null), ruled: "Garrett, <date>: <why>"}
 #
 # An entry may be removed once the change has shipped (data/seed/titles_shipped.json then carries it).
-{}
+mometasone: {title: "Mometasone furoate", title_synonym: "Elocon", ruled: "Cowork, 2026-12-13 (release A, section 3; the chemistry read of 2026-12-08, finding 2): the record and its drawing are mometasone furoate"}

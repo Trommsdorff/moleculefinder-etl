@@ -338,8 +338,9 @@ def test_simeticones_line_drops_the_reference_standard_label():
     assert "Simethicon - USP CRS" in r["synonyms"]            # the search keeps it
 
 
-def test_tungsten_carbides_alloy_sentence_is_held_because_it_is_the_frozen_description():
-    # Cowork's amendment 3 is conditional: the sentence is the page's meta description (description, curated from
-    # why_it_matters), which is frozen until the 2026-12-08 read, so it stays and is queued.
+def test_tungsten_carbides_alloy_sentence_left_with_the_freeze():
+    # Cowork's amendment 3 waited for the freeze to end: release A (2026-12-13) gives the line its words, a compound,
+    # not an alloy ("The alloy of drill bits" was held as the frozen meta description).
     r = _rec("tungsten-carbide")
-    assert r["description"].startswith("The alloy of drill bits") and r["description"] == r["why_it_matters"]["text"]
+    assert r["description"].startswith("The hard compound in drill bits, milling cutters and scratch-resistant watch cases.")
+    assert r["description"] == r["why_it_matters"]["text"] and "alloy" not in r["description"]

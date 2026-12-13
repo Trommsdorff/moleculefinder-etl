@@ -41,6 +41,7 @@ log = logging.getLogger("mfetl")
 WORLDS_YAML = SEEDS_DIR / "worlds.yaml"
 RELATIONSHIPS_CSV = SEEDS_DIR / "relationships.csv"
 WHY_IT_MATTERS_YAML = SEEDS_DIR / "why_it_matters.yaml"
+WHY_CITES_YAML = SEEDS_DIR / "why_cites.yaml"
 BRANDS_YAML = SEEDS_DIR / "brands.yaml"
 APPROVALS_YAML = SEEDS_DIR / "approvals.yaml"
 LICENCES_YAML = SEEDS_DIR / "licences.yaml"
@@ -457,6 +458,27 @@ def attach_why_it_matters(molecules: list[dict]) -> None:
         by_slug[slug]["why_it_matters"] = {
             "text": text, "confidence": FROM_SOURCE, "source": "MoleculeFinder curated",
         }
+    # A line that states a cited classification (why_cites.yaml, release A 2026-12-13: benzene's IARC group) carries
+    # its cites, held to the comparisons' rule: a registered cite-and-link source, the group stated in the line itself.
+    cites = load_why_cites()
+    errors = []
+    for slug, cs in cites.items():
+        if slug not in curated:
+            errors.append(f"{slug}: cites with no why-it-matters line")
+            continue
+        errors.extend(f"{slug}: {e}" for e in _cite_errors(cs, curated[slug]))
+        by_slug[slug]["why_it_matters"]["cites"] = cs
+    if errors:
+        raise SystemExit("why_cites.yaml compile failed:\n  " + "\n  ".join(errors))
+
+
+def load_why_cites() -> dict[str, list[dict]]:
+    """Read why_cites.yaml -> {slug: [{source, agent, group, volume, url}]}."""
+    if not WHY_CITES_YAML.exists():
+        return {}
+    data = yaml.safe_load(WHY_CITES_YAML.read_text()) or {}
+    return {str(k): [{f: " ".join(str(c.get(f) or "").split()) for f in CITE_FIELDS} for c in (v or [])]
+            for k, v in data.items()}
 
 
 def load_brands() -> dict[str, list[str]]:

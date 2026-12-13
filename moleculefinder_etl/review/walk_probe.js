@@ -14,6 +14,16 @@
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };
+  // A stroked SVG path paints its stroke even when its outline box is flat: a straight horizontal or vertical linkage
+  // (PMMA's carbon-carbon bond, release A 2026-12-13) measures 0 px tall from getBoundingClientRect, which leaves the
+  // stroke out, so the walk read a painted layer as not shown.
+  const stroked = (el) => {
+    if (vis(el)) return true;
+    if (!el || !el.isConnected) return false;
+    if (el.checkVisibility && !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    return (parseFloat(cs.strokeWidth) || 0) > 0 && cs.stroke !== "none" && (r.width > 0 || r.height > 0);
+  };
   // A selector a person can find: up to five steps, an id ends it, two classes a step, nth-of-type among twins.
   const sel = (el) => {
     const parts = [];
@@ -85,7 +95,7 @@
       inside: r.left >= br.left - 2 && r.right <= br.right + 2 && r.top >= br.top - 2 && r.bottom <= br.bottom + 2,
       marks: s.querySelectorAll("path,line,polyline,polygon,ellipse,circle,text").length,
       linkage: s.querySelectorAll(".mf-linkage").length,
-      linkageShown: [...s.querySelectorAll(".mf-linkage")].some((x) => vis(x)),
+      linkageShown: [...s.querySelectorAll(".mf-linkage")].some((x) => stroked(x)),
     });
   }
   const macro = document.querySelector(".macro");

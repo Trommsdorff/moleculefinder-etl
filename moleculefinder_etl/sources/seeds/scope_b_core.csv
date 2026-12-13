@@ -672,7 +672,6 @@ rank,molecule,pubchem_cid,wikipedia_views_monthly,bucket,family,is_otc,dual_use,
 674,Calcium hydroxide,14777,16098,everyday-chemistry,inorganic,,yes,,,2026-09-A
 675,Ketorolac,3826,15930,prescription-medicine,nsaid,,,,,2026-09-A
 676,Clozapine,135398737,15756,prescription-medicine,antipsychotic,,,,,2026-09-A
-677,Secobarbital,5193,15456,prescription-medicine,barbiturate,,,,,2026-09-A
 678,Fluconazole,3365,15396,prescription-medicine,antifungal,,,,,2026-09-A
 679,Daraxonrasib,164726578,15325,prescription-medicine,antineoplastic,,,,,2026-09-A
 680,Donepezil,3152,15280,prescription-medicine,dementia-medicine,,,,,2026-09-A
@@ -680,7 +679,7 @@ rank,molecule,pubchem_cid,wikipedia_views_monthly,bucket,family,is_otc,dual_use,
 682,Propane,6334,15211,everyday-chemistry,alkane,,,,,2026-09-A
 683,Hydroxychloroquine,3652,15093,prescription-medicine,antiparasitic,,,,,2026-09-A
 685,Tantalum,23956,15018,element-material,element,,,,,2026-09-A
-686,Acetylcysteine,12035,14982,otc-medicine,respiratory,yes,yes,,,2026-09-A
+686,Acetylcysteine,12035,14982,prescription-medicine,respiratory,,yes,,,2026-09-A
 687,Calcium oxide,14778,14922,everyday-chemistry,inorganic,,,,,2026-09-A
 688,Levothyroxine,5819,14888,prescription-medicine,hormone-medicine,,yes,,,2026-09-A
 690,Oseltamivir,65028,14808,prescription-medicine,antiviral,,,,,2026-09-A
@@ -882,14 +881,12 @@ rank,molecule,pubchem_cid,wikipedia_views_monthly,bucket,family,is_otc,dual_use,
 890,Mefenamic acid,4044,5912,prescription-medicine,nsaid,,,,,2026-10-A
 891,Flecainide,3356,5904,prescription-medicine,other,,,,,2026-10-A
 892,Linezolid,441401,5900,prescription-medicine,antibiotic,,,,,2026-10-A
-893,Oxymetholone,9902,5895,prescription-medicine,anabolic-steroid,,,,,2026-10-A
 894,Imipramine,3696,5884,prescription-medicine,tricyclic-antidepressant,,,,,2026-10-A
 895,Selegiline,26757,5873,prescription-medicine,parkinsons-medicine,,,,,2026-10-A
 896,Cyproterone acetate,9880,5870,prescription-medicine,hormone-medicine,,,,,2026-10-A
 897,Imatinib,5291,5864,prescription-medicine,antineoplastic,,,,,2026-10-A
 898,Olmesartan,158781,5863,prescription-medicine,antihypertensive,,,,,2026-10-A
 899,Cabergoline,54746,5818,prescription-medicine,hormone-medicine,,,,,2026-10-A
-900,Amobarbital,2164,5816,prescription-medicine,barbiturate,,,,,2026-10-A
 901,Simeticone,6433516,5808,otc-medicine,other,yes,yes,,,2026-10-A
 902,Nitrazepam,4506,5803,prescription-medicine,benzodiazepine,,,,,2026-10-A
 903,Cyclophosphamide,2907,5774,prescription-medicine,antineoplastic,,,,,2026-10-A

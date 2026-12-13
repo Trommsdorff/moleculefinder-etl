@@ -26,8 +26,13 @@ no other shape than before: a range ("3000-4000 mg/kg"), "more than"/"greater th
 from __future__ import annotations
 import re
 
+import yaml
+
+from ..config import SEEDS_DIR
 from ..sources import registry
 from .confidence import label_for
+
+LD50_FORMS_YAML = SEEDS_DIR / "ld50_forms.yaml"
 
 # Known laboratory species -> normalized name. Membership in this set is the
 # guard that keeps prose words from being read as a species.
@@ -274,3 +279,20 @@ def words(qualifier: str | None) -> str:
     return f"{QUALIFIERS[qualifier]} " if qualifier else ""
 
 
+
+
+# ── The form an LD50 was measured on (release A, 2026-12-13) ───────────────────────────────────────────────────────────
+def not_pure_slugs() -> dict[str, str]:
+    """ld50_forms.yaml: the records whose own substance cannot be the form dosed -> why."""
+    if not LD50_FORMS_YAML.exists():
+        return {}
+    data = yaml.safe_load(LD50_FORMS_YAML.read_text()) or {}
+    return {str(k): str((v or {}).get("why") or "") for k, v in data.items()}
+
+
+def apply_forms(slug: str | None, rows: list[dict]) -> list[dict]:
+    """The rows a record may show. For a record in ld50_forms.yaml, only a row whose source names its chemical form
+    (a row's `form`; the parser writes none yet) is kept: "pure caesium" would be a form no source gave."""
+    if slug not in not_pure_slugs():
+        return rows
+    return [r for r in rows if r.get("form")]

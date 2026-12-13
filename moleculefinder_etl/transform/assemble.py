@@ -639,6 +639,8 @@ def _apply_primary_ld50(rec: dict) -> None:
             rec["ld50_species"] = row["species"]
             if row.get("qualifier"):
                 rec["ld50_qualifier"] = row["qualifier"]
+            if row.get("form"):                      # the source's form (toxicity.apply_forms); absent = the record's own
+                rec["ld50_form"] = row["form"]
     if rec.get("ld50_mg_per_kg") is None:
         return
     chosen = (rec["ld50_species"], rec["ld50_route"], rec["ld50_mg_per_kg"], rec.get("ld50_qualifier"))
@@ -1628,7 +1630,9 @@ def assemble_record(row: dict, fetched: dict, taken: set, prior: dict | None = N
         # A lattice drawn with nothing has no molecule for PubChem's computed descriptors to describe (they are of
         # the gas-phase O=[Ti]=O), so it carries none; its formula and weight stay, those of one formula unit.
         "descriptors": _descriptors({} if no_drawing else props),
-        "toxicity": list(fetched.get("toxicity") or []),
+        # A record whose own substance is not the form dosed (ld50_forms.yaml: caesium, sodium hypochlorite) keeps only a
+        # value whose source names its form (release A, 2026-12-13); "pure caesium" would be a form no source gave.
+        "toxicity": toxicity.apply_forms(slug, list(fetched.get("toxicity") or [])),
         # Phase 3A: the words for each code the US Hazard Communication Standard words (ghs.with_wording).
         "ghs": ghs_wording.with_wording(fetched.get("ghs")),
         "properties": [], "categories": [], "hooks": [], "edges": [], "content_blocks": [],

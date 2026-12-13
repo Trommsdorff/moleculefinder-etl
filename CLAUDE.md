@@ -22,8 +22,8 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
   chemistry line; `APPROVED by checker <date>` (docs 12). **8 `fix`** 12:30: a gate on QUEUE.md (`review/fix_holds.yaml`),
   then one boxed session on `trust-fix-<date>`; Garrett pastes `fix-<date>-ACCEPT.md` (docs 11). **Cowork reads only
   `trust-reports/COWORK-TODAY.md`** (`STATUS: NOTHING` on a clear day; docs 12).
-- **Names ledger (8C):** `seeds/names_ledger.yaml`: a name shows only once kept. **Held for 12-08:** `canon.FLUORINE_F2_HELD`
-  (flip; one run with `MFETL_ALLOW_REGRESSION=1`); `names_ledger.TITLE_SYNONYMS_HELD`. **Deferred:** monthly
+- **Names ledger (8C):** `seeds/names_ledger.yaml`: a name shows only once kept. **Held for part B of the freeze release:**
+  `canon.FLUORINE_F2_HELD` (flip; one run with `MFETL_ALLOW_REGRESSION=1`). **Deferred:** monthly
   tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon, gated on `/dashboard`.
 
 ## Golden rules (do not break these)
@@ -183,7 +183,8 @@ Fresh setup: `uv sync --frozen --extra dev` (no pip). After a run, `npm run sync
   rewritten or loses the word; a rewrite stays as interesting as the line it replaces (a specific true fact, never a list
   of where the molecule occurs). To add or edit such a line: check the claim, then write or update its entry.
 - **The completeness rule:** a curated list never claims to be every molecule in something.
-- **Titles and descriptions are frozen through the redesign**, character for character.
+- **A title or description changes only by a brief; the frozen-text check compares every build with the last release.** An LD50 shows its chemical form: "pure <the record>", or the source's form; a record that is not what an
+  animal is dosed with (`seeds/ld50_forms.yaml`) shows a value only with its source's form (release A).
 
 ## Supabase / DB
 - Creds in gitignored `.env`: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_DB_URL` (session pooler, for migrations only).

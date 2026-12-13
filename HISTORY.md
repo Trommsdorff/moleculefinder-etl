@@ -2,6 +2,37 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Release A, the freeze ends: text and switches (2026-12-13; branch `release-a-2026-12`)
+Brief `../RELEASE-A-TEXT-AND-SWITCHES-PROMPT.md` (Cowork, 2026-12-13; Garrett's "Yes": this session pushes). Full record and
+the deploy: `../HISTORY.md` ("Release A"). Every changed title and description: `../RELEASE-A-CHANGES.md`.
+- **Holds first** (`27ff22f`, pushed alone): eight freeze holds renewed to 2026-12-22; new hold `release-chemistry-2026-12-08`
+  (the 2026-12-08 read's eight pages); gate dry run: q3bb6b5, q1fbb58, qc0ed9b HELD.
+- **Removals:** amobarbital, secobarbital, oxymetholone out of `scope_b_core.csv`, into `deferred_rows.csv` (no current
+  authorisation found, Garrett's ruling of 2026-11-28); approvals.yaml comment; acetylcysteine's bucket prescription-medicine.
+- **Names:** ruling 1 (Rubbing Alcohol, milk of magnesia, bleach, Splenda kept by hand; Ceftin, Mothballs dropped);
+  `names_ledger.TITLE_SYNONYMS_HELD` deleted; the 2026-12-08 proposal applied (lenacapavir "QNG" dropped); adenine
+  "Adeninimine" dropped.
+- **Text:** 21 `why_it_matters` lines (freeze file lists and the brief's words; four fitted to 200 characters; antimony
+  NOT changed, its "most" a how-common claim); `claims_allowed.yaml` xylitol "most"; comparisons: caffeine/theobromine,
+  borax pH with conditions and no "edible", benzene/toluene text IARC only with `cites`; three answer lines NOT changed
+  (borax, benzene/toluene, xylitol/erythritol: the brief's words break the answer rule, one sentence under 160);
+  product_hubs benzene note; leptin 146 amino acids.
+- **IARC on a molecule's line:** `seeds/why_cites.yaml` (benzene, Group 1, Volume 120), validated like a pair's cites
+  (`relationships._cite_errors`), exported as `why_it_matters.cites`, through the licence gate.
+- **LD50 form:** `seeds/ld50_forms.yaml` (caesium, sodium hypochlorite) and `toxicity.apply_forms`: such a record keeps only
+  a row whose source names its form (none today, so both show no LD50); `assemble` stamps `ld50_form` only when a row has
+  one. The snapshot guard stopped on the two nulls, as it must: built with `MFETL_ALLOW_REGRESSION=1` (a deliberate rule,
+  only those two listed). Next Monday's run sees them null in the shipped snapshot: nothing to override.
+- **Mometasone:** `sources/curated/mometasone.yaml` display name "Mometasone furoate" (address kept), `title_changes.yaml`
+  entry, structure note "Mometasone itself is the free 17-alcohol, C22H28Cl2O4; the medicine is its furoate ester." No redraw.
+- **PMMA's linkage layer** was painted; the walk read a flat (0 px tall) stroked path as hidden: `review/walk_probe.js`
+  `stroked()`. **Ubiquinol's unknown source address** came from the 12-08 sources review's timing (its Wikidata item went
+  null in the 12-07 refresh); the 13:42 rerun showed 0; nothing to register or remove.
+- **Tests:** `tests/test_release_a.py`; counts moved for the three removals (884 drawings, 711 part sets; tranches 286/124).
+- **Checks:** ETL suite green; ruff 132 (= main). Pinned `sync-inputs` then `mfetl all` twice, byte-identical, 0 PubChem
+  POSTs, 0 toxicity answers fetched; drawing guard: 884 carried, 0 repainted, 0 drawn, 3 removed with their molecule.
+  Findings unchanged (112 of 300; 300 labels, 378 codes).
+
 ## The weekly refresh of 2026-12-07 that did not publish, and its fix (2026-12-08; branch `weekly-failure-2026-12`, `765935c` + data `dd90933`)
 Brief `../WEEKLY-FAILURE-2026-12-07-PROMPT.md`. Full record: `../HISTORY.md` ("The weekly refresh of 2026-12-07 that did not publish").
 - **Cause (c), by evidence:** Wikidata user Wostr removed the alias "Foundayo" from orforglipron (Q120491908, revision 2574888546, 2026-11-25 17:59 UTC). The 7-day rule held it on 11-30 (`wikidata_held.json` at `fd9180c`) and shipped it on 12-07 (12 days old), as designed. Web `lib/answers.test.ts:178` pinned the LIVE record's names answer, so `ci / verify` on data PR #19 went red, and the job retried the same red test 8 times. Fix: the worked example reads a fixture (web `lib/fixtures/orforglipron-2026-11-30.json`); the check is unchanged and also pins the answer's text.

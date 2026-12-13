@@ -76,8 +76,8 @@ flunitrazepam:
 # The licence answer on each page is MoleculeFinder's own sentence citing the register (a curated value); no register text
 # is reproduced. AMOBARBITAL, SECOBARBITAL and OXYMETHOLONE: no current authorisation found in Drugs@FDA (every
 # secobarbital and oxymetholone product Discontinued; no amobarbital product), DailyMed, ANSM, AEMPS (CIMA), AIFA, ZVA or
-# the EMA's Article 57 list; MHRA not readable by a script. STOPPED: nothing recorded, their pages unchanged; Garrett
-# rules (an exception with a true line, or removal).
+# the EMA's Article 57 list; MHRA not readable by a script. Garrett ruled removal (2026-11-28); removed at the freeze
+# release (2026-12-13): their rows are in deferred_rows.csv and their pages answer 410 (web lib/gone.ts).
 bromazepam:
   regulator: French medicines agency (ANSM)
   product: Lexomil (Cheplapharm Arzneimittel)

@@ -68,16 +68,23 @@ def test_a_shown_name_with_no_keeping_read_stops_the_build():
         NL.check([r], ledger(L))
 
 
-def test_a_dropped_title_name_is_held_only_where_listed(monkeypatch):
-    held = rec(slug="sucralose", title="Sucralose", ds=["Splenda", "E955"], ts="Splenda")
+def test_a_dropped_title_name_is_chosen_again_from_kept_names():
+    r = rec(slug="sucralose", title="Sucralose", ds=["Splenda", "E955"], ts="Splenda")
     data = {"sucralose": {"Splenda": {"dropped": "a", "why": "product (SURE): x", "search": "keep"},
                           "E955": "kept, test"}}
-    NL.apply([held], ledger=ledger(data))
-    assert held["title_synonym"] == "Splenda" and held["also_called"] == ["E955"]
-    monkeypatch.setattr(NL, "TITLE_SYNONYMS_HELD", False)
-    again = rec(slug="sucralose", title="Sucralose", ds=["Splenda", "E955"], ts="Splenda")
-    NL.apply([again], ledger=ledger(data))
-    assert again["title_synonym"] is None               # E955 is not in the description: no parenthetical
+    NL.apply([r], ledger=ledger(data))
+    assert r["title_synonym"] is None and r["also_called"] == ["E955"]   # E955 is not in the description
+
+
+def test_the_freeze_release_ruling_on_the_six_titles():
+    """Garrett's ruling 1 (2026-12-06), applied at the freeze release: four product names the page is about are kept by
+    hand; Ceftin and Mothballs stay dropped, so those two titles lose their parenthetical."""
+    led = NL.load()
+    for slug, name in [("isopropyl-alcohol", "Rubbing Alcohol"), ("magnesium-hydroxide", "milk of magnesia"),
+                       ("sodium-hypochlorite", "bleach"), ("sucralose", "Splenda")]:
+        assert led.kept(slug, name) and "by hand: a product name the page is about" in led.entry(slug, name)
+    assert led.status("cefuroxime", "Ceftin") == NL.DROPPED and led.status("naphthalene", "Mothballs") == NL.DROPPED
+    assert not hasattr(NL, "TITLE_SYNONYMS_HELD") and not hasattr(NL, "HELD_TITLE_SYNONYMS")
 
 
 def test_a_waiting_title_name_is_not_shown_in_the_title():
@@ -127,8 +134,7 @@ def test_the_committed_snapshot_shows_only_kept_names():
         for n in m["also_called"]:
             assert led.kept(m["slug"], n), (m["slug"], n)
         ts = m.get("title_synonym")
-        if ts and not led.kept(m["slug"], ts):
-            assert NL.TITLE_SYNONYMS_HELD and NL.HELD_TITLE_SYNONYMS.get(m["slug"]) == ts, (m["slug"], ts)
+        assert not ts or led.kept(m["slug"], ts), (m["slug"], ts)
         for s in m.get("synonyms") or []:
             e = led.entry(m["slug"], s)
             assert not (isinstance(e, dict) and e.get("search") == "no"), (m["slug"], s)

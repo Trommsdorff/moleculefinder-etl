@@ -91,7 +91,8 @@ def test_the_guard_lists_exactly_the_two_drawings_that_leave(tmp_path):
     # 889 and 40 since the drawing-findings pass (2026-11-27), which tests/test_drawing_findings.py lists on its own
     # 888 and 41 since the drawing findings' deploy (2026-11-27: shellac's panel), listed there too
     # 887 and 42 since TRUST-10B (2026-12-01: leptin's panel), tests/test_trust10.py
-    assert v.lines[0] == "structure drawings: 887 carried, 0 repainted, 0 drawn, 42 with no drawing"
+    # 884 since release A (2026-12-13: amobarbital, secobarbital and oxymetholone removed)
+    assert v.lines[0] == "structure drawings: 884 carried, 0 repainted, 0 drawn, 42 with no drawing"
 
 
 def test_zinc_oxide_leaves_the_molecule_of_the_week_for_avobenzone():

@@ -24,8 +24,9 @@ commit (the read writes a proposed change into trust-reports/). A Latin or forei
 What this module writes on each record (``apply``), after the title's parenthetical is chosen:
 - ``also_called``: the line the page prints (web lib/molecule-page.ts alsoCalled), kept names only, in the built line's
   order (the hand line's order where there is one). An empty list prints no line at all.
-- ``title_synonym``: unchanged while kept; a dropped or waiting one is chosen again from kept names, except the six
-  frozen titles held until the 2026-12-08 freeze release (``TITLE_SYNONYMS_HELD``).
+- ``title_synonym``: unchanged while kept; a dropped or waiting one is chosen again from kept names. (At the freeze
+  release, 2026-12-13, Garrett's ruling 1: Rubbing Alcohol, milk of magnesia, bleach and Splenda are kept by hand, a
+  product name the page is about; Ceftin and Mothballs dropped from the titles.)
 - ``synonyms``: less every dropped name marked ``search: no``.
 ``display_synonyms`` and ``wikidata_names`` stay the built candidate lists (the title rule and the /vs names check read
 them); every surface that SHOWS a name reads ``also_called`` (the web's answer "What else is X called?" keeps only the
@@ -46,21 +47,6 @@ KEPT, DROPPED, WAITING, FOREIGN = "kept", "dropped", "waiting", "foreign"
 
 #: The audit's verdicts whose names leave search too (they name something else); the others stay searchable.
 SEARCH_DROP_VERDICTS = ("different substance", "class", "mixture")
-
-# ── the freeze (titles move only at the 2026-12-08 release; FREEZE-RELEASE-2026-12-08.md) ─────────────────────────────
-#: Six titles whose parenthetical is a name the audit dropped. The title stays, character for character, until the
-#: release; the "Also called" line already leaves the name out. Flip to False at the release (then the parenthetical is
-#: chosen again from kept names, and the six titles move: listed there).
-TITLE_SYNONYMS_HELD = True
-HELD_TITLE_SYNONYMS = {
-    "cefuroxime": "Ceftin",                 # cefuroxime axetil's brand, a different substance (CHECK)
-    "isopropyl-alcohol": "Rubbing Alcohol",  # a solution (SURE)
-    "magnesium-hydroxide": "milk of magnesia",   # a suspension (SURE)
-    "naphthalene": "Mothballs",             # a product (CHECK)
-    "sodium-hypochlorite": "bleach",        # a solution (CHECK)
-    "sucralose": "Splenda",                 # a product (SURE)
-}
-
 
 def key(name) -> str:
     """How names are compared: whitespace collapsed, casefolded."""
@@ -228,8 +214,6 @@ def _title_name(rec: dict, ledger: Ledger, title_synonym_fn, label: str | None, 
     ts = rec.get("title_synonym")
     if not ts or ledger.kept(rec["slug"], ts):
         return ts
-    if TITLE_SYNONYMS_HELD and HELD_TITLE_SYNONYMS.get(rec["slug"]) == ts:
-        return ts
     kept = [n for n in (rec.get("display_synonyms") or []) if ledger.kept(rec["slug"], n)]
     why = (rec.get("why_it_matters") or {}).get("text")
     return title_synonym_fn(rec.get("title"), label, kept, [rec.get("description"), why], do_not_use)
@@ -270,8 +254,8 @@ def apply(records: list[dict], labels: dict | None = None, ledger: Ledger | None
 
 
 def check(records: list[dict], ledger: Ledger | None = None) -> None:
-    """The ledger is total over every name a page shows: the line, and the title's parenthetical (kept, or one of the
-    held six while the hold stands). Anything else stops the build."""
+    """The ledger is total over every name a page shows: the line, and the title's parenthetical (kept). Anything else
+    stops the build."""
     ledger = ledger or load()
     problems = []
     for rec in records:
@@ -280,7 +264,7 @@ def check(records: list[dict], ledger: Ledger | None = None) -> None:
             if not ledger.kept(slug, n):
                 problems.append(f"{slug}: {n!r} is on the line but not kept in the ledger")
         ts = rec.get("title_synonym")
-        if ts and not ledger.kept(slug, ts) and not (TITLE_SYNONYMS_HELD and HELD_TITLE_SYNONYMS.get(slug) == ts):
+        if ts and not ledger.kept(slug, ts):
             problems.append(f"{slug}: the title's parenthetical {ts!r} is not kept in the ledger")
     if problems:
         raise SystemExit("names ledger: a shown name with no keeping read: " + "; ".join(problems[:20])

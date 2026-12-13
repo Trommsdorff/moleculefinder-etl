@@ -1,0 +1,11 @@
+# The cited classifications a why-it-matters line states (release A, 2026-12-13; Cowork's ruling: benzene, toluene and
+# their pair say only IARC's classes). The same rule as a comparison's `cites` (transform/relationships._cite_errors):
+# IARC is a cite-and-link source (sources/registry.py "iarc"), so the line states the group in MoleculeFinder's own
+# words, and the molecule page's Sources and notes name IARC, the monograph volume, IARC's attribution line and a link
+# to IARC's own page for the volume. Nothing of IARC's text is shown. A slug here must have a why-it-matters line that
+# states the group, or the build stops.
+#
+# Benzene: IARC Monographs Volume 120 (2018), https://publications.iarc.who.int/576, section 6.3: "Benzene is
+# carcinogenic to humans (Group 1)." Read 2026-12-13.
+benzene:
+  - {source: iarc, agent: benzene, group: "1", volume: "120", url: "https://publications.iarc.who.int/576"}

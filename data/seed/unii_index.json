@@ -1,7 +1,7 @@
 {
  "source": "FDA Substance Registration System (UNII_Records_4Aug2026.txt)",
  "how": {"direct": ["cid", "inchikey", "pubchem", "substance"], "by_rule": ["parent", "skeleton", "alias"]},
- "count": 1147,
+ "count": 1145,
  "uniis": {
   "00072J7XWS": {"slug": "germanium", "how": "cid", "name": "GERMANIUM"},
   "008PUV3986": {"slug": "meclizine", "how": "parent", "name": "MECLIZINE MONOHYDROCHLORIDE ANHYDROUS"},
@@ -103,7 +103,6 @@
   "1KSV9V4Y4I": {"slug": "caesium", "how": "cid", "name": "CESIUM"},
   "1L4806J2QF": {"slug": "adapalene", "how": "cid", "name": "ADAPALENE"},
   "1O6C93RI7Z": {"slug": "dexpanthenol", "how": "cid", "name": "DEXPANTHENOL"},
-  "1P7H87IN75": {"slug": "secobarbital", "how": "cid", "name": "SECOBARBITAL"},
   "1P9D0Z171K": {"slug": "butylated-hydroxytoluene", "how": "cid", "name": "BUTYLATED HYDROXYTOLUENE"},
   "1Q73Q2JULR": {"slug": "trisodium-citrate", "how": "pubchem", "name": "SODIUM CITRATE, UNSPECIFIED FORM"},
   "1S70G88A39": {"slug": "hexane", "how": "pubchem", "name": "HEXANES"},
@@ -725,7 +724,6 @@
   "GR686LBA74": {"slug": "disodium-phosphate", "how": "pubchem", "name": "SODIUM PHOSPHATE, DIBASIC, UNSPECIFIED FORM"},
   "GRZ5RCB1QG": {"slug": "venlafaxine", "how": "cid", "name": "VENLAFAXINE"},
   "GS1E37J3P8": {"slug": "propylene-glycol", "how": "pubchem", "name": "PPG-7"},
-  "GWH6IJ239E": {"slug": "amobarbital", "how": "cid", "name": "AMOBARBITAL"},
   "GZK92PJM7B": {"slug": "valeric-acid", "how": "cid", "name": "VALERIC ACID"},
   "H0G9379FGK": {"slug": "calcium-carbonate", "how": "cid", "name": "CALCIUM CARBONATE"},
   "H1250JIK0A": {"slug": "clarithromycin", "how": "cid", "name": "CLARITHROMYCIN"},

@@ -177,6 +177,7 @@ def test_no_em_dashes_in_visible_world_copy():
 def test_attach_why_it_matters_stamps_curated_line(monkeypatch):
     monkeypatch.setattr(rel, "load_why_it_matters",
                         lambda: {"caffeine": "The molecule behind coffee's lift."})
+    monkeypatch.setattr(rel, "load_why_cites", dict)                 # benzene's cite needs benzene's line
     mols = _molecules()
     rel.attach_why_it_matters(mols)
     by = {m["slug"]: m for m in mols}

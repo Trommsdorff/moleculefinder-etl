@@ -83,6 +83,8 @@ def molecule_citations(m: dict) -> Iterator[tuple[str, str | None]]:
     w = m.get("why_it_matters") or {}
     if _present(w.get("text")):
         yield f"{slug}.why_it_matters", _key(w.get("source"))
+    for c in w.get("cites") or []:                    # a cited classification (release A, IARC: cite and link only)
+        yield f"{slug}.why_it_matters.cites", c.get("source")
     for field, key in IMPLIED:
         if _present(m.get(field)):
             yield f"{slug}.{field}", key

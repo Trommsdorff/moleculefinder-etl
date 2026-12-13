@@ -77,7 +77,7 @@ RECORDED = {"bromazepam": ("French medicines agency (ANSM)", "CIS 66796142"),
             "rilmenidine": ("French medicines agency (ANSM)", "CIS 67541600"),
             "tianeptine": ("French medicines agency (ANSM)", "CIS 65411280"),
             "trimetazidine": ("French medicines agency (ANSM)", "CIS 62611660")}
-STOPPED = ("amobarbital", "secobarbital", "oxymetholone")      # no current authorisation found: Garrett rules
+REMOVED = ("amobarbital", "secobarbital", "oxymetholone")      # no current authorisation found: removed (Garrett, 2026-11-28)
 
 
 @pytest.mark.parametrize("slug", sorted(RECORDED))
@@ -89,10 +89,19 @@ def test_each_authorisation_is_recorded_from_the_regulators_own_register(slug):
     assert "—" not in a["basis"] and "–" not in a["basis"]
 
 
-@pytest.mark.parametrize("slug", STOPPED)
-def test_the_three_with_no_authorisation_found_are_left_as_they_were(slug):
-    r = _rec(slug)
-    assert not r.get("approval") and r["medicine_status"]["status"] == "prescription" and r["medicine_status"].get("unsettled")
+@pytest.mark.parametrize("slug", REMOVED)
+def test_the_three_with_no_authorisation_found_are_removed(slug):
+    """Garrett's ruling (2026-11-28), carried out at the freeze release (2026-12-13): out of the canon, held in
+    deferred_rows.csv, and no molecule file (the web answers 410)."""
+    import csv
+
+    from moleculefinder_etl.transform import canon
+    with canon.SCOPE_B_CSV.open(newline="", encoding="utf-8") as f:
+        assert slug not in {r["molecule"].strip().lower() for r in csv.DictReader(f)}
+    with (canon.SEEDS_DIR / "deferred_rows.csv").open(newline="", encoding="utf-8") as f:
+        held = {r["molecule"].strip().lower() for r in csv.DictReader(x for x in f if not x.startswith("#"))}
+    assert slug in held
+    assert not (SNAP / f"{slug}.json").exists()
 
 
 def test_phenibut_says_only_what_its_latvian_record_supports():

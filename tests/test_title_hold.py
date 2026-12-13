@@ -54,7 +54,7 @@ def test_a_change_a_seed_decided_ships_and_updates_the_published_titles():
     recs = [{"slug": "cannabidiol", "title": "Cannabidiol", "title_synonym": None}]
     held, shipped = _go(recs, SHIPPED, skip=frozenset({"cbd"}))
     assert held == [] and recs[0]["title_synonym"] is None and shipped["cannabidiol"]["title_synonym"] is None
-    # a name the names ledger dropped (the freeze release's six, once TITLE_SYNONYMS_HELD is off)
+    # a name the names ledger dropped (as Ceftin and Mothballs left their titles at the freeze release)
     recs = [{"slug": "cannabidiol", "title": "Cannabidiol", "title_synonym": None}]
     held, _ = _go(recs, SHIPPED, dropped=[("cannabidiol", "CBD")])
     assert held == [] and recs[0]["title_synonym"] is None

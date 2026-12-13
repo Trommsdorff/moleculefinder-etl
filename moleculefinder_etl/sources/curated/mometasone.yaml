@@ -1,0 +1,7 @@
+# Display-name overlay: mometasone (release A, 2026-12-13; the chemistry read of 2026-12-08, finding 2, Cowork's ruling).
+# The record (PubChem CID 441336), its formula C27H30Cl2O6, its weight and its drawing are mometasone FUROATE, the
+# 17-furoate ester in Nasonex, Elocon and Asmanex, so the page is titled for what it shows; the address stays
+# /m/mometasone. No redraw. Its structure note says what mometasone itself is (structure_notes.yaml).
+cid: 441336
+slug: mometasone
+display_name: Mometasone furoate

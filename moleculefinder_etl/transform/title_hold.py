@@ -16,8 +16,8 @@ Each run, after the names ledger has chosen the parenthetical:
 * a molecule whose ``title`` and ``title_synonym`` equal its entry (the parenthetical compared as the page prints it, its
   first ASCII letter raised) is unchanged;
 * a CHANGE ships only when a person decided it: the shipped parenthetical is a name a seed has ruled out (the do-not-use
-  list, ``synonym_do_not_use.yaml``, or a name the names ledger DROPPED: at the freeze release the six held titles move
-  this way once ``names_ledger.TITLE_SYNONYMS_HELD`` is off), or ``sources/seeds/title_changes.yaml`` lists the slug with
+  list, ``synonym_do_not_use.yaml``, or a name the names ledger DROPPED: at the freeze release (2026-12-13) Ceftin and
+  Mothballs left their titles this way), or ``sources/seeds/title_changes.yaml`` lists the slug with
   exactly the new title and parenthetical and who ruled it;
 * any other change is HELD: the record keeps the published title and parenthetical, the log says so, the run summary has
   a section "Titles held", and ``data/seed/titles_held.json`` lists each. Never a stop: an outside edit must not break

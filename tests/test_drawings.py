@@ -97,7 +97,8 @@ def sweep(records):
 def test_every_bonded_drawing_has_proven_positions_but_four(sweep):
     unproven = {s for s, row in sweep.items() if row["bonded"] and row["reading"] is None}
     assert unproven == UNPROVEN
-    assert len(sweep) == 887          # TRUST-10B (2026-12-01): -1 (leptin, the no-structure panel, ruling 4);
+    assert len(sweep) == 884          # release A (2026-12-13): -3 (amobarbital, secobarbital, oxymetholone removed);
+    # before it 887: TRUST-10B (2026-12-01): -1 (leptin, the no-structure panel, ruling 4);
                                       # the drawing findings' deploy (2026-11-27): -1 (shellac, the no-structure panel);
                                       # drawing findings (2026-11-27): -7 (six polymers and ABS, their repeat units);
                                       # phase 3B: +6 new drawings, -1 (carboxymethyl cellulose, now its repeat unit);
@@ -544,7 +545,7 @@ def test_the_rules_the_contact_sheet_read_wrongly(by_slug, records):
     scop = [p["id"] for p in D.find_parts(
         Chem.MolFromSmiles(by_slug["scopolamine"]["isomeric_smiles"]), "scopolamine", uncapped)]
     assert "epoxide" in scop and "ether" not in scop
-    for s in ("pentobarbital", "amobarbital"):
+    for s in ("pentobarbital", "phenobarbital"):          # amobarbital left the catalog (release A, 2026-12-13)
         assert _ids(by_slug, s)[0] == "barbiturate-ring" and "amide" not in _ids(by_slug, s)
     assert "carbamate" in _ids(by_slug, "meprobamate") and "ester" not in _ids(by_slug, "meprobamate")
     assert "sulfonamide" in _ids(by_slug, "celecoxib") and "amine" not in _ids(by_slug, "celecoxib")

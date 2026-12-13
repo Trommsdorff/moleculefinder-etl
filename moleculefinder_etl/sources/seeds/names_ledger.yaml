@@ -112,7 +112,10 @@ adapalene:
   Adaferin: kept, 2026-11-30 audit
   Differine: kept, 2026-11-30 audit
 adenine:
-  Adeninimine: kept, 2026-11-30 audit
+  Adeninimine:
+    dropped: 2026-12-13 freeze release A (Cowork)
+    why: 'different substance (SURE): a name of the imino tautomer, not of adenine as it is.'
+    search: 'no'
 adenosine-diphosphate:
   ADP: kept, 2026-11-30 audit
   Adenosindiphosphorsaeure:
@@ -143,6 +146,7 @@ agomelatine:
   Thymanax: kept, 2026-11-30 audit
 alanine:
   L-Ala: kept, 2026-11-30 audit
+  alpha-Aminopropionic acid: kept, 2026-12-08 chemistry read
 albendazole:
   Albenza: kept, 2026-11-30 audit
   Andazol: kept, 2026-11-30 audit
@@ -701,6 +705,19 @@ camphor:
     search: keep
 cannabidiol:
   CBD: kept, 2026-11-30 audit
+  CBD Oil:
+    dropped: 2026-12-08 chemistry read
+    why: 'mixture (SURE): CBD oil is a carrier-oil preparation containing cannabidiol, not the pure substance.'
+    search: 'no'
+  Epidiolex: kept, 2026-12-08 chemistry read
+  Melody Cloverstrip:
+    dropped: 2026-12-08 chemistry read
+    why: 'brand or product (CHECK): This is not a recognised name or medicine brand for cannabidiol and looks like a retail product name.'
+    search: keep
+  NanoCDB:
+    dropped: 2026-12-08 chemistry read
+    why: 'brand or product (CHECK): This looks like a retail nano-CBD product name, possibly with CBD mistyped, not a name for the molecule.'
+    search: keep
 cannabigerol:
   CBG: kept, 2026-11-30 audit
   geranylolivetol: kept, 2026-11-30 audit
@@ -889,6 +906,13 @@ cisplatin:
   Platinol-AQ: kept, 2026-11-30 audit
   CDDP: kept, 2026-11-30 audit
   Cis-DDP: kept, 2026-11-30 audit
+  Abiplatin: kept, 2026-12-08 chemistry read
+  Blastolem: kept, 2026-12-08 chemistry read
+  Citoplatino: kept, 2026-12-08 chemistry read
+  Citosin:
+    dropped: 2026-12-08 chemistry read
+    why: 'different substance (CHECK): This is not a recognised cisplatin brand and matches the German name for cytosine, a different compound.'
+    search: 'no'
 citalopram:
   Cipram: kept, 2026-11-30 audit
   Cipramil: kept, 2026-11-30 audit
@@ -1328,6 +1352,8 @@ erythromycin:
   Ilotycin: kept, 2026-11-30 audit
   Erythra-Derm: kept, 2026-11-30 audit
   Emgel: kept, 2026-11-30 audit
+  Abomacetin: kept, 2026-12-08 chemistry read
+  E-Mycin: kept, 2026-12-08 chemistry read
 erythrosine:
   tetraiodofluorescein: kept, 2026-11-30 audit
 escitalopram:
@@ -1824,10 +1850,7 @@ isoleucine:
 isomalt:
   palatinitol: kept, 2026-11-30 audit
 isopropyl-alcohol:
-  Rubbing Alcohol:
-    dropped: 2026-11-30 audit
-    why: 'mixture (SURE): Rubbing alcohol is an aqueous solution, often around 70%, and some versions are ethanol-based; it is not the pure compound.'
-    search: 'no'
+  Rubbing Alcohol: "kept, by hand: a product name the page is about (Garrett's ruling 1, 2026-12-06)"
   isopropanol: kept, 2026-11-30 audit
   Dimethyl carbinol: kept, 2026-11-30 audit
   IPA: kept, 2026-11-30 audit
@@ -1899,6 +1922,11 @@ lemborexant:
   Dayvigo: kept, 2026-11-30 audit
 lenacapavir:
   Sunlenca: kept, 2026-11-30 audit
+  QNG:
+    dropped: 2026-12-08 chemistry read (Cowork, 2026-12-13)
+    why: 'not a name (SURE): a database ligand code, not a name of the molecule.'
+    search: 'no'
+  Yeztugo: kept, 2026-12-08 chemistry read
 leptin:
   OB gene product: kept, 2026-11-30 audit
   OB Protein: kept, 2026-11-30 audit
@@ -1937,6 +1965,9 @@ levonorgestrel:
   Postinor: kept, 2026-11-30 audit
   Levonelle: kept, 2026-11-30 audit
   Microval: kept, 2026-11-30 audit
+  D-Norgestrel: kept, 2026-12-08 chemistry read
+  Levonova: kept, 2026-12-08 chemistry read
+  Microlut: kept, 2026-12-08 chemistry read
 levothyroxine:
   L-thyroxine: kept, 2026-11-30 audit
 lidocaine:
@@ -2021,10 +2052,7 @@ magnesium-citrate:
 magnesium-glycinate:
   magnesium bisglycinate: kept, 2026-11-30 audit
 magnesium-hydroxide:
-  milk of magnesia:
-    dropped: 2026-11-30 audit
-    why: 'mixture (SURE): Milk of magnesia is an aqueous suspension of magnesium hydroxide, not the compound itself.'
-    search: 'no'
+  milk of magnesia: "kept, by hand: a product name the page is about (Garrett's ruling 1, 2026-12-06)"
   magnesium hydrate: kept, 2026-11-30 audit
 magnesium-oxide:
   magnesia: kept, 2026-11-30 audit
@@ -2081,6 +2109,8 @@ medroxyprogesterone-acetate:
     dropped: 2026-11-30 audit
     why: 'mixture (SURE): Lunelle was a combined injectable of medroxyprogesterone acetate with estradiol cypionate.'
     search: 'no'
+  methylacetoxyprogesterone: kept, 2026-12-08 chemistry read
+  MPA: kept, 2026-12-08 chemistry read
 mefenamic-acid:
   Acide méfénamique:
     dropped: 2026-11-30 audit
@@ -2275,6 +2305,10 @@ minoxidil:
   Tricoxidil: kept, 2026-11-30 audit
   Minoximen: kept, 2026-11-30 audit
   Regaine: kept, 2026-11-30 audit
+  Alopexil: kept, 2026-12-08 chemistry read
+  Alostil: kept, 2026-12-08 chemistry read
+  Loniten: kept, 2026-12-08 chemistry read
+  Lonolox: kept, 2026-12-08 chemistry read
 mirabegron:
   Betmiga: kept, 2026-11-30 audit
   Betanis: kept, 2026-11-30 audit
@@ -2314,6 +2348,7 @@ monosodium-glutamate:
   Glutamate monosodium salt: kept, 2026-11-30 audit
   Glutamate Sodium: kept, 2026-11-30 audit
   Sodium hydrogen glutamate: kept, 2026-11-30 audit
+  sodium L-glutamate: kept, 2026-12-08 chemistry read
 montelukast:
   Singulair: kept, 2026-11-30 audit
   Brondilat: kept, 2026-11-30 audit
@@ -2413,6 +2448,7 @@ nicotinamide:
     why: 'different substance (SURE): Niacin is nicotinic acid, a different compound from nicotinamide.'
     search: 'no'
   Vi-Nicotyl: kept, 2026-11-30 audit
+  nicosylamide: kept, 2026-12-08 chemistry read
 nicotine:
   Fumetobac: kept, 2026-11-30 audit
   Habitrol: kept, 2026-11-30 audit
@@ -2974,6 +3010,11 @@ riboflavin:
   Flavaxin: kept, 2026-11-30 audit
   Ribosyn: kept, 2026-11-30 audit
   Vitaflavine: kept, 2026-11-30 audit
+  russupteridine yellow III: kept, 2026-12-08 chemistry read
+  lactoflavine:
+    dropped: 2026-12-08 chemistry read
+    why: 'foreign-language form (CHECK): This is the French spelling of the older English name lactoflavin.'
+    search: keep
 ribose:
   D-ribopyranose: kept, 2026-11-30 audit
 rifampicin:
@@ -3164,10 +3205,7 @@ sodium-hydroxide:
   soda lye: kept, 2026-11-30 audit
   sodium hydrate: kept, 2026-11-30 audit
 sodium-hypochlorite:
-  bleach:
-    dropped: 2026-11-30 audit
-    why: 'mixture (CHECK): Bleach is a dilute aqueous solution product, and the word also covers other bleaching agents such as peroxides.'
-    search: 'no'
+  bleach: "kept, by hand: a product name the page is about (Garrett's ruling 1, 2026-12-06)"
   antiformin: kept, 2026-11-30 audit
   hypochlorite sodium: kept, 2026-11-30 audit
   sodium oxychloride: kept, 2026-11-30 audit
@@ -3268,10 +3306,7 @@ succinic-acid:
 sucralfate:
   Ulcerban: kept, 2026-11-30 audit
 sucralose:
-  Splenda:
-    dropped: 2026-11-30 audit
-    why: 'brand or product (SURE): Splenda is a retail sweetener product made of sucralose with maltodextrin or dextrose fillers.'
-    search: keep
+  Splenda: "kept, by hand: a product name the page is about (Garrett's ruling 1, 2026-12-06)"
   trichlorosucrose: kept, 2026-11-30 audit
 sucrose:
   sugar: 'kept, 2026-11-30 audit (listed CHECK, kept on Cowork''s ruling: a name of the substance)'
@@ -3307,6 +3342,9 @@ sumatriptan:
     why: 'misspelling (CHECK): This looks like a truncated misspelling of sumatriptan.'
     search: keep
   Sumax: kept, 2026-11-30 audit
+  Imigran: kept, 2026-12-08 chemistry read
+  Imigran Recovery: kept, 2026-12-08 chemistry read
+  Imitrex: kept, 2026-12-08 chemistry read
 sunset-yellow-fcf:
   Orange Yellow S: kept, 2026-11-30 audit
 suvorexant:
@@ -3584,6 +3622,13 @@ tryptophan:
   L-Trp: kept, 2026-11-30 audit
   Trp: kept, 2026-11-30 audit
   W: kept, 2026-11-30 audit
+  Ardeytropin: kept, 2026-12-08 chemistry read
+  L-Tryptofan:
+    dropped: 2026-12-08 chemistry read
+    why: 'foreign-language form (CHECK): Tryptofan is the Dutch/Scandinavian spelling of tryptophan.'
+    search: keep
+  Pacitron: kept, 2026-12-08 chemistry read
+  trofan: kept, 2026-12-08 chemistry read
 tungsten:
   wolfram: kept, 2026-11-30 audit
 tyramine:

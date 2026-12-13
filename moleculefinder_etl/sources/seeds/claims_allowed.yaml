@@ -237,6 +237,8 @@ why_it_matters:
     why: "Viloxazine was first sold in Europe in the 1970s as an antidepressant. Datable history."}
   vitamin-b12: {words: ["only"], basis: science, line: "9be1a1797bba",
     why: "Cobalamin is the only vitamin containing a metal, cobalt (standard biochemistry)."}
+  xylitol: {words: ["most"], basis: science, line: "497552720a10",
+    why: "\"Most plaque bacteria cannot ferment\" it: PubChem's record description (CID 6912) says xylitol is non-fermentable by most plaque bacteria and cannot be fermented into acid end-products (the chemistry checker, 2026-12-08; Cowork's wording for the freeze release, release A, 2026-12-13)."}
   zidovudine: {words: ["first"], basis: history, line: "3c713ac29821",
     why: "AZT, FDA March 1987, the first medicine approved for HIV."}
 

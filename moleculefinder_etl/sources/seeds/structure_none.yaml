@@ -124,7 +124,7 @@ molecules:
   leptin:
     stand_in: true
     line: >-
-      a protein, a chain of 167 amino acids folded into a compact bundle; it is too large to draw atom by atom.
+      a protein, a chain of 146 amino acids folded into a compact bundle; it is too large to draw atom by atom.
     basis: >-
       PubChem has no compound record of the hormone. The record titled Leptin (CID 157010069; synonyms "Leptin (human)
       146", "LEPTIN [WHO-DD]") is C87H138N22O28S2, 2004.3 g/mol: one chain of 18 amino acids, LQGSLQDMLWQLDLSPGC, the

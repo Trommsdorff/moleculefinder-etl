@@ -1,0 +1,14 @@
+# Records whose own substance cannot be the form an LD50 was measured on (release A, 2026-12-13; the chemistry read of
+# 2026-12-08 on caesium, and TRUST-11 on sodium hypochlorite; brief ../RELEASE-A-TEXT-AND-SWITCHES-PROMPT.md section 4).
+#
+# Every surface prints an LD50 with its chemical form (web scripts/ld50-words.mjs). The form is "pure <the record>",
+# which is true when the record is what an animal can be dosed with. For the records below it is not: the value was
+# measured on another form (a salt, a solution), and the form shown must be the source's. The parser reads no form from
+# a source today (an HSDB line is "LD50 Mouse ip 1700 mg/kg"), so a value for these records is NOT SHOWN until a
+# source names its form (toxicity.apply_forms; the record's toxicity rows and its one LD50 go).
+#
+# Each entry: why (the plain reason, not shown).
+caesium:
+  why: "Caesium metal ignites in water and is not what a toxicity study doses: a caesium LD50 is a caesium salt's. HSDB's line (LD50 Mouse ip 1700 mg/kg) names no salt."
+sodium-hypochlorite:
+  why: "Sodium hypochlorite is handled only as a water solution of some strength: an LD50 is a solution's. HSDB's lines (LD50 Rat oral 8.91 g/kg, LD50 Mouse oral 5800 mg/kg) name no solution."

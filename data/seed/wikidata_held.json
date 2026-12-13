@@ -796,32 +796,6 @@
   "modified": "2026-12-02T15:17:01Z"
  },
  {
-  "slug": "secobarbital",
-  "cid": 5193,
-  "qid": "Q414788",
-  "field": "aliases",
-  "shipped": [
-   "5-(1-methylbutyl)-5-(2-propenyl)-2,4,6(1H,3H,5H)-pyrimidinetrione",
-   "5-allyl-5-(1-methylbutyl)barbituric acid",
-   "5-allyl-5-(1-methylbutyl)-2,4,6(1H,3H,5H)-pyrimidinetrione",
-   "5-allyl-5-(1-methylbutyl)pyrimidine-2,4,6(1H,3H,5H)-trione",
-   "quinalbarbitone",
-   "(+-)-secobarbital",
-   "secobarbitone",
-   "(±)-secobarbital"
-  ],
-  "held": [
-   "5-(1-methylbutyl)-5-(2-propenyl)-2,4,6(1H,3H,5H)-pyrimidinetrione",
-   "5-allyl-5-(1-methylbutyl)barbituric acid",
-   "5-allyl-5-(1-methylbutyl)-2,4,6(1H,3H,5H)-pyrimidinetrione",
-   "5-allyl-5-(1-methylbutyl)pyrimidine-2,4,6(1H,3H,5H)-trione",
-   "quinalbarbitone",
-   "secobarbitone",
-   "(±)-secobarbital"
-  ],
-  "modified": "2026-12-01T20:47:16Z"
- },
- {
   "slug": "tamsulosin",
   "cid": 129211,
   "qid": "Q418480",

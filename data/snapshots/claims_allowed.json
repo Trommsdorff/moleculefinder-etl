@@ -1697,6 +1697,15 @@
   },
   {
    "kind": "why_it_matters",
+   "key": "xylitol",
+   "words": [
+    "most"
+   ],
+   "basis": "science",
+   "text": "The sugar alcohol in sugar-free gum, about as sweet as sugar, which most plaque bacteria cannot ferment into acid."
+  },
+  {
+   "kind": "why_it_matters",
    "key": "zidovudine",
    "words": [
     "first"

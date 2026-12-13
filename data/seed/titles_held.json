@@ -29,7 +29,7 @@
   ],
   "computed": [
    "Lenacapavir",
-   null
+   "Yeztugo"
   ]
  },
  {
@@ -41,6 +41,17 @@
   "computed": [
    "Pembrolizumab",
    null
+  ]
+ },
+ {
+  "slug": "sumatriptan",
+  "shipped": [
+   "Sumatriptan",
+   null
+  ],
+  "computed": [
+   "Sumatriptan",
+   "Imitrex"
   ]
  }
 ]
