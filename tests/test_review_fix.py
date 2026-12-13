@@ -79,14 +79,31 @@ def test_only_the_latest_report_counts_so_a_full_read_class_is_eligible_on_its_t
 
 def test_a_hold_names_a_line_through_its_until_date_inclusive(out):
     write_queue(out, qline("2026-11-28", "facts", HOLD_KEY))
-    # the freeze holds were renewed to 2026-12-15 on 2026-12-08 (Cowork's ruling; the weekly-failure brief, D)
-    report(out, "facts", "2026-12-15", {HOLD_KEY: {}})
-    report(out, "facts", "2026-12-16", {HOLD_KEY: {}})
+    # the freeze holds were renewed to 2026-12-15 on 2026-12-08 (Cowork's ruling; the weekly-failure brief, D), and to
+    # 2026-12-22 on 2026-12-13 (the release goes out in two briefs, A then B)
+    report(out, "facts", "2026-12-22", {HOLD_KEY: {}})
+    report(out, "facts", "2026-12-23", {HOLD_KEY: {}})
     holds = fix.load_holds()
-    on = fix.plan(out, dt.date(2026, 12, 15), holds)["lines"][0]
-    after = fix.plan(out, dt.date(2026, 12, 16), holds)["lines"][0]
-    assert on["verdict"] == "HELD" and on["hold"] == "freeze-title-promises" and "2026-12-15" in on["why"]
+    on = fix.plan(out, dt.date(2026, 12, 22), holds)["lines"][0]
+    after = fix.plan(out, dt.date(2026, 12, 23), holds)["lines"][0]
+    assert on["verdict"] == "HELD" and on["hold"] == "freeze-title-promises" and "2026-12-22" in on["why"]
     assert after["verdict"] == "ELIGIBLE"
+
+
+def test_the_release_hold_holds_the_2026_12_08_chemistry_lines_through_2026_12_22(out):
+    """The 2026-12-08 chemistry read's text goes out in the freeze release (Cowork, 2026-12-13): its lines are never the
+    fix agent's, approved or not, through 2026-12-22."""
+    pages = ["/m/benzaldehyde", "/m/benfotiamine", "/m/formic-acid", "/m/cetirizine", "/m/bismuth-subsalicylate",
+             "/m/mometasone", "/vs/borax-vs-sodium-bicarbonate", "/whats-in/sugar-and-sweeteners"]
+    write_queue(out, *[chem_line(pg, "FACT", " APPROVED by checker 2026-12-08.") for pg in pages],
+                chem_line("/m/urea", "FACT", " APPROVED by checker 2026-12-08."))
+    holds = fix.load_holds()
+    on = {x["page"]: x for x in fix.plan(out, dt.date(2026, 12, 22), holds)["lines"]}
+    after = {x["page"]: x for x in fix.plan(out, dt.date(2026, 12, 23), holds)["lines"]}
+    for pg in pages:
+        assert on[pg]["verdict"] == "HELD" and on[pg]["hold"] == "release-chemistry-2026-12-08", pg
+        assert after[pg]["verdict"] == "ELIGIBLE", pg
+    assert on["/m/urea"]["verdict"] == "ELIGIBLE"
 
 
 def test_a_chemistry_line_needs_cowork_s_mark_and_a_drawing_line_never_qualifies(out):
