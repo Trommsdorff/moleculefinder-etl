@@ -135,15 +135,19 @@ def test_the_real_holds_cover_the_freeze_release_and_the_standing_rulings():
     holds = fix.load_holds()
     assert all(h["reason"] and isinstance(h["until"], dt.date) and h.get("id") for h in holds)
     names = {h["id"] for h in holds}
-    assert {"freeze-title-promises", "freeze-titles-descriptions", "freeze-vs-ld50", "freeze-hub-membership",
-            "freeze-fluorine", "freeze-six-titles", "guards-act", "legal-and-network-copy"} <= names
+    # Release B (2026-12-13) removed the hub-membership, chemistry-groups, fluorine, carcinogen and six-titles holds:
+    # every queue line under each was cleared.
+    assert {"freeze-title-promises", "freeze-titles-descriptions", "freeze-vs-ld50", "guards-act",
+            "legal-and-network-copy"} <= names
+    assert not {"freeze-hub-membership", "freeze-chemistry-groups", "freeze-fluorine", "freeze-carcinogen-lines",
+                "freeze-six-titles"} & names
     day = dt.date(2026, 12, 1)
     def held(review, key, title=None, page=None, kind=None):
         return fix.hold_for({"review": review, "key": key, "title": title or key, "page": page, "kind": kind}, holds, day)
     assert held("facts", "weight / meta description against the record / rounded the wrong way")
     assert held("facts", "LD50 / /vs short answers against the copy rule / stated without its chemical form")
     assert held("facts", "count / hub title against its list / two different values")
-    assert held("chemistry", "/m/sodium-benzoate | x", "/m/sodium-benzoate: FACT: not an acid", "/m/sodium-benzoate", "FACT")
+    assert not held("chemistry", "/m/sodium-benzoate | x", "/m/sodium-benzoate: FACT: not an acid", "/m/sodium-benzoate", "FACT")
     assert held("sources", "upstream changed / the LD50 / the LD50 the page shows is no longer on the record")
     assert held("walk", "Copy rules on what the browser shows / a claim word (\"only\") with no entry, on a legal page")
     assert not held("facts", FACTS_KEY)

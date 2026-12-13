@@ -25,6 +25,10 @@ Brief `../RELEASE-B-HUBS-AND-GROUPS-PROMPT.md`. Full record and the deploy: `../
 - **Facts review:** the record's `formula_conventional` is its value, not "written two ways".
 - **Checks:** 2,415 passed, 5 skipped; ruff 132. Pinned builds twice, byte-identical; PubChem requests only fluorine's
   (3 POSTs and 1 toxicity answer each run: `sync-inputs` restores main's cache). Drawing guard 884 carried.
+- **Deployed** (`../HISTORY.md`, "Release B"): ETL main 17:30 ET, web 22:30 UTC, smoke 36/36, IndexNow 403 accepted.
+  The facts review counted no hub row drawing as a shown structure: `review/facts.py` `_HUB_DRAWING` (`78f620b`); rerun
+  1 finding (/in/protein). Holds removed (every queue line under each ticked): freeze-hub-membership,
+  freeze-chemistry-groups, freeze-fluorine, freeze-carcinogen-lines, freeze-six-titles.
 
 ## Release A, the freeze ends: text and switches (2026-12-13; branch `release-a-2026-12`)
 Brief `../RELEASE-A-TEXT-AND-SWITCHES-PROMPT.md` (Cowork, 2026-12-13; Garrett's "Yes": this session pushes). Full record and

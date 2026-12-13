@@ -13,6 +13,8 @@
 
 holds:
   # ── the 2026-12-08 freeze release (FREEZE-RELEASE-2026-12-08.md) ──────────────────────────────────────────────────
+  # Release B (2026-12-13) removed freeze-hub-membership, freeze-chemistry-groups, freeze-fluorine, freeze-carcinogen-lines and
+  # freeze-six-titles: every queue line under each was cleared (ticked) after the deploy. The rest keep open lines.
   - id: freeze-title-promises
     review: facts
     match: '^promise / '
@@ -27,31 +29,6 @@ holds:
     review: facts
     match: '^LD50 / /vs '
     reason: "the /vs FAQ and answer-line LD50 strings: frozen, released by VS_FAQ_LD50_HELD at the freeze release; renewed to 2026-12-15 (Cowork's ruling, 2026-12-08): the freeze release brief follows the 2026-12-08 read and the weekly-refresh fix; renewed to 2026-12-22 (Cowork, 2026-12-13): the release goes out in two briefs, A (text and switches) then B (hubs and group patterns)"
-    until: 2026-12-22
-  - id: freeze-hub-membership
-    review: chemistry
-    match: '^/m/(sodium-benzoate|kojic-acid|celecoxib|glucosamine) '
-    reason: "hub membership (salts filed as organic acids, the phenol and amine patterns, glucosamine's bucket): a DECIDE at the freeze release; renewed to 2026-12-15 (Cowork's ruling, 2026-12-08): the freeze release brief follows the 2026-12-08 read and the weekly-refresh fix; renewed to 2026-12-22 (Cowork, 2026-12-13): the release goes out in two briefs, A (text and switches) then B (hubs and group patterns)"
-    until: 2026-12-22
-  - id: freeze-chemistry-groups
-    review: chemistry
-    match: '^(/m/(potassium-iodide|ipratropium-bromide|fosfomycin|magnesium-chloride|choline|cholesterol|androstenone|chitin)|/vs/hydrogen-peroxide-vs-sodium-hypochlorite) '
-    reason: "the 2026-12-01 group and family findings (Halogenated on salts, fosfomycin, choline, the sterols) and potassium iodide's frozen description: ONE audit of every pattern and family at the freeze release (FREEZE-RELEASE-2026-12-08.md); added by TRUST-11A so a checker's AGREE cannot make them eligible before it; renewed to 2026-12-15 (Cowork's ruling, 2026-12-08): the freeze release brief follows the 2026-12-08 read and the weekly-refresh fix; renewed to 2026-12-22 (Cowork, 2026-12-13): the release goes out in two briefs, A (text and switches) then B (hubs and group patterns)"
-    until: 2026-12-22
-  - id: freeze-fluorine
-    review: chemistry
-    match: '^/m/fluorine '
-    reason: "fluorine as F2: FLUORINE_F2_HELD, flipped at the freeze release with one MFETL_ALLOW_REGRESSION=1 run; renewed to 2026-12-15 (Cowork's ruling, 2026-12-08): the freeze release brief follows the 2026-12-08 read and the weekly-refresh fix; renewed to 2026-12-22 (Cowork, 2026-12-13): the release goes out in two briefs, A (text and switches) then B (hubs and group patterns)"
-    until: 2026-12-22
-  - id: freeze-carcinogen-lines
-    review: '*'
-    match: '(/m/benzene|/m/toluene|/vs/benzene-vs-toluene)\b'
-    reason: "the carcinogen sentences on benzene and toluene: a DECIDE at the freeze release (IARC is cite and link only); renewed to 2026-12-22 (Cowork, 2026-12-13): the release goes out in two briefs, A (text and switches) then B (hubs and group patterns)"
-    until: 2026-12-22
-  - id: freeze-six-titles
-    review: '*'
-    match: '(cefuroxime|isopropyl-alcohol|magnesium-hydroxide|naphthalene|sodium-hypochlorite|sucralose)\b.*(title|Ceftin|Rubbing Alcohol|milk of magnesia|Mothballs|bleach|Splenda)'
-    reason: "the six titles that keep a dropped name (TITLE_SYNONYMS_HELD): a DECIDE at the freeze release; renewed to 2026-12-22 (Cowork, 2026-12-13): the release goes out in two briefs, A (text and switches) then B (hubs and group patterns)"
     until: 2026-12-22
   - id: release-chemistry-2026-12-08
     review: chemistry
