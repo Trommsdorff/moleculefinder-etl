@@ -2,6 +2,30 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Release B, hubs and groups (2026-12-13; branch `release-b-2026-12`)
+Brief `../RELEASE-B-HUBS-AND-GROUPS-PROMPT.md`. Full record and the deploy: `../HISTORY.md` ("Release B"); every change:
+`../RELEASE-B-CHANGES.md`; the report: `../RELEASE-B-REPORT.md`.
+- **One audit of the group patterns** (`transform/categories.py`): amines (H1/H2 not on an amidine, guanidine,
+  sulfonamide, hydrazine or amide N, plus aliphatic tertiary amines; 20 out, 94 in, 200 to 274), phenols (a benzene
+  ring; 6 out), halogenated (on carbon; 20 out), aldehydes (the parts' rule; 2 out), ethers (no epoxide; 3 out),
+  phosphates (no C-P; 2 out). New: epoxides (5), thioesters (3), phosphonic acids (2, unlinked). The parts keep their
+  own SMARTS (the drawing guard reads the rule text); a test holds each shared part equal to its hub rule.
+- **Families:** `scope_b_core.csv` cholesterol sterol, androstenone steroid, chitin polysaccharide (bucket
+  element-material), choline quaternary-ammonium, glucosamine amino-sugar; `assemble.ruled_family`: an organic acid
+  with a carboxylate and a cation is `organic-acid-salt` (14; the cation SMARTS takes +2 and up). `NAMED_WITHOUT_HUB`:
+  a ruled group under 3 members goes to `groups_unlinked`.
+- **Conventional formulas:** ONE seed `seeds/conventional_formulas.yaml` (structure_none.yaml's five formulas moved there);
+  `conventional_formula_for` stops the build when the atoms or charge differ; `formula_conventional` on the record;
+  `molecular_formula` and the dataset keep PubChem's. Descriptions use it; the padding rule (`_identity_clause`).
+- **BHA:** `structure_notes.yaml one_isomer` (C11H16O2, 180.24; SMILES checked as one of the record's pieces).
+- **Fluorine:** `FLUORINE_F2_HELD` and its helpers deleted (`canon.py`, `review/drawings.py`); CID 24524, Q1963030; one
+  build with `MFETL_ALLOW_REGRESSION=1` (only fluorine's QID listed). `attach_edges` skips records of two atoms or fewer.
+- **Text:** three /vs answers, the Lightest line (claims entry), antimony, mogroside V, PFOA, tungsten carbide; the
+  sugar door's pin. Potassium iodide's label: none matched, line left.
+- **Facts review:** the record's `formula_conventional` is its value, not "written two ways".
+- **Checks:** 2,415 passed, 5 skipped; ruff 132. Pinned builds twice, byte-identical; PubChem requests only fluorine's
+  (3 POSTs and 1 toxicity answer each run: `sync-inputs` restores main's cache). Drawing guard 884 carried.
+
 ## Release A, the freeze ends: text and switches (2026-12-13; branch `release-a-2026-12`)
 Brief `../RELEASE-A-TEXT-AND-SWITCHES-PROMPT.md` (Cowork, 2026-12-13; Garrett's "Yes": this session pushes). Full record and
 the deploy: `../HISTORY.md` ("Release A"). Every changed title and description: `../RELEASE-A-CHANGES.md`.
