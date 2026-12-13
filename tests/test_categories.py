@@ -30,9 +30,14 @@ CASES: dict[str, tuple[dict[str, str], dict[str, str]]] = {
          "methocarbamol": "COc1ccccc1OCC(O)COC(N)=O"},
     ),
     "amines": (
-        {"methylamine": "CN", "dopamine": "NCCc1ccc(O)c(O)c1", "amphetamine": "CC(N)Cc1ccccc1"},
-        {"trimethylamine": "CN(C)C", "acetamide": "CC(N)=O", "urea": "NC(N)=O",
-         "caffeine": "Cn1cnc2c1c(=O)n(C)c(=O)n2C"},
+        {"methylamine": "CN", "dopamine": "NCCc1ccc(O)c(O)c1", "amphetamine": "CC(N)Cc1ccccc1",
+         "trimethylamine": "CN(C)C", "diphenhydramine": "CN(C)CCOC(c1ccccc1)c1ccccc1"},
+        # Release B: an aliphatic tertiary amine counts (trimethylamine and diphenhydramine are in the positives
+        # below); a quaternary ammonium ion, a sulfonamide, a guanidine and a hydrazine do not.
+        {"acetamide": "CC(N)=O", "urea": "NC(N)=O",
+         "caffeine": "Cn1cnc2c1c(=O)n(C)c(=O)n2C", "choline": "C[N+](C)(C)CCO",
+         "celecoxib": "CC1=CC=C(C=C1)C2=CC(=NN2C3=CC=C(C=C3)S(=O)(=O)N)C(F)(F)F",
+         "creatine": "CN(CC(=O)O)C(=N)N", "hydralazine": "C1=CC=C2C(=C1)C=NN=C2NN"},
     ),
     "aromatics": (
         {"benzene": "c1ccccc1", "toluene": "Cc1ccccc1", "aspirin": "CC(=O)Oc1ccccc1C(=O)O"},
@@ -47,7 +52,7 @@ CASES: dict[str, tuple[dict[str, str], dict[str, str]]] = {
     "aldehydes": (
         {"formaldehyde": "C=O", "acetaldehyde": "CC=O", "vanillin": "COc1cc(C=O)ccc1O"},
         {"acetone": "CC(C)=O", "acetic acid": "CC(=O)O", "benzoic acid": "OC(=O)c1ccccc1",
-         "ethyl acetate": "CCOC(C)=O"},
+         "ethyl acetate": "CCOC(C)=O", "formic acid": "C(=O)O", "N-methylformamide": "CNC=O"},
     ),
     "esters": (
         {"ethyl acetate": "CCOC(C)=O", "methyl salicylate": "COC(=O)c1ccccc1O",
@@ -57,7 +62,7 @@ CASES: dict[str, tuple[dict[str, str], dict[str, str]]] = {
     ),
     "amides": (
         {"acetamide": "CC(N)=O", "acetaminophen": "CC(=O)Nc1ccc(O)cc1",
-         "capsaicin": "COc1cc(CNC(=O)CCCC/C=C/C(C)C)ccc1O"},
+         "capsaicin": "COc1cc(CNC(=O)CCCC/C=C/C(C)C)ccc1O", "N-methylformamide": "CNC=O"},
         {"urea": "NC(N)=O", "carbamic acid": "NC(=O)O", "methylamine": "CN",
          "acetic acid": "CC(=O)O"},
     ),
@@ -65,7 +70,8 @@ CASES: dict[str, tuple[dict[str, str], dict[str, str]]] = {
         {"phenol": "Oc1ccccc1", "acetaminophen": "CC(=O)Nc1ccc(O)cc1",
          "vanillin": "COc1cc(C=O)ccc1O"},
         {"benzyl alcohol": "OCc1ccccc1", "anisole": "COc1ccccc1",
-         "benzoic acid": "OC(=O)c1ccccc1"},
+         "benzoic acid": "OC(=O)c1ccccc1", "kojic acid": "C1=C(OC=C(C1=O)O)CO",
+         "pyridoxine": "CC1=NC=C(C(=C1O)CO)CO"},
     ),
     "thiols": (
         {"methanethiol": "CS", "ethanethiol": "CCS", "cysteine": "NC(CS)C(=O)O"},
@@ -74,18 +80,32 @@ CASES: dict[str, tuple[dict[str, str], dict[str, str]]] = {
     ),
     "ethers": (
         {"diethyl ether": "CCOCC", "anisole": "COc1ccccc1", "tetrahydrofuran": "C1CCOC1"},
-        {"ethyl acetate": "CCOC(C)=O", "ethanol": "CCO", "acetic acid": "CC(=O)O", "water": "O"},
+        {"ethyl acetate": "CCOC(C)=O", "ethanol": "CCO", "acetic acid": "CC(=O)O", "water": "O",
+         "ethylene oxide": "C1CO1"},
     ),
     "halogenated": (
         {"chloroform": "ClC(Cl)Cl", "iodoform": "IC(I)I",
          "fluoxetine": "CNCCC(Oc1ccc(cc1)C(F)(F)F)c1ccccc1"},
-        {"ethanol": "CCO", "benzene": "c1ccccc1", "glucose": "OCC1OC(O)C(O)C(O)C1O"},
+        {"ethanol": "CCO", "benzene": "c1ccccc1", "glucose": "OCC1OC(O)C(O)C(O)C1O",
+         "potassium iodide": "[K+].[I-]", "sodium hypochlorite": "[O-]Cl.[Na+]", "fluorine": "FF"},
     ),
     "phosphates": (
         {"phosphoric acid": "OP(=O)(O)O", "dimethyl phosphate": "COP(=O)(O)OC",
          "dihydrogen phosphate": "OP(=O)(O)[O-]"},
         {"triphenylphosphine": "c1ccc(cc1)P(c1ccccc1)c1ccccc1", "sulfuric acid": "OS(=O)(=O)O",
-         "ethanol": "CCO"},
+         "ethanol": "CCO", "fosfomycin": "C[C@H]1[C@H](O1)P(=O)(O)O"},
+    ),
+    "epoxides": (
+        {"ethylene oxide": "C1CO1", "fosfomycin": "C[C@H]1[C@H](O1)P(=O)(O)O"},
+        {"diethyl ether": "CCOCC", "tetrahydrofuran": "C1CCOC1"},
+    ),
+    "phosphonic-acids": (
+        {"fosfomycin": "C[C@H]1[C@H](O1)P(=O)(O)O", "glyphosate": "C(C(=O)O)NCP(=O)(O)O"},
+        {"phosphoric acid": "OP(=O)(O)O", "dimethyl phosphate": "COP(=O)(O)OC"},
+    ),
+    "thioesters": (
+        {"S-methyl thioacetate": "CC(=O)SC", "fluticasone propionate fragment": "CCC(=O)OC1CCCC1C(=O)SCF"},
+        {"ethyl acetate": "CCOC(C)=O", "dimethyl sulfide": "CSC", "methanethiol": "CS"},
     ),
 }
 
@@ -125,3 +145,51 @@ def test_the_replaced_pattern_really_did_let_these_in():
 def test_no_structure_is_no_groups():
     assert functional_groups("") == []
     assert functional_groups("not a smiles") == []
+
+
+# ── Release B (2026-12-13): ONE rule per group. A drawing part either names the hub's group (`group:`) or is a narrower
+# rule whose every match lies inside it, so a part can never light a group the molecule's hub line does not list.
+PART_HUB = {"amine": "amines", "tertiary-amine": "amines", "amide": "amides", "ester": "esters", "lactone": "esters",
+            "carbamate": "esters", "ether": "ethers", "phosphate": "phosphates"}
+
+
+def _parts_defaults():
+    import yaml
+
+    from moleculefinder_etl.transform.drawings import PARTS_YAML as PARTS_SEED
+    return {d["id"]: d for d in (yaml.safe_load(PARTS_SEED.read_text()) or {}).get("defaults") or []}
+
+
+SHARED = {"aldehyde": "aldehydes", "phenol": "phenols", "epoxide": "epoxides", "halogen": "halogenated",
+          "carboxylic-acid": "carboxylic-acids", "ketone": "ketones", "thiol": "thiols", "alcohol": "alcohols"}
+
+
+def test_a_shared_part_is_the_hub_rule_character_for_character():
+    d = _parts_defaults()
+    for part, hub in SHARED.items():
+        rule = d[part].get("smarts") or FUNCTIONAL_GROUPS[d[part]["group"]]
+        assert d[part].get("group", hub) == hub and rule == FUNCTIONAL_GROUPS[hub], part
+
+
+def test_a_narrower_part_matches_only_inside_its_hub_group_on_every_snapshot_molecule():
+    import glob
+    import json
+    from pathlib import Path
+
+    from rdkit import Chem
+    d = _parts_defaults()
+    assert set(PART_HUB) <= set(d)
+    files = sorted(glob.glob(str(Path(__file__).resolve().parents[1] / "data" / "snapshots" / "molecules" / "*.json")))
+    if not files:
+        pytest.skip("no snapshot")
+    bad = []
+    for f in files:
+        smi = json.loads(Path(f).read_text()).get("isomeric_smiles")
+        mol = Chem.MolFromSmiles(smi) if smi else None
+        if mol is None:
+            continue
+        hubs = set(functional_groups(smi))
+        for part, hub in PART_HUB.items():
+            if mol.HasSubstructMatch(Chem.MolFromSmarts(d[part]["smarts"])) and hub not in hubs:
+                bad.append(f"{Path(f).stem}: part {part} without hub {hub}")
+    assert not bad, bad

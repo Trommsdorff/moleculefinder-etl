@@ -514,12 +514,12 @@ site:
     ruled: "2026-11-28"
     why: "The Most searched board's line (its frozen description): the canon is the molecules on MoleculeFinder, and the same view says the ranking is among them."
   board-line-lightest:
-    text: "Ranked by molecular weight, smallest first: the simplest molecules in the canon, the gases and small acids most of everyday chemistry is built out of."
+    text: "Ranked by molecular weight, smallest first: the simplest molecules in the canon, the gases and small acids that turn up all through everyday chemistry."
     pages: ["/best", "/best/lightest"]
-    words: ["first", "most"]
+    words: ["first"]
     basis: ranking
     ruled: "2026-11-28"
-    why: "The Lightest board's line (its frozen description), allowed by the brief's ruling on the board lines where the view says the ranking is among the molecules on MoleculeFinder. \"Most of everyday chemistry\" is a claim about how common something is: listed for a rewording after the freeze (2026-12-08)."
+    why: "The Lightest board's line (its frozen description), allowed by the brief's ruling on the board lines where the view says the ranking is among the molecules on MoleculeFinder. Its \"most of everyday chemistry\" (a claim about how common something is) was reworded in release B (2026-12-13), Cowork's words."
   about-kinds:
     text: "Every displayed value says what kind of number it is (Measured, Calculated, Editorial or Reported) and names its source, so you always know how strong each claim is."
     pages: ["/about"]

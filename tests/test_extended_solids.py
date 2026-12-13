@@ -114,17 +114,18 @@ CONVENTIONAL = {"titanium-dioxide": ("O2Ti", "TiO2"), "silicon-dioxide": ("O2Si"
 def test_each_no_structure_page_shows_the_conventional_formula_and_keeps_pubchems():
     # An editorial display form of the same calculated formula, a seed field on the entry (never a rule guessed from
     # the formula). The record's molecular_formula (search, dataset, the formula-based logic) stays PubChem's.
-    seed = yaml.safe_load((SEEDS_DIR / "structure_none.yaml").read_text())["molecules"]
+    # Release B: one seed for every conventional formula (seeds/conventional_formulas.yaml).
+    seed = yaml.safe_load((SEEDS_DIR / "conventional_formulas.yaml").read_text())["molecules"]
     for slug, (hill, shown) in CONVENTIONAL.items():
         r = _rec(slug)
-        assert seed[slug]["formula"] == shown and r["structure_none"]["formula"] == shown, slug
+        assert seed[slug] == shown and r["structure_none"]["formula"] == shown, slug
         assert r["molecular_formula"] == hill, slug
         assert assemble._formula_counts(shown) == assemble._formula_counts(hill), slug
 
 
 def test_a_display_formula_with_other_atoms_stops_the_build(monkeypatch):
     import pytest
-    monkeypatch.setitem(assemble._none_seed()["silicon-dioxide"], "formula", "SiO")
+    monkeypatch.setitem(assemble._conventional_seed(), "silicon-dioxide", "SiO")
     with pytest.raises(SystemExit, match="does not hold the atoms"):
         assemble.structure_none_for("silicon-dioxide", "O2Si")
 

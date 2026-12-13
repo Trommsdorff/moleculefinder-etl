@@ -73,7 +73,7 @@ stops:
       - {molecule: xylitol, mark: {list: sugar-free-gum}, number: {sweetness: xylitol}, text: {why: xylitol, pin: "497552720a10"}}
       - {molecule: erythritol, mark: {list: sugar-free-gum}, number: {sweetness: erythritol}, text: {why: erythritol, pin: "95503205db92"}}
     more:
-      - {answer: xylitol-vs-erythritol, pin: "2e96626f90c8"}
+      - {answer: xylitol-vs-erythritol, pin: "7a0abae67171"}
       - {sentence: xylitol-vs-erythritol, starts: "Erythritol is absorbed in the small intestine", pin: "4a13f7daeed9"}
     links: [{molecule: xylitol}, {molecule: erythritol}, {product: sugar-free-gum}, {pair: xylitol-vs-erythritol}]
     requires:

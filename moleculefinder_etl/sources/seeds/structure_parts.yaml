@@ -77,6 +77,15 @@ max_parts: 3
 #                 (nifedipine's and amlodipine's ring N-H), and one bonded to N or P (hydralazine's
 #                 hydrazine, cyclophosphamide's P-NH): "so an amine is a base" does not hold for them.
 #                 No rule is written for them yet; those nitrogens are simply not lit.
+# Release B (2026-12-13, the one audit of every group): the hubs now use the parts' rules for aldehydes, phenols,
+# epoxides and halogens. Those four parts keep the SMARTS written out (the drawing guard compares each part's stored
+# rule text, so `group:` would read as a changed part), and tests/test_categories.py fails unless each is character for
+# character the hub's pattern, so the two cannot drift apart. The parts
+# whose rule is NARROWER than the hub's keep their own SMARTS, each match inside the hub's (tests/test_categories.py
+# sweeps every molecule): amine and tertiary-amine (an aniline is in the Amines hub; "so an amine is a base" is not
+# said of it), amide (an imide or a formamide is in the Amides hub), ester and lactone (the hub counts every C(=O)-O-C),
+# ether (an acetal's oxygens are in the Ethers hub; the acetal part names them) and phosphate (the hub keeps a P-N and
+# a P-F, not ruled). Not one drawn layer changes (the drawing guard lists none).
 defaults:
   - id: barbiturate-ring
     smarts: "O=C1[CX4]C(=O)[NX3]C(=O)[NX3]1"

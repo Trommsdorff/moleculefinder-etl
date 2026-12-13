@@ -1,0 +1,64 @@
+# Conventional formulas (Garrett's ruling 5, 2026-12-06; release B, ../RELEASE-B-HUBS-AND-GROUPS-PROMPT.md section 4).
+#
+# PubChem writes every formula in Hill order (carbon first, then hydrogen, then the rest alphabetically), which is right
+# for an organic molecule and reads wrongly for a salt or a simple inorganic: CHNaO3 for baking soda, IK for potassium
+# iodide, ClNaO for bleach. This ONE seed gives the conventional way to write such a formula. Wherever a page displays a
+# formula (the molecule's own top line and facts, the short answers, the description's padding, /vs) it prints this
+# form; the record's `molecular_formula`, the search index and the CC0 dataset keep PubChem's. The panel pages (an
+# extended solid with no drawing, seeds/structure_none.yaml) take theirs from here too.
+#
+# The build stops when a formula here does not hold exactly the atoms of the record's formula (a group in parentheses
+# counts its atoms times its subscript; a trailing charge must match), or names a record that does not exist.
+# Scope: salts of inorganic acids and simple inorganic compounds whose Hill order differs from the conventional one.
+# An organic salt (sodium benzoate, C7H5NaO2) keeps Hill order, the convention for organic compounds.
+molecules:
+  aluminium-hydroxide: Al(OH)3
+  ammonia: NH3
+  ammonium-bicarbonate: NH4HCO3
+  ammonium-carbonate: (NH4)2CO3
+  ammonium-chloride: NH4Cl
+  bicarbonate: HCO3-
+  borax: Na2B4O7
+  boric-acid: H3BO3
+  calcium-carbonate: CaCO3
+  calcium-hydroxide: Ca(OH)2
+  cisplatin: Pt(NH3)2Cl2
+  copper-ii-sulfate: CuSO4
+  dicalcium-phosphate: CaHPO4
+  dipotassium-phosphate: K2HPO4
+  disodium-phosphate: Na2HPO4
+  hypochlorous-acid: HOCl
+  iron-ii-sulfate: FeSO4
+  magnesium-carbonate: MgCO3
+  magnesium-chloride: MgCl2
+  magnesium-hydroxide: Mg(OH)2
+  magnesium-sulfate: MgSO4
+  monosodium-phosphate: NaH2PO4
+  phosphoric-acid: H3PO4
+  potassium-bicarbonate: KHCO3
+  potassium-chloride: KCl
+  potassium-hydroxide: KOH
+  potassium-iodide: KI
+  silicon-carbide: SiC
+  silicon-dioxide: SiO2
+  sodium-bicarbonate: NaHCO3
+  sodium-bisulfite: NaHSO3
+  sodium-carbonate: Na2CO3
+  sodium-chloride: NaCl
+  sodium-fluoride: NaF
+  sodium-hydroxide: NaOH
+  sodium-hypochlorite: NaOCl
+  sodium-iodide: NaI
+  sodium-metabisulfite: Na2S2O5
+  sodium-monofluorophosphate: Na2PO3F
+  sodium-nitrate: NaNO3
+  sodium-nitrite: NaNO2
+  sodium-sulfite: Na2SO3
+  stannous-fluoride: SnF2
+  sulfur-dioxide: SO2
+  sulfuric-acid: H2SO4
+  titanium-dioxide: TiO2
+  tricalcium-phosphate: Ca3(PO4)2
+  tungsten-carbide: WC
+  zinc-oxide: ZnO
+  zinc-sulfate: ZnSO4

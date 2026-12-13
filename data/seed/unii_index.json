@@ -1,7 +1,7 @@
 {
  "source": "FDA Substance Registration System (UNII_Records_4Aug2026.txt)",
  "how": {"direct": ["cid", "inchikey", "pubchem", "substance"], "by_rule": ["parent", "skeleton", "alias"]},
- "count": 1145,
+ "count": 1146,
  "uniis": {
   "00072J7XWS": {"slug": "germanium", "how": "cid", "name": "GERMANIUM"},
   "008PUV3986": {"slug": "meclizine", "how": "parent", "name": "MECLIZINE MONOHYDROCHLORIDE ANHYDROUS"},
@@ -135,6 +135,7 @@
   "26NAK24LS8": {"slug": "hydralazine", "how": "cid", "name": "HYDRALAZINE"},
   "27YG812J1I": {"slug": "arachidonic-acid", "how": "cid", "name": "ARACHIDONIC ACID"},
   "27YLU75U4W": {"slug": "phosphorus", "how": "cid", "name": "PHOSPHORUS"},
+  "284SYP0193": {"slug": "fluorine", "how": "cid", "name": "FLUORINE"},
   "28F9E0DJY6": {"slug": "tannic-acid", "how": "cid", "name": "TANNIC ACID"},
   "28S9JBG39X": {"slug": "pseudoephedrine", "how": "pubchem", "name": "PSEUDOEPHEDRINE, DL-"},
   "2968PHW8QP": {"slug": "citric-acid", "how": "parent", "name": "CITRIC ACID MONOHYDRATE"},

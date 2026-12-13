@@ -260,7 +260,7 @@ sucralose/stevioside:
     calories.
 
 xylitol/erythritol:
-  answer: "Xylitol and erythritol are sugar alcohols one carbon apart; xylitol is about as sweet as sugar and toxic to dogs, while erythritol is less sweet and is not."
+  answer: "Xylitol and erythritol are sugar alcohols one carbon apart; xylitol is about as sweet as sugar, while erythritol is about 60 to 70 percent as sweet."
   text: >
     Both are used in sugar-free gum and tabletop sweeteners, and the formulas show the one
     carbon: C5H12O5 against C4H10O4. That single carbon changes what the body does with them.
@@ -497,7 +497,7 @@ sodium-hydroxide/sodium-bicarbonate:
     bicarbonate does not.
 
 borax/sodium-bicarbonate:
-  answer: "Sodium bicarbonate is an edible, mildly alkaline sodium salt, while borax is a more strongly alkaline boron compound that is not edible."
+  answer: "Sodium bicarbonate is a mildly alkaline salt of carbonic acid used in baking, while borax is a more alkaline salt of boric acid sold as a laundry booster."
   text: >
     Both are white powders sold in the laundry aisle and they are not interchangeable. Sodium
     bicarbonate is a simple sodium salt of carbonic acid, mildly alkaline (pH 8.3 for a 0.1 molar
@@ -1486,7 +1486,7 @@ benzene/toluene:
   cites:
     - {source: iarc, agent: benzene, group: "1", volume: "120", url: "https://publications.iarc.who.int/576"}
     - {source: iarc, agent: toluene, group: "3", volume: "71", url: "https://publications.iarc.who.int/89"}
-  answer: "Toluene is benzene with a methyl group; benzene is a known human carcinogen, while toluene is not classified as one because the body can oxidise that group."
+  answer: "Toluene is benzene with a methyl group; IARC classifies benzene as carcinogenic to humans (Group 1) and toluene as not classifiable (Group 3)."
   text: >
     The formulas show the one group, C7H8 against C6H6, and it changes the hazard picture
     completely. IARC classifies benzene as carcinogenic to humans (Group 1) and toluene as not

@@ -650,9 +650,35 @@ def _apply_primary_ld50(rec: dict) -> None:
         rows.insert(0, rows.pop(at))
 
 
+# Garrett's ruling 3 (2026-12-06; release B): "Salts of organic acids" is its own family hub. A record the seed files as
+# an organic acid whose structure is a carboxylate ANION with a positive ion beside it (sodium benzoate, potassium
+# sorbate, calcium citrate ...) is a salt, not an acid: it has no acidic hydrogen on the carboxyl group left. A lone
+# carboxylate anion (propionate) has no counter-ion and is not a salt: it stays. One rule, so a new salt row cannot be
+# misfiled (tests/test_release_b.py).
+_CARBOXYLATE = "[CX3](=O)[OX1-]"
+_CATION = "[+,+2,+3,+4;!$([N+](=O)[O-]);!$([#7+][O-])]"   # +2 and up too: calcium and magnesium salts
+
+
+def ruled_family(rec: dict, family: str | None) -> str | None:
+    """The family a record is filed under after the ruled rules (release B): an organic acid's salt is a salt."""
+    if family != "organic-acid":
+        return family
+    smiles = rec.get("isomeric_smiles") or rec.get("canonical_smiles") or ""
+    if "." not in smiles:
+        return family
+    from rdkit import Chem
+    mol = Chem.MolFromSmiles(smiles)
+    if mol is None:
+        return family
+    if mol.HasSubstructMatch(Chem.MolFromSmarts(_CARBOXYLATE)) and mol.HasSubstructMatch(Chem.MolFromSmarts(_CATION)):
+        return "organic-acid-salt"
+    return family
+
+
 def apply_scope_bucket(rec: dict, bucket: "str | None", family: "str | None") -> None:
     """Stamp a record's Scope B bucket + family, and add a kind:"bucket" category so the
     bucket is roamable (its own /in/<bucket> page) and drives the primary color. Idempotent."""
+    family = ruled_family(rec, family)
     rec["scope_bucket"] = bucket
     rec["scope_family"] = family
     if bucket:
@@ -742,15 +768,26 @@ def _identity_clause(rec: dict) -> str:
     the same sentence without the parenthetical."""
     article, phrase = _family_phrase(rec)
     bucket = _bucket_phrase(rec)
+    # Release B (section 1, the padding rule at its root): a bucket clause that only restates the family ("an
+    # over-the-counter medicine sold over the counter") is left off.
+    if bucket and " ".join(bucket.split()[-3:]).replace("-", " ") in phrase.replace("-", " "):
+        bucket = None
     ident = rec["title"]
-    formula, mw = rec.get("molecular_formula"), rec.get("molecular_weight")
+    # The conventional formula where the seed gives one (KI, not IK: ruling 5, release B section 4).
+    formula, mw = rec.get("formula_conventional") or rec.get("molecular_formula"), rec.get("molecular_weight")
+    weight = format_weight(mw, description_places(mw)) if mw else None             # the one weight formatter
     if formula and mw:
-        ident = f"{ident} ({formula}, {format_weight(mw, description_places(mw))} g/mol)"   # the one weight formatter
+        ident = f"{ident} ({formula}, {weight} g/mol)"
     elif formula:
         ident = f"{ident} ({formula})"
     own = (_phrases().get("identity_phrases") or {}).get(rec.get("slug"))
     if own:                                   # a hand-written clause (the chemistry findings, 2026-11-30)
         return f"{ident} is {' '.join(str(own).split())}."
+    if phrase == "compound" and not bucket:
+        # Never "is a compound" as the only fact (release B): say what the record does hold, or nothing.
+        if formula and mw:
+            return f"{rec['title']} has the formula {formula} and a molecular weight of {weight} g/mol."
+        return f"{rec['title']} has the formula {formula}." if formula else ""
     return f"{ident} is {article} {phrase}" + (f" {bucket}." if bucket else ".")
 
 
@@ -1077,11 +1114,24 @@ PRUNABLE_KINDS = ("family", "element", "poison", "size", "functional_group")
 MIN_HUB_MEMBERS = 3
 
 
+# The release B audit (2026-12-13, ../RELEASE-B-HUBS-AND-GROUPS-PROMPT.md section 2): "A correct group that has no hub yet
+# (sterols, quaternary ammonium ions, phosphonic acids, epoxides, thioesters) gets a hub only with three or more members;
+# with fewer, the molecule's group line names it without a link." These (kind, slug) pairs, when too thin for a hub, move
+# from `categories` (every entry there is a hub) to the record's `groups_unlinked`, which the page prints as plain words.
+# Any other thin membership is dropped as before, so no page gains a line this release did not rule.
+NAMED_WITHOUT_HUB = frozenset({
+    ("family", "sterol"), ("family", "steroid"), ("family", "quaternary-ammonium"), ("family", "amino-sugar"),
+    ("family", "organic-acid-salt"),
+    ("functional_group", "epoxides"), ("functional_group", "phosphonic-acids"), ("functional_group", "thioesters"),
+})
+
+
 def prune_thin_categories(records: list[dict], min_members: int = MIN_HUB_MEMBERS) -> None:
     """Drop derived memberships whose hub would have fewer than `min_members` molecules.
 
     A one-member /in/<x> page is the thin content this whole build plan is about; it
-    would be published, indexed, and hold nothing. Curated kinds are exempt."""
+    would be published, indexed, and hold nothing. Curated kinds are exempt. A ruled group
+    (NAMED_WITHOUT_HUB) is kept on the record as ``groups_unlinked`` instead: named, not linked."""
     counts: dict[tuple, int] = {}
     for rec in records:
         for c in rec["categories"]:
@@ -1091,6 +1141,11 @@ def prune_thin_categories(records: list[dict], min_members: int = MIN_HUB_MEMBER
     if not dropped:
         return
     for rec in records:
+        named = [{"slug": c["slug"], "name": c["name"], "kind": c["kind"],
+                  "confidence": c.get("confidence"), "source": c.get("source")}
+                 for c in rec["categories"] if (c.get("kind"), c.get("slug")) in dropped & NAMED_WITHOUT_HUB]
+        if named:
+            rec["groups_unlinked"] = named
         rec["categories"] = [c for c in rec["categories"]
                              if (c.get("kind"), c.get("slug")) not in dropped]
     log.info("  hubs: pruned %d derived hub(s) under %d members (%s)", len(dropped), min_members,
@@ -1384,6 +1439,57 @@ def _formula_counts(formula: str) -> dict:
     return counts
 
 
+CONVENTIONAL_FORMULAS = SEEDS_DIR / "conventional_formulas.yaml"
+
+
+@functools.lru_cache(maxsize=1)
+def _conventional_seed() -> dict:
+    if not CONVENTIONAL_FORMULAS.exists():
+        return {}
+    return (yaml.safe_load(CONVENTIONAL_FORMULAS.read_text()) or {}).get("molecules") or {}
+
+
+def _formula_atoms(formula: str) -> tuple[dict, str]:
+    """({element: count}, charge) of a formula written in any order, a group in parentheses counted times its
+    subscript: ``Ca3(PO4)2`` gives {Ca: 3, P: 2, O: 8}; ``HCO3-`` gives ({H: 1, C: 1, O: 3}, "-")."""
+    body, charge = formula.strip(), ""
+    tail = re.search(r"[+-]+$", body)
+    if tail:
+        body, charge = body[:tail.start()], tail.group(0)
+
+    def parse(s: str, i: int = 0) -> tuple[dict, int]:
+        out: dict = {}
+        while i < len(s) and s[i] != ")":
+            if s[i] == "(":
+                inner, i = parse(s, i + 1)
+                i += 1                                     # the ")"
+                k = re.match(r"\d*", s[i:]).group(0)
+                i += len(k)
+                for el, n in inner.items():
+                    out[el] = out.get(el, 0) + n * int(k or 1)
+                continue
+            mm = re.match(r"([A-Z][a-z]?)(\d*)", s[i:])
+            if not mm:
+                raise ValueError(f"cannot read the formula {formula!r}")
+            out[mm.group(1)] = out.get(mm.group(1), 0) + int(mm.group(2) or 1)
+            i += len(mm.group(0))
+        return out, i
+    counts, _ = parse(body)
+    return counts, charge
+
+
+def conventional_formula_for(slug: str, formula: str | None) -> str | None:
+    """The conventional way to write the record's formula (seeds/conventional_formulas.yaml; Garrett's ruling 5,
+    release B) or None. It must hold exactly the atoms and charge of the record's formula, or the build stops."""
+    shown = str(_conventional_seed().get(slug) or "").strip()
+    if not shown:
+        return None
+    if not formula or _formula_atoms(shown) != _formula_atoms(formula):
+        raise SystemExit(f"{CONVENTIONAL_FORMULAS.name}: {slug}: {shown} does not hold the atoms of the record's "
+                         f"formula {formula}")
+    return shown
+
+
 def structure_none_for(slug: str, formula: str | None = None) -> dict | None:
     """The record's ``structure_none`` ({line, confidence, source} and, when the seed gives one, ``formula``) or
     None (the 2026-12-care tranche, seeds/structure_none.yaml): an extended solid PubChem gives a SMILES for, drawn
@@ -1396,7 +1502,7 @@ def structure_none_for(slug: str, formula: str | None = None) -> dict | None:
     if not e:
         return None
     line = " ".join(str(e.get("line") or "").split())
-    shown = str(e.get("formula") or "").strip()
+    shown = str(_conventional_seed().get(slug) or "").strip()     # one seed for every conventional formula (release B)
     problems = []
     if not (line and str(e.get("basis") or "").strip()):
         problems.append("needs line and basis")
@@ -1422,6 +1528,31 @@ def _notes_seed() -> dict:
     return (yaml.safe_load(STRUCTURE_NOTES.read_text()) or {}).get("molecules") or {}
 
 
+def apply_one_isomer(rec: dict) -> None:
+    """A record that is a defined two-isomer mixture prints the formula and weight of ONE isomer (release B, 2026-12-13;
+    BHA: PubChem's mixture record printed C22H32O4, 361 g/mol). seeds/structure_notes.yaml ``one_isomer`` gives them;
+    the SMILES must be one of the record's pieces, its formula the given one, the weight its average weight to 0.01.
+    The SMILES, the drawing and the identifiers stay the record's. A bad entry stops the build."""
+    e = (_notes_seed().get(rec["slug"]) or {}).get("one_isomer")
+    if not e:
+        return
+    from rdkit import Chem
+    from rdkit.Chem import Descriptors, rdMolDescriptors
+    iso = Chem.MolFromSmiles(e["smiles"])
+    pieces = {Chem.MolToSmiles(Chem.MolFromSmiles(p)) for p in (rec.get("isomeric_smiles") or "").split(".") if p}
+    problems = []
+    if iso is None or Chem.MolToSmiles(iso) not in pieces:
+        problems.append("its SMILES is not one of the record's pieces")
+    elif rdMolDescriptors.CalcMolFormula(iso) != e["formula"]:
+        problems.append(f"its SMILES holds {rdMolDescriptors.CalcMolFormula(iso)}, not {e['formula']}")
+    elif abs(Descriptors.MolWt(iso) - float(e["weight"])) > 0.01:
+        problems.append(f"its weight is {Descriptors.MolWt(iso):.3f}, not {e['weight']}")
+    if problems:
+        raise SystemExit(f"{STRUCTURE_NOTES.name}: {rec['slug']}: one_isomer: " + "; ".join(problems))
+    rec["molecular_formula"] = e["formula"]
+    rec["molecular_weight"] = float(e["weight"])
+
+
 def structure_note_for(slug: str, has_drawing: bool, display: dict | None) -> dict | None:
     """The record's ``structure_note`` ({line, confidence, source}) or None (the drawing-findings pass, 2026-11-27,
     seeds/structure_notes.yaml): one plain sentence printed with a TRUE drawing that needs it to be read right (a
@@ -1429,9 +1560,6 @@ def structure_note_for(slug: str, has_drawing: bool, display: dict | None) -> di
     structure (which carries its own line) may have one; a bad entry stops the build."""
     e = _notes_seed().get(slug)
     if not e:
-        return None
-    from .canon import FLUORINE_F2_HELD, HELD_NOTE_SLUGS
-    if FLUORINE_F2_HELD and slug in HELD_NOTE_SLUGS:    # held for the 2026-12-08 release with its record (canon.py)
         return None
     line = " ".join(str(e.get("line") or "").split())
     problems = []
@@ -1663,6 +1791,10 @@ def assemble_record(row: dict, fetched: dict, taken: set, prior: dict | None = N
     note = structure_note_for(slug, bool(rec.get("structure_svg")), display)
     if note:                                 # the drawing-findings pass: added only when there is one
         rec["structure_note"] = note
+    apply_one_isomer(rec)
+    conventional = conventional_formula_for(slug, rec.get("molecular_formula"))
+    if conventional:                         # release B: the formula as a page prints it (the record's stays PubChem's)
+        rec["formula_conventional"] = conventional
     if no_drawing:
         rec["structure_none"] = no_drawing
         drop = structure_none_dropped_names(slug)
@@ -1783,7 +1915,11 @@ def attach_edges(records: list[dict], top_n: int | None = None, floor: float | N
         kwargs["top_n"] = top_n
     if floor is not None:
         kwargs["floor"] = floor
-    smiles = [r["isomeric_smiles"] or "" for r in records]
+    # Release B (2026-12-13): a one- or two-atom record (an element, F2, a binary salt such as KI) takes no part in the
+    # similarity edges. Their fingerprints are a bit or two, so two tiny records scored as "close structural neighbors"
+    # (silver and fluorine, 0.5) that share nothing a reader would call structure.
+    smiles = [("" if similarity.atom_count(r["isomeric_smiles"]) <= 2 else r["isomeric_smiles"]) or ""
+              for r in records]
     fps, index_map = similarity.morgan_fingerprints(smiles)
     for i, j, score in similarity.top_edges(fps, index_map, **kwargs):
         nbr = records[j]

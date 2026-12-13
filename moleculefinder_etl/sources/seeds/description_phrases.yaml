@@ -33,6 +33,7 @@ families:
   amide:                {article: an, phrase: amide, hub: Amides}
   amine:                {article: an, phrase: amine, hub: Amines}
   amino-acid:           {article: an, phrase: amino acid, hub: Amino acids}
+  amino-sugar:          {article: an, phrase: amino sugar, hub: Amino sugars}            # release B (glucosamine)
   biguanide:            {article: a, phrase: biguanide, hub: Biguanides}
   carotenoid:           {article: a, phrase: carotenoid pigment, hub: Carotenoids}
   ester:                {article: an, phrase: ester, hub: Esters}
@@ -44,6 +45,7 @@ families:
   neurotransmitter:     {article: a, phrase: neurotransmitter, hub: Neurotransmitters}
   nucleobase:           {article: a, phrase: nucleobase, hub: Nucleobases}
   organic-acid:         {article: an, phrase: organic acid, hub: Organic acids}
+  organic-acid-salt:    {article: a, phrase: salt of an organic acid, hub: Salts of organic acids}   # ruling 3, release B
   otc:                  {article: an, phrase: over-the-counter medicine, hub: Over-the-counter medicines}
   peptide:              {article: a, phrase: peptide, hub: Peptides}
   phenolic:             {article: a, phrase: phenolic compound, hub: Phenolic compounds}
@@ -52,7 +54,10 @@ families:
   polysaccharide:       {article: a, phrase: polysaccharide, hub: Polysaccharides}
   protein:              {article: a, phrase: protein, hub: Proteins}
   protein-mixture:      {article: a, phrase: protein mixture, hub: Protein mixtures}
+  quaternary-ammonium:  {article: a, phrase: quaternary ammonium ion, hub: Quaternary ammonium ions}   # release B (choline)
   steroid-hormone:      {article: a, phrase: steroid hormone, hub: Steroid hormones}
+  steroid:              {article: a, phrase: steroid, hub: Steroids}                      # release B (androstenone)
+  sterol:               {article: a, phrase: sterol, hub: Sterols}                        # release B (cholesterol)
   sugar:                {article: a, phrase: sugar, hub: Sugars}
   sugar-alcohol:        {article: a, phrase: sugar alcohol, hub: Sugar alcohols}
   sulfur:               {article: a, phrase: sulfur compound, hub: Sulfur compounds}

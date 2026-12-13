@@ -122,24 +122,14 @@ def test_the_nutrient_clause_goes_only_to_vitamins_and_the_essential_fatty_acids
     assert "nutrients" in assemble._identity_clause({**base, "slug": "x", "scope_family": "vitamin"})
     assert "nutrients" in assemble._identity_clause({**base, "slug": "alpha-linolenic-acid", "scope_family": "fatty-acid"})
     assert "nutrients" not in assemble._identity_clause({**base, "slug": "stearic-acid", "scope_family": "fatty-acid"})
-    assert assemble._identity_clause({**base, "slug": "chitin", "scope_family": "sugar"}) == "X is a sugar."
+    assert assemble._identity_clause({**base, "slug": "chitin", "scope_family": "polysaccharide"}) == "X is a polysaccharide."
 
 
-# ── fluorine, held for the 2026-12-08 release ────────────────────────────────────────────────────────────────────
-def test_fluorine_is_held_as_the_atom_until_the_release():
+# ── fluorine as F2 (held for the 2026-12-08 release; flipped and deleted in release B, 2026-12-13) ─────────────────────
+def test_fluorine_is_the_f2_molecule_and_the_switch_is_gone():
     with (SEEDS / "scope_b_core.csv").open(newline="") as f:
         row = next(r for r in csv.DictReader(f) if r["molecule"] == "Fluorine")
     assert row["pubchem_cid"] == "24524"                       # the F2 record, as iodine is I2
-    assert canon.FLUORINE_F2_HELD is True                       # the release flips it (FREEZE-RELEASE-2026-12-08.md)
-    assert canon.held_cid("Fluorine", 24524) == 5360525
-    assert canon.held_cid("Iodine", 807) == 807
-    r = rec("fluorine")
-    assert r["cid"] == 5360525 and r["molecular_formula"] == "F" and "structure_note" not in r
-    assert assemble.structure_note_for("fluorine", True, None) is None
-
-
-def test_the_fluorine_note_is_ready_for_the_release(monkeypatch):
-    monkeypatch.setattr(canon, "FLUORINE_F2_HELD", False)
+    assert not hasattr(canon, "FLUORINE_F2_HELD") and not hasattr(canon, "held_cid")
     note = assemble.structure_note_for("fluorine", True, None)
     assert "F2 molecule" in note["line"] and "18.998 g/mol" in note["line"]
-    assert canon.held_cid("Fluorine", 24524) == 24524

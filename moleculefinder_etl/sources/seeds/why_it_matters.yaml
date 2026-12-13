@@ -486,7 +486,7 @@ choline-chloride: "The cheap, stable form of choline used to fortify animal feed
 glucono-delta-lactone: "The slow-release acid used to set silken tofu and to acidify cured sausage without a starter culture, because it turns into acid only once dissolved."
 estrone: "The weaker of the main estrogens and the dominant one after menopause, made largely in fat tissue rather than the ovaries."
 anthranilic-acid: "The precursor plants and industry both build indigo dye from, and the starting point for the grape-scented methyl anthranilate."
-mogroside-v: "The sweetness of monk fruit, around 250 times sweeter than sugar. Monk fruit owes its intense sweetness to this compound, a triterpene carrying five glucose units."
+mogroside-v: "The sweetness of monk fruit, around 250 times sweeter than sugar: a triterpene carrying five glucose units."
 pentadecylic-acid: "An odd-chain saturated fat found mostly in dairy fat, used as a blood marker of how much dairy someone eats."
 salicin: "The willow bark compound the body converts into salicylic acid. Chewing willow bark for pain is the practice aspirin was engineered from."
 genistein: "The main isoflavone in soy, shaped enough like estrogen to bind its receptors weakly, which is why soy is called a phytoestrogen source."
@@ -621,7 +621,7 @@ lead: "The soft heavy metal that plumbed Rome, sweetened Roman wine, and steadie
 sulfur: "The yellow element of matchheads, gunpowder and the smell of struck matches, and the atom that lets proteins staple themselves into shape. Element 16."
 scopolamine: "A nightshade alkaloid used against motion sickness, as a small patch worn behind the ear. In 1979 it became the first medicine the FDA approved as a skin patch."
 venlafaxine: "An SNRI antidepressant sold as Effexor, used for depression, anxiety and panic disorder."
-antimony: "A brittle metalloid used since antiquity as kohl eye paint and now mostly as a flame retardant in plastics and textiles. Element 51."
+antimony: "A brittle metalloid whose black sulfide, stibnite, was an eye cosmetic in antiquity; today much of it becomes antimony trioxide, which works with halogen flame retardants in plastics. Element 51."
 pantoprazole: "A proton pump inhibitor sold as Protonix, which shuts down the stomach's acid pumps for reflux and ulcers."
 ciprofloxacin: "A fluoroquinolone antibiotic sold as Cipro, used for urinary, gut and some respiratory infections."
 tramadol: "An opioid painkiller for moderate pain that also acts on serotonin and norepinephrine, so it behaves partly like an antidepressant."
@@ -833,7 +833,7 @@ tetracycline: "The antibiotic that named a whole family. It binds to calcium, wh
 bisphenol-a: "BPA: the building block of polycarbonate plastic and can linings, and the molecule behind every BPA free label on a water bottle."
 domperidone: "An anti-nausea medicine that also speeds stomach emptying. It is widely used outside the United States, which has never approved it."
 cefdinir: "A third-generation cephalosporin antibiotic taken by mouth, used for ear, sinus and chest infections."
-tungsten-carbide: "The hard compound in drill bits, milling cutters and scratch-resistant watch cases. It is nearly as hard as diamond and three times as stiff as steel."
+tungsten-carbide: "The hard compound in drill bits, milling cutters and scratch-resistant watch cases. It scratches hardened steel and is about three times as stiff."
 triamcinolone-acetonide: "The corticosteroid in nasal sprays such as Nasacort and in creams for eczema and dermatitis."
 cyproheptadine: "A sedating antihistamine also used for appetite stimulation and to prevent migraine."
 acetylene: "The gas of an oxy-acetylene torch, which burns hotter than any other common fuel gas at over 3,000 Celsius. Two carbons held by a triple bond."
@@ -986,7 +986,7 @@ clostebol: "A chlorinated form of testosterone, licensed in Italy in a wound-hea
 
 # ── Run A addition 2026-10-runA (two rows, not a tranche; written from the structured record:
 # PubChem's Use and Manufacturing section (HSDB) and Wikidata's PFAS classification) ──
-perfluorooctanoic-acid: "PFOA, an eight-carbon fully fluorinated acid that was the main processing aid for making fluoropolymers until makers phased it out by 2015; it also forms when fluorotelomer coatings break down."
+perfluorooctanoic-acid: "PFOA, an eight-carbon fully fluorinated acid that was the main processing aid for fluoropolymers until the major makers phased it out by 2015; it also forms when fluorotelomer coatings break down."
 perfluorooctanesulfonic-acid: "PFOS, a PFAS surfactant once used in fire-fighting foams, floor polishes and metal plating. 3M, its main maker, announced in 2000 that it would stop making it and had phased it out by the end of 2002."
 
 # ── Run C2 addition 2026-10-runC2 (two rows, not a tranche, for the PFAS class page; written from

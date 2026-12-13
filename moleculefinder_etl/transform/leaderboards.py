@@ -72,7 +72,7 @@ BOARDS: dict[str, dict] = {
         "confidence": "from_source",
         "description": (
             "Ranked by molecular weight, smallest first: the simplest molecules in the "
-            "canon, the gases and small acids most of everyday chemistry is built out of."
+            "canon, the gases and small acids that turn up all through everyday chemistry."
         ),
     },
     "most-searched": {

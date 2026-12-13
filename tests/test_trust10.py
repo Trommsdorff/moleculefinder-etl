@@ -36,10 +36,10 @@ PEPTIDES = ("ghrelin", "cholecystokinin", "glucagon", "semaglutide", "tesamoreli
 LEFT = ("insulin",)            # no layout tried crossed no bond: left as it is (docs/DRAWING-RECIPES.md section 18)
 
 # The 47 element pages that showed RDKit's radical dots before the rule, with their dot counts (2026-12-01), and the
-# two metal centres of display structures.
+# two metal centres of display structures. Fluorine left the list at release B (2026-12-13): it is now F2, no dot.
 ELEMENT_DOTS = {
     "aluminium": 3, "americium": 1, "antimony": 3, "arsenic": 3, "astatine": 1, "barium": 2, "beryllium": 2,
-    "bismuth": 3, "boron": 3, "caesium": 1, "calcium": 2, "carbon": 4, "cobalt": 1, "copper": 1, "fluorine": 1,
+    "bismuth": 3, "boron": 3, "caesium": 1, "calcium": 2, "carbon": 4, "cobalt": 1, "copper": 1,
     "francium": 1, "gallium": 3, "germanium": 4, "gold": 1, "indium": 3, "iridium": 1, "lanthanum": 1, "lead": 4,
     "lithium": 1, "magnesium": 2, "manganese": 1, "niobium": 1, "phosphorus": 3, "polonium": 2, "potassium": 1,
     "protactinium": 1, "radium": 2, "rhodium": 1, "scandium": 1, "selenium": 2, "silicon": 4, "silver": 1,
@@ -248,7 +248,7 @@ def test_the_53_drawings_carry_no_dots_on_their_cleared_atoms():
     elements = [s for s, r in recs.items() if r.get("structure_svg")
                 and Chem.MolFromSmiles(structures.drawn_smiles(r)).GetNumAtoms() == 1
                 and s not in ("water", "methane", "ammonia", "hydrogen-sulfide")]
-    assert len(elements) == 70
+    assert len(elements) == 69          # 70 until release B: fluorine is now the F2 molecule, two atoms
     every = {**ELEMENT_DOTS, **METAL_CENTRES, **OTHER_METALS}
     for s, dots in every.items():
         r = recs[s]

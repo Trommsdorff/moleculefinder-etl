@@ -8,7 +8,7 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
 
 ## Current state (update these lines; the record goes in HISTORY.md)
 - **The plan in force:** `../BUILD-PLAN-everyday-chemistry-2026-11.md`. **All ten phases are live** (with the gate hold
-  and the drawing guard). Catalog 926 molecules (release A, 2026-12-13); 430 product pages; 6 doors.
+  and the drawing guard). Catalog 926 molecules (release A, 2026-12-13); 430 product pages; 6 doors; release B 2026-12-13.
 - **Next weekly run's Drawings:** 884 / 711 / 147 / 11 carried, 42 none.
 - **Both scheduled jobs run on the Mac mini:** the weekly refresh (`scripts/mac/weekly-refresh.sh`, Mon 03:10 ET;
   `docs/MAC-WEEKLY-REFRESH.md`) and the news job (`scripts/mac/news.sh`, 01:50, 07:50, 13:50, 19:50 ET;
@@ -22,8 +22,12 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
   chemistry line; `APPROVED by checker <date>` (docs 12). **8 `fix`** 12:30: a gate on QUEUE.md (`review/fix_holds.yaml`),
   then one boxed session on `trust-fix-<date>`; Garrett pastes `fix-<date>-ACCEPT.md` (docs 11). **Cowork reads only
   `trust-reports/COWORK-TODAY.md`** (`STATUS: NOTHING` on a clear day; docs 12).
-- **Names ledger (8C):** `seeds/names_ledger.yaml`: a name shows only once kept. **Held for part B of the freeze release:**
-  `canon.FLUORINE_F2_HELD` (flip; one run with `MFETL_ALLOW_REGRESSION=1`). **Deferred:** monthly
+- **Names ledger (8C):** `seeds/names_ledger.yaml`: a name shows only once kept. **Release B (2026-12-13):** one audit
+  of the group patterns (`transform/categories.py`), ruled families (`assemble.ruled_family`: an organic acid's salt is
+  `organic-acid-salt`), a thin ruled group is named without a hub (`groups_unlinked`), conventional formulas from ONE
+  seed (`seeds/conventional_formulas.yaml`, atoms checked; the record keeps PubChem's), BHA one isomer
+  (`structure_notes.yaml one_isomer`), fluorine is F2 (CID 24524), one- and two-atom records take no similarity edge.
+  **Deferred:** monthly
   tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon, gated on `/dashboard`.
 
 ## Golden rules (do not break these)

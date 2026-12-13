@@ -999,12 +999,6 @@ def fetch_page(url: str) -> tuple[int, str]:
     raise OSError("unreachable")
 
 
-def _note_held(slug: str) -> bool:
-    """A structure note held for the 2026-12-08 release with its record (transform/canon.py FLUORINE_F2_HELD)."""
-    from ..transform.canon import FLUORINE_F2_HELD, HELD_NOTE_SLUGS
-    return FLUORINE_F2_HELD and slug in HELD_NOTE_SLUGS
-
-
 def seed_line(slug: str, seeds: dict) -> tuple[str, str] | None:
     """(which seed, the line the page must print) for a record a seed gives a notes line."""
     for kind, table in (("structure_none.yaml", seeds["none"]), ("structure_display.yaml", seeds["display"]),
@@ -1012,8 +1006,6 @@ def seed_line(slug: str, seeds: dict) -> tuple[str, str] | None:
                         ("structure_display.yaml salts", seeds.get("salts") or {}), ("repeat_units.yaml", seeds["units"]),
                         ("structure_notes.yaml", seeds.get("notes") or {})):
         e = table.get(slug) or {}
-        if kind == "structure_notes.yaml" and e and _note_held(slug):
-            continue
         if e.get("line"):
             return kind, norm(e["line"])
     return None

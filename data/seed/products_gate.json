@@ -24,12 +24,12 @@
  "unii_index": {
   "fda_table": "UNII_Records_4Aug2026.txt",
   "codes": {
-   "cid": 793,
+   "cid": 794,
    "inchikey": 23,
    "pubchem": 162,
    "substance": 21
   },
-  "molecules_with_a_code": 877
+  "molecules_with_a_code": 878
  },
  "failures": [
   {

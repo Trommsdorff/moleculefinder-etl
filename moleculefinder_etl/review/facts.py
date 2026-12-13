@@ -487,9 +487,11 @@ class Truth:
         return (self.recs.get(slug) or {}).get("molecular_formula")
 
     def shown_formula(self, slug):
-        """The formula a molecule page shows: the panel's conventional form where the ruling gives one."""
+        """The formula a molecule page shows: the conventional form where the seed gives one (release B, one seed:
+        conventional_formulas.yaml, the record's ``formula_conventional``), else the record's."""
         r = self.recs.get(slug) or {}
-        return (r.get("structure_none") or {}).get("formula") or r.get("molecular_formula")
+        return (r.get("formula_conventional") or (r.get("structure_none") or {}).get("formula")
+                or r.get("molecular_formula"))
 
     def weight(self, slug):
         return (self.recs.get(slug) or {}).get("molecular_weight")
@@ -606,7 +608,9 @@ def check_formula(rv: Review, surface: str, slug: str, path: str, printed: str, 
         return
     if formula_value(rec) != val:
         rv.check("formula", surface, against, slug, path, "two different values", f"printed {printed}, record {rec}")
-    elif printed.replace(" ", "") != rec:
+    elif printed.replace(" ", "") not in (rec, t.recs[slug].get("formula_conventional")):
+        # Release B (Garrett's ruling 5, 2026-12-13): the record's own conventional form (formula_conventional, from
+        # the one seed, its atoms checked at build) is the record's value as every page prints it, not a difference.
         rv.check("formula", surface, against, slug, path, "one value, written two ways",
                  f"printed {printed}, record {rec}", printed=printed)
     else:

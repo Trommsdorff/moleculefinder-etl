@@ -9,6 +9,15 @@ from typing import Iterable
 from ..config import MORGAN_RADIUS, MORGAN_NBITS, SIMILARITY_TOP_N, SIMILARITY_FLOOR
 
 
+def atom_count(smiles: str | None) -> int:
+    """Every atom of the record, hydrogens included (F2 is 2, KI is 2, water is 3); 0 with no structure."""
+    from rdkit import Chem
+    mol = Chem.MolFromSmiles(smiles) if smiles else None
+    if mol is None:
+        return 0
+    return mol.GetNumAtoms() + sum(a.GetTotalNumHs() for a in mol.GetAtoms())
+
+
 def morgan_fingerprints(smiles_list: Iterable[str]):
     """Return (fingerprints, valid_index_map). Imports RDKit lazily."""
     from rdkit import Chem
