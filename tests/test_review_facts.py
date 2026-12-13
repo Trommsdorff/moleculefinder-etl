@@ -319,6 +319,18 @@ def test_title_promises(snap):
     assert not [f for f in run_page(rv, "/m/caffeine", ok) if f["fact"] == "promise"]
 
 
+def test_a_hub_row_drawing_keeps_the_structure_promise(snap):
+    """Release B (2026-12-13): a hub row shows the molecule's shipped drawing as /m/<slug>/drawing.svg."""
+    rv = review(snap)
+    title = "<title>Thiols: 7 examples, structures &amp; where you find them · MoleculeFinder</title>"
+    bare = title + '<main><h1>Thiols</h1><a href="/m/caffeine">Caffeine</a>'
+    found = {f["shape"] for f in run_page(rv, "/in/thiols", bare) if f["fact"] == "promise"}
+    assert found == {"promises structure, the page shows none"}
+    drawn = (title + '<main><h1>Thiols</h1><a href="/m/caffeine"><span class="roam__drawing">'
+             '<img src="/m/caffeine/drawing.svg" alt="" width="120" height="90" loading="lazy"/></span>Caffeine</a>')
+    assert not [f for f in run_page(rv, "/in/thiols", drawn) if f["fact"] == "promise" and f.get("shape")]
+
+
 # ── 9. links ────────────────────────────────────────────────────────────────────────────────────
 def test_links_found_and_not(snap):
     rv = review(snap)

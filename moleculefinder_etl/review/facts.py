@@ -1300,6 +1300,9 @@ def check_missing_refs(rv: Review, page: Page) -> None:
                     rv.check("text about a missing fact", surface, "its molecule page", slug, page.path, None)
 
 
+_HUB_DRAWING = re.compile(r'<img\b[^>]*\bsrc="/m/[a-z0-9-]+/drawing\.svg"')
+
+
 def shows(page: Page) -> dict[str, bool]:
     """What the page itself shows: a formula (a molecule page's top line; elsewhere any typeset formula), a structure
     drawing (the 2D drawing, a repeat unit, or any RDKit drawing inline) and a 3D model (its control)."""
@@ -1307,7 +1310,9 @@ def shows(page: Page) -> dict[str, bool]:
         else bool(formula_elements(page.body))
     return {"formula": formula,
             "structure": 'class="v3__2d"' in page.raw or 'class="meet__unit"' in page.raw
-                         or (page.family != "m" and "xmlns:rdkit" in page.raw),   # a molecule page: its own drawing
+                         or (page.family != "m" and "xmlns:rdkit" in page.raw)    # a molecule page: its own drawing
+                         # release B (2026-12-13): a hub row shows the molecule's shipped drawing as a static file
+                         or (page.family == "in" and _HUB_DRAWING.search(page.raw) is not None),
             "3D": 'aria-label="Structure view"' in page.raw}
 
 
