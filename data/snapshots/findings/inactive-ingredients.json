@@ -8787,8 +8787,8 @@
    "class": "otc",
    "labeler": "Chattem, Inc.",
    "setid": "81c1dcbb-28b3-4ad5-9f3d-9ccc16ddd173",
-   "version": 64,
-   "effective": "20260414",
+   "version": 65,
+   "effective": "20261120",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=81c1dcbb-28b3-4ad5-9f3d-9ccc16ddd173",
    "routes": [
     "ORAL"
@@ -9387,8 +9387,8 @@
    "class": "otc",
    "labeler": "Bayer HealthCare LLC.",
    "setid": "075b103e-0bb4-4b7a-ac0e-5645bcbd0a07",
-   "version": 8,
-   "effective": "20251204",
+   "version": 9,
+   "effective": "20261208",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=075b103e-0bb4-4b7a-ac0e-5645bcbd0a07",
    "routes": [
     "ORAL"
@@ -9775,7 +9775,7 @@
    "class": "prescription",
    "labeler": "Allergan, Inc.",
    "setid": "8b8ad213-1dc8-454e-a524-075685c0e1a8",
-   "version": 31,
+   "version": 32,
    "effective": "20240801",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b8ad213-1dc8-454e-a524-075685c0e1a8",
    "routes": [
@@ -12715,8 +12715,8 @@
    "class": "prescription",
    "labeler": "Takeda Pharmaceuticals America, Inc.",
    "setid": "b972af81-3a37-40be-9fe1-3ddf59852528",
-   "version": 44,
-   "effective": "20250623",
+   "version": 45,
+   "effective": "20261125",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b972af81-3a37-40be-9fe1-3ddf59852528",
    "routes": [
     "ORAL"
@@ -12789,7 +12789,7 @@
    "class": "prescription",
    "labeler": "Merck Sharp & Dohme LLC",
    "setid": "f85a48d0-0407-4c50-b0fa-7673a160bf01",
-   "version": 71,
+   "version": 72,
    "effective": "20241114",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f85a48d0-0407-4c50-b0fa-7673a160bf01",
    "routes": [
@@ -13612,8 +13612,8 @@
    "class": "prescription",
    "labeler": "Viatris Specialty LLC",
    "setid": "d4734e7d-5079-455e-8ff5-8f4539c998a9",
-   "version": 18,
-   "effective": "20250415",
+   "version": 19,
+   "effective": "20261115",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d4734e7d-5079-455e-8ff5-8f4539c998a9",
    "routes": [
     "ORAL"
@@ -17147,8 +17147,8 @@
    "class": "otc",
    "labeler": "Haw Par Healthcare Ltd.",
    "setid": "5066dc10-e4d5-49e9-9a5f-0ac220cfbf28",
-   "version": 12,
-   "effective": "20260518",
+   "version": 13,
+   "effective": "20261202",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5066dc10-e4d5-49e9-9a5f-0ac220cfbf28",
    "routes": [
     "TOPICAL"
@@ -18368,7 +18368,7 @@
    "class": "prescription",
    "labeler": "Allergan, Inc.",
    "setid": "4b5f7c65-aa2d-452a-b3db-bc85c06ff12f",
-   "version": 32,
+   "version": 33,
    "effective": "20251218",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5f7c65-aa2d-452a-b3db-bc85c06ff12f",
    "routes": [

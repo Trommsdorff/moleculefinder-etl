@@ -1,5 +1,16 @@
 [
  {
+  "slug": "butylated-hydroxyanisole",
+  "shipped": [
+   "Butylated hydroxyanisole",
+   "BHA"
+  ],
+  "computed": [
+   "Butylated hydroxyanisole",
+   null
+  ]
+ },
+ {
   "slug": "cannabidiol",
   "shipped": [
    "Cannabidiol",
@@ -30,6 +41,17 @@
   "computed": [
    "Lenacapavir",
    "Yeztugo"
+  ]
+ },
+ {
+  "slug": "oxycodone",
+  "shipped": [
+   "Oxycodone",
+   "Oxycontin"
+  ],
+  "computed": [
+   "Oxycodone",
+   null
   ]
  },
  {

@@ -1,949 +1,942 @@
 [
  {
-  "slug": "aluminium",
-  "cid": 5359268,
-  "qid": "Q663",
+  "slug": "aldosterone",
+  "cid": 5839,
+  "qid": "Q184564",
   "field": "aliases",
   "shipped": [
-   "aluminum",
-   "element 13",
-   "13Al"
+   "(11beta)-11,21-dihydroxy-3,20-dioxopregn-4-en-18-al",
+   "(+)-aldosterone",
+   "delta-Aldosterone",
+   "18-Formyl-11beta,21-dihydroxy-4-pregnene-3,20-dione",
+   "Aldocorten",
+   "Reichstein X",
+   "11-Hydroxy-17-(2-hydroxyacetyl)-10-methyl-3-oxo-1,2,6,7,8,9,10,11,12,13,14,15,16,17-tetradecahydrocyclopenta[a]phenanthrene-13-carbaldehyde",
+   "18-Oxocorticosterone",
+   "11beta,21-Dihydroxypregn-4-ene-3,18,20-trione",
+   "D-Aldosterone",
+   "11beta,21-Dihydroxy-3,20-diketo-4-pregnen-18-al",
+   "Elektrocortin",
+   "Aldocortene",
+   "Aldocortin",
+   "11beta,21-Dihydroxy-3,20-diketopregn-4-ene-18-al",
+   "(2R,14S,15R,17S)-17-hydroxy-14-(2-hydroxyacetyl)-2-methyl-5-oxotetracyclo[8.7.0.0^{2,7}.0^{11,15}]heptadec-6-ene-15-carbaldehyde",
+   "11beta,21-Dihydroxy-3,20-dioxo-pregn-4-en-18-al",
+   "11b,21-Dihydroxy-3,20-dioxo-pregn-4-en-18-al",
+   "(11beta)-11,21-dihydroxy-3,20-dioxo-Pregn-4-en-18-al",
+   "(11b)-11,21-dihydroxy-3,20-dioxo-pregn-4-en-18-al",
+   "Electrocortin",
+   "11,21-Dihydroxy-3,20-dioxopregn-4-en-18-al",
+   "Aldosteronum",
+   "Aldosterona",
+   "11beta,21-dihydroxy-3,20-dioxopregn-4-en-18-al",
+   "18-Aldocorticosterone",
+   "11beta,21-dihydroxy-3,20-dioxo-4-pregnen-18-al",
+   "Aldosterone",
+   "11beta,21-dihydroxy-3,20-dioxo-pregn-4-ene-18-al",
+   "D-aldosterone"
   ],
   "held": [
-   "aluminum",
-   "element 13"
+   "(11beta)-11,21-dihydroxy-3,20-dioxopregn-4-en-18-al",
+   "(+)-aldosterone",
+   "delta-aldosterone",
+   "18-formyl-11beta,21-dihydroxy-4-pregnene-3,20-dione",
+   "11-hydroxy-17-(2-hydroxyacetyl)-10-methyl-3-oxo-1,2,6,7,8,9,10,11,12,13,14,15,16,17-tetradecahydrocyclopenta[a]phenanthrene-13-carbaldehyde",
+   "18-oxocorticosterone",
+   "11beta,21-dihydroxypregn-4-ene-3,18,20-trione",
+   "D-aldosterone",
+   "11beta,21-dihydroxy-3,20-diketo-4-pregnen-18-al",
+   "11beta,21-dihydroxy-3,20-diketopregn-4-ene-18-al",
+   "(2R,14S,15R,17S)-17-hydroxy-14-(2-hydroxyacetyl)-2-methyl-5-oxotetracyclo[8.7.0.0^{2,7}.0^{11,15}]heptadec-6-ene-15-carbaldehyde",
+   "11beta,21-dihydroxy-3,20-dioxo-pregn-4-en-18-al",
+   "11b,21-dihydroxy-3,20-dioxo-pregn-4-en-18-al",
+   "(11beta)-11,21-dihydroxy-3,20-dioxo-pregn-4-en-18-al",
+   "(11b)-11,21-dihydroxy-3,20-dioxo-pregn-4-en-18-al",
+   "electrocortin",
+   "11,21-dihydroxy-3,20-dioxopregn-4-en-18-al",
+   "11beta,21-dihydroxy-3,20-dioxopregn-4-en-18-al",
+   "18-aldocorticosterone",
+   "11beta,21-dihydroxy-3,20-dioxo-4-pregnen-18-al",
+   "11beta,21-dihydroxy-3,20-dioxo-pregn-4-ene-18-al"
   ],
-  "modified": "2026-12-05T18:54:18Z"
+  "modified": "2026-12-11T19:16:15Z"
  },
  {
-  "slug": "ammonia",
-  "cid": 222,
-  "qid": "Q4087",
+  "slug": "amlodipine",
+  "cid": 2162,
+  "qid": "Q411347",
   "field": "aliases",
   "shipped": [
-   "azane",
-   "hydrogen nitride",
-   "nitrogen hydride",
-   "ammine",
-   "volatile alkali",
-   "anhydrous ammonia",
-   "ammonia gas"
+   "LBT873",
+   "UK-4834011",
+   "3-ethyl-5-methyl (+-)-2-(2-aminoethoxymethyl)-4-(o-chlorophenyl)-1,4-dihydro-6-methyl-3,5-pyridinedicarboxylate",
+   "(RS)-3-ethyl 5-methyl 2-[(2-aminoethoxy)methyl]-4-(2-chlorophenyl)-6-methyl-1,4-dihydropyridine-3,5-dicarboxylate",
+   "3-ethyl 5-methylester, (±)-2-[(2-aminoethoxy)methyl]-4-(o-chlorophenyl)-1,4-dihydro-6-methyl-3,5-pyridinedicarboxylate",
+   "amlodipine free base",
+   "(RS)-amlodipine"
   ],
   "held": [
-   "azane",
-   "hydrogen nitride",
-   "nitrogen hydride",
-   "ammine",
-   "volatile alkali",
-   "anhydrous ammonia"
+   "3-ethyl-5-methyl (+-)-2-(2-aminoethoxymethyl)-4-(o-chlorophenyl)-1,4-dihydro-6-methyl-3,5-pyridinedicarboxylate",
+   "(RS)-3-ethyl 5-methyl 2-[(2-aminoethoxy)methyl]-4-(2-chlorophenyl)-6-methyl-1,4-dihydropyridine-3,5-dicarboxylate",
+   "(RS)-amlodipine"
   ],
-  "modified": "2026-12-02T11:28:11Z"
+  "modified": "2026-12-13T17:48:19Z"
  },
  {
-  "slug": "androstenedione",
-  "cid": 6128,
-  "qid": "Q411064",
-  "field": "aliases",
-  "shipped": [
-   "androst-4-ene-3,17-dione",
-   "Delta(4)-androstene-3,17-dione",
-   "Delta(4)-androsten-3,17-dione",
-   "Fecundin",
-   "4-Androsten-3,17-dione",
-   "Androstendione",
-   "[4-14C]androst-4-ene-3,17-dione",
-   "(1S,2R,10R,11S,15S)-2,15-dimethyltetracyclo[8.7.0.0^{2,7}.0^{11,15}]heptadec-6-ene-5,14-dione",
-   "D4-Androstene-3,17-dione",
-   "17-Ketotestosterone",
-   "[4-14C]-androstenedione",
-   "4-Androstenedione",
-   "3,17-Dioxoandrost-4-ene",
-   "Delta4-androstenedione",
-   "(4)-Androsten-3,17-dione",
-   "Androstenedione",
-   "4-Androstene-3,17-dione"
-  ],
-  "held": [
-   "androst-4-ene-3,17-dione",
-   "delta(4)-androstene-3,17-dione",
-   "delta(4)-androsten-3,17-dione",
-   "4-androsten-3,17-dione",
-   "androstendione",
-   "(1S,2R,10R,11S,15S)-2,15-dimethyltetracyclo[8.7.0.0^{2,7}.0^{11,15}]heptadec-6-ene-5,14-dione",
-   "d4-androstene-3,17-dione",
-   "17-ketotestosterone",
-   "4-androstenedione",
-   "3,17-dioxoandrost-4-ene",
-   "delta4-androstenedione",
-   "(4)-androsten-3,17-dione",
-   "4-androstene-3,17-dione"
-  ],
-  "modified": "2026-12-02T17:22:45Z"
- },
- {
-  "slug": "ascorbic-acid",
-  "cid": 54670067,
-  "qid": "Q199678",
-  "field": "aliases",
-  "shipped": [
-   "Cevalin",
-   "Cetane-Caps TC",
-   "Cetane",
-   "Cebione",
-   "Cenolate",
-   "Cecon",
-   "Ascoltin",
-   "Cevex",
-   "L-ascorbic acid",
-   "OVC307",
-   "ascorbic acid",
-   "ascorbate"
-  ],
-  "held": [
-   "L-ascorbic acid",
-   "ascorbic acid"
-  ],
-  "modified": "2026-12-06T09:35:50Z"
- },
- {
-  "slug": "butylated-hydroxyanisole",
-  "cid": 24667,
-  "qid": "Q409401",
-  "field": "aliases",
-  "shipped": [
-   "BHA"
-  ],
-  "held": [],
-  "modified": "2026-12-02T15:39:01Z"
- },
- {
-  "slug": "cadmium",
-  "cid": 23973,
-  "qid": "Q1091",
-  "field": "aliases",
-  "shipped": [
-   "48Cd",
-   "element 48",
-   "Cd"
-  ],
-  "held": [
-   "element 48"
-  ],
-  "modified": "2026-12-02T12:40:47Z"
- },
- {
-  "slug": "caesium",
-  "cid": 5354618,
-  "qid": "Q1108",
-  "field": "aliases",
-  "shipped": [
-   "Cs",
-   "cesium",
-   "cæsium",
-   "55Cs",
-   "element 55"
-  ],
-  "held": [
-   "cesium",
-   "cæsium",
-   "element 55"
-  ],
-  "modified": "2026-12-08T16:26:08Z"
- },
- {
-  "slug": "californium",
-  "cid": 23997,
-  "qid": "Q1888",
-  "field": "aliases",
-  "shipped": [
-   "element 98",
-   "98Cf",
-   "Cf"
-  ],
-  "held": [
-   "element 98"
-  ],
-  "modified": "2026-12-08T15:21:34Z"
- },
- {
-  "slug": "carbon-dioxide",
-  "cid": 280,
-  "qid": "Q1997",
-  "field": "aliases",
-  "shipped": [
-   "[CO2]",
-   "R-744",
-   "E-290",
-   "E 290",
-   "E290",
-   "carbon oxide",
-   "R744",
-   "carbonic acid gas",
-   "carbonic anhydride",
-   "methanedione",
-   "carbonic acid anhydride"
-  ],
-  "held": [
-   "carbon oxide",
-   "carbonic acid gas",
-   "carbonic anhydride",
-   "methanedione",
-   "carbonic acid anhydride"
-  ],
-  "modified": "2026-12-06T09:43:41Z"
- },
- {
-  "slug": "carvedilol",
-  "cid": 2585,
-  "qid": "Q412534",
-  "field": "aliases",
-  "shipped": [
-   "(+-)-1-(carbazol-4-yloxy)-3-((2-(o-methoxyphenoxy)ethyl)amino)-2-propanol",
-   "DQ 2466",
-   "SKF 105517",
-   "(+-)-1-(carbazol-4-yloxy)-3-((2-(O-methoxyphenoxy)ethyl)amino)-2-propanol"
-  ],
-  "held": [
-   "(±)-1-(carbazol-4-yloxy)-3-{[2-(o-methoxyphenoxy)ethyl]amino}-2-propanol"
-  ],
-  "modified": "2026-12-01T20:06:25Z"
- },
- {
-  "slug": "chromium",
-  "cid": 23976,
-  "qid": "Q725",
-  "field": "aliases",
-  "shipped": [
-   "element 24",
-   "24Cr",
-   "Cr"
-  ],
-  "held": [
-   "element 24"
-  ],
-  "modified": "2026-12-02T12:44:44Z"
- },
- {
-  "slug": "ciclosporin",
-  "cid": 5284373,
-  "qid": "Q367700",
-  "field": "aliases",
-  "shipped": [
-   "OLO400",
-   "ciclosporin",
-   "cyclosporine A",
-   "1,11-cyclo[L-alanyl-D-alanyl-N-methyl-L-leucyl-N-methyl-L-leucyl-N-methyl-L-valyl-(E)-(2S,3R,4R)-2-amino-3-hydroxy-N,4-dimethyloct-6-enoyl-L-2-aminobutanoyl-N-methylglycyl-N-methyl-L-leucyl-L-valyl-N-methyl-L-leucine]",
-   "30-ethyl-33-[(4E)-1-hydroxy-2-methylhex-4-en-1-yl]-6,9,18,24-tetraisobutyl-3,21-diisopropyl-1,4,7,10,12,15,19,25,28-nonamethyl-1,4,7,10,13,16,19,22,25,28,31-undecaazacyclotritriacontane-2,5,8,11,14,17,20,23,26,29,32-undecone",
-   "Antibiotic S 7481F1",
-   "CsA",
-   "CyA",
-   "cyclo(L-alanyl-D-alanyl-N-methyl-L-leucyl-N-methyl-L-leucyl-N-methyl-L-valyl-((3R,4R,6E)-6,7-didehydro-3-hydroxy-N,4-dimethyl-L-2-aminooctanoyl)-L-2-aminobutanoyl-N-methylglycyl-N-methyl-L-leucyl-L-valyl-N-methylleucyl)",
-   "(R-[R*,R*-(E)])-cyclic(L-alanyl-D-alanyl-N-methyl-L-leucyl-N-methyl-L-leucyl-N-methyl-L-valyl-3-hydroxy-N,4-dimethyl-L-2-amino-6-octenoyl-L-alpha-aminobutyryl-N-methylglycyl-N-methyl-L-leucyl-L-valyl-N-methyl-L-leucyl)",
-   "cyclosporin A",
-   "Cyclosporine"
-  ],
-  "held": [
-   "cyclosporine A",
-   "1,11-cyclo[L-alanyl-D-alanyl-N-methyl-L-leucyl-N-methyl-L-leucyl-N-methyl-L-valyl-(E)-(2S,3R,4R)-2-amino-3-hydroxy-N,4-dimethyloct-6-enoyl-L-2-aminobutanoyl-N-methylglycyl-N-methyl-L-leucyl-L-valyl-N-methyl-L-leucine]",
-   "30-ethyl-33-[(4E)-1-hydroxy-2-methylhex-4-en-1-yl]-6,9,18,24-tetraisobutyl-3,21-diisopropyl-1,4,7,10,12,15,19,25,28-nonamethyl-1,4,7,10,13,16,19,22,25,28,31-undecaazacyclotritriacontane-2,5,8,11,14,17,20,23,26,29,32-undecone",
-   "antibiotic S 7481F1",
-   "cyclo{L-alanyl-D-alanyl-N-methyl-L-leucyl-N-methyl-L-leucyl-N-methyl-L-valyl-[(3R,4R,6E)-6,7-didehydro-3-hydroxy-N,4-dimethyl-L-2-aminooctanoyl]-L-2-aminobutanoyl-N-methylglycyl-N-methyl-L-leucyl-L-valyl-N-methylleucyl}",
-   "(R-[R*,R*-(E)])-cyclic(L-alanyl-D-alanyl-N-methyl-L-leucyl-N-methyl-L-leucyl-N-methyl-L-valyl-3-hydroxy-N,4-dimethyl-L-2-amino-6-octenoyl-L-alpha-aminobutyryl-N-methylglycyl-N-methyl-L-leucyl-L-valyl-N-methyl-L-leucyl)"
-  ],
-  "modified": "2026-12-02T17:13:48Z"
- },
- {
-  "slug": "clotrimazole",
-  "cid": 2812,
-  "qid": "Q413546",
-  "field": "aliases",
-  "shipped": [
-   "Canesten®",
-   "Lotrimin®",
-   "1-(alpha-(2-Chlorophenyl)benzhydryl)imidazole",
-   "1-(o-Chloro-alpha,alpha-diphenylbenzyl)imidazole",
-   "1-((2-Chlorophenyl)diphenylmethyl)-1H-imidazole",
-   "1-(o-Chlorotrityl)imidazole",
-   "Mycelex (TN)",
-   "Lotrimin (TN)",
-   "Clotrimazole",
-   "1-(O-Chloro-alpha,alpha-diphenylbenzyl)imidazole",
-   "1-(α-(2-Chlorophenyl)benzhydryl)imidazole",
-   "Lotrimin (tn)",
-   "Mycelex (tn)",
-   "1-(o-Chloro-α,α-diphenylbenzyl)imidazole"
-  ],
-  "held": [
-   "1-[alpha-(2-chlorophenyl)benzhydryl]imidazole",
-   "1-(o-chloro-alpha,alpha-diphenylbenzyl)imidazole",
-   "1-[(2-chlorophenyl)diphenylmethyl]-1H-imidazole",
-   "1-(o-chlorotrityl)imidazole",
-   "1-[α-(2-chlorophenyl)benzhydryl]imidazole",
-   "1-(o-chloro-α,α-diphenylbenzyl)imidazole"
-  ],
-  "modified": "2026-12-02T17:34:14Z"
- },
- {
-  "slug": "desvenlafaxine",
-  "cid": 125017,
-  "qid": "Q2419445",
-  "field": "aliases",
-  "shipped": [
-   "WY-45233",
-   "1-[2-(dimethylamino)-1-(4-hydroxyphenyl)ethyl]cyclohexanol",
-   "4-[2-(dimethylamino)-1-(1-hydroxycyclohexyl)ethyl]phenol",
-   "O-desmethylvenlafaxine",
-   "ODV",
-   "(±)-desvenlafaxine",
-   "Pristiq"
-  ],
-  "held": [
-   "1-[2-(dimethylamino)-1-(4-hydroxyphenyl)ethyl]cyclohexanol",
-   "4-[2-(dimethylamino)-1-(1-hydroxycyclohexyl)ethyl]phenol",
-   "O-desmethylvenlafaxine",
-   "(±)-desvenlafaxine"
-  ],
-  "modified": "2026-12-05T19:09:20Z"
- },
- {
-  "slug": "desvenlafaxine",
-  "cid": 125017,
-  "qid": "Q2419445",
+  "slug": "amlodipine",
+  "cid": 2162,
+  "qid": "Q411347",
   "field": "description",
   "shipped": "pair of enantiomers",
   "held": "group of stereoisomers",
-  "modified": "2026-12-05T19:09:20Z"
+  "modified": "2026-12-13T17:48:19Z"
  },
  {
-  "slug": "diclofenac",
-  "cid": 3033,
-  "qid": "Q244408",
+  "slug": "ammonium-chloride",
+  "cid": 25517,
+  "qid": "Q188543",
   "field": "aliases",
   "shipped": [
-   "VOL458",
-   "CAT458",
-   "DSG318",
-   "CGP-45840B",
-   "GP-45840",
-   "[2-(2,6-dichloroanilino)phenyl]acetic acid",
-   "2-[(2,6-dichlorophenyl)amino]benzeneacetic acid"
+   "[NH4]Cl",
+   "salmiac",
+   "ammonium muriate",
+   "sal ammonia",
+   "amchlor",
+   "sal ammoniac",
+   "azanium chloride",
+   "darammon",
+   "salammonite",
+   "ammoneric",
+   "NH4Cl",
+   "ammonia hydrochloride",
+   "chloride of ammonium",
+   "chloride of ammonia"
   ],
   "held": [
-   "[2-(2,6-dichloroanilino)phenyl]acetic acid",
-   "2-[(2,6-dichlorophenyl)amino]benzeneacetic acid"
+   "salmiac",
+   "ammonium muriate",
+   "sal ammonia",
+   "amchlor",
+   "sal ammoniac",
+   "azanium chloride",
+   "darammon",
+   "salammonite",
+   "ammoneric",
+   "ammonia hydrochloride",
+   "chloride of ammonium",
+   "chloride of ammonia"
   ],
-  "modified": "2026-12-05T18:10:52Z"
+  "modified": "2026-12-12T18:04:23Z"
  },
  {
-  "slug": "diclofenac",
-  "cid": 3033,
-  "qid": "Q244408",
-  "field": "label",
-  "shipped": "Diclofenac",
-  "held": "diclofenac",
-  "modified": "2026-12-05T18:10:52Z"
- },
- {
-  "slug": "etoricoxib",
-  "cid": 123619,
-  "qid": "Q631202",
+  "slug": "amoxicillin",
+  "cid": 33613,
+  "qid": "Q201928",
   "field": "aliases",
   "shipped": [
-   "Arcoxia®",
-   "MK 0663",
-   "MK-0663",
-   "Etoricoxib",
-   "5-chloro-6'-methyl-3-(p-(methylsulfonyl)phenyl)-2,3'-bipyridine",
-   "ETORICOXIB",
-   "5-Chloro-3-(4-methanesulfonyl-phenyl)-6'-methyl-[2,3']bipyridinyl",
-   "L791456",
-   "5-chloro-6'-Methyl-3-(P-(methylsulfonyl)phenyl)-2,3'-bipyridine",
-   "5-chloro-2-(6-Methylpyridin-3-yl)-3-(4-(methylsulfonyl)phenyl)pyridine",
-   "Etoricoxibum"
+   "amoxil",
+   "Amoxi-Tabs",
+   "BRL-2333",
+   "Larotid",
+   "Robamox",
+   "Amoxicilline",
+   "Sumox",
+   "Trimox",
+   "Vetremox",
+   "Amoxi-Inject",
+   "Polymox",
+   "Utimox",
+   "Biomox",
+   "Dispermox",
+   "Amoxil",
+   "Wymox",
+   "Amoxicillin Pediatric",
+   "Aquacil",
+   "Amoxycillin",
+   "Moxal",
+   "6-(p-hydroxy-α-aminophenylacetamido)penicillanic acid",
+   "alpha-amino-P-Hydroxybenzylpenicillin",
+   "6-(P-Hydroxy-alpha-aminophenylacetamido)penicillanic acid",
+   "Amoxicillin anhydrous",
+   "α-amino-p-hydroxybenzylpenicillin",
+   "Amox",
+   "AMPC",
+   "Clamoxyl",
+   "p-Hydroxyampicillin",
+   "AX",
+   "Amolin",
+   "(2S,5R,6R)-6-{[(2R)-2-amino-2-(4-hydroxyphenyl)acetyl]amino}-3,3-dimethyl-7-oxo-4-thia-1-azabicyclo[3.2.0]heptane-2-carboxylic acid",
+   "Moxatag",
+   "amopenixin",
+   "amoxycilin",
+   "Amoxicilina",
+   "Amoxicillin (anhydrous)",
+   "Amoxicillinum",
+   "amoxycillin anhydrous",
+   "amoxycillin",
+   "Amoxicillin"
   ],
   "held": [
-   "5-chloro-6′-methyl-3-[p-(methylsulfonyl)phenyl]-2,3′-bipyridine",
-   "5-chloro-3-(4-methanesulfonyl-phenyl)-6′-methyl-[2,3′]bipyridinyl",
-   "5-chloro-2-(6-methylpyridin-3-yl)-3-[4-(methylsulfonyl)phenyl]pyridine"
+   "amoxicilline",
+   "6-(p-hydroxy-α-aminophenylacetamido)penicillanic acid",
+   "alpha-amino-p-hydroxybenzylpenicillin",
+   "6-(p-hydroxy-alpha-aminophenylacetamido)penicillanic acid",
+   "amoxicillin anhydrous",
+   "α-amino-p-hydroxybenzylpenicillin",
+   "p-hydroxyampicillin",
+   "AX",
+   "(2S,5R,6R)-6-{[(2R)-2-amino-2-(4-hydroxyphenyl)acetyl]amino}-3,3-dimethyl-7-oxo-4-thia-1-azabicyclo[3.2.0]heptane-2-carboxylic acid"
   ],
-  "modified": "2026-12-08T03:38:02Z"
+  "modified": "2026-12-08T23:14:09Z"
  },
  {
-  "slug": "francium",
-  "cid": 6328145,
-  "qid": "Q671",
+  "slug": "argon",
+  "cid": 23968,
+  "qid": "Q696",
   "field": "aliases",
   "shipped": [
-   "element 87",
-   "Fr",
-   "eka-cesium",
-   "catium",
-   "eka-caesium",
-   "87Fr"
+   "element 18",
+   "18Ar"
   ],
   "held": [
-   "element 87",
-   "eka-cesium",
-   "catium",
-   "eka-caesium"
+   "element 18"
   ],
-  "modified": "2026-12-08T16:14:05Z"
+  "modified": "2026-12-13T22:29:44Z"
  },
  {
-  "slug": "furaneol",
-  "cid": 19309,
-  "qid": "Q250455",
+  "slug": "astatine",
+  "cid": 5460479,
+  "qid": "Q999",
   "field": "aliases",
   "shipped": [
-   "Dimethylhydroxy furanone",
-   "Pineapple ketone",
-   "2,5-Dimethyl-4-hydroxy-3(2H)-furanone",
-   "2,5-Dimethyl-4-hydroxy-2,3-dihydrofuran-3-one",
-   "2,5-Dimethyl-3-hydroxy-4-oxo-4,5-dihydrofuran",
-   "4-hydroxy-2,5-dimethyl-3(2H)-furanone",
-   "HDMF",
-   "4-hydroxy-2,5-dimethylfuran-3-one",
-   "Furaneol"
+   "At",
+   "element 85"
   ],
   "held": [
-   "pineapple ketone",
-   "2,5-dimethyl-4-hydroxy-3(2H)-furanone",
-   "2,5-dimethyl-4-hydroxy-2,3-dihydrofuran-3-one",
-   "2,5-dimethyl-3-hydroxy-4-oxo-4,5-dihydrofuran",
-   "4-hydroxy-2,5-dimethyl-3(2H)-furanone",
-   "HDMF",
-   "4-hydroxy-2,5-dimethylfuran-3-one",
-   "furaneol"
+   "element 85"
   ],
-  "modified": "2026-12-06T11:02:54Z"
+  "modified": "2026-12-13T22:40:37Z"
  },
  {
-  "slug": "furaneol",
-  "cid": 19309,
-  "qid": "Q250455",
+  "slug": "azithromycin",
+  "cid": 447043,
+  "qid": "Q165399",
+  "field": "aliases",
+  "shipped": [
+   "Sumamed",
+   "XZ-450",
+   "Sunamed",
+   "ZMax",
+   "CP-62993",
+   "Zithromax",
+   "Azimakrol",
+   "Azitromin",
+   "Azifast",
+   "Azenil",
+   "Azigram",
+   "Hemomycin",
+   "Azasite",
+   "Azithromycine",
+   "Azithromycinum",
+   "Azitromicina",
+   "azithromycin anhydrous",
+   "Azithromycin"
+  ],
+  "held": [],
+  "modified": "2026-12-09T19:54:33Z"
+ },
+ {
+  "slug": "bisoprolol",
+  "cid": 2405,
+  "qid": "Q412515",
+  "field": "description",
+  "shipped": "beta blocker family of medications of the β1 selective type.",
+  "held": "beta blocker family of medications of the β1 selective type",
+  "modified": "2026-12-14T02:02:41Z"
+ },
+ {
+  "slug": "cadaverine",
+  "cid": 273,
+  "qid": "Q161555",
+  "field": "aliases",
+  "shipped": [
+   "pentane-1,5-diamine",
+   "1,5-pentamethylenediamine",
+   "DAPE",
+   "Cadaverin",
+   "Pentamethylenediamine dihydrochloride",
+   "Cadaverine dihydrochloride",
+   "1,5-Diaminopentane dihydrochloride",
+   "Pentane-1,5-Diamine"
+  ],
+  "held": [
+   "pentane-1,5-diamine",
+   "1,5-pentamethylenediamine",
+   "DAPE",
+   "cadaverin"
+  ],
+  "modified": "2026-12-12T17:41:55Z"
+ },
+ {
+  "slug": "chloramphenicol",
+  "cid": 5959,
+  "qid": "Q274515",
+  "field": "aliases",
+  "shipped": [
+   "Tevcocin",
+   "Mychel",
+   "Amphicol",
+   "Chloromycetin",
+   "Kernispray",
+   "Ophthochlor",
+   "Econochlor",
+   "Chlorofair",
+   "Chloroptic",
+   "Chlorbiotic",
+   "Chloroptic S.O.P.",
+   "Chlorocol",
+   "Chloramphenicolum",
+   "Chlorocid",
+   "Halomycetin",
+   "Chlornitromycin",
+   "Oleomycetin",
+   "Cloramfenicol",
+   "Globenicol",
+   "Sificetina",
+   "Chloramex",
+   "D-(-)-2,2-Dichloro-N-(beta-hydroxy-alpha-(hydroxymethyl)-P-nitrophenylethyl)acetamide",
+   "D-(-)-threo-1-P-Nitrophenyl-2-dichloroacetylamino-1,3-propanediol",
+   "Levomycetin",
+   "Fenicol",
+   "Optomycin",
+   "Chloramphenicol",
+   "Laevomycetinum",
+   "Levomicetina",
+   "SPE119"
+  ],
+  "held": [
+   "chloromycetin",
+   "D-(-)-2,2-dichloro-N-(beta-hydroxy-alpha-(hydroxymethyl)-p-nitrophenylethyl)acetamide",
+   "D-(-)-threo-1-p-nitrophenyl-2-dichloroacetylamino-1,3-propanediol"
+  ],
+  "modified": "2026-12-11T19:40:33Z"
+ },
+ {
+  "slug": "clonazepam",
+  "cid": 2802,
+  "qid": "Q407988",
+  "field": "aliases",
+  "shipped": [
+   "Ro-5-4023",
+   "Ro-5423",
+   "5-(o-chlorophenyl)-7-nitro-1,3-dihydro-2H-1,4-benzodiazepin-2-one",
+   "1,3-dihydro-7-nitro-5-(2-chlorophenyl)-2H-1,4-benzodiazepin-2-one",
+   "5-(2-chlorophenyl)-7-nitro-1H-benzo[e][1,4]diazepin-2(3H)-one",
+   "5-(2-chloro-phenyl)-7-nitro-1,3-dihydro-benzo[e][1,4]diazepin-2-one"
+  ],
+  "held": [
+   "5-(o-chlorophenyl)-7-nitro-1,3-dihydro-2H-1,4-benzodiazepin-2-one",
+   "1,3-dihydro-7-nitro-5-(2-chlorophenyl)-2H-1,4-benzodiazepin-2-one",
+   "5-(2-chlorophenyl)-7-nitro-1H-benzo[e][1,4]diazepin-2(3H)-one",
+   "5-(2-chloro-phenyl)-7-nitro-1,3-dihydro-benzo[e][1,4]diazepin-2-one"
+  ],
+  "modified": "2026-12-12T17:17:50Z"
+ },
+ {
+  "slug": "clopidogrel",
+  "cid": 60606,
+  "qid": "Q410237",
+  "field": "aliases",
+  "shipped": [
+   "Plavix&reg",
+   "SR-25990C",
+   "(+)-Clopidogrel",
+   "Clopidogrel",
+   "clopidogrelum"
+  ],
+  "held": [
+   "(+)-clopidogrel"
+  ],
+  "modified": "2026-12-14T02:26:11Z"
+ },
+ {
+  "slug": "cortisone",
+  "cid": 222786,
+  "qid": "Q423185",
+  "field": "aliases",
+  "shipped": [
+   "COS237",
+   "11-dehydro-17-hydroxycorticosterone",
+   "17-hydroxy-11-dehydrocorticosterone",
+   "Kortison",
+   "Cortison",
+   "Delta(4)-pregnene-17alpha,21-diol-3,11,20-trione",
+   "4-pregnene-17alpha,21-diol-3,11,20-trione",
+   "17alpha,21-dihydroxy-4-pregnene-3,11,20-trione",
+   "pregn-4-en-17alpha,21-diol-3,11,20-trione",
+   "Wintersteiner's compound F",
+   "(8S,9S,10R,13S,14S,17R)-17-hydroxy-17-(2-hydroxyethanoyl)-10,13-dimethyl-1,2,6,7,8,9,12,14,15,16-decahydrocyclopenta[a]phenanthrene-3,11-dione",
+   "(8S,9S,10R,13S,14S,17R)-17-hydroxy-17-(2-hydroxyacetyl)-10,13-dimethyl-1,2,6,7,8,9,12,14,15,16-decahydrocyclopenta[a]phenanthrene-3,11-dione",
+   "(8S,9S,10R,13S,14S,17R)-17-hydroxy-17-(2-hydroxy-1-oxoethyl)-10,13-dimethyl-1,2,6,7,8,9,12,14,15,16-decahydrocyclopenta[a]phenanthrene-3,11-dione",
+   "(8S,9S,10R,13S,14S,17R)-17-glycoloyl-17-hydroxy-10,13-dimethyl-1,2,6,7,8,9,12,14,15,16-decahydrocyclopenta[a]phenanthrene-3,11-quinone",
+   "Scheroson",
+   "Cortistal",
+   "Nogenic HC",
+   "(1S,2R,10S,11S,14R,15S)-14-hydroxy-14-(2-hydroxyacetyl)-2,15-dimethyltetracyclo[8.7.0.0^{2,7}.0^{11,15}]heptadec-6-ene-5,17-dione",
+   "Stie-Cort",
+   "Micort-Hc",
+   "Cortril",
+   "Flexicort",
+   "Cortadren",
+   "Glycort",
+   "Cortandren",
+   "Balneol-Hc",
+   "Solu-Cortef",
+   "beta-Hc",
+   "Texacort",
+   "Cortisal",
+   "Hemsol-Hc",
+   "Cortone",
+   "Cortef",
+   "Dermacort",
+   "Reichstein Fa",
+   "Corlin",
+   "Incortin",
+   "Kendall'S compound",
+   "Prestwick_132",
+   "Westcort",
+   "Locoid",
+   "Andreson",
+   "Colocort",
+   "Cortisate",
+   "Hi-Cor",
+   "Cortogen",
+   "Anusol HC",
+   "Compound E",
+   "Dricort",
+   "Orabase HCA",
+   "Florinef",
+   "Pandel",
+   "Locoid Lipocream",
+   "Cortivite"
+  ],
+  "held": [
+   "11-dehydro-17-hydroxycorticosterone",
+   "17-hydroxy-11-dehydrocorticosterone",
+   "cortison",
+   "delta(4)-pregnene-17alpha,21-diol-3,11,20-trione",
+   "4-pregnene-17alpha,21-diol-3,11,20-trione",
+   "17alpha,21-dihydroxy-4-pregnene-3,11,20-trione",
+   "pregn-4-en-17alpha,21-diol-3,11,20-trione",
+   "(8S,9S,10R,13S,14S,17R)-17-hydroxy-17-(2-hydroxyethanoyl)-10,13-dimethyl-1,2,6,7,8,9,12,14,15,16-decahydrocyclopenta[a]phenanthrene-3,11-dione",
+   "(8S,9S,10R,13S,14S,17R)-17-hydroxy-17-(2-hydroxyacetyl)-10,13-dimethyl-1,2,6,7,8,9,12,14,15,16-decahydrocyclopenta[a]phenanthrene-3,11-dione",
+   "(8S,9S,10R,13S,14S,17R)-17-hydroxy-17-(2-hydroxy-1-oxoethyl)-10,13-dimethyl-1,2,6,7,8,9,12,14,15,16-decahydrocyclopenta[a]phenanthrene-3,11-dione",
+   "(8S,9S,10R,13S,14S,17R)-17-glycoloyl-17-hydroxy-10,13-dimethyl-1,2,6,7,8,9,12,14,15,16-decahydrocyclopenta[a]phenanthrene-3,11-quinone",
+   "(1S,2R,10S,11S,14R,15S)-14-hydroxy-14-(2-hydroxyacetyl)-2,15-dimethyltetracyclo[8.7.0.0^{2,7}.0^{11,15}]heptadec-6-ene-5,17-dione"
+  ],
+  "modified": "2026-12-13T20:31:03Z"
+ },
+ {
+  "slug": "creatinine",
+  "cid": 26009888,
+  "qid": "Q426660",
+  "field": "aliases",
+  "shipped": [
+   "Cr",
+   "CRE",
+   "CREA"
+  ],
+  "held": [],
+  "modified": "2026-12-11T19:38:46Z"
+ },
+ {
+  "slug": "dextromethorphan",
+  "cid": 5360696,
+  "qid": "Q407781",
+  "field": "aliases",
+  "shipped": [
+   "d-methorphan",
+   "DM",
+   "D-methorphan",
+   "Dex",
+   "(+)-dextromethorphan",
+   "(9S,13S,14S)-3-methoxy-17-methylmorphinan",
+   "dextromethorfan",
+   "delta-methorphan"
+  ],
+  "held": [
+   "d-methorphan",
+   "dex",
+   "(+)-dextromethorphan",
+   "(9S,13S,14S)-3-methoxy-17-methylmorphinan",
+   "dextromethorfan",
+   "delta-methorphan"
+  ],
+  "modified": "2026-12-12T18:49:00Z"
+ },
+ {
+  "slug": "dextromethorphan",
+  "cid": 5360696,
+  "qid": "Q407781",
+  "field": "description",
+  "shipped": "Morphinan antitussive and dissociative drug",
+  "held": "morphinan antitussive and dissociative drug",
+  "modified": "2026-12-12T18:49:00Z"
+ },
+ {
+  "slug": "dicycloverine",
+  "cid": 3042,
+  "qid": "Q2662662",
+  "field": "aliases",
+  "shipped": [
+   "Bentyl®",
+   "Byclomine®",
+   "Dicycloverin",
+   "Dicycloverinum",
+   "Dicycloverine",
+   "Bicyclohexyl-1-carboxylic acid 2-diethylamino-ethyl ester",
+   "2-(Diethylamino)ethyl 1-cyclohexylcyclohexanecarboxylate",
+   "DICYCLOMINE",
+   "Dicyclomine",
+   "Dicicloverina"
+  ],
+  "held": [
+   "dicycloverine",
+   "bicyclohexyl-1-carboxylic acid 2-diethylamino-ethyl ester",
+   "2-(diethylamino)ethyl 1-cyclohexylcyclohexanecarboxylate"
+  ],
+  "modified": "2026-12-08T14:30:16Z"
+ },
+ {
+  "slug": "dimenhydrinate",
+  "cid": 10660,
+  "qid": "Q420439",
+  "field": "aliases",
+  "shipped": [
+   "Dramamine",
+   "8-chloro-1,3-Dimethyl-3,7-dihydro-1H-purine-2,6-dione - 2-(diphenylmethoxy)-N,N-dimethylethanamine (1",
+   "1)",
+   "Benzhydryl-beta-dimethylaminoethylether 8-chlorotheophylline",
+   "Diphenhydramine theoclate",
+   "N,N-Dimethyl-2-diphenylmethoxyethylamine 8-chlorotheophyllinate",
+   "(O-Benzhydryl(dimethylamino)ethanol) 8-chlorotheophyllinate",
+   "Diphenhydramine 8-chlorotheophylline",
+   "Dimenhydrinatum",
+   "Diphenhydrinate",
+   "Dimenhidrinato",
+   "Diphenhydramine 8-chlorotheophyllinate",
+   "beta-Dimethylaminoethyl benzhydryl ether 1,3-dimethyl-8-chloroxanthine",
+   "O-Benzhydryldimethylaminoethanol 8-chlorotheophyllinate",
+   "8-chloro-1,3-Dimethyl-3,7-dihydro-1H-purine-2,6-dione - 2-(diphenylmethoxy)-N,N-dimethylethanamine (1:1)"
+  ],
+  "held": [
+   "Dramamine",
+   "8-chloro-1,3-Dimethyl-3,7-dihydro-1H-purine-2,6-dione - 2-(diphenylmethoxy)-N,N-dimethylethanamine (1",
+   "1)",
+   "Benzhydryl-beta-dimethylaminoethylether 8-chlorotheophylline",
+   "Diphenhydramine theoclate",
+   "N,N-Dimethyl-2-diphenylmethoxyethylamine 8-chlorotheophyllinate",
+   "(O-Benzhydryl(dimethylamino)ethanol) 8-chlorotheophyllinate",
+   "Diphenhydramine 8-chlorotheophylline",
+   "Dimenhydrinatum",
+   "Diphenhydrinate",
+   "Dimenhidrinato",
+   "Diphenhydramine 8-chlorotheophyllinate",
+   "beta-Dimethylaminoethyl benzhydryl ether 1,3-dimethyl-8-chloroxanthine",
+   "O-Benzhydryldimethylaminoethanol 8-chlorotheophyllinate",
+   "8-chloro-1,3-Dimethyl-3,7-dihydro-1H-purine-2,6-dione - 2-(diphenylmethoxy)-N,N-dimethylethanamine (1:1)",
+   "Gravol",
+   "diphenhydramine/8-chlorotheophylline salt"
+  ],
+  "modified": "2026-12-14T02:20:34Z"
+ },
+ {
+  "slug": "disulfiram",
+  "cid": 3117,
+  "qid": "Q409665",
+  "field": "aliases",
+  "shipped": [
+   "Antabuse®",
+   "NSC-25953",
+   "N,N,N',N'-tetraethylthiuram disulfide",
+   "tetraethylthioperoxydicarbonic diamide",
+   "tetraethylthiuram disulphide",
+   "tetraethylthiuram disulfide",
+   "bis(diethylthiocarbamoyl) disulfide",
+   "1,1'-dithiobis(N,N-diethylthioformamide)",
+   "Antabuse",
+   "Disulfiram",
+   "Bis(diethylthiocarbamoyl) disulfide",
+   "Antabuse (tn)",
+   "Tetraethylthioperoxydicarbonic Diamide",
+   "Tetraethylthiuram Disulphide",
+   "Tetraethylthiuram Disulfide"
+  ],
+  "held": [
+   "N,N,N',N'-tetraethylthiuram disulfide",
+   "tetraethylthioperoxydicarbonic diamide",
+   "tetraethylthiuram disulphide",
+   "tetraethylthiuram disulfide",
+   "bis(diethylthiocarbamoyl) disulfide",
+   "1,1'-dithiobis(N,N-diethylthioformamide)"
+  ],
+  "modified": "2026-12-12T18:53:03Z"
+ },
+ {
+  "slug": "doxylamine",
+  "cid": 3162,
+  "qid": "Q423390",
+  "field": "description",
+  "shipped": "pair of enantiomers",
+  "held": "group of stereoisomers",
+  "modified": "2026-12-12T09:28:11Z"
+ },
+ {
+  "slug": "ethyl-acetate",
+  "cid": 8857,
+  "qid": "Q407153",
+  "field": "aliases",
+  "shipped": [
+   "ethyl ethanoate",
+   "acetic ester",
+   "acetic ether",
+   "ethyl ester of acetic acid",
+   "ethyl acetic ester",
+   "acetic acid ethyl ester",
+   "acetoxyethane",
+   "acetic acid, ethyl ester",
+   "1-acetoxyethane",
+   "vinegar naphtha",
+   "Acetyl ester",
+   "Acetic-acid-ethylester",
+   "Acetidin"
+  ],
+  "held": [
+   "ethyl ethanoate",
+   "ethyl ester of acetic acid",
+   "acetoxyethane",
+   "acetic acid, ethyl ester",
+   "1-acetoxyethane",
+   "vinegar naphtha"
+  ],
+  "modified": "2026-12-09T15:42:43Z"
+ },
+ {
+  "slug": "etomidate",
+  "cid": 667484,
+  "qid": "Q418445",
+  "field": "aliases",
+  "shipped": [
+   "Amidate®",
+   "D-etomidate",
+   "R 16659",
+   "(R)-1-(1-phenylethyl)-1H-imidazole-5-carboxylic acid ethyl ester",
+   "(+)-ethyl 1-(alpha-methylbenzyl)imidazole-5-carboxylate",
+   "R-(+)-ethyl 1-(1-phenylethyl)-1H-imidazole-5-carboxylate",
+   "(R)-(+)-1-(alpha-methylbenzyl)imidazole-5-carboxylic acid ethyl ester",
+   "(+)-etomidate",
+   "R-(+)-Ethyl 1-(1-phenylethyl)-1H-imidazole-5-carboxylate",
+   "(+)-ethyl 1-(α-methylbenzyl)imidazole-5-carboxylate",
+   "Etomidate",
+   "(+)-Ethyl 1-(alpha-methylbenzyl)imidazole-5-carboxylate",
+   "3-((R)-1-Phenyl-ethyl)-3H-imidazole-4-carboxylic acid ethyl ester",
+   "Etomidato",
+   "(R)-(+)-1-(alpha-Methylbenzyl)imidazole-5-carboxylic acid ethyl ester",
+   "Etomidatum"
+  ],
+  "held": [
+   "D-etomidate",
+   "(R)-1-(1-phenylethyl)-1H-imidazole-5-carboxylic acid ethyl ester",
+   "(+)-ethyl 1-(alpha-methylbenzyl)imidazole-5-carboxylate",
+   "R-(+)-ethyl 1-(1-phenylethyl)-1H-imidazole-5-carboxylate",
+   "(R)-(+)-1-(alpha-methylbenzyl)imidazole-5-carboxylic acid ethyl ester",
+   "(+)-etomidate",
+   "(+)-ethyl 1-(α-methylbenzyl)imidazole-5-carboxylate",
+   "3-[(R)-1-phenyl-ethyl]-3H-imidazole-4-carboxylic acid ethyl ester"
+  ],
+  "modified": "2026-12-14T02:22:07Z"
+ },
+ {
+  "slug": "glutamine",
+  "cid": 5961,
+  "qid": "Q181619",
+  "field": "aliases",
+  "shipped": [
+   "Gln",
+   "Q",
+   "L-2-aminoglutaramic acid",
+   "(S)-2,5-diamino-5-oxopentanoic acid",
+   "Glutamic acid 5-amide",
+   "L-(+)-glutamine",
+   "Levoglutamide",
+   "(2S)-2,5-Diamino-5-oxopentanoic acid",
+   "Glutamic acid amide",
+   "(2S)-2-amino-4-carbamoylbutanoic acid",
+   "L-glutamic acid γ-amide",
+   "L-Glutamin",
+   "L-Glutaminsaeure-5-amid",
+   "L-Glutamic acid gamma-amide",
+   "Nutrestore",
+   "L-Glutaminsäure-5-amid",
+   "(2S)-2,5-diamino-5-oxopentanoic acid",
+   "Glutamine",
+   "L-Gln",
+   "glutamine"
+  ],
+  "held": [
+   "L-2-aminoglutaramic acid",
+   "(S)-2,5-diamino-5-oxopentanoic acid",
+   "glutamic acid 5-amide",
+   "L-(+)-glutamine",
+   "levoglutamide",
+   "(2S)-2,5-diamino-5-oxopentanoic acid",
+   "glutamic acid amide",
+   "(2S)-2-amino-4-carbamoylbutanoic acid",
+   "L-glutamic acid γ-amide",
+   "L-glutamic acid gamma-amide",
+   "glutamine"
+  ],
+  "modified": "2026-12-12T02:24:39Z"
+ },
+ {
+  "slug": "ipratropium-bromide",
+  "cid": 657308,
+  "qid": "Q424294",
+  "field": "aliases",
+  "shipped": [
+   "(Endo,syn)-(+-)-3-(3-hydroxy-1-oxo-2-phenylpropoxy)-8-methyl-8-(1-methylethyl)-8-azoniabicyclo[3.2.1]octane bromide",
+   "3alpha-Hydroxy-8-isopropyl-1alphah,5alphah-tropanium bromide (+-)-tropate",
+   "ipratropium bromide anhydrous",
+   "ipratropii bromidum",
+   "ipratropium bromide (anhydrous)",
+   "8-isopropylnoratropine methobromide",
+   "N-isopropylnoratropinium bromomethylate"
+  ],
+  "held": [
+   "(endo,syn)-(+-)-3-(3-hydroxy-1-oxo-2-phenylpropoxy)-8-methyl-8-(1-methylethyl)-8-azoniabicyclo[3.2.1]octane bromide",
+   "8-isopropylnoratropine methobromide",
+   "N-isopropylnoratropinium bromomethylate"
+  ],
+  "modified": "2026-12-09T16:16:07Z"
+ },
+ {
+  "slug": "ipratropium-bromide",
+  "cid": 657308,
+  "qid": "Q424294",
   "field": "description",
   "shipped": "chemical compound",
   "held": "group of stereoisomers",
-  "modified": "2026-12-06T11:02:54Z"
+  "modified": "2026-12-09T16:16:07Z"
  },
  {
-  "slug": "gallium",
-  "cid": 5360835,
-  "qid": "Q861",
+  "slug": "isoamyl-alcohol",
+  "cid": 31260,
+  "qid": "Q223101",
   "field": "aliases",
   "shipped": [
-   "31Ga",
-   "Ga",
-   "element 31"
+   "3-methyl-1-butanol",
+   "Isopentyl alcohol",
+   "Isopentanol",
+   "Isobutylcarbinol",
+   "Fusel oil",
+   "Isobutyl carbinol",
+   "isoamylol",
+   "i-amyl alcohol",
+   "isopentan-1-ol",
+   "2-methyl-4-butanol",
+   "primary isoamyl alcohol",
+   "Methyl-3-butan-1-ol",
+   "Isoamyl alcohol (natural)",
+   "3-Methyl-Butanol",
+   "Isoamyl alcohol (3-methyl butanol)",
+   "3-Methylbutanol",
+   "Isoamyl alkohol",
+   "1-Hydroxy-3-methylbutane",
+   "Butan-1-ol, 3-methyl",
+   "3-MethylbutanoI",
+   "3-Methyl-butan-(1)-ol",
+   "Isoamylalcohol",
+   "Iso-amyl alcohol",
+   "Fermentation amyl alcohol",
+   "1-Hydroxy-3-Methylbutane"
   ],
   "held": [
-   "element 31"
+   "3-methyl-1-butanol",
+   "isopentyl alcohol",
+   "isopentanol",
+   "isobutylcarbinol",
+   "isobutyl carbinol",
+   "isoamylol",
+   "i-amyl alcohol",
+   "isopentan-1-ol",
+   "2-methyl-4-butanol",
+   "3-methylbutanol",
+   "1-hydroxy-3-methylbutane",
+   "iso-amyl alcohol"
   ],
-  "modified": "2026-12-02T12:54:40Z"
+  "modified": "2026-12-09T21:14:27Z"
  },
  {
-  "slug": "germanium",
-  "cid": 6326954,
-  "qid": "Q867",
+  "slug": "mercury",
+  "cid": 23931,
+  "qid": "Q925",
   "field": "aliases",
   "shipped": [
-   "Ge",
-   "32Ge",
-   "element 32"
+   "element 80",
+   "mercury (element)",
+   "hydrargyrum",
+   "80Hg",
+   "quicksilver"
   ],
   "held": [
-   "element 32"
+   "element 80",
+   "hydrargyrum",
+   "quicksilver"
   ],
-  "modified": "2026-12-02T12:55:35Z"
+  "modified": "2026-12-13T22:38:04Z"
  },
  {
-  "slug": "hyaluronic-acid",
-  "cid": 24759,
-  "qid": "Q337231",
+  "slug": "midodrine",
+  "cid": 4195,
+  "qid": "Q415051",
   "field": "aliases",
   "shipped": [
-   "HA",
-   "Hyaluronan"
+   "A-4020 Linz",
+   "Proamatine®",
+   "ST-1085",
+   "DL-N1-(beta-Hydroxy-2,5-dimethoxyphenethyl)glycinamid",
+   "2-Amino-N-(2,5-dimethoxy-beta-hydroxyphenethyl)acetamide",
+   "1-(2',5'-Dimethoxyphenyl)-2-glycinamidoethanol",
+   "(+-)-2-amino-N-(beta-hydroxy-2,5-dimethoxyphenethyl)acetamide",
+   "Midodrine",
+   "Midodrinum",
+   "Midodrin",
+   "Midodrina"
   ],
   "held": [
-   "hyaluronan"
+   "DL-N1-(beta-hydroxy-2,5-dimethoxyphenethyl)glycinamid",
+   "2-amino-N-(2,5-dimethoxy-beta-hydroxyphenethyl)acetamide",
+   "1-(2',5'-dimethoxyphenyl)-2-glycinamidoethanol",
+   "(+-)-2-amino-N-(beta-hydroxy-2,5-dimethoxyphenethyl)acetamide"
   ],
-  "modified": "2026-12-02T16:46:36Z"
+  "modified": "2026-12-08T16:27:38Z"
  },
  {
-  "slug": "indium",
-  "cid": 5359967,
-  "qid": "Q1094",
-  "field": "aliases",
-  "shipped": [
-   "element 49",
-   "Indium element",
-   "Indium metal",
-   "In",
-   "49In"
-  ],
-  "held": [
-   "element 49",
-   "indium metal"
-  ],
-  "modified": "2026-12-02T13:01:18Z"
- },
- {
-  "slug": "indometacin",
-  "cid": 3715,
-  "qid": "Q409231",
-  "field": "aliases",
-  "shipped": [
-   "Indocid®",
-   "Indocin®",
-   "1-(p-chlorobenzoyl)-5-methoxy-2-methylindole-3-acetic acid",
-   "Indometacina",
-   "Indomethacin",
-   "{1-[(4-chlorophenyl)carbonyl]-5-methoxy-2-methyl-1H-indol-3-yl}acetic acid",
-   "Indometacinum",
-   "Aconip",
-   "Indometacine",
-   "Indometacin"
-  ],
-  "held": [
-   "1-(p-chlorobenzoyl)-5-methoxy-2-methylindole-3-acetic acid",
-   "{1-[(4-chlorophenyl)carbonyl]-5-methoxy-2-methyl-1H-indol-3-yl}acetic acid",
-   "indometacin"
-  ],
-  "modified": "2026-12-01T20:26:44Z"
- },
- {
-  "slug": "iridium",
-  "cid": 23924,
-  "qid": "Q877",
-  "field": "aliases",
-  "shipped": [
-   "element 77",
-   "Ir"
-  ],
-  "held": [
-   "element 77"
-  ],
-  "modified": "2026-12-08T17:02:45Z"
- },
- {
-  "slug": "krypton",
-  "cid": 5416,
-  "qid": "Q888",
-  "field": "aliases",
-  "shipped": [
-   "36Kr",
-   "element 36",
-   "Kr"
-  ],
-  "held": [
-   "element 36"
-  ],
-  "modified": "2026-12-02T13:03:45Z"
- },
- {
-  "slug": "lanthanum",
-  "cid": 23926,
-  "qid": "Q1801",
-  "field": "aliases",
-  "shipped": [
-   "element 57",
-   "La",
-   "57La",
-   "metallic lanthanum"
-  ],
-  "held": [
-   "element 57",
-   "metallic lanthanum"
-  ],
-  "modified": "2026-12-08T18:16:04Z"
- },
- {
-  "slug": "magnesium",
-  "cid": 5462224,
-  "qid": "Q660",
-  "field": "aliases",
-  "shipped": [
-   "element 12",
-   "12Mg"
-  ],
-  "held": [
-   "element 12"
-  ],
-  "modified": "2026-12-02T15:29:00Z"
- },
- {
-  "slug": "methylcobalamin",
-  "cid": 6436232,
-  "qid": "Q250442",
-  "field": "aliases",
-  "shipped": [
-   "benexol",
-   "mecobalamin",
-   "MeCbl",
-   "MeB12"
-  ],
-  "held": [
-   "mecobalamin"
-  ],
-  "modified": "2026-12-08T03:40:02Z"
- },
- {
-  "slug": "methylene-blue",
-  "cid": 6099,
-  "qid": "Q422134",
-  "field": "aliases",
-  "shipped": [
-   "methylthioninium chloride",
-   "Basic Blue 9",
-   "C.I. basic blue 9",
-   "Lowacryl blue 9",
-   "Methylene blue",
-   "Methylene blue anhydrous",
-   "methylenium ceruleum",
-   "C.I. 52015",
-   "Swiss blue",
-   "Solvent blue 8",
-   "methylene blue anhydrous",
-   "Methylthioninium chloride",
-   "VIB100",
-   "3,7-Bis(dimethylamino)phenazathionium chloride",
-   "Methylene Blue",
-   "Ehrlich's reagent III"
-  ],
-  "held": [
-   "Basic Blue 9",
-   "C.I. basic blue 9",
-   "lowacryl blue 9",
-   "methylenium ceruleum",
-   "C.I. 52015",
-   "swiss blue",
-   "Solvent Blue 8",
-   "methylene blue anhydrous",
-   "methylthioninium chloride",
-   "VIB100",
-   "3,7-bis(dimethylamino)phenazathionium chloride",
-   "Ehrlich's reagent III"
-  ],
-  "modified": "2026-12-02T18:18:34Z"
- },
- {
-  "slug": "metoprolol",
-  "cid": 4171,
-  "qid": "Q409468",
-  "field": "aliases",
-  "shipped": [],
-  "held": [
-   "metoprolol"
-  ],
-  "modified": "2026-12-01T19:24:16Z"
- },
- {
-  "slug": "mirabegron",
-  "cid": 9865528,
-  "qid": "Q3702534",
-  "field": "aliases",
-  "shipped": [
-   "Betmiga®",
-   "Myrbetriq®",
-   "YM-178",
-   "Mirabegron"
-  ],
-  "held": [],
-  "modified": "2026-12-05T20:13:05Z"
- },
- {
-  "slug": "oxalic-acid",
-  "cid": 971,
-  "qid": "Q184832",
-  "field": "aliases",
-  "shipped": [
-   "ethanedioic acid",
-   "H2ox",
-   "HOOCCOOH",
-   "ethane-1,2-dioic acid",
-   "oxalic acid anhydrous",
-   "ethanedionic acid",
-   "(COOH)2",
-   "dicarboxyl",
-   "hydrogen oxalate"
-  ],
-  "held": [
-   "ethanedioic acid",
-   "ethane-1,2-dioic acid",
-   "oxalic acid anhydrous",
-   "ethanedionic acid",
-   "dicarboxyl",
-   "hydrogen oxalate"
-  ],
-  "modified": "2026-12-05T20:36:58Z"
- },
- {
-  "slug": "oxycodone",
-  "cid": 5284603,
-  "qid": "Q407535",
-  "field": "aliases",
-  "shipped": [
-   "dihydroxycodeinone",
-   "dihydrohydroxycodeinone",
-   "dihydro-14-hydroxycodeinone",
-   "4,5alpha-epoxy-14-hydroxy-3-methoxy-17-methylmorphinan-6-one",
-   "4,5-epoxy-14-hydroxy-3-methoxy-17-methylmorphinan-6-one",
-   "(-)-14-hydroxydihydrocodeinone",
-   "4,5α-epoxy-14-hydroxy-3-methoxy-17-methylmorphinan-6-one",
-   "Oxycontin"
-  ],
-  "held": [
-   "dihydroxycodeinone",
-   "dihydrohydroxycodeinone",
-   "dihydro-14-hydroxycodeinone",
-   "4,5alpha-epoxy-14-hydroxy-3-methoxy-17-methylmorphinan-6-one",
-   "4,5-epoxy-14-hydroxy-3-methoxy-17-methylmorphinan-6-one",
-   "(-)-14-hydroxydihydrocodeinone",
-   "4,5α-epoxy-14-hydroxy-3-methoxy-17-methylmorphinan-6-one"
-  ],
-  "modified": "2026-12-05T20:58:29Z"
- },
- {
-  "slug": "oxytocin",
-  "cid": 439302,
-  "qid": "Q169960",
+  "slug": "midodrine",
+  "cid": 4195,
+  "qid": "Q415051",
   "field": "description",
-  "shipped": "peptide hormone and neuropeptide",
-  "held": "nine-amino-acid hormone mediating uterine contraction, milk ejection and social behavior",
-  "modified": "2026-12-05T20:30:32Z"
+  "shipped": "peripheral alpha-1 agonist used for the treatment of dysautonomia and orthostatic hypotension",
+  "held": "group of stereoisomers",
+  "modified": "2026-12-08T16:27:38Z"
  },
  {
-  "slug": "phosphorus",
-  "cid": 5462309,
-  "qid": "Q674",
+  "slug": "montelukast",
+  "cid": 5281040,
+  "qid": "Q417767",
   "field": "aliases",
   "shipped": [
-   "element 15",
-   "15P"
+   "Singulair®",
+   "Montelukast",
+   "(R-(e))-1-(((1-(3-(2-(7-Chloro-2-quinolinyl)ethenyl)phenyl)-3-(2-(1-hydroxy-1-methylethyl)phenyl)propyl)thio)methyl)cyclopropaneacetic acid",
+   "Montelukastum",
+   "Montélukast",
+   "1-[[[(1 R)-1-[3-[(1e)-2-(7-chloro-2-Quinolinyl)ethenyl] phenyl]-3-[2-(1-hydroxy-1-methylethyl)phenyl]propyl]sulfanyl]methyl]cyclopropaneacetic acid"
   ],
   "held": [
-   "element 15"
+   "[R-(e)]-1-{[(1-{3-[2-(7-chloro-2-quinolinyl)ethenyl]phenyl}-3-[2-(1-hydroxy-1-methylethyl)phenyl]propyl)thio]methyl}cyclopropaneacetic acid",
+   "1-[({(1R)-1-{3-[(1e)-2-(7-chloro-2-quinolinyl)ethenyl]phenyl}-3-[2-(1-hydroxy-1-methylethyl)phenyl]propyl}sulfanyl)methyl]cyclopropaneacetic acid"
   ],
-  "modified": "2026-12-02T14:54:29Z"
+  "modified": "2026-12-11T18:42:26Z"
  },
  {
-  "slug": "potassium-permanganate",
-  "cid": 516875,
-  "qid": "Q190865",
+  "slug": "threonine",
+  "cid": 6288,
+  "qid": "Q186521",
   "field": "aliases",
   "shipped": [
-   "KMnO4"
+   "Thr",
+   "T",
+   "L-Threonin",
+   "L-(-)-Threonine",
+   "L-2-Amino-3-hydroxybutyric acid",
+   "(2S,3R)-(-)-Threonine",
+   "(2S)-threonine",
+   "2-Amino-3-hydroxybutyric acid",
+   "L-α-amino-β-hydroxybutyric acid",
+   "Threonine",
+   "L-alpha-amino-beta-hydroxybutyric acid",
+   "L-Threonine",
+   "threonine"
+  ],
+  "held": [
+   "T",
+   "L-Threonin",
+   "L-(-)-Threonine",
+   "L-2-Amino-3-hydroxybutyric acid",
+   "(2S,3R)-(-)-Threonine",
+   "(2S)-threonine",
+   "2-Amino-3-hydroxybutyric acid",
+   "L-α-amino-β-hydroxybutyric acid",
+   "Threonine",
+   "L-alpha-amino-beta-hydroxybutyric acid",
+   "L-Threonine",
+   "threonine"
+  ],
+  "modified": "2026-12-12T18:03:45Z"
+ },
+ {
+  "slug": "valaciclovir",
+  "cid": 135398742,
+  "qid": "Q418594",
+  "field": "aliases",
+  "shipped": [
+   "256U87 HCl",
+   "valacyclovir hydrochloride (monohydrate)",
+   "Valtrex®",
+   "Zelitrex®",
+   "L-Valine, 2-((2-amino-1,6-dihydro-6-oxo-9H-purin-9-yl)methoxy)ethyl ester",
+   "L-Valine ester with 9-((2-hydroxyethoxy)methyl)guanine",
+   "Valaciclovirum",
+   "Valacyclovir",
+   "Valaciclovir"
+  ],
+  "held": [
+   "L-valine 2-[(2-amino-1,6-dihydro-6-oxo-9H-purin-9-yl)methoxy]ethyl ester",
+   "L-valine ester with 9-[(2-hydroxyethoxy)methyl]guanine"
+  ],
+  "modified": "2026-12-09T17:20:03Z"
+ },
+ {
+  "slug": "vasopressin",
+  "cid": 644077,
+  "qid": "Q21124841",
+  "field": "aliases",
+  "shipped": [
+   "ADH",
+   "argipressin",
+   "AVP",
+   "vasopressin",
+   "arginine-vasopressin",
+   "antidiuretic hormone"
+  ],
+  "held": [
+   "argipressin",
+   "vasopressin",
+   "arginine-vasopressin",
+   "antidiuretic hormone"
+  ],
+  "modified": "2026-12-13T09:02:28Z"
+ },
+ {
+  "slug": "xanthine",
+  "cid": 1188,
+  "qid": "Q50980",
+  "field": "aliases",
+  "shipped": [
+   "Xanthine"
   ],
   "held": [],
-  "modified": "2026-12-02T03:23:23Z"
- },
- {
-  "slug": "potassium-permanganate",
-  "cid": 516875,
-  "qid": "Q190865",
-  "field": "description",
-  "shipped": "inorganic chemical compound with the chemical formula KMnO4",
-  "held": "inorganic chemical compound",
-  "modified": "2026-12-02T03:23:23Z"
- },
- {
-  "slug": "propofol",
-  "cid": 4943,
-  "qid": "Q422740",
-  "field": "aliases",
-  "shipped": [
-   "2,6-diisopropylphenol",
-   "ICI 35868",
-   "2,6-bis(1-methylethyl)phenol",
-   "2,6-di(propan-2-yl)phenol"
-  ],
-  "held": [
-   "2,6-diisopropylphenol",
-   "2,6-bis(1-methylethyl)phenol",
-   "2,6-di(propan-2-yl)phenol"
-  ],
-  "modified": "2026-12-02T15:36:19Z"
- },
- {
-  "slug": "radium",
-  "cid": 6328144,
-  "qid": "Q1128",
-  "field": "aliases",
-  "shipped": [
-   "88Ra",
-   "element 88",
-   "Ra"
-  ],
-  "held": [
-   "element 88"
-  ],
-  "modified": "2026-12-08T15:47:34Z"
- },
- {
-  "slug": "scandium",
-  "cid": 23952,
-  "qid": "Q713",
-  "field": "aliases",
-  "shipped": [
-   "element 21",
-   "21Sc",
-   "Sc"
-  ],
-  "held": [
-   "element 21"
-  ],
-  "modified": "2026-12-02T15:17:01Z"
- },
- {
-  "slug": "tamsulosin",
-  "cid": 129211,
-  "qid": "Q418480",
-  "field": "aliases",
-  "shipped": [
-   "(-)-YM617",
-   "LY-253351",
-   "5-{2-[2-(2-ethoxyphenoxy)ethylamino]propyl}-2-methoxy-benzenesulfonamide",
-   "(R)-5-(2-{[2-(2-ethoxyphenoxy)ethyl]amino}propyl)-2-methoxybenzenesulfonamide"
-  ],
-  "held": [
-   "5-{2-[2-(2-ethoxyphenoxy)ethylamino]propyl}-2-methoxy-benzenesulfonamide",
-   "(R)-5-(2-{[2-(2-ethoxyphenoxy)ethyl]amino}propyl)-2-methoxybenzenesulfonamide"
-  ],
-  "modified": "2026-12-02T17:35:08Z"
- },
- {
-  "slug": "tantalum",
-  "cid": 23956,
-  "qid": "Q1123",
-  "field": "aliases",
-  "shipped": [
-   "element 73",
-   "73Ta",
-   "Ta"
-  ],
-  "held": [
-   "element 73"
-  ],
-  "modified": "2026-12-08T17:21:18Z"
- },
- {
-  "slug": "tretinoin",
-  "cid": 444795,
-  "qid": "Q29417",
-  "field": "aliases",
-  "shipped": [
-   "all-trans-retinoic acid (ATRA)",
-   "Avita®",
-   "Renova®",
-   "(2E,4E,6E,8E)-3,7-dimethyl-9-(2,6,6-trimethyl-1-cyclohexenyl)nona-2,4,6,8-tetraenoic acid",
-   "3,7-Dimethyl-9-(2,6,6-trimethyl-1-cyclohexen-1-yl)-2,4,6,8-nonatetraenoic acid",
-   "beta-Retinoate",
-   "trans-Retinoate",
-   "3,7-Dimethyl-9-(2,6,6-trimethyl-1-cyclohexen-1-yl)-2,4,6,8-nonatetraenoate",
-   "Tretinoine (French)",
-   "All-(E)-Retinoate",
-   "Retinoate",
-   "Acide retinoique (French)",
-   "(all-E)-3,7-Dimethyl-9-(2,6,6-trimethyl-1-cyclohexen-1-yl)-2,4,6,8-nonatetraenoate",
-   "all-(e)-Retinoic acid",
-   "trans-Retinoic acid",
-   "Tretinoinum",
-   "beta-Retinoic acid",
-   "all-trans-beta-Retinoic acid",
-   "Tretinoine (french) (einecs)",
-   "Eudyna",
-   "Ro 1-5488",
-   "All Trans-Retinoic Acid",
-   "Stieva-a",
-   "Tretinoina",
-   "all-trans-Retinoic acid",
-   "Vitamin A acid",
-   "Acide retinoique (french) (dsl)",
-   "Tretinoin",
-   "3,7-Dimethyl-9-(2,6,6-trimethyl-1-cyclohexene-1-yl)-2,4,6,8-nonatetraenoic acid (ecl)",
-   "All Trans Retinoic Acid",
-   "RETINOIC acid",
-   "AGN 100335",
-   "Retionic Acid",
-   "Tretin m",
-   "all-trans-Vitamin a1 acid",
-   "all-trans-Vitamin a acid",
-   "Trétinoïne",
-   "(all-e)-3,7-Dimethyl-9-(2,6,6-trimethyl-1-cyclohexen-1-yl)-2,4,6,8-nonatetraenoic acid",
-   "ATRA",
-   "all-trans-Tretinoin",
-   "Tretinoin ATRA",
-   "Aberel",
-   "Aknoten",
-   "Avita",
-   "Renova",
-   "Retin-A",
-   "Retin-A MICRO",
-   "Vesanoid"
-  ],
-  "held": [
-   "(2E,4E,6E,8E)-3,7-dimethyl-9-(2,6,6-trimethyl-1-cyclohexenyl)nona-2,4,6,8-tetraenoic acid",
-   "3,7-dimethyl-9-(2,6,6-trimethyl-1-cyclohexen-1-yl)-2,4,6,8-nonatetraenoic acid",
-   "all-(E)-retinoic acid",
-   "trans-retinoic acid",
-   "beta-retinoic acid",
-   "all-trans-beta-retinoic acid",
-   "all-trans-retinoic acid",
-   "3,7-dimethyl-9-(2,6,6-trimethyl-1-cyclohexene-1-yl)-2,4,6,8-nonatetraenoic acid",
-   "retionic acid",
-   "(all-E)-3,7-dimethyl-9-(2,6,6-trimethyl-1-cyclohexen-1-yl)-2,4,6,8-nonatetraenoic acid",
-   "all-trans-tretinoin"
-  ],
-  "modified": "2026-12-05T20:07:59Z"
- },
- {
-  "slug": "tungsten",
-  "cid": 23964,
-  "qid": "Q743",
-  "field": "aliases",
-  "shipped": [
-   "element 74",
-   "74W",
-   "wolfram"
-  ],
-  "held": [
-   "element 74",
-   "wolfram"
-  ],
-  "modified": "2026-12-08T17:19:13Z"
- },
- {
-  "slug": "vancomycin",
-  "cid": 14969,
-  "qid": "Q424027",
-  "field": "aliases",
-  "shipped": [
-   "(2.2Sp,3.5sa,2.6sp)-O(4.2),C(3.4)",
-   "Vancocin",
-   "c(5.4),O(4.6)",
-   "Vancomycinum",
-   "Vancomicina",
-   "Vancomycine"
-  ],
-  "held": [],
-  "modified": "2026-12-01T20:34:24Z"
- },
- {
-  "slug": "zinc",
-  "cid": 23994,
-  "qid": "Q758",
-  "field": "aliases",
-  "shipped": [
-   "Zn",
-   "Zn(ii)",
-   "Zn2+",
-   "30Zn",
-   "element 30"
-  ],
-  "held": [
-   "element 30"
-  ],
-  "modified": "2026-12-02T15:27:39Z"
+  "modified": "2026-12-12T14:28:20Z"
  }
 ]
