@@ -29,9 +29,14 @@ twice, byte-identical, 0 PubChem POSTs, `data/` equal to main).
   in turn turned its tests red. The brief session's box proof: holds, 48/48 (`../trust-reports/briefs-box-proof-2026-12-15.json`).
 - **The first rehearsal (2026-12-15 18:58) found three things, fixed here:** main's chromium test pinned "Cr", which
   Wikidata's item lost (released by the 7-day age guard on 2026-12-14; `tests/test_phase3a.py` and the web's
-  `lib/phase-3a.test.ts` now hold "Chrome" only); eight tests that start a stand-in `claude` cannot run in the box
+  `lib/phase-3a.test.ts` now hold "Chrome" only); eight tests that start a stand-in `claude` failed in the box
   (`fix_checks.SANDBOX_DESELECT`, 20 to 28, the cap raised with its reason); the runner quoted the report's Changed and
   Look at lines as the reason (now `briefs.session_why`, and the report carries a `Why:` line).
+- **The second rehearsal (19:11) found two more, fixed here:** the gate's suite failed 11 tests whose stand-in `claude`
+  named the interpreter on its "#!" line, which a space breaks, and every job's environment lives under "Application
+  Support" (`tests/test_review_chemistry.py`, `tests/test_review_checker.py`: a `/bin/sh` wrapper now quotes it); the
+  gate's summary of a red suite read "short test summary info" (now the counts and the failing tests, in the gate and
+  in `fix_checks`).
 
 ## Release B, hubs and groups (2026-12-13; branch `release-b-2026-12`)
 Brief `../RELEASE-B-HUBS-AND-GROUPS-PROMPT.md`. Full record and the deploy: `../HISTORY.md` ("Release B"); every change:

@@ -701,3 +701,16 @@ def test_a_rehearsal_still_waits_for_the_dry_run_s_window(g):
     r = g.gate(g.cand(etl={"README.md": "etl, reworded\n"}), no_push=True)
     assert r["verdict"] == "WOULD DEPLOY"
     assert next(s["time"] for s in r["steps"] if s["msg"].startswith("the weekly dry run")) >= "20:05"
+
+
+@pytest.mark.parametrize("out,want", [
+    (("....F\n=========================== short test summary info ============================\n"
+      "FAILED tests/test_a.py::test_x - assert 1 == 2\nFAILED tests/test_b.py::test_y\n1 failed, 814 passed, 1 skipped in 50.91s\n"),
+     "1 failed, 814 passed, 1 skipped in 50.91s: tests/test_a.py::test_x; tests/test_b.py::test_y"),
+    ("......\n2551 passed, 4 skipped in 131.49s (0:02:11)\n", "2551 passed, 4 skipped in 131.49s (0:02:11)"),
+    ("E\n==== ERRORS ====\nERROR tests/test_c.py - ImportError\n========= 1 error in 0.2s =========\n",
+     "1 error in 0.2s: tests/test_c.py"),
+])
+def test_a_red_suite_is_summarised_by_its_counts_and_failing_tests_never_a_header(out, want):
+    """The second rehearsal (2026-12-15): the gate's record said only "short test summary info"."""
+    assert publish.pytest_summary(out) == want

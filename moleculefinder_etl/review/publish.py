@@ -63,7 +63,7 @@ import urllib.request
 from pathlib import Path
 
 from . import fix
-from .fix_checks import drawing_changes, tree_hash
+from .fix_checks import drawing_changes, pytest_summary, tree_hash
 
 NAME = "publish"
 ET = fix.ET
@@ -608,7 +608,7 @@ def etl_checks(etl: Path, base: str, venv: Path, log=print) -> dict:
         return {"passed": False, "failed": failed, "held": held, "steps": steps}
     log("── the ETL suite (all of it, outside any box)")
     s = _sh([py, "-m", "pytest", "-q", "-p", "no:cacheprovider"], etl, 3600)
-    summ = (re.findall(r"=+ (.*) =+\s*$", s["_out"].strip(), re.MULTILINE) or [s["tail"][-200:]])[-1]
+    summ = pytest_summary(s["_out"])
     if not _step(steps, "the ETL suite", s, s["rc"] == 0 and " passed" in s["_out"], summ):
         failed.append(f"the ETL suite: {summ}")
     ruff = fix.ruff_count(etl, Path(py))
@@ -900,7 +900,7 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
             res["etl"] = e
             res["blocked"] += e.get("failed") or []
             res["held"] += e.get("held") or []
-            say(f"the ETL checks: {'passed' if e.get('passed') else 'FAILED'}")
+            say("the ETL checks: " + ("passed" if e.get("passed") else "FAILED: " + "; ".join(e.get("failed") or ["(no reason recorded)"])))
             # rule 2: the drawing guard against main, on the merge's committed snapshot (nothing may be listed)
             bad = drawing_changes(etl, repos["etl"]["base"])
             res["drawings"] = bad
@@ -936,7 +936,7 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
                     added, removed = tip - prod, prod - tip
                     res["pages"] = {"added": sorted(added), "removed": sorted(removed)}
                     res["held"] += page_problems(added, removed, (cand.get("header") or {}).get("pages") or [], t0.date())
-            say(f"the web checks: {'passed' if w.get('passed') else 'FAILED'}")
+            say("the web checks: " + ("passed" if w.get("passed") else "FAILED: " + "; ".join(w.get("failed") or ["(no reason recorded)"])))
         else:
             res["web"] = {"note": "the web is unchanged (main)"}
         # ── the weekly dry run (rule 1), clear of the news slots and the Monday run (it holds the weekly lock) ──

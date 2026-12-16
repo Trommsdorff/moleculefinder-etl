@@ -92,8 +92,11 @@ emit({{"type": "result", "subtype": mode.get("subtype", "success"), "is_error": 
 def fake_claude(tmp_path):
     d = tmp_path / "bin"
     d.mkdir()
+    # The Python beside a /bin/sh wrapper that quotes the interpreter: a "#!" line cannot name a path with a space, and
+    # every job's environment on the Mac lives under "Application Support" (the brief runner's rehearsal, 2026-12-15).
+    (d / "claude.py").write_text(FAKE.format(py=sys.executable))
     f = d / "claude"
-    f.write_text(FAKE.format(py=sys.executable))
+    f.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{d / 'claude.py'}" "$@"\n')
     f.chmod(f.stat().st_mode | stat.S_IEXEC)
 
     def set_mode(**m):

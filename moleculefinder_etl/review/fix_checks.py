@@ -56,9 +56,10 @@ SANDBOX_DESELECT = (
     "tests/test_review_chemistry.py::test_a_whole_run_reports_queues_and_advances_only_what_finished",
     "tests/test_review_chemistry.py::test_a_usage_limit_stops_it_reports_what_finished_and_never_retries",
     "tests/test_review_chemistry.py::test_a_broken_box_means_no_session",
-    # These start a stand-in `claude` in a temporary folder or read ~/.local/bin/claude, which the sandbox refuses
-    # (found by the brief runner's rehearsal, 2026-12-15; they came with TRUST-11A, after this list). They run in the
-    # job's own suite and in the publish gate's, outside the box.
+    # These start a stand-in `claude` (they came with TRUST-11A, after this list). In the box they failed in the brief
+    # runner's rehearsal (2026-12-15): their stand-in named an interpreter under "Application Support" on its "#!" line,
+    # which a space breaks (fixed in the tests), and the box may refuse the stand-in too. The publish gate runs them,
+    # outside the box, on every candidate.
     "tests/test_review_chemistry.py::test_when_the_live_commit_cannot_be_told_the_read_does_not_run",
     *(f"tests/test_review_checker.py::{t}" for t in (
         "test_the_session_is_never_given_the_readers_reasoning_or_source",
@@ -167,13 +168,27 @@ def drawing_changes(etl: Path, base: str) -> list[str]:
     return bad
 
 
+def pytest_summary(out: str, most: int = 8) -> str:
+    """pytest -q's last word: its counts line ("1 failed, 814 passed in 51s", with or without "=" around it), then the
+    failing tests by name. (Its "short test summary info" header is not a summary: the gate's record said only that in
+    the brief runner's rehearsal, 2026-12-15.)"""
+    lines = [ln.strip() for ln in (out or "").strip().splitlines()]
+    counts = next((ln.strip("= ") for ln in reversed(lines)
+                   if re.search(r"\b\d+ (passed|failed|errors?|skipped|deselected)\b", ln)), None)
+    bad = [ln.split(" - ")[0].split(" ", 1)[1] for ln in lines if ln.startswith(("FAILED ", "ERROR ")) and " " in ln]
+    text = counts or (lines[-1][:200] if lines else "no output")
+    if bad:
+        text += ": " + "; ".join(bad[:most]) + (f"; and {len(bad) - most} more" if len(bad) > most else "")
+    return text
+
+
 def check_etl() -> dict:
     etl, py = P("etl"), "./.venv/bin/python3"
     steps, failed = [], []
     desel = [a for t in SANDBOX_DESELECT for a in ("--deselect", t)]
     s = sh([py, "-m", "pytest", "-q", "-p", "no:cacheprovider", *desel], etl, 1800)
     m = re.search(r"(\d+) passed", s["_out"])
-    s["summary"] = (re.findall(r"=+ (.*) =+\s*$", s["_out"].strip(), re.MULTILINE) or [s["tail"][-200:]])[-1]
+    s["summary"] = pytest_summary(s["_out"])
     s["left_out_in_the_box"] = len(SANDBOX_DESELECT)
     steps.append({"step": f"the ETL suite (all but the {len(SANDBOX_DESELECT)} tests that cannot run in the box)", **s})
     if s["rc"] != 0 or not m:
