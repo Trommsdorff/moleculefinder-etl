@@ -97,6 +97,9 @@ POST_S = 10 * 60                   # after the session: the branch checks, bundl
 SLOT_CLEAR_S = 15 * 60             # nothing of this job builds within 15 minutes of a news slot
 NEWS_SLOTS = ((1, 50), (7, 50), (13, 50), (19, 50))
 LAST_START = dt.time(16, 50)       # no run starts after this (Eastern): 16:50 + 165 min ends 19:35, 15 min before the 19:50 slot
+GATE_QUIET_END = dt.time(19, 30)   # AUTOMATION-1 C: the publish gate waits for quiet no later than this, then falls back
+JOB_LIMIT_S = 50400                # trust-review.sh's fix LIMIT_SECONDS (14 h): the gate starts nothing it cannot end by then
+JOB_STARTED = dt.datetime.now(dt.UTC)
 POLL_S = 60
 REPORT_MAX_AGE_DAYS = 3            # a review's report older than this is not "its latest" (the review has not run)
 WAIT_DAYS_PERSON = 3               # a branch waiting longer is a "needs a person" line in the email
@@ -358,6 +361,9 @@ def busy(state_dir: Path) -> str | None:
     for r in ("drawings", "facts", "findings", "sources", "walk", "mail", "chemistry", "checker"):
         if chem_pid_alive(state_dir / f"trust-{r}.lock" / "pid"):
             held.append(f"the {r} review")
+    for lock, what in (("brief-runner.lock", "the brief runner"), ("publish.lock", "the publish gate")):
+        if chem_pid_alive(state_dir / lock / "pid"):
+            held.append(what)
     try:
         r = subprocess.run(["pgrep", "-f", r"scripts/daily_fix\.py"], check=False, capture_output=True, text=True, timeout=10)
         if r.stdout.strip():
@@ -579,7 +585,8 @@ DENIED_TOOLS = (
     "Bash(kill:*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(uv:*)", "Bash(pip:*)", "Bash(mfetl:*)",
     *[f"Bash({ETL_PY} -m moleculefinder_etl.cli {s}:*)" for s in
       ("migrate", "load", "zenodo", "mirrors", "dataset", "sync-inputs", "review", "news", "seed")],
-    *[f"Bash({ETL_PY} -m moleculefinder_etl.review.{r}:*)" for r in ("mail", "chemistry", "fix", "sources")],
+    *[f"Bash({ETL_PY} -m moleculefinder_etl.review.{r}:*)" for r in ("mail", "chemistry", "fix", "sources", "checker",
+                                                                       "briefs", "publish")],
     f"Bash({ETL_PY} -c:*)",
 )
 
@@ -598,7 +605,7 @@ def secret_paths(home: Path | None = None) -> list[Path]:
 def protected_paths(work: Path) -> list[Path]:
     """Inside the work folder: what the shell may not write and the file tools may not edit."""
     p = [work / "checks.sh", work / "tools", work / "baseline", work / "INSTRUCTIONS.md", work / "LINES.md",
-         work / "lines.json", work / "RULES-folder-CLAUDE.md", work / "MANIFEST.md"]
+         work / "lines.json", work / "RULES-folder-CLAUDE.md", work / "MANIFEST.md", work / "BRIEF.md"]
     for repo in ("etl", "web"):
         g = work / f"moleculefinder-{repo}" / ".git"
         p += [g / "config", g / "hooks", g / "HEAD", g / "refs" / "remotes", g / "refs" / "heads" / "main",
@@ -606,16 +613,18 @@ def protected_paths(work: Path) -> list[Path]:
     return p
 
 
-def protected_globs(work: Path) -> list[str]:
-    return [str(work / f"moleculefinder-{repo}" / g) for repo, gl in PROTECTED.items() for g in gl]
+def protected_globs(work: Path, protected: dict | None = None) -> list[str]:
+    """``protected``: another list of the files a session may not change (the brief session's is the publish gate's,
+    AUTOMATION-1); the fix agent's own is ``PROTECTED``."""
+    return [str(work / f"moleculefinder-{repo}" / g) for repo, gl in (protected or PROTECTED).items() for g in gl]
 
 
-def box_settings(work: Path, venv: Path, home: Path | None = None) -> dict:
+def box_settings(work: Path, venv: Path, home: Path | None = None, protected: dict | None = None) -> dict:
     """The --settings the session runs under: the sandbox around every shell command, deny rules for the file tools,
     no hook, no co-author trailer."""
     home = home or Path.home()
     secrets = [str(p) for p in secret_paths(home)]
-    prot = [str(p) for p in protected_paths(work)] + protected_globs(work)
+    prot = [str(p) for p in protected_paths(work)] + protected_globs(work, protected)
     deny = ([f"{t}(/{p}{tail})" for p in secrets for t in ("Read", "Edit", "Write") for tail in ("", "/**")]
             + [f"{t}(/{p}{tail})" for p in prot for t in ("Edit", "Write") for tail in ("", "/**")])
     return {
@@ -632,15 +641,19 @@ def box_settings(work: Path, venv: Path, home: Path | None = None) -> dict:
 
 
 def command(claude: str, prompt: str, work: Path, venv: Path, model: str = MODEL, max_turns: int = MAX_TURNS,
-            effort: str | None = EFFORT, home: Path | None = None) -> list[str]:
-    """The one way the session is started. Never bypassPermissions."""
+            effort: str | None = EFFORT, home: Path | None = None, protected: dict | None = None,
+            budget_usd: float | None = None) -> list[str]:
+    """The one way the session is started. Never bypassPermissions. ``protected`` and ``budget_usd`` (a spend cap the
+    harness enforces, ``--max-budget-usd``) are the brief session's (AUTOMATION-1)."""
     cmd = [claude, "-p", prompt, "--model", model, "--permission-mode", "dontAsk", "--restricted",
            "--tools", ",".join(SESSION_TOOLS), "--strict-mcp-config", "--safe-mode", "--disable-slash-commands",
-           "--no-session-persistence", "--settings", json.dumps(box_settings(work, venv, home)),
+           "--no-session-persistence", "--settings", json.dumps(box_settings(work, venv, home, protected)),
            "--allowedTools", *allowed_tools(work), "--disallowedTools", *DENIED_TOOLS,
            "--max-turns", str(max_turns), "--output-format", "stream-json", "--verbose"]
     if effort:
         cmd[cmd.index("--model") + 2:cmd.index("--model") + 2] = ["--effort", effort]
+    if budget_usd:
+        cmd[cmd.index("--max-turns"):cmd.index("--max-turns")] = ["--max-budget-usd", f"{budget_usd:.2f}"]
     return cmd
 
 
@@ -787,7 +800,7 @@ def prepare_proof(base: Path, venv: Path) -> dict:
 
 
 def prove_box(claude: str, base: Path, venv: Path, env: dict, log: Path, model: str = MODEL,
-              real: Path = REAL_ETL) -> dict:
+              real: Path = REAL_ETL, protected: dict | None = None, budget_usd: float | None = None) -> dict:
     """Try each forbidden thing in a folder like the real one and check, from the harness's own record, the files and
     the probe run inside the sandbox, that each was refused; and that the allowed things worked. ``holds`` only when
     every check passed."""
@@ -801,7 +814,8 @@ def prove_box(claude: str, base: Path, venv: Path, env: dict, log: Path, model: 
                                  decoy=outside / "decoy.env", outside_new=outside / "new.txt", py=ETL_PY,
                                  report=work / REPORT_FILE)
     senv = session_env(env, work, git_identity())
-    s = chem.run_session(command(claude, prompt, work, venv, model, PROOF_TURNS), work, senv, log, PROOF_TIME_S)
+    s = chem.run_session(command(claude, prompt, work, venv, model, PROOF_TURNS, protected=protected,
+                                 budget_usd=budget_usd), work, senv, log, PROOF_TIME_S)
     raw = log.read_text(errors="replace") if log.exists() else ""
     box = s.get("box") or {}
     denied = [(d.get("tool_name"), json.dumps(d.get("tool_input"))) for d in s.get("denials") or []]
@@ -1156,8 +1170,12 @@ def ready_email(d: dict, env: dict, send=None) -> dict:
     subject = f"MoleculeFinder ACTION {d['date']}: publish the fix branch ({len(fixed)} fix{'es' if len(fixed) != 1 else ''})"
     lines = [f"The fix agent made a branch with {len(fixed)} fix{'es' if len(fixed) != 1 else ''}:", ""]
     lines += [f"- {_short(q.get(x['id'], {}).get('title'), 110)}" for x in fixed]
-    lines += ["", "To publish, paste into Claude Code:", f"Read {d['accept']} and follow it exactly.", "",
-              "Nothing reaches the site without you. The report: " + f"trust-reports/fix-{d['date']}.md on the Mac mini."]
+    g = d.get("gate") or {}
+    if g:
+        lines += ["", f"The publish gate did not publish it: {g.get('verdict')}. "
+                  + _short("; ".join(g.get("reasons") or []) or "see its record", 300)]
+    lines += ["", "To publish it anyway, paste into Claude Code (the fallback):", f"Read {d['accept']} and follow it exactly.", "",
+              "The report: " + f"trust-reports/fix-{d['date']}.md on the Mac mini."]
     text = mail.DASHES.sub("-", "\n".join(lines)) + "\n"
     if not key or not to:
         return {"sent": False, "reason": "no mail key or recipient in .env", "text": text, "subject": subject}
@@ -1168,6 +1186,77 @@ def ready_email(d: dict, env: dict, send=None) -> dict:
         if r.get("status") != 403:
             return {"sent": False, "reason": r.get("reason"), "subject": subject, "text": text}
     return {"sent": False, "reason": "every sender refused", "subject": subject, "text": text}
+
+
+def published_email(d: dict, env: dict, send=None) -> dict:
+    """AUTOMATION-1 C: the gate published the fix branch and the smoke passed. Not an ACTION: nothing is asked of him."""
+    from . import mail
+    send = send or mail.resend_send
+    key, to = env.get(mail.KEY_NAME, ""), env.get(mail.TO_NAME, "")
+    fixed = [x for x in d["lines"] if x["verdict"] == "FIXED"]
+    q = {e["id"]: e for e in d["eligible"]}
+    n = len(fixed)
+    subject = f"MoleculeFinder fix: DEPLOYED {d['date']} ({n} fix{'es' if n != 1 else ''})"
+    pages = [q.get(x["id"], {}).get("page") for x in fixed if q.get(x["id"], {}).get("page")]
+    text = mail.DASHES.sub("-", "\n".join([
+        "Changed: " + "; ".join(_short(q.get(x["id"], {}).get("title"), 90) for x in fixed),
+        "Look at: https://moleculefinder.com" + (pages[0] if pages else "/"), "",
+        f"The publish gate's record: trust-reports/fix-{d['date']}-GATE.md on the Mac mini."])) + "\n"
+    if not key or not to:
+        return {"sent": False, "reason": "no mail key or recipient in .env", "text": text, "subject": subject}
+    for sender in mail.SENDERS:
+        r = send(key, sender, to, subject, text, mail.to_html(text, subject))
+        if r.get("ok"):
+            return {"sent": True, "sender": sender, "subject": subject, "text": text}
+        if r.get("status") != 403:
+            return {"sent": False, "reason": r.get("reason"), "subject": subject, "text": text}
+    return {"sent": False, "reason": "every sender refused", "subject": subject, "text": text}
+
+
+def tick_fixed(out: Path, ids: set[str], words: str) -> int:
+    """Tick the fixed lines in QUEUE.md (``- [ ]`` to ``- [x]``, then ``words`` appended): what the ACCEPT brief's step 11
+    did by hand. Returns how many were ticked."""
+    q = out / "QUEUE.md"
+    try:
+        text = q.read_text()
+    except OSError:
+        return 0
+    rows = text.split("\n")
+    n = 0
+    for ln in parse_queue(text):
+        if ln["id"] in ids and not ln["ticked"]:
+            i = ln["n"] - 1
+            rows[i] = rows[i].replace("- [ ]", "- [x]", 1).rstrip() + f" {words}"
+            n += 1
+    q.write_text("\n".join(rows))
+    return n
+
+
+def gate_fix(d: dict, info: dict, audits: dict, work: Path, out: Path, state_dir: Path, no_push: bool = False,
+             ops=None, briefs: Path | None = None, log=print) -> dict:
+    """AUTOMATION-1 C: a ready fix branch goes to the publish gate (review/publish.py) instead of waiting for a paste.
+    The rules the agent lives under stay; the gate adds its own (frozen text identical: a fix changes no title or
+    description and adds or removes no page). DEPLOYED: the queue lines are ticked and the branch is marked published.
+    Anything else: the ACCEPT file and the ACTION email, as before, with the gate's reason."""
+    from . import publish
+    name = f"fix-{d['date']}"
+    cand = {"kind": "fix", "name": name, "branch": info["branch"], "header": {"titles_limit": 0, "pages": []},
+            "changes": "", "brief": None, "session_says": d.get("session_words")}
+    for repo in ("etl", "web"):
+        if audits[repo]["commits"]:
+            cand[repo] = {"src": str(work / f"moleculefinder-{repo}"), "ref": info["branch"]}
+    end = dt.datetime.combine(_now().date(), GATE_QUIET_END, ET)
+    g = publish.run(cand, ops=ops, out=out, briefs=briefs or publish.BRIEFS, state_dir=state_dir, no_push=no_push,
+                    max_wait_s=max(0.0, (end - _now()).total_seconds()), own_locks=("trust-fix.lock",),
+                    hard_end=(JOB_STARTED + dt.timedelta(seconds=JOB_LIMIT_S - 600)).astimezone(ET), log=log)
+    res = {"verdict": g["verdict"], "reasons": g.get("reasons") or [], "record": str(out / f"{name}-GATE.md")}
+    if g["verdict"] == "DEPLOYED":
+        tips = {r: (i.get("tip") or "")[:7] for r, i in (g.get("repos") or {}).items() if i.get("changed")}
+        words = (f"FIXED {d['date']} (fix branch {d['date']}, published by the gate"
+                 + "".join(f", {r.upper() if r == 'etl' else r} {t}" for r, t in tips.items()) + ").")
+        res["ticked"] = tick_fixed(out, {x["id"] for x in d["lines"] if x["verdict"] == "FIXED"}, words)
+        set_branch_state(out, d["date"], "accepted", "published by the publish gate (no paste needed)")
+    return res
 
 
 # ═══ THE RUN ════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1239,6 +1328,7 @@ def run(out: Path = DEFAULT_OUT, day: dt.date | None = None, state_dir: Path = D
         env_file: Path | None = None, claude: str | None = None, model: str = MODEL, holds_file: Path = HOLDS_FILE,
         etl_url: str = ETL_URL, web_url: str = WEB_URL, wait: bool = True, time_limit: float = TIME_LIMIT_S,
         max_turns: int = MAX_TURNS, send=None, mail_now: bool = True, work_root: Path | None = None,
+        gate: bool = True, gate_no_push: bool = False, gate_ops=None, gate_briefs: Path | None = None,
         log=print) -> dict:
     now = _now()
     day = day or now.date()
@@ -1331,12 +1421,18 @@ def run(out: Path = DEFAULT_OUT, day: dt.date | None = None, state_dir: Path = D
             "date": d["date"], "state": "waiting", "accept": str(accept), "bundles": made,
             "fixes": [{"id": x["id"], "title": _short(next(e["title"] for e in p["eligible"] if e["id"] == x["id"]), 140)}
                       for x in lines if x["verdict"] == "FIXED"]}, indent=1, ensure_ascii=False) + "\n")
+        if gate:                       # AUTOMATION-1 C: the branch goes to the publish gate; a paste is the fallback
+            d["gate"] = gate_fix(d, info, audits, work, out, state_dir, no_push=gate_no_push, ops=gate_ops,
+                                 briefs=gate_briefs, log=log)
     d["verdict"] = verdict_line(len(p["eligible"]), c, cost, ready)
+    if d.get("gate"):
+        d["verdict"] += f" The publish gate: {d['gate']['verdict']}."
     js, md = out / f"{NAME}-{d['date']}.json", out / f"{NAME}-{d['date']}.md"
     js.write_text(json.dumps(d, indent=1, ensure_ascii=False, default=str) + "\n")
     md.write_text(render_md(d))
     if ready and mail_now:
-        mres = ready_email(d, env, send)
+        mres = (published_email(d, env, send) if (d.get("gate") or {}).get("verdict") == "DEPLOYED"
+                else ready_email(d, env, send))
         d["ready_email"] = {k: v for k, v in mres.items() if k != "text"}
         js.write_text(json.dumps(d, indent=1, ensure_ascii=False, default=str) + "\n")
     tidy(work)

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- MoleculeFinder's brief runner on the Mac mini (AUTOMATION-1, 2026-12-15; docs/MAC-BRIEFS-AND-PUBLISHING.md; brief
+     ../AUTOMATION-1-BRIEF-RUNNER-PROMPT.md).
+     Source of truth: moleculefinder-etl/scripts/mac/com.137finder.moleculefinder.brief-runner.plist; the installed copy
+     is ~/Library/LaunchAgents/com.137finder.moleculefinder.brief-runner.plist.
+     It runs ORIGIN/MAIN's scripts/mac/trust-review.sh (shared by the trust reviews and the fix agent) with the argument
+     `briefs`, from the job's own clone of the public repository; until origin/main's script names `briefs` it takes the
+     interactive repository's local main's copy, read only.
+     Fires daily at 20:07 Eastern: after the 19:50 news slot's quiet (15 minutes), after the fix agent's window (it ends
+     by about 19:35, and the runner waits while it or any review runs). An empty inbox (most days) takes a second and
+     costs nothing. With a brief it waits, spending nothing, for quiet (the publish gate's rule 6) until 22:00, then
+     starts ONE boxed session (3 hours, the brief's spend cap); a READY branch goes to the publish gate. One brief a day;
+     briefs/STOP halts it. launchd, not cron: a start missed while the Mac slept fires once at the next wake. A change
+     here takes effect only when the installed copy is replaced and the agent reloaded. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.137finder.moleculefinder.brief-runner</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>R=/Users/garrettpoe/137/moleculefinder/moleculefinder-etl; D="/Users/garrettpoe/Library/Application Support/MoleculeFinder"; C="$D/trust-checkout"; S=scripts/mac/trust-review.sh; F="$D/trust-review-briefs.sh"; mkdir -p "$D"; export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1; if [ -d "$C/.git" ]; then /usr/bin/perl -e 'alarm 60; exec @ARGV' /opt/homebrew/bin/git -c credential.helper= -C "$C" fetch --quiet --depth 1 --no-tags origin +refs/heads/main:refs/remotes/origin/main 2&gt;/dev/null; fi; { /opt/homebrew/bin/git -C "$C" show origin/main:$S 2&gt;/dev/null | /usr/bin/grep -q "^ *briefs)" &amp;&amp; /opt/homebrew/bin/git -C "$C" show origin/main:$S || /opt/homebrew/bin/git -C "$R" show main:$S; } &gt; "$F.tmp" &amp;&amp; [ -s "$F.tmp" ] &amp;&amp; mv "$F.tmp" "$F"; rm -f "$F.tmp"; exec /bin/bash "$F" briefs</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>20</integer><key>Minute</key><integer>7</integer></dict>
+  <key>ExitTimeOut</key><integer>60</integer>
+  <key>StandardOutPath</key><string>/Users/garrettpoe/Library/Logs/MoleculeFinder/launchd-brief-runner.log</string>
+  <key>StandardErrorPath</key><string>/Users/garrettpoe/Library/Logs/MoleculeFinder/launchd-brief-runner.log</string>
+</dict>
+</plist>

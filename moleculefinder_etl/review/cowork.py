@@ -27,7 +27,10 @@ An ITEM exists only for (``collect``):
   could not fix without a ruling (the agent "failed" on it);
 - an alarm issue open on GitHub (a "FAILED" issue opened by github-actions);
 - code (not records) on the Mac's main not on GitHub for over a day; names the chemistry read judged, waiting for
-  Cowork's check (both were "needs a person" lines in the email; they have no other reader).
+  Cowork's check (both were "needs a person" lines in the email; they have no other reader);
+- (AUTOMATION-1, ``brief_items``) ``briefs/STOP`` present; a brief the runner finished as DEPLOYED, HELD, BLOCKED or
+  REVERTED in the last ``BRIEF_DAYS`` days (a DEPLOYED one so Cowork knows the next may go in); a brief waiting in the
+  inbox over ``BRIEF_WAIT_DAYS`` days; the runner not able to run or start.
 NOT items: a held finding, a finding the fix agent will take, a records-only commit, and anything already listed on an
 earlier day and unchanged (``STATE``: an item's key and a fingerprint of its words; unchanged ones are counted on line 2).
 The last ``KEEP_DAYS`` days are kept as ``COWORK-<date>.md``.
@@ -49,6 +52,8 @@ STATE = "cowork-state.json"
 KEEP_DAYS = 14
 HOLD_WARN_DAYS = 3
 BRANCH_WAIT_DAYS = 3
+BRIEF_DAYS = 2                         # a finished brief's report is an item for this many days (once: then carried)
+BRIEF_WAIT_DAYS = 2
 REPOS_GH = ("Trommsdorff/moleculefinder-etl", "Trommsdorff/moleculefinder-web")
 GH = "/opt/homebrew/bin/gh"
 
@@ -321,6 +326,58 @@ def fix_items(out: Path, day: dt.date, now: dt.datetime) -> list[dict]:
             for r in (hb.get("rulings") or []) if (day - hb_day).days <= 1]
 
 
+BRIEF_ASK = {
+    "DEPLOYED": "nothing to rule: it is live; the next brief may go into briefs/inbox/",
+    "HELD": "the ruling the gate asks for, put to Garrett in plain words with a recommended answer (or a new brief)",
+    "BLOCKED": "what went wrong; fix the brief and write it into briefs/inbox/ again, or say what needs a session",
+    "REVERTED": "what failed in the deploy; when it is understood, Garrett removes briefs/STOP",
+    "WOULD DEPLOY": "nothing: a rehearsal",
+}
+
+
+def brief_items(briefs: Path, day: dt.date, now: dt.datetime, out: Path | None = None) -> list[dict]:
+    """The brief runner and the publish gate (AUTOMATION-1)."""
+    res = []
+    stop = briefs / "STOP"
+    if stop.exists():
+        try:
+            why = stop.read_text().strip().splitlines()[0]
+        except (OSError, IndexError):
+            why = ""
+        res.append(item("briefs-stop", "Unattended publishing is STOPPED (briefs/STOP): " + (_short(why, 200) or "no reason written"),
+                        "briefs/STOP", "what stopped it; when it is understood and fixed, Garrett (or a session on his word) "
+                        "removes the file"))
+    done = briefs / "done"
+    if done.is_dir():
+        for f in sorted(done.glob("*-REPORT.md")):
+            try:
+                when = dt.datetime.fromtimestamp(f.stat().st_mtime, ET).date()
+                lines = f.read_text().splitlines()
+            except OSError:
+                continue
+            m = re.match(r"STATUS: (DEPLOYED|HELD|BLOCKED|REVERTED|WOULD DEPLOY)\b", lines[0] if lines else "")
+            if not m or (day - when).days > BRIEF_DAYS or m.group(1) == "WOULD DEPLOY":
+                continue
+            name = f.name[: -len("-REPORT.md")]
+            why = next((ln[len("Gate: "):] for ln in lines[1:] if ln.startswith("Gate: ")), "")
+            res.append(item(f"brief:{name}:{m.group(1)}", f"The brief {name} was {m.group(1)} on {when.isoformat()}"
+                            + (f": {_short(why, 200)}" if why else ""), f"briefs/done/{f.name}", BRIEF_ASK[m.group(1)]))
+    inbox = briefs / "inbox"
+    if inbox.is_dir():
+        for f in sorted(inbox.iterdir()):
+            if f.is_file() and not f.name.startswith("."):
+                age = (day - dt.datetime.fromtimestamp(f.stat().st_mtime, ET).date()).days
+                if age > BRIEF_WAIT_DAYS:
+                    res.append(item(f"brief-waiting:{f.name}", f"The brief {f.name} has waited {age} days in the inbox",
+                                    "trust-reports/briefs-last-run.json", "why the runner has not taken it (quiet, STOP, one a day)"))
+    hb = _read_json((out or briefs) / "briefs-last-run.json") or {}
+    if hb.get("state") in ("could not run", "did not start") and _day(hb.get("time")) and (day - _day(hb.get("time"))).days <= 1:
+        res.append(item(f"briefs-not-run:{_day(hb.get('time'))}", f"The brief runner {hb.get('state')}: "
+                        f"{_short(hb.get('reason') or hb.get('verdict'), 200)}", "trust-reports/briefs-last-run.json",
+                        "why, and whether it needs a fix or Garrett's hands"))
+    return res
+
+
 def gh_issues(run=None) -> list[dict] | str:
     """Open issues on both repositories (read only, through ``gh``), or the words why they could not be read."""
     found = []
@@ -374,7 +431,7 @@ def names_items(names: dict | None) -> list[dict]:
 
 def collect(out: Path, day: dt.date, now: dt.datetime, state_dir: Path | None = None, holds: list[dict] | None = None,
             issues=None, repos: list[dict] | None = None, names: dict | None = None, skip: tuple[str, ...] = (),
-            smoke: dict | None = None) -> list[dict]:
+            smoke: dict | None = None, briefs: Path | None = None) -> list[dict]:
     """Every item, from the files in the reports folder (and GitHub's issues). ``skip`` leaves out a writer's own step
     while it is still running (the email does not report itself unsent before it has sent)."""
     from . import fix
@@ -392,6 +449,7 @@ def collect(out: Path, day: dt.date, now: dt.datetime, state_dir: Path | None = 
     if "fix" not in skip:
         res += fix_items(out, day, now)
     res += issue_items(gh_issues() if issues is None else issues) + repo_items(repos) + names_items(names)
+    res += brief_items(briefs or out.parent / "briefs", day, now, out)
     seen, uniq = set(), []
     for x in res:
         if x["key"] not in seen:

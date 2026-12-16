@@ -687,13 +687,18 @@ so a finding is fixed, not waited out. Garrett's four binding points (2026-11-30
 confirmed finding it may fix (a clean day starts no agent and costs nothing); it works on its own branch in its own copy
 of the repositories, boxed by the harness so it cannot push, merge to `main`, deploy, or touch the database, the dataset or
 any key; it never touches frozen text or a drawing, and fixes a chemistry finding only after it has been checked (by the
-chemistry checker since TRUST-11A, section 12, or by Cowork); and
-**Garrett publishes a ready branch by pasting one line into Claude Code.** Nothing reaches the site without him.
+chemistry checker since TRUST-11A, section 12, or by Cowork); and Garrett published a ready branch by pasting one line.
+**Since AUTOMATION-1 (2026-12-15) a ready branch goes to the publish gate** (`review/publish.py`; runbook
+`docs/MAC-BRIEFS-AND-PUBLISHING.md`), which reruns every check itself and publishes it when every rule holds (one
+unattended publish a day, briefs and fixes together). **Garrett pasting one line is now the fallback**, for a branch the
+gate holds or blocks. The agent's own rules are unchanged: never frozen text, never a drawing, chemistry only when
+approved, the holds.
 
 - **Code:** `moleculefinder_etl/review/fix.py` (its docstring is the method), the agent's checks
   `moleculefinder_etl/review/fix_checks.py`, the holds `moleculefinder_etl/review/fix_holds.yaml`, **the agent's
   instructions** `prompts/trust-fix.md`. Tests: `tests/test_review_fix.py` (the live box proof only with `MF_FIX_LIVE=1`),
   `tests/test_mac_trust.py`, `tests/test_review_mail.py`.
+- **The gate it hands a ready branch to:** `moleculefinder_etl/review/publish.py` (`docs/MAC-BRIEFS-AND-PUBLISHING.md`).
 - **By hand:** `./.venv/bin/python3 -m moleculefinder_etl.review.fix --plan` (= `mfetl review fix --plan`: the gate, every
   unticked queue line and its verdict; writes nothing); `--prove` (the box's proof alone, a short session, about $0.25);
   `--accepted <date>` and `--discard <date> --reason "..."` (free the gate); a real run with no options. The Mac job:
@@ -784,9 +789,15 @@ reads a local build, its class gone from that review on the branch's build. Anyt
 **What comes out:** `trust-reports/fix-<date>.md` and `.json` (the verdict first: lines eligible, fixed, need a ruling,
 stuck, the cost; then each line with its commits, test, before and after; every unticked line as the gate saw it; the
 branch audit; the checks; the proof). **When at least one line is FIXED:** `fix-<date>-etl.bundle` and/or
-`fix-<date>-web.bundle`, `fix-<date>-ACCEPT.md` (the complete brief Garrett pastes), `fix-branch.json` (waiting) and a
-short email at once ("MoleculeFinder ACTION <date>: publish the fix branch (N fixes)", with the line to paste). The heartbeat
-`fix-last-run.json`. The session's stream: `~/Library/Logs/MoleculeFinder/fix-session-<stamp>.jsonl`.
+`fix-<date>-web.bundle`, `fix-<date>-ACCEPT.md` (the complete brief Garrett pastes), `fix-branch.json` (waiting), and then
+**the publish gate** (`fix.gate_fix`; its record `fix-<date>-GATE.md`): a fix may change no title or description and add
+or remove no page (the header it is given is `titles_limit: 0`, no pages). The gate waits for quiet until 19:30 Eastern
+(`fix.GATE_QUIET_END`) and starts nothing it could not finish inside the job's 14-hour limit (`fix.JOB_LIMIT_S`).
+**DEPLOYED:** the fixed queue lines are ticked ("FIXED <date> (fix branch <date>, published by the gate, ETL/web <sha>)"),
+`fix-branch.json` becomes `accepted`, and a short email that asks nothing ("MoleculeFinder fix: DEPLOYED <date> (N fixes)":
+what changed, the live address). **HELD, BLOCKED or REVERTED:** the fallback, as before: the ACTION email ("MoleculeFinder
+ACTION <date>: publish the fix branch (N fixes)") now says why the gate did not publish it and gives the line to paste.
+The heartbeat `fix-last-run.json`. The session's stream: `~/Library/Logs/MoleculeFinder/fix-session-<stamp>.jsonl`.
 
 **The morning email** (section 9) says every day, on one line, what the fix agent did the day before (`fix agent: nothing
 to fix` on a clean day; its verdict; a branch waiting; or DID NOT RUN and why). While a branch waits, a section **FIX
@@ -796,7 +807,7 @@ subject `MoleculeFinder ACTION <date>: publish the fix branch (N fixes)`**, with
 morning. NEEDS A RULING lines, a branch waiting more than three days or discarded, and a run that could not run are
 Cowork items (section 12).
 
-**Garrett accepts or discards a branch.** To publish: paste the line (the ACCEPT brief fetches the bundles into the real
+**The fallback: Garrett accepts or discards a branch the gate did not publish.** To publish: paste the line (the ACCEPT brief fetches the bundles into the real
 repositories, rebases onto `main`, reruns every check, shows him each fix before and after, merges locally, stops for his
 two push lines, verifies the deploy and the smoke, ticks the queue lines and records the work; its last step runs
 `--accepted <date>`, which frees the gate). To discard: tell a Claude Code session "discard the fix branch of <date>"; it

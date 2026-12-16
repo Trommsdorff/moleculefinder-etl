@@ -461,4 +461,6 @@ def test_every_test_the_box_leaves_out_exists_and_the_list_stays_short():
     for node in fix_checks.SANDBOX_DESELECT:
         f, name = node.split("::")
         assert f"def {name}(" in (root / f).read_text(), node
-    assert len(fix_checks.SANDBOX_DESELECT) <= 20
+    # 20 when the fix agent began; 28 since 2026-12-15 (the checker's seven and one chemistry test start a stand-in
+    # `claude`, which the sandbox refuses; the publish gate runs every one of them outside the box).
+    assert len(fix_checks.SANDBOX_DESELECT) <= 28

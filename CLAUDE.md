@@ -20,14 +20,13 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
   **`mail`** 08:45, Tue 09:50; subject `ACTION` only when Garrett must act (docs 9). **7 `chemistry`** Tue 10:30, one
   boxed `claude -p` (Opus), SURE to QUEUE.md (docs 10). **`checker`** 11:50: a second boxed session checks each queued
   chemistry line; `APPROVED by checker <date>` (docs 12). **8 `fix`** 12:30: a gate on QUEUE.md (`review/fix_holds.yaml`),
-  then one boxed session on `trust-fix-<date>`; Garrett pastes `fix-<date>-ACCEPT.md` (docs 11). **Cowork reads only
-  `trust-reports/COWORK-TODAY.md`** (`STATUS: NOTHING` on a clear day; docs 12).
-- **Names ledger (8C):** `seeds/names_ledger.yaml`: a name shows only once kept. **Release B (2026-12-13):** one audit
-  of the group patterns (`transform/categories.py`), ruled families (`assemble.ruled_family`: an organic acid's salt is
-  `organic-acid-salt`), a thin ruled group is named without a hub (`groups_unlinked`), conventional formulas from ONE
-  seed (`seeds/conventional_formulas.yaml`, atoms checked; the record keeps PubChem's), BHA one isomer
-  (`structure_notes.yaml one_isomer`), fluorine is F2 (CID 24524), one- and two-atom records take no similarity edge.
-  **Deferred:** monthly
+  then one boxed session on `trust-fix-<date>`, then the publish gate (the paste `fix-<date>-ACCEPT.md` is the fallback;
+  docs 11). **Cowork reads only `trust-reports/COWORK-TODAY.md`** (`STATUS: NOTHING` on a clear day; docs 12).
+- **AUTOMATION-1 (2026-12-15):** `review/briefs.py` (launchd `brief-runner`, 20:07 ET) runs one brief a day from
+  `../briefs/inbox/` in the fix agent's box, then the publish gate (below). Runbook `docs/MAC-BRIEFS-AND-PUBLISHING.md`.
+- **Names ledger (8C):** `seeds/names_ledger.yaml`: a name shows only once kept. **Release B (2026-12-13; HISTORY.md):**
+  group patterns audited (`transform/categories.py`), ruled families (`assemble.ruled_family`), conventional formulas
+  from ONE seed (`seeds/conventional_formulas.yaml`, atoms checked), fluorine is F2 (CID 24524). **Deferred:** monthly
   tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon, gated on `/dashboard`.
 
 ## Golden rules (do not break these)
@@ -58,7 +57,7 @@ keys). **Every session stops its own servers (by process id) and checks for left
 `lsof -nP -iTCP -sTCP:LISTEN | grep -E 'node|python'` must show nothing the session started.
 
 **A build on this Mac is PINNED (2026-10-20): run `mfetl sync-inputs` first.** It downloads the exact inputs main was
-built from (the Mac's `inputs-main`, or a GitHub run's `inputs-<fingerprint16>` artifact; fingerprint-checked); `mfetl all`
+built from (fingerprint-checked); `mfetl all`
 then reproduces main, fetching only what is genuinely new. Without the sync, a pinned export refuses. A pinned run never
 expires a cache entry and keeps main's `refreshed` date. `MFETL_INPUTS=refresh` is a one-off local data refresh, never a
 code build. **The build here is checked by running it twice: byte-identical, and no unexpected PubChem requests.**
@@ -84,16 +83,19 @@ Fresh setup: `uv sync --frozen --extra dev` (no pip). After a run, `npm run sync
 - `mfetl featured` (offline) rebuilds only `featured.json` to preview a seed edit; never moves meta.json.
 
 ## Deploying and the weekly loop
-- **Pushes are held by default.** Commit locally as Trommsdorff / `291580674+Trommsdorff@users.noreply.github.com` (never a
-  local identity override, no `Co-Authored-By` trailer); push only on Garrett's word. **ETL `main` first, then web `main`**,
-  clear of the Mac's news slots (:50 past 01, 07, 13, 19 ET; check no `news.sh` runs) and of its Monday job.
-  Before any publish, name every finished branch waiting to merge and ask whether it goes too.
+- **The publish gate publishes** (`review/publish.py`, Garrett 2026-12-13): briefs from `../briefs/inbox/` and fix branches;
+  it reruns every check; no session pushes unless Garrett or its brief says so. **One unattended publish a day**;
+  `../briefs/STOP` halts it. **HELD:** a drawing change, an unexplained title or description, an undeclared page, a
+  protected file (guards, smoke, box, licences, database, workflows, legal), a hold weakened, a red check, no quiet.
+  Commit as Trommsdorff / `291580674+Trommsdorff@users.noreply.github.com` (no local override, no `Co-Authored-By`).
+  **ETL `main` first, then web `main`**, clear of the news slots (:50 past 01, 07, 13, 19 ET) and the Monday job.
+  Before any publish by hand, name every finished branch waiting to merge and ask whether it goes too.
 - **The weekly refresh (the Mac job; it may publish on its own, that is authorised):** `mfetl all --target 10000` with the
   real keys, commits the refresh, copies `data/snapshots/` WHOLE into the web repo as ONE data PR, waits for `ci / verify`
   on that exact commit and squash-merges (the deploy), waits for Vercel's Production success. A failure (or a red check,
   named in the alarm) dispatches `mac-alarm.yml`: the refresh-failure issue and an email. Log
   `~/Library/Logs/MoleculeFinder/`. **`etl.yml`** does the same on GitHub, from its button only (no schedule; uv.lock
-  frozen); `WEB_REPO_TOKEN` needs Contents, Pull requests, Actions: Read, Issues: RW. The news job alarms through
+  frozen; `WEB_REPO_TOKEN`: Contents, PRs, Actions read, Issues RW). The news job alarms through
   `mac-alarm.yml` (label `news-failure`).
 - **A run stopped or its PR held:** never re-run it or merge a held PR by hand (close and reopen the PR after a fix).
   Read the log or summary, find the input that moved, fix it on a branch.
@@ -113,25 +115,23 @@ Fresh setup: `uv sync --frozen --extra dev` (no pip). After a run, `npm run sync
   decision (do-not-use, a ledger drop) or `title_changes.yaml`; else the published one (`data/seed/titles_shipped.json`)
   stands ("Titles held"). **A failed web check is not retried:** the week stops until a fix reaches main.
 - **Product pages are held, not dropped** (`transform/products_hold.py`, gate hold): a product the SHIPPED snapshot has,
-  whose row is still in `products.yaml`, and which this run would drop, is published again from what shipped, logged
-  `held:`, in the run summary and `data/seed/products_held.json`. A product leaves ONLY by removing its row from
+  whose row is still in `products.yaml`, and which this run would drop, is published again from what shipped (the run
+  summary, `data/seed/products_held.json`). A product leaves ONLY by removing its row from
   `products.yaml`; then the web must list `/whats-in/<slug>` in `lib/gone.ts` (410). A held product that would fall under 3
   molecules refuses the run. The ledger `products_published.json` never shrinks.
 - **Doors** (`transform/doors.py`, `pipeline._preflight`): every door's `requires:` fact must hold and every pinned line must
-  match its `pin` (12 hex of sha256 over the whitespace-collapsed text); otherwise `DoorError` lists each problem and
+  match its `pin`; otherwise `DoorError` lists each problem and
   nothing is loaded or written. An edited line stops the build until the door is read again: replace its pin with "?" and
   run `scripts/door_pins.py` (it never overwrites a pin). Every `links` target must have a live page.
 - **The drawing guard** (`transform/drawing_guard.py`, before the load and the export): every `structure_svg`, part layer,
   pair drawing and repeat unit is compared byte for byte with what shipped. Allowed: carried, a palette repaint, a new
-  molecule/pair/unit, a key moved with a named input, a words-only seed change. Anything else stops the run:
-  `DrawingChanged: refusing to export: N drawing(s) changed with nothing to explain it.`, one line per entry, **STOPPED (N)**
-  at the top of the summary's Drawings section, no data PR, the site keeps last week's data. The only release valve,
+  molecule/pair/unit, a key moved with a named input, a words-only seed change. Anything else stops the run
+  (`DrawingChanged`, **STOPPED (N)** atop the summary's Drawings section, no data PR, last week's data stays). The only release valve,
   `MFETL_DRAWING_SEEDS_CHANGED=1`, is for a Mac build carrying a deliberate seed PATTERN change committed with its data;
   `etl.yml` never sets it (a test holds that). What to do: `docs/DRAWING-RECIPES.md` section 10.
-- **Presence** (`transform/presence.py`, start of `stage_transform` and pytest): a bad mark stops the build (no mark on a
-  seed row, a value outside the list, `formed` without `formed_when`, `none` without a reason, a dash or "inferred" in a
-  note, a note over 160, two marks for one fact). **Never stops Monday:** a new unmarked Wikidata row exports
-  `presence: null`, listed in `data/seed/presence_unmarked.json` and the run summary.
+- **Presence** (`transform/presence.py`, start of `stage_transform` and pytest): a bad mark stops the build (the rules:
+  its docstring). **Never stops Monday:** a new unmarked Wikidata row exports `presence: null`, listed in
+  `data/seed/presence_unmarked.json` and the run summary.
 - **Claims** (`transform/claims.py`): `check_lines()` at the start of `stage_transform` and in pytest, `check_data_claims()`
   in `_preflight`. See the claim rule below.
 - **The licence gate** (`transform/licence_gate.py`) at export; the pinned-input refusal (`inputs.verify`); the featured
@@ -182,8 +182,7 @@ Fresh setup: `uv sync --frozen --extra dev` (no pip). After a run, `npm run sync
 ## Copy rules
 - No em or en dash. No advice and no dosing. A door answers "what is in it and how does it work", never "is it bad for you".
 - **THE CLAIM RULE.** "only", "first", "most", "leading", "largest", "world's", "never", "always" need an entry in
-  `sources/seeds/claims_allowed.yaml` (words, basis `data`/`science`/`history`/`ordinary`/`held`, why, and `line`, 12 hex of
-  sha256 over the whitespace-collapsed text). A claim about how common something is, what people do or a health outcome is
+  `sources/seeds/claims_allowed.yaml` (words, basis `data`/`science`/`history`/`ordinary`/`held`, why, and the line's hash). A claim about how common something is, what people do or a health outcome is
   rewritten or loses the word; a rewrite stays as interesting as the line it replaces (a specific true fact, never a list
   of where the molecule occurs). To add or edit such a line: check the claim, then write or update its entry.
 - **The completeness rule:** a curated list never claims to be every molecule in something.
@@ -197,7 +196,7 @@ Fresh setup: `uv sync --frozen --extra dev` (no pip). After a run, `npm run sync
   the Supabase dashboard.** Each migration grants explicitly by name (`tests/test_migration_grants.py`); `event` and
   `ingest_run` stay unreadable to anon. Needs the `db` extra (psycopg).
 - **Never `source` or `.` the `.env` in a shell** (its unquoted password breaks parsing and the error prints it); read it with
-  python-dotenv. Password rotation: Garrett's one dashboard step, then `scripts/set_db_password_from_clipboard.py`.
+  python-dotenv. Password rotation: `scripts/set_db_password_from_clipboard.py` after Garrett's dashboard step.
 
 ## Working on this Mac
 - `data/raw_cache` holds the inputs; `sync-inputs` swaps the artifact in (one cache, never a second copy).
@@ -205,16 +204,10 @@ Fresh setup: `uv sync --frozen --extra dev` (no pip). After a run, `npm run sync
 
 ## Where things live
 - `moleculefinder_etl/`: `cli.py`, `pipeline.py`, `inputs.py`, `migrate.py`, `news.py`, `dataset.py`; `sources/`
-  (`registry.py`, the fetchers, `seeds/`); `transform/` (`assemble.py`, `structures.py`,
-  `drawings.py`, `drawing_guard.py`, `doors.py`, `presence.py`, `claims.py`, `products.py`, `products_hold.py`,
-  `wikidata_age.py`, `licence_gate.py`, `toxicity.py`, `relationships.py`); `load/` (`snapshot_guard.py`, the loaders).
-- **Seeds** (`moleculefinder_etl/sources/seeds/`): `scope_b_core.csv`, `deferred_rows.csv`, `approvals.yaml`,
-  `licences*.yaml`, `products.yaml`, `product_pairs.yaml`, `comparisons.yaml`, `why_it_matters.yaml`, `food_hubs.yaml`,
-  `worlds.yaml`, `featured.yaml`, `claims_allowed.yaml`, `structure_parts.yaml`, `compare_drawings.yaml`,
-  `repeat_units.yaml`, `presence_wikidata.yaml`, `unii_aliases.yaml`, `synonym_do_not_use.yaml`, `doors/`.
-- **Recipes:** `docs/DRAWING-RECIPES.md` (the drawing engine, parts, pairs, the guard; section 10 is what to do on a stop).
-- **Scripts:** `scripts/door_pins.py`, `draft_products.py`, the review-page generators (`scripts/*_review.py`, writing
-  into the web's `docs/design/`), `scripts/mac/` (the Mac jobs).
+  (`registry.py`, the fetchers, `seeds/`: every hand-curated YAML and CSV); `transform/` (assembly, drawings, the guards);
+  `load/` (`snapshot_guard.py`, the loaders); `review/` (the trust reviews, the fix agent, the brief runner, the gate).
+- **Recipes:** `docs/DRAWING-RECIPES.md` (section 10: what to do on a drawing stop). **Scripts:** `scripts/door_pins.py`,
+  `draft_products.py`, `scripts/*_review.py` (review pages into the web's `docs/design/`), `scripts/mac/` (the Mac jobs).
 - `supabase/migrations/`; `tests/`; `.github/workflows/` (`etl.yml`, `mac-alarm.yml`, `news.yml`, `migrations.yml`, `watchdog.yml`).
 
 ## More

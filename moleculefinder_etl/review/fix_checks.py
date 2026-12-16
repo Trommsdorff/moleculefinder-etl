@@ -14,6 +14,12 @@ with ``python -I`` inside the sandbox, the job's environment and the agent's ali
     ./checks.sh serve start|stop   the local build on http://127.0.0.1:<port> (the only server the agent may start)
     ./checks.sh baseline   the job's, before the session: main's build, its frozen text, the reviews on it
 
+A BRIEF SESSION (AUTOMATION-1, config ``"mode": "brief"``) runs the same checks with two differences: a frozen string
+that differs from main's build does not fail ``web``; every difference is written to ``checks/frozen-diff.md`` in the
+changes file's line format, for the session to copy into CHANGES.md with the brief line behind each (the publish gate
+holds any difference CHANGES.md does not list); and a drawing that would change does not fail ``etl``; it is listed as
+what the gate will HOLD.
+
 Each run writes ``checks/<what>-<stamp>.json`` in the agent's folder (the tips it ran on, every step and its result) and
 prints a short summary. Database keys are blank in every step.
 """
@@ -50,6 +56,17 @@ SANDBOX_DESELECT = (
     "tests/test_review_chemistry.py::test_a_whole_run_reports_queues_and_advances_only_what_finished",
     "tests/test_review_chemistry.py::test_a_usage_limit_stops_it_reports_what_finished_and_never_retries",
     "tests/test_review_chemistry.py::test_a_broken_box_means_no_session",
+    # These start a stand-in `claude` in a temporary folder or read ~/.local/bin/claude, which the sandbox refuses
+    # (found by the brief runner's rehearsal, 2026-12-15; they came with TRUST-11A, after this list). They run in the
+    # job's own suite and in the publish gate's, outside the box.
+    "tests/test_review_chemistry.py::test_when_the_live_commit_cannot_be_told_the_read_does_not_run",
+    *(f"tests/test_review_checker.py::{t}" for t in (
+        "test_the_session_is_never_given_the_readers_reasoning_or_source",
+        "test_the_proof_passes_a_box_that_holds_and_catches_one_that_does_not",
+        "test_approved_only_with_the_readers_sure_the_checkers_agree_a_right_correction_and_a_source_it_read",
+        "test_an_approved_line_that_is_held_stays_held", "test_a_source_it_did_not_read_or_outside_the_list_is_unsure",
+        "test_disagree_and_unsure_carry_both_views_into_coworks_file",
+        "test_a_line_the_session_did_not_reach_is_marked_not_dropped")),
     *(f"tests/test_review_walk.py::{t}" for t in (
         "test_it_walked_every_page_at_both_widths_and_checked_pixels", "test_1_overflow", "test_2_drawings_and_part_chips",
         "test_3_model", "test_4_machinery", "test_5_things_that_work", "test_6_leftovers",
@@ -191,9 +208,13 @@ def check_etl() -> dict:
     steps.append({"step": "snapshot files changed against main", "files": changed[:200], "count": len(changed)})
     bad = drawing_changes(etl, CFG["etl_base"])
     steps.append({"step": "the drawing guard against main (nothing may be listed)", "listed": bad})
-    if bad:
+    held = []
+    if bad and CFG.get("mode") == "brief":
+        held = [f"the publish gate will HOLD this branch: {len(bad)} drawing entries change: {', '.join(bad[:5])}"]
+        print(held[0])
+    elif bad:
         failed.append(f"{len(bad)} drawing entries changed: {', '.join(bad[:5])}")
-    return {"what": "etl", "tips": tips(), "passed": not failed, "failed": failed, "steps": steps}
+    return {"what": "etl", "tips": tips(), "passed": not failed, "failed": failed, "held": held, "steps": steps}
 
 
 # ── the web ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -228,6 +249,25 @@ def frozen_js(web: Path, cmd: str, a: str, b: str) -> dict:
             os.environ.pop(k, None)
 
 
+TITLE_FIELDS = ("title", "og:title")
+DESCRIPTION_FIELDS = ("description", "og:description", "twitter:description")
+
+
+def frozen_differences(main: dict, branch: dict) -> list[dict]:
+    """The same grouping as the publish gate's ``frozen_diff``: one entry per page and kind (a title with its og:title,
+    a description with its OpenGraph and Twitter copies), pages on both builds only."""
+    seen: dict = {}
+    for page in sorted(set(main) & set(branch)):
+        a, b = main[page] or {}, branch[page] or {}
+        for field in sorted(set(a) | set(b)):
+            if json.dumps(a.get(field), sort_keys=True) == json.dumps(b.get(field), sort_keys=True):
+                continue
+            kind = "title" if field in TITLE_FIELDS else "description" if field in DESCRIPTION_FIELDS else field
+            path = "/" if page in ("index", "") else "/" + page
+            seen.setdefault((path, kind), {"page": path, "kind": kind, "before": a.get(field), "after": b.get(field)})
+    return list(seen.values())
+
+
 def frozen(web: Path, out_json: Path) -> dict:
     return frozen_js(web, "extract", ".next/server/app", str(out_json))
 
@@ -260,11 +300,23 @@ def check_web() -> dict:
         branch_json.parent.mkdir(exist_ok=True)
         s = frozen(web, branch_json)
         steps.append({"step": "frozen text: extract from the branch's build", **s})
-        c = frozen_js(web, "compare", str(work() / "baseline" / "frozen-main.json"), str(branch_json))
-        c["summary"] = c["tail"][-400:]
-        steps.append({"step": "frozen text against main's build (must be identical)", **c})
-        if s["rc"] != 0 or c["rc"] != 0:
-            failed.append(f"the frozen-text check: {c['tail'][-300:]}")
+        if CFG.get("mode") == "brief":
+            diffs = frozen_differences(json.loads((work() / "baseline" / "frozen-main.json").read_text()),
+                                       json.loads(branch_json.read_text())) if s["rc"] == 0 else []
+            md = work() / "checks" / "frozen-diff.md"
+            md.write_text("\n".join(f"- {d['page']} {d['kind']} (brief line ?): {json.dumps(d['before'])[:160]} -> "
+                                     f"{json.dumps(d['after'])[:160]}" for d in diffs) + "\n")
+            steps.append({"step": "frozen text against main's build (a brief: every difference listed in "
+                                  "checks/frozen-diff.md, to copy into CHANGES.md with its brief line)", "count": len(diffs)})
+            print(f"FROZEN: {len(diffs)} differences from main's build, listed in checks/frozen-diff.md")
+            if s["rc"] != 0:
+                failed.append(f"the frozen strings could not be extracted: {s['tail'][-300:]}")
+        else:
+            c = frozen_js(web, "compare", str(work() / "baseline" / "frozen-main.json"), str(branch_json))
+            c["summary"] = c["tail"][-400:]
+            steps.append({"step": "frozen text against main's build (must be identical)", **c})
+            if s["rc"] != 0 or c["rc"] != 0:
+                failed.append(f"the frozen-text check: {c['tail'][-300:]}")
         (work() / "checks" / "web-built-tip").write_text(tip(web))
     return {"what": "web", "tips": tips(), "passed": not failed, "failed": failed, "steps": steps}
 

@@ -36,13 +36,16 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="mfetl", description="MoleculeFinder ETL")
     p.add_argument("stage", choices=[*STAGES, "migrate", "sync-inputs", "licences", "dataset", "zenodo", "mirrors", "review"],
                    help="pipeline stage to run")
-    p.add_argument("review_what", nargs="?", choices=["drawings", "facts", "findings", "sources", "walk", "mail", "chemistry", "checker", "fix"], default=None,
+    p.add_argument("review_what", nargs="?", choices=["drawings", "facts", "findings", "sources", "walk", "mail", "chemistry", "checker", "fix", "briefs",
+                            "publish"], default=None,
                    help="review: which trust review (drawings: moleculefinder_etl/review/drawings.py; facts: "
                         "moleculefinder_etl/review/facts.py; findings: moleculefinder_etl/review/findings.py; sources: "
                         "moleculefinder_etl/review/sources.py; walk: moleculefinder_etl/review/walk.py; mail: the "
                         "morning email, moleculefinder_etl/review/mail.py; chemistry: the weekly chemistry read, "
                         "moleculefinder_etl/review/chemistry.py; checker: the chemistry checker, "
-                        "moleculefinder_etl/review/checker.py; fix: the fix agent, moleculefinder_etl/review/fix.py)")
+                        "moleculefinder_etl/review/checker.py; fix: the fix agent, moleculefinder_etl/review/fix.py; briefs: the "
+                        "brief runner, moleculefinder_etl/review/briefs.py; publish: the publish gate, "
+                        "moleculefinder_etl/review/publish.py)")
     p.add_argument("--target", type=int, default=None, help="canon size (default from env)")
     p.add_argument("--apply", action="store_true", help="migrate: apply pending migrations (default: list them)")
     p.add_argument("--version", dest="dataset_version", default=None,
@@ -93,6 +96,15 @@ def main(argv: list[str] | None = None) -> int:
         # It reads RESEND_API_KEY and TRUST_REVIEW_MAIL_TO from .env and no database key.
         from .review import mail as review_mail
         return review_mail.main(argv[2:])
+    if argv[:2] == ["review", "briefs"]:
+        # AUTOMATION-1, the brief runner: one brief from briefs/inbox/, one boxed session, then the publish gate
+        # (`mfetl review briefs --help`). The session holds no key; the gate holds no database key.
+        from .review import briefs as review_briefs
+        return review_briefs.main(argv[2:])
+    if argv[:2] == ["review", "publish"]:
+        # AUTOMATION-1, the publish gate (`mfetl review publish --quiet-now` says whether it may publish now).
+        from .review import publish as review_publish
+        return review_publish.main(argv[2:])
     if argv[:2] == ["review", "fix"]:
         # Trust review 8, the fix agent: a gate, then ONE boxed session on its own branch (`mfetl review fix --help`).
         from .review import fix as review_fix

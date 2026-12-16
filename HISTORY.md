@@ -2,6 +2,37 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## AUTOMATION-1, the brief runner and the publish gate (2026-12-15; branch `automation-2026-12`)
+Brief `../AUTOMATION-1-BRIEF-RUNNER-PROMPT.md` (Cowork, 2026-12-14; Garrett's YES, TRAFFIC-BOARD 2026-12-13 22:00). The
+report: `../AUTOMATION-1-REPORT.md`. Runbook: `docs/MAC-BRIEFS-AND-PUBLISHING.md`. No data change (the pinned build
+twice, byte-identical, 0 PubChem POSTs, `data/` equal to main).
+- **The publish gate** (`review/publish.py`, plain code): merges a finished branch pair onto GitHub's `main` in its own
+  clones and reruns every check on the merge (suite, ruff at main's count, `mfetl all` twice, the weekly dry run, the
+  web's CI sequence); HELD for a drawing change, an unexplained frozen string or one over the brief's limit, a page not
+  declared with its ruling, a protected file (`publish.PROTECTED`), a hold weakened, a test deleted; BLOCKED for a red
+  check, a conflict, a stranger author or trailer; waits for quiet (locks, sessions, slots, Sunday 23:00 to Monday's
+  refresh, open alarms, level mains); one unattended publish a day (`../briefs/publish-ledger.json`, written before the
+  push); `../briefs/STOP`. Publishes ETL then web, waits for Vercel and the smoke, and on a failed or missing smoke pushes
+  a revert of its own merge, opens "MoleculeFinder unattended publish FAILED" (`mac-alarm.yml`, new label
+  `publish-failure`) and writes STOP. `mfetl review publish --quiet-now`.
+- **The brief runner** (`review/briefs.py`, launchd `com.137finder.moleculefinder.brief-runner` 20:07 ET through
+  `scripts/mac/trust-review.sh briefs`): one brief a day from `../briefs/inbox/` (its header: name, model, effort,
+  `titles_descriptions_limit`, `pages` with rulings, `spend_cap_usd`), the fix agent's box (`fix.command`, now with
+  `--max-budget-usd` and the gate's protected list), 3 hours, instructions `prompts/brief-session.md`; the report's first
+  line rewritten to DEPLOYED, HELD, BLOCKED or REVERTED; held branches kept as bundles with an ACCEPT file; the emails;
+  `cowork.brief_items` in COWORK-TODAY.md.
+- **The fix agent publishes through the gate** (`fix.gate_fix`): DEPLOYED ticks its QUEUE lines and sends
+  "MoleculeFinder fix: DEPLOYED"; otherwise the ACCEPT paste is the fallback, with the gate's reason in the email.
+  `fix.JOB_LIMIT_S` 14 hours, `fix.GATE_QUIET_END` 19:30. Brief mode in `fix_checks.py` lists frozen differences and
+  drawing changes for the gate instead of failing them.
+- **Proofs:** `tests/test_review_publish.py` (92) and `tests/test_briefs.py`; each of the gate's 17 rules knocked out
+  in turn turned its tests red. The brief session's box proof: holds, 48/48 (`../trust-reports/briefs-box-proof-2026-12-15.json`).
+- **The first rehearsal (2026-12-15 18:58) found three things, fixed here:** main's chromium test pinned "Cr", which
+  Wikidata's item lost (released by the 7-day age guard on 2026-12-14; `tests/test_phase3a.py` and the web's
+  `lib/phase-3a.test.ts` now hold "Chrome" only); eight tests that start a stand-in `claude` cannot run in the box
+  (`fix_checks.SANDBOX_DESELECT`, 20 to 28, the cap raised with its reason); the runner quoted the report's Changed and
+  Look at lines as the reason (now `briefs.session_why`, and the report carries a `Why:` line).
+
 ## Release B, hubs and groups (2026-12-13; branch `release-b-2026-12`)
 Brief `../RELEASE-B-HUBS-AND-GROUPS-PROMPT.md`. Full record and the deploy: `../HISTORY.md` ("Release B"); every change:
 `../RELEASE-B-CHANGES.md`; the report: `../RELEASE-B-REPORT.md`.

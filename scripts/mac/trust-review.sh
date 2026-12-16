@@ -33,8 +33,15 @@
 #             plain code reads QUEUE.md; on a day with nothing it may fix it writes "nothing to fix" and stops (no agent, no
 #             cost). With work it waits for a window clear of the news slots (in practice 14:05, after the 13:50 slot),
 #             makes fresh clones of both repositories in its own folder, proves its box, and starts ONE boxed headless
-#             Claude Code session (model opus, 2 hours, a turn limit) that fixes on its own branch. It never pushes,
-#             merges or deploys: a ready branch goes to Garrett as bundles and an ACCEPT brief (docs section 11)
+#             Claude Code session (model opus, 2 hours, a turn limit) that fixes on its own branch. The session never
+#             pushes, merges or deploys: a ready branch goes to the publish gate (review/publish.py, AUTOMATION-1), and
+#             to Garrett as bundles and an ACCEPT brief only when the gate holds it (docs section 11)
+#   briefs    the brief runner (2026-12-15; brief ../AUTOMATION-1-BRIEF-RUNNER-PROMPT.md), daily 20:07 Eastern (after the
+#             19:50 news slot): the oldest brief Cowork wrote into ~/137/moleculefinder/briefs/inbox/, ONE a day, when the
+#             Mac is quiet; ONE boxed headless Claude Code session (the fix agent's box, 3 hours, the brief's spend cap)
+#             builds it on its own branches; a READY branch goes to the publish gate (review/publish.py), which reruns every
+#             check itself and publishes (one a day, briefs and fixes together), or holds it for Garrett. briefs/STOP halts
+#             it. Runbook docs/MAC-BRIEFS-AND-PUBLISHING.md
 #   checker   the chemistry checker (2026-12-06; brief ../TRUST-11A-AUTOMATION-PROMPT.md), daily 11:50 Eastern, after the
 #             chemistry read and before the fix gate: on a day the queue holds a chemistry line with no verdict, ONE boxed
 #             headless Claude Code session (model opus, tools Read, Edit and WebFetch to the allowed sources only, 25
@@ -96,9 +103,10 @@ case "$REVIEW" in
   walk)     NEXT_START="the next 07:05"; LIMIT_SECONDS=3600 ;;  # about 6 minutes; Tuesday's 09:00 read stops itself by 50
   mail)     NEXT_START="08:45 tomorrow"; LIMIT_SECONDS=5400 ;;   # seconds to build and send; up to an hour more only to wait for a review still running
   chemistry) NEXT_START="next Tuesday 10:30"; LIMIT_SECONDS=5400 ;;  # the session's own limit is 45 min; preparing, the proof and the sources besides
-  fix)      NEXT_START="12:30 tomorrow"; LIMIT_SECONDS=28800 ;;  # the gate takes seconds; with work: the wait for its window, preparing, 2 h of session, the report
+  fix)      NEXT_START="12:30 tomorrow"; LIMIT_SECONDS=50400 ;;  # the gate takes seconds; with work: the wait for its window, preparing, 2 h of session, the report, the publish gate (fix.JOB_LIMIT_S)
+  briefs)   NEXT_START="20:07 tomorrow"; LIMIT_SECONDS=79200 ;;  # seconds with an empty inbox; else preparing, 3 h of session, the publish gate's checks, waits and deploy (briefs.JOB_LIMIT_S)
   checker)  NEXT_START="11:50 tomorrow"; LIMIT_SECONDS=3600 ;;   # seconds with nothing to check; else the proof, 25 min of session, the report
-  *) echo "usage: trust-review.sh drawings|facts|findings|sources|walk|mail|chemistry|checker|fix [options]" >&2; exit 2 ;;
+  *) echo "usage: trust-review.sh drawings|facts|findings|sources|walk|mail|chemistry|checker|fix|briefs [options]" >&2; exit 2 ;;
 esac
 LOCK="$STATE_DIR/trust-$REVIEW.lock"                       # this job's alone
 WEEKLY_LOCK="$STATE_DIR/running.lock"                      # weekly-refresh.sh
@@ -107,6 +115,7 @@ WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-3600}"              # how long it waits f
 [ "$REVIEW" = chemistry ] && WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-7200}"   # two hours: it then still ends before the 13:50 news slot
 [ "$REVIEW" = checker ] && WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-7200}"     # two hours: the Tuesday chemistry read can run to about 12:15
 [ "$REVIEW" = fix ] && WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-10800}"        # three hours; its own code then waits for a window clear of the news slots
+[ "$REVIEW" = briefs ] && WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-6600}"      # to 21:57; its own code then waits for quiet to 22:00 (briefs.LAST_START)
 CLAUDE_BIN="${MF_CLAUDE_BIN:-$HOME/.local/bin/claude}"     # the chemistry read's one session (Garrett's Claude Code login)
 POLL_SECONDS="${MF_TRUST_POLL_SECONDS:-60}"
 NET_SECONDS=120
@@ -123,7 +132,8 @@ LIVE=(); while [ $# -gt 0 ]; do
     --full|--sample) case "$REVIEW" in facts|sources|walk) ;; *) echo "$1 is the facts, sources and walk reviews'" >&2; exit 2 ;; esac; LIVE=("$1") ;;
     --no-browser) [ "$REVIEW" = walk ] || { echo "--no-browser is the walk's" >&2; exit 2; }; LIVE=(--no-browser) ;;
     --dry-run) case "$REVIEW" in mail|chemistry|checker) ;; *) echo "--dry-run is the morning email's, the chemistry read's and the checker's" >&2; exit 2 ;; esac; LIVE=(--dry-run) ;;
-    --prove) case "$REVIEW" in chemistry|checker|fix) ;; *) echo "--prove is the chemistry read's, the checker's and the fix agent's" >&2; exit 2 ;; esac; LIVE=(--prove) ;;
+    --prove) case "$REVIEW" in chemistry|checker|fix|briefs) ;; *) echo "--prove is the chemistry read's, the checker's, the fix agent's and the brief runner's" >&2; exit 2 ;; esac; LIVE=(--prove) ;;
+    --no-push|--no-mail|--no-wait|--no-cowork) [ "$REVIEW" = briefs ] || { echo "$1 is the brief runner's (a rehearsal)" >&2; exit 2; }; LIVE+=("$1") ;;
     --plan) [ "$REVIEW" = fix ] || { echo "--plan is the fix agent's" >&2; exit 2; }; LIVE=(--plan) ;;
     --out) OUT="${2:?--out needs a folder}"; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
@@ -181,15 +191,16 @@ while [ "$REVIEW" != mail ]; do
   busy=""
   wpid=$(cat "$WEEKLY_LOCK/pid" 2>/dev/null || true); alive "$wpid" && busy="the weekly refresh (pid $wpid)"
   npid=$(cat "$NEWS_LOCK/pid" 2>/dev/null || true); alive "$npid" && busy="${busy:+$busy and }the news job (pid $npid)"
-  if [ "$REVIEW" = chemistry ] || [ "$REVIEW" = checker ] || [ "$REVIEW" = fix ]; then   # the agents also let every other review finish first
+  if [ "$REVIEW" = chemistry ] || [ "$REVIEW" = checker ] || [ "$REVIEW" = fix ] || [ "$REVIEW" = briefs ]; then   # the agents also let every other review finish first
     others="drawings facts findings sources walk mail"
     [ "$REVIEW" = checker ] && others="$others chemistry"
-    [ "$REVIEW" = fix ] && others="$others chemistry checker"
+    [ "$REVIEW" = fix ] && others="$others chemistry checker briefs"
+    [ "$REVIEW" = briefs ] && others="$others chemistry checker fix"
     for other in $others; do
       opid=$(cat "$STATE_DIR/trust-$other.lock/pid" 2>/dev/null || true); alive "$opid" && busy="${busy:+$busy and }the $other review (pid $opid)"
     done
   fi
-  if { [ "$REVIEW" = fix ] || [ "$REVIEW" = checker ]; } && pgrep -f 'scripts/daily_fix\.py' >/dev/null 2>&1; then   # ThePatentFinder's fix agent: the same Claude login
+  if { [ "$REVIEW" = fix ] || [ "$REVIEW" = checker ] || [ "$REVIEW" = briefs ]; } && pgrep -f 'scripts/daily_fix\.py' >/dev/null 2>&1; then   # ThePatentFinder's fix agent: the same Claude login
     busy="${busy:+$busy and }ThePatentFinder's fix agent"
   fi
   [ -z "$busy" ] && break
@@ -238,6 +249,8 @@ CACHE_ARG=(); [ "$REVIEW" = sources ] && CACHE_ARG=(--cache "$STATE_DIR/trust-so
 [ "$REVIEW" = chemistry ] && CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR" --claude "$CLAUDE_BIN")
 # the fix agent: the .env for a login token and the ready email's key, read by the job alone (never handed to the session)
 [ "$REVIEW" = fix ] && CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR" --claude "$CLAUDE_BIN")
+# the brief runner: as the fix agent (a login token and the mail key, read by the job alone; the session gets neither)
+[ "$REVIEW" = briefs ] && CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR" --claude "$CLAUDE_BIN")
 # the checker: as the chemistry read (a login token only, never handed on otherwise)
 [ "$REVIEW" = checker ] && CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR" --claude "$CLAUDE_BIN")
 [ -x "$VENV/bin/python" ] || fail "no Python environment at $(echo "$VENV" | tilde) (the weekly job builds it from uv.lock)"
@@ -263,11 +276,11 @@ pid=$!; wait "$pid"; rc=$?
 git -C "$CHECKOUT" clean -fdxq
 case "$rc" in
   0) RAN=1
-     if [ "$REVIEW" = mail ] || [ "$REVIEW" = fix ] || [ "$REVIEW" = checker ]; then say "the $REVIEW step: $(grep -m1 '"verdict"' "$OUT/$REVIEW-last-run.json" 2>/dev/null | cut -c1-200)"
+     if [ "$REVIEW" = mail ] || [ "$REVIEW" = fix ] || [ "$REVIEW" = checker ] || [ "$REVIEW" = briefs ]; then say "the $REVIEW step: $(grep -m1 '"verdict"' "$OUT/$REVIEW-last-run.json" 2>/dev/null | cut -c1-200)"
      else say "the review ran: $(head -1 "$OUT/$REVIEW-$(date +%F).md" 2>/dev/null)"; fi ;;
   2) RAN=1; say "the review could not run (its heartbeat says why)"; exit 2 ;;
-  3) [ "$REVIEW" = fix ] || fail "the review stopped with exit 3"
-     RAN=1; say "the fix agent did not run (its heartbeat says why)"; exit 3 ;;
+  3) { [ "$REVIEW" = fix ] || [ "$REVIEW" = briefs ]; } || fail "the review stopped with exit 3"
+     RAN=1; say "the $REVIEW step did not run (its heartbeat says why)"; exit 3 ;;
   *) fail "the review stopped with exit $rc$([ "$rc" = 142 ] && echo " (over $LIMIT_SECONDS s)")" ;;
 esac
 exit 0

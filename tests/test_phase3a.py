@@ -85,7 +85,9 @@ def test_a_one_element_line_is_wikidata_names_plus_a_name_its_text_uses():
         texts = [m.get("description"), (m.get("why_it_matters") or {}).get("text")]
         for n in m["display_synonyms"]:
             assert n in wd or any(assemble._uses_name(t, n) for t in texts if t), (m["slug"], n)
-    assert _mol("chromium")["display_synonyms"] == ["Cr", "Chrome"]
+    # "Chrome" stays (the names ledger keeps it); "Cr" follows Wikidata's aliases, which dropped it in the 2026-12-14
+    # refresh after the 7-day age hold, so it is no longer pinned here (the loop above holds every name to its rule)
+    assert "Chrome" in _mol("chromium")["display_synonyms"]
     assert _mol("chromium")["title_synonym"] == "Chrome"          # the title does not move
     assert _mol("bismuth")["display_synonyms"] == []                # "Colitis" gone
     assert _mol("polonium")["display_synonyms"] == []               # "Mens external delayed" gone

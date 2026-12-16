@@ -192,7 +192,8 @@ def test_the_chemistry_read_waits_while_another_review_runs_then_did_not_run(tmp
     assert hb["state"] == "did not run" and "the walk review" in hb["reason"] and "next Tuesday 10:30" in hb["reason"]
     assert (state / "trust-walk.lock" / "pid").exists()
     # the other reviews never wait for it: only the two agents (the chemistry read, the fix agent) read the other reviews' locks
-    assert 'if [ "$REVIEW" = chemistry ] || [ "$REVIEW" = checker ] || [ "$REVIEW" = fix ]; then' in CODE
+    assert ('if [ "$REVIEW" = chemistry ] || [ "$REVIEW" = checker ] || [ "$REVIEW" = fix ] || [ "$REVIEW" = briefs ]; then'
+            in CODE)                                                       # the brief runner too (AUTOMATION-1)
     assert "trust-chemistry.lock" not in CODE
 
 
@@ -203,16 +204,18 @@ def test_the_fix_agent_runs_daily_after_the_reviews_the_email_and_thepatentfinde
     assert at > 11 * 60                                                                   # after ThePatentFinder's 11:00 agent
     cmd = plistlib.loads((ROOT / "scripts" / "mac" / "com.137finder.moleculefinder.trust-fix.plist").read_bytes())["ProgramArguments"][-1]
     assert 'grep -q "^ *fix)"' in cmd
-    assert re.search(r'^\s*fix\)\s+NEXT_START="12:30 tomorrow"; LIMIT_SECONDS=28800', CODE, re.MULTILINE)
-    # the script's own limit holds the longest day: waiting to 16:50, then preparing, 2 hours and the report
-    assert (16 * 60 + 50 - at) * 60 + fix.PREP_ESTIMATE_S + fix.TIME_LIMIT_S + fix.POST_S <= 28800
+    assert re.search(r'^\s*fix\)\s+NEXT_START="12:30 tomorrow"; LIMIT_SECONDS=50400', CODE, re.MULTILINE)
+    assert fix.JOB_LIMIT_S == 50400                                    # the gate's hard end is the script's own limit
+    # the script's own limit holds the longest day: waiting to 16:50, then preparing, 2 hours and the report, then the
+    # publish gate (AUTOMATION-1 C), which starts no wait it could not end before the limit
+    assert (16 * 60 + 50 - at) * 60 + fix.PREP_ESTIMATE_S + fix.TIME_LIMIT_S + fix.POST_S + 3 * 3600 <= 50400
 
 
 def test_the_fix_agent_waits_for_every_review_the_chemistry_read_and_thepatentfinders_agent():
-    assert '[ "$REVIEW" = fix ] && others="$others chemistry checker"' in CODE
+    assert '[ "$REVIEW" = fix ] && others="$others chemistry checker briefs"' in CODE
     assert "pgrep -f 'scripts/daily_fix\\.py'" in CODE
     assert '[ "$REVIEW" = fix ] && CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR" --claude "$CLAUDE_BIN")' in CODE
-    assert re.search(r'3\) \[ "\$REVIEW" = fix \]', CODE)                                       # its "did not run" is exit 3
+    assert re.search(r'3\) \{ \[ "\$REVIEW" = fix \] \|\| \[ "\$REVIEW" = briefs \]; \}', CODE)       # its "did not run" is exit 3
 
 
 def test_the_fix_agent_waits_while_the_chemistry_read_runs_then_did_not_run(tmp_path):
@@ -238,7 +241,7 @@ def test_the_checker_runs_after_the_chemistry_read_and_before_the_fix_gate_clear
     cmd = plistlib.loads((ROOT / "scripts" / "mac" / "com.137finder.moleculefinder.trust-checker.plist").read_bytes())["ProgramArguments"][-1]
     assert 'grep -q "^ *checker)"' in cmd
     assert '[ "$REVIEW" = checker ] && others="$others chemistry"' in CODE
-    assert '{ [ "$REVIEW" = fix ] || [ "$REVIEW" = checker ]; } && pgrep' in CODE
+    assert '{ [ "$REVIEW" = fix ] || [ "$REVIEW" = checker ] || [ "$REVIEW" = briefs ]; } && pgrep' in CODE
 
 
 def test_the_checker_waits_while_the_chemistry_read_runs_and_the_fix_gate_waits_for_the_checker(tmp_path):
