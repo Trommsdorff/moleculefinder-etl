@@ -107,7 +107,8 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
 | `walk` | `com.137finder.moleculefinder.trust-walk` | daily 07:05 and Tuesday 09:00 Eastern | `trust-walk.lock` | `walk-last-run.json` | 60 min (daily about 6, its budget 25; Tuesday's larger read stops itself at 50: section 8) |
 | `chemistry` | `com.137finder.moleculefinder.trust-chemistry` | Tuesday 10:30 Eastern | `trust-chemistry.lock` | `chemistry-last-run.json` | 90 min (the session's own limit 45; it waits up to two hours for the other jobs and reviews: section 10) |
 | `checker` | `com.137finder.moleculefinder.trust-checker` | daily 11:50 Eastern | `trust-checker.lock` | `checker-last-run.json` | 60 min (seconds with nothing to check; else the proof, a 25-minute session and the report: section 12) |
-| `fix` | `com.137finder.moleculefinder.trust-fix` | daily 12:30 Eastern | `trust-fix.lock` | `fix-last-run.json` | 8 h (the gate takes seconds; with work it waits for a window, then about 35 min of preparing, a 2-hour session and the report: section 11) |
+| `fix` | `com.137finder.moleculefinder.trust-fix` | daily 12:30 Eastern | `trust-fix.lock` | `fix-last-run.json` | 14 h (the gate takes seconds; with work it waits for a window, then about 35 min of preparing, a 2-hour session, the publish gate to 19:30 and the report: section 11) |
+| `briefs` | `com.137finder.moleculefinder.brief-runner` | daily 20:07 Eastern | `trust-briefs.lock`, `brief-runner.lock` | `briefs-last-run.json` | 22 h (seconds with an empty inbox; else preparing, a session of up to 3 hours and the publish gate: `MAC-BRIEFS-AND-PUBLISHING.md`) |
 
 - **When:** after Monday's 03:10 refresh, clear of the 07:50 news slot, on no other job's minute (the LaunchAgents
   were read 2026-11-27 and again 2026-11-28: nothing else at 06:30, 06:45 or 06:55). The findings review at 06:55
@@ -125,7 +126,8 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
   days between a local merge and Garrett's push), it runs the interactive repository's local `main` and says so in the
   log. **Python:** the weekly job's environment (`venv` in the state folder, built from `uv.lock`). The launchd file
   copies `origin/main`'s `scripts/mac/trust-review.sh` to `trust-review-<review>.sh` in the state folder and runs it.
-- **Exit:** 0 ran; 2 could not run (the heartbeat says why); 3 did not run (another job held the Mac for the hour).
+- **Exit:** 0 ran; 2 could not run (the heartbeat says why); 3 did not run (another job held the Mac for the hour; for
+  `fix` and `briefs` also: no quiet window that day).
 - **A rehearsal of local main through the script itself** (before a push): `MF_TRUST_REF=local scripts/mac/trust-review.sh
   <review> --out <a scratch folder>`. launchd never sets it (a test holds that).
 - **Logs:** `~/Library/Logs/MoleculeFinder/trust-<review>-<stamp>.log` (kept 30 days); launchd's own
@@ -141,6 +143,8 @@ for r in drawings facts findings sources walk mail chemistry checker fix; do
   launchctl bootout gui/$(id -u)/com.137finder.moleculefinder.trust-$r 2>/dev/null
   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.137finder.moleculefinder.trust-$r.plist
 done
+cp ~/137/moleculefinder/moleculefinder-etl/scripts/mac/com.137finder.moleculefinder.brief-runner.plist ~/Library/LaunchAgents/
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.137finder.moleculefinder.brief-runner.plist   # the brief runner
 launchctl print gui/$(id -u)/com.137finder.moleculefinder.trust-facts | head -40      # state, the 06:45 trigger
 launchctl kickstart gui/$(id -u)/com.137finder.moleculefinder.trust-facts             # a run now (it only reads)
 ```
