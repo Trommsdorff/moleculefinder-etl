@@ -11,7 +11,8 @@
      same Claude login; it waits while that one runs). The gate takes seconds and, with nothing to fix, that is all (no
      session, no cost). With work it waits, spending nothing, for a window that ends 15 minutes before a news slot: its
      preparing, a 2-hour session and its report do not fit between 12:30 and 13:35, so it starts after the 13:50 news
-     job (14:05 at the earliest) and ends by about 16:45; it starts nothing after 16:50. Of this site's jobs nothing else
+     job (14:05 at the earliest) and ends by about 16:45; it starts nothing after 16:50. A ready branch then goes to the
+     publish gate (AUTOMATION-1, 2026-12-15), which waits for quiet until 19:30 at the latest (the job's limit is 14 hours). Of this site's jobs nothing else
      fires at 12:30; TheFiscalFinder's Monday publish does (another project, ~/Library/LaunchAgents read 2026-11-30), and
      the gate only reads text files. launchd, not cron: a start missed while the Mac slept fires once at the
      next wake. A change here takes effect only when the installed copy is replaced and the agent reloaded. -->
