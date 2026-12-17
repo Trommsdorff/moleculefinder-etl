@@ -13,7 +13,7 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
 - **Both scheduled jobs run on the Mac mini:** the weekly refresh (`scripts/mac/weekly-refresh.sh`, Mon 03:10 ET;
   `docs/MAC-WEEKLY-REFRESH.md`) and the news job (`scripts/mac/news.sh`, 01:50, 07:50, 13:50, 19:50 ET;
   `docs/MAC-NEWS.md`). `etl.yml`/`news.yml` are manual backups; the watchdog is on GitHub.
-- **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`) and both mirrors, weekly.
+- **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`), both mirrors; `release:` 2026.12 due Monday (2026-12-17).
 - **Trust reviews** (read-only, `mfetl review <name>`; Mac `scripts/mac/trust-review.sh <name>`; runbook
   `docs/MAC-TRUST-REVIEWS.md`): 3 `drawings` 06:30 ET; 2 `facts` 06:45, all Tue; 5 `findings` 06:55; 4 `sources`
   08:15, all Tue; 6 `walk` 07:05, Tue 09:00 (Brave). Allowlists and exceptions: a ruling.
@@ -24,10 +24,11 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
   docs 11). **Cowork reads only `trust-reports/COWORK-TODAY.md`** (`STATUS: NOTHING` on a clear day; docs 12).
 - **AUTOMATION-1 (2026-12-15):** `review/briefs.py` (launchd `brief-runner`, 20:07 ET) runs one brief a day from
   `../briefs/inbox/` in the fix agent's box, then the publish gate (below). Runbook `docs/MAC-BRIEFS-AND-PUBLISHING.md`.
-- **Names ledger (8C):** `seeds/names_ledger.yaml`: a name shows only once kept. **Release B (2026-12-13; HISTORY.md):**
-  group patterns audited (`transform/categories.py`), ruled families (`assemble.ruled_family`), conventional formulas
-  from ONE seed (`seeds/conventional_formulas.yaml`, atoms checked), fluorine is F2 (CID 24524). **Deferred:** monthly
-  tranches (`../drugs-wing-deferred.csv`); the ~10k bulk canon, gated on `/dashboard`.
+  Main's suite first (red: no start); `--resubmit`; `tests/test_moved_clock.py`: a test sets the time it asserts.
+- **Names ledger (8C):** `seeds/names_ledger.yaml`. **Release C DEPLOYED 2026-12-17.** **Release B (2026-12-13):**
+  group patterns (`transform/categories.py`), ruled families, conventional formulas from ONE seed
+  (`seeds/conventional_formulas.yaml`), fluorine is F2. **Deferred:** monthly tranches (`../drugs-wing-deferred.csv`);
+  the ~10k bulk canon, gated on `/dashboard`.
 
 ## Golden rules (do not break these)
 1. **License firewall.** Never ingest a BLOCKED source (DrugBank, HMDB, FooDB, FlavorDB, Leffingwell, ChEMBL). Route
@@ -170,14 +171,13 @@ Fresh setup: `uv sync --frozen --extra dev` (no pip). After a run, `npm run sync
   the boards take it only when oral (`leaderboards.ORAL_ONLY`). A limit is not a value (`ld50_qualifier`, 2026-11-15).
 - **Descriptions:** every record gets a unique 100-200 character description; every new family slug needs an entry in
   `description_phrases.yaml`.
-- **Determinism:** `mfetl all` twice from the same inputs is byte-identical (`tests/test_determinism.py`). No timestamps on
-  committed records; freshness lives in gitignored `data/seed/freshness.json`. The molecule of the week is keyed to the
-  snapshot's `refreshed` date, never a clock.
+- **Determinism:** `mfetl all` twice is byte-identical (`tests/test_determinism.py`). No timestamps on committed records
+  (freshness: gitignored `data/seed/freshness.json`); the molecule of the week is keyed to `refreshed`, never a clock.
 - **Dataset:** a version reaches Zenodo only by `mfetl zenodo`, which records its DOI (never by hand). Runbook:
   `docs/MAC-WEEKLY-REFRESH.md` section 8. Lessons' text CC BY 4.0; descriptions and curated data CC0.
 - **News:** names only in public; every match's headline, outlet, link and query go to the private `molecule_news_match`.
   Matching is exact on names, a miss before a wrong match; never the raw PubChem synonyms.
-- **IndexNow ignore list:** a new field no page renders goes on the web's ignore list, with a test.
+- **IndexNow ignore list:** a new field no page renders goes on the web's ignore list (with a test).
 
 ## Copy rules
 - No em or en dash. No advice and no dosing. A door answers "what is in it and how does it work", never "is it bad for you".

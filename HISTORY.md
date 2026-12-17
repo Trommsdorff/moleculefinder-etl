@@ -32,6 +32,12 @@ Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-
 - **Data moved:** two records (BHA's `structure_note.caption`; KI's `description`, `why_it_matters.text` and `.cites`), and
   `data/seed/titles_held.json` lost KI (its old description named "KI", which made "KI" a pending parenthetical; the
   live title "Potassium iodide" is unchanged). Pinned build twice, byte-identical, 0 PubChem POSTs.
+- **Pushed by the session** (the brief's word): ETL `ed02cfa`, `5102ae5`, then `fb2f7ea` (resubmit's bundle paths made
+  absolute); web `3a44486`, deployed 10:03 ET, smoke 36/36 (run 50083290268).
+- **Release C through the gate** (`--resubmit release-c-2026-12`, 10:08 to 10:19 ET): every check rerun on the merge
+  onto today's main, drawing guard 0, dry run complete; DEPLOYED, ETL `920dcb5`, web `db5afcf`, smoke 36/36 (run
+  50086142131). **Dataset:** `release:` raised to 2026.12 (`mfetl zenodo --release --dry-run`: 2026.12 would publish);
+  Monday's job publishes it, then the mirrors.
 
 ## AUTOMATION-1, the brief runner and the publish gate (2026-12-15; branch `automation-2026-12`)
 Brief `../AUTOMATION-1-BRIEF-RUNNER-PROMPT.md` (Cowork, 2026-12-14; Garrett's YES, TRAFFIC-BOARD 2026-12-13 22:00). The

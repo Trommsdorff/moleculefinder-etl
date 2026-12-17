@@ -17,7 +17,7 @@ huggingface: Trommsdorff/moleculefinder-molecules-in-everyday-products
 # session, on Garrett's word). When it is newer than Zenodo's latest, the Mac's weekly refresh, once the site's
 # data is live, builds that version from the live snapshot and publishes it (`mfetl zenodo --release`).
 # Keep it ABOVE `versions:`.
-release: "2026.11"
+release: "2026.12"
 versions:                                # each published version's own DOI
   "2026.10": 10.5281/zenodo.23605768
   "2026.10.1": 10.5281/zenodo.23620892
