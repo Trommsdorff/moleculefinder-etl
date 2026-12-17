@@ -1209,7 +1209,7 @@ def resubmit_candidate(briefs: Path, name: str, today: dt.date) -> dict:
     """The candidate for a finished brief in ``briefs/done/`` (its brief, header, changes file and bundles), or
     ``ResubmitError`` with why it may not go to the gate again."""
     from . import briefs as runner
-    done = briefs / "done"
+    done = (briefs / "done").resolve()          # absolute: the gate fetches the bundles from inside its own clones
     brief = done / f"{name}.md"
     if not brief.exists():
         raise ResubmitError(f"no finished brief {name} in {done}")

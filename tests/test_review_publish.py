@@ -799,6 +799,14 @@ def test_a_brief_that_may_not_be_resubmitted_is_refused_before_anything_is_built
     assert r["verdict"] == "REFUSED" and words in r["reasons"][0] and not calls
 
 
+def test_the_bundles_are_named_by_absolute_path_whatever_folder_the_command_is_given(g, monkeypatch):
+    """The gate fetches a candidate from inside its own clones: a relative bundle path would point nowhere there."""
+    _finished(g)
+    monkeypatch.chdir(g.tmp)
+    c = publish.resubmit_candidate(Path("briefs"), "test-brief", T0.date())
+    assert all(Path(c[r]["src"]).is_absolute() and Path(c[r]["src"]).exists() for r in ("etl", "web"))
+
+
 def test_the_resubmit_command_is_in_the_gate_s_cli():
     out = subprocess.run([sys.executable, "-m", "moleculefinder_etl.review.publish", "--help"], cwd=ROOT,
                          capture_output=True, text=True, check=True).stdout
