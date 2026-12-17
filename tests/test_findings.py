@@ -60,9 +60,11 @@ def test_every_code_is_a_unii_used_once_and_carries_the_registry_check():
     assert not {n["unii"] for n in c["not_counted"]} & set(codes)
 
 
-@pytest.mark.skipif(fda_unii.cached() is None, reason="the FDA UNII table is not in data/raw_cache here")
+# Any age (HOUSEKEEPING-1, 2026-12-17): the default six-day expiry made this skip itself silently six days after the
+# weekly refresh, which the moved clock found; the codes are checked against whatever table the inputs hold.
+@pytest.mark.skipif(fda_unii.cached(max_age_days=10**6) is None, reason="the FDA UNII table is not in data/raw_cache here")
 def test_the_seeds_codes_resolve_in_the_fdas_table_to_the_name_the_registry_check_recorded():
-    table = fda_unii.cached()
+    table = fda_unii.cached(max_age_days=10**6)
     c = findings.load_colours()
     for d in c["dyes"]:
         for x in d["codes"]:

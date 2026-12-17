@@ -121,7 +121,14 @@ allow:
       - date: 2026-11-27
         by: Cowork's ruling C on the drawing-truth review of 2026-11-27, Garrett's word (../TRUST-2B-DRAWING-FINDINGS-PROMPT.md)
         what: Butylated hydroxyanisole and ivermectin, each a defined mixture of the two compounds drawn, keep their drawing.
-    covers: [metal-floating, lattice, fragments]
+      - date: 2026-12-17
+        by: Cowork's ruling, HOUSEKEEPING-1 line 7 (../HOUSEKEEPING-1-PROMPT.md)
+        what: >-
+          The atoms check too, for a record whose drawing note declares a one-isomer formula (`one_isomer` in
+          sources/seeds/structure_notes.yaml) and whose drawing is copies of that formula: today butylated
+          hydroxyanisole, both isomers of commercial BHA drawn, the formula and weight of one (release B). The drawing
+          stays; its caption says so. Check 1 asks this ruling only for such a record (review/drawings.py).
+    covers: [metal-floating, lattice, fragments, atoms]
     records:
       bismuth-subsalicylate: "A coordination polymer in the solid (layers of bismuth oxide and salicylate); drawn as one Bi salicylate ring."
       povidone-iodine: "Iodine held by a polymer (povidone); PubChem draws one vinylpyrrolidone unit and I2."

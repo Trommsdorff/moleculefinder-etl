@@ -75,6 +75,11 @@ class Hooks:
         self.s = session or {"started": True, "subtype": "success", "cost_usd": 3.2, "turns": 40, "denials": []}
         self.holds, self.author = holds, author
         self.calls, self.cands = [], []
+        self.suite = {"passed": True, "sha": "abc1234", "failed": [], "summary": "2600 passed in 140s", "error": None}
+
+    def main_suite(self, dest):
+        self.calls.append("main_suite")
+        return self.suite
 
     def prepare(self, work, name, header, text):
         self.calls.append("prepare")
@@ -97,6 +102,9 @@ class Hooks:
                 (d / rel).write_text(text)
             _git(d, "add", "-A")
             _git(d, "commit", "-qm", "brief wording-test: the home page's last line", author=self.author)
+        # a web build left behind (the session may not delete it): baseline/ and checks/ hold builds of their own
+        for rel in ("moleculefinder-web/.next/server", "baseline/web/.next/cache", "checks/x/.lighthouseci"):
+            (work / rel).mkdir(parents=True, exist_ok=True)
         if self.report is not None:
             (work / "REPORT.md").write_text(self.report)
         (work / "CHANGES.md").write_text("- the home page's last line (brief line 10)\n")
@@ -172,7 +180,7 @@ def test_a_ready_brief_goes_to_the_gate_and_deployed_is_written_and_mailed(w):
     w.put()
     h = Hooks(w.tmp)
     d = w.run(h)
-    assert h.calls == ["prepare", "prove", "session", "gate"]
+    assert h.calls == ["main_suite", "prepare", "prove", "session", "gate"]      # main first (HOUSEKEEPING-1)
     cand = h.cands[0]
     assert cand["kind"] == "brief" and cand["header"]["titles_limit"] == 0 and "web" in cand and "etl" not in cand
     assert cand["brief"] == HEADER and "brief line 10" in cand["changes"]
@@ -186,6 +194,78 @@ def test_a_ready_brief_goes_to_the_gate_and_deployed_is_written_and_mailed(w):
     assert d["verdict"].startswith("VERDICT: DEPLOYED wording-test")
     hb = json.loads((w.out / "briefs-last-run.json").read_text())
     assert hb["state"] == "ran" and hb["name"] == "wording-test"
+
+
+def test_a_red_main_starts_no_session_keeps_the_brief_and_the_days_start_and_names_the_failing_tests(w):
+    """HOUSEKEEPING-1 line 4: the ETL suite on GitHub's main runs before any session; red, nothing starts."""
+    w.put()
+    h = Hooks(w.tmp)
+    h.suite = {"passed": False, "sha": "abc1234", "summary": "1 failed, 2558 passed in 135s",
+               "failed": ["tests/test_briefs.py::test_cowork_is_told_of_stop_and_of_every_brief_the_runner_finished"],
+               "error": None}
+    d = w.run(h)
+    assert h.calls == ["main_suite"]                                       # no prepare, no proof, no session
+    assert d["state"] == "did not start" and d["verdict"].startswith("VERDICT: BLOCKED wording-test, nothing started")
+    assert (w.b / "inbox" / "wording.md").exists() and not list((w.b / "running").iterdir())
+    assert not (w.b / "done" / "wording-test-REPORT.md").exists()
+    assert briefs.started_today(w.b, T0.date()) is None                   # the day's one start is not used
+    hb = json.loads((w.out / "briefs-last-run.json").read_text())
+    assert hb["state"] == "did not start" and "main is red" in hb["reason"]
+    assert [m["subject"] for m in w.sent] == [f"MoleculeFinder ACTION {T0.date()}: brief wording-test BLOCKED (main is red)"]
+    assert "test_cowork_is_told_of_stop_and_of_every_brief_the_runner_finished" in w.sent[0]["text"]
+    assert "stays in the inbox" in w.sent[0]["text"]
+    # main green again the next evening: the same brief starts
+    h2 = Hooks(w.tmp / "next" if (w.tmp / "next").mkdir() is None else None)
+    d = w.run(h2, now_fn=lambda: T0 + dt.timedelta(days=1))
+    assert h2.calls[:2] == ["main_suite", "prepare"] and d["verdict"].startswith("VERDICT: DEPLOYED wording-test")
+
+
+def test_main_that_cannot_be_checked_starts_nothing_either(w):
+    w.put()
+    h = Hooks(w.tmp)
+    h.suite = {"passed": False, "sha": None, "failed": [], "summary": "", "error": "main could not be checked: no network"}
+    d = w.run(h)
+    assert h.calls == ["main_suite"] and d["state"] == "did not start"
+    assert "could not be checked" in d["verdict"] and (w.b / "inbox" / "wording.md").exists()
+
+
+def test_the_work_folder_loses_every_build_output_when_the_brief_ends(w):
+    """HOUSEKEEPING-1 line 5: the session cannot delete its builds (2026-12-16), so the runner does."""
+    w.put()
+    d = w.run(Hooks(w.tmp))
+    work = w.tmp / "brief-work" / f"{T0.date()}-wording-test"
+    assert work.is_dir() and not [p for p in work.rglob("*") if p.name in (".next", ".lighthouseci")]
+    assert set(d["build_output_deleted"]) >= {"baseline/web/.next", "checks/x/.lighthouseci"}
+
+
+def test_build_output_is_found_wherever_a_build_left_it_and_nothing_else_goes(tmp_path):
+    w = tmp_path / "work"
+    for rel in ("moleculefinder-web/.next/x", "moleculefinder-web/out/y", "baseline/web/.next/z", "checks/.lighthouseci/a",
+                "moleculefinder-etl/out/keep", "moleculefinder-etl/data/snapshots/m"):
+        (w / rel).mkdir(parents=True)
+    (w / "moleculefinder-web" / "next.config.ts").write_text("export default {};\n")
+    gone = briefs.clear_build_output(w)
+    assert gone == ["baseline/web/.next", "checks/.lighthouseci", "moleculefinder-web/.next", "moleculefinder-web/out"]
+    assert (w / "moleculefinder-etl" / "out" / "keep").is_dir()              # an "out" that is not a Next build stays
+    assert (w / "moleculefinder-etl" / "data" / "snapshots" / "m").is_dir()
+
+
+def test_main_suite_reads_the_failing_tests_from_pytest(tmp_path, monkeypatch):
+    out = ("....F\n=========================== short test summary info ============================\n"
+           "FAILED tests/test_x.py::test_a - AssertionError: no\nERROR tests/test_y.py::test_b\n1 failed, 1 error, 4 passed in 2s\n")
+    monkeypatch.setattr(fix, "clone", lambda url, ref, dest, branch, log=None: dest.mkdir(parents=True) or "abc1234")
+    monkeypatch.setattr(fix, "ensure_venv", lambda *a, **k: None)
+    calls = []
+
+    def sh(cmd, cwd, timeout=0, env=None):
+        calls.append(cmd[2])
+        return {"rc": 1 if cmd[2] == "pytest" else 0, "_out": out if cmd[2] == "pytest" else "ok", "tail": "x"}
+    monkeypatch.setattr(publish, "_sh", sh)
+    (tmp_path / "venv").mkdir()
+    r = briefs.main_suite(tmp_path / "suite", "file:///x", tmp_path / "venv", log=lambda *a: None)
+    assert calls == ["moleculefinder_etl.cli", "pytest"]                     # the inputs first, then the suite
+    assert not r["passed"] and r["failed"] == ["tests/test_x.py::test_a", "tests/test_y.py::test_b"] and r["error"] is None
+    assert "1 failed" in briefs.main_red_words(r) and "tests/test_x.py::test_a" in briefs.main_red_words(r)
 
 
 def test_a_held_branch_is_kept_as_bundles_with_an_accept_file_and_an_action_email(w):
@@ -454,9 +534,12 @@ def test_cowork_is_told_of_stop_and_of_every_brief_the_runner_finished(tmp_path)
     day, now = dt.date(2026, 12, 15), dt.datetime(2026, 12, 15, 23, 0, tzinfo=ET)
     assert cowork.brief_items(b, day, now, out) == []
     (b / "STOP").write_text("2026-12-15 22:40 the publish gate reverted brief x: the deploy smoke FAILED\n")
+    written = dt.datetime(2026, 12, 15, 21, 30, tzinfo=ET).timestamp()   # a report is dated by its file's time: set it
     for name, first in (("a", "STATUS: DEPLOYED"), ("h", "STATUS: HELD\nGate: an unexplained frozen change"),
                         ("r", "STATUS: WOULD DEPLOY")):
-        (b / "done" / f"{name}-REPORT.md").write_text(first + "\nSession said: STATUS: READY\n")
+        f = b / "done" / f"{name}-REPORT.md"
+        f.write_text(first + "\nSession said: STATUS: READY\n")
+        os.utime(f, (written, written))
     items = cowork.brief_items(b, day, now, out)
     whats = [i["what"] for i in items]
     assert whats[0].startswith("Unattended publishing is STOPPED (briefs/STOP): 2026-12-15 22:40 the publish gate reverted")

@@ -398,8 +398,15 @@ def check_drawings(rv: Review, recs: dict, seeds: dict, pairs: dict) -> None:
         if want is None:
             rv.find("atoms", "structure drawing", "the record has no formula to compare", slug)
         elif got != want:
+            # A drawing of a defined two-isomer mixture whose record prints ONE isomer's formula (its note declares
+            # `one_isomer`, structure_notes.yaml; BHA, release B): drawn as copies of that formula, it is what the
+            # kept-as-drawn ruling covers (HOUSEKEEPING-1 line 7, Cowork 2026-12-17). Anything else is still a finding.
+            one = (((seeds.get("notes") or {}).get(slug) or {}).get("one_isomer") or {})
+            pieces = Chem.GetMolFrags(mol, asMols=True, sanitizeFrags=False)
+            copies = bool(one) and len(pieces) > 1 and formula_counts(one.get("formula")) == want and all(
+                mol_counts(x) == want for x in pieces)
             rv.find("atoms", "structure drawing", "the drawn structure is not the record's formula and charge", slug,
-                    f"drawn {_fmt(got)}, record {r.get('molecular_formula')}")
+                    f"drawn {_fmt(got)}, record {r.get('molecular_formula')}", allow_fact="atoms" if copies else None)
         fc = (r.get("descriptors") or {}).get("formal_charge")
         if fc is not None and fc != got[1]:
             rv.find("atoms", "structure drawing", "the drawn charge is not the record's", slug,

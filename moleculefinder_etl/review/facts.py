@@ -413,13 +413,25 @@ def mol_links(n: Node) -> list[tuple[str, Node]]:
 
 
 # ── values ──────────────────────────────────────────────────────────────────────────────────────
+_ATOMS = r"(?:[A-Z][a-z]?\d*)"
+_FORMULA_SHAPE = re.compile(rf"(?:{_ATOMS}|\({_ATOMS}+\)\d*)+(?:[+-]\d*)?")
+
+
 def formula_value(s: str | None):
-    """(element counts, charge), or None when the text is not a formula of real elements."""
+    """(element counts, charge), or None when the text is not a formula of real elements. A group in parentheses
+    (the ruled conventional forms, conventional_formulas.yaml: Ca3(PO4)2, (NH4)2CO3) counts its atoms times its
+    subscript, read by the build's own reader (trust fix qce5b8d, 2026-12-15)."""
     if not s:
         return None
     s = s.replace(" ", "")
-    if not re.fullmatch(r"(?:[A-Z][a-z]?\d*)+(?:[+-]\d*)?", s):
+    if not _FORMULA_SHAPE.fullmatch(s):
         return None
+    if "(" in s:
+        # the build's reader; imported here because assemble is heavy and most formulas have no group
+        from ..transform.assemble import _formula_atoms
+        tail = re.search(r"[+-]\d*$", s)
+        body, charge = (s[:tail.start()], tail.group(0)) if tail else (s, "")
+        s = "".join(f"{el}{n}" for el, n in _formula_atoms(body)[0].items()) + charge
     got = shared.formula_counts(s)
     if not got or not got[0] or any(e not in ELEMENTS for e in got[0]):
         return None

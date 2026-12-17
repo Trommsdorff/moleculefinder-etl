@@ -46,6 +46,13 @@ and never holds a database key (every step's keys are blank).
 
 ``--no-push`` (a rehearsal) runs every check and says each publishing step it WOULD take; it pushes, writes and
 sends nothing.
+
+RESUBMITTING A FINISHED BRIEF (``--resubmit <name>``, HOUSEKEEPING-1 line 10, 2026-12-17): a brief the runner finished
+HELD or BLOCKED whose bundles are in ``briefs/done/`` goes through this same gate again, by a person's command only (never
+the runner's), once what stopped it is fixed on ``main``: the brief, its header and its changes file as they were
+written, the bundles as the candidate's branches, merged onto TODAY's main and every rule rerun. Its report gets the
+new verdict on top (the earlier one kept beneath), and the runner's emails go out. A brief already published, or one
+with no bundle, is refused.
 """
 from __future__ import annotations
 
@@ -104,6 +111,8 @@ PROTECTED = {
         "moleculefinder_etl/review/drawings_rulings.yaml", "moleculefinder_etl/review/facts_differences.yaml",
         "moleculefinder_etl/review/walk_rules.yaml", "moleculefinder_etl/review/pitched_numbers.yaml", "prompts/**",
         "tests/test_review_publish.py", "tests/test_briefs.py", "tests/test_review_fix.py",
+        # the moved clock and its guard (HOUSEKEEPING-1): a date-pinned test must fail on the day it is written
+        "tests/conftest.py", "tests/test_moved_clock.py",
         # the weekly guards (and the Mac jobs, which run them)
         "scripts/mac/**", "moleculefinder_etl/transform/drawing_guard.py", "moleculefinder_etl/load/snapshot_guard.py",
         "moleculefinder_etl/transform/title_hold.py", "moleculefinder_etl/transform/products_hold.py",
@@ -1191,17 +1200,115 @@ def write_record(out: Path, res: dict) -> None:
     (out / f"{res['name']}-GATE.md").write_text(render_md(res))
 
 
+# ═══ RESUBMITTING A FINISHED BRIEF ═════════════════════════════════════════════════════════════════════════════════
+class ResubmitError(ValueError):
+    pass
+
+
+def resubmit_candidate(briefs: Path, name: str, today: dt.date) -> dict:
+    """The candidate for a finished brief in ``briefs/done/`` (its brief, header, changes file and bundles), or
+    ``ResubmitError`` with why it may not go to the gate again."""
+    from . import briefs as runner
+    done = briefs / "done"
+    brief = done / f"{name}.md"
+    if not brief.exists():
+        raise ResubmitError(f"no finished brief {name} in {done}")
+    text = brief.read_text(errors="replace")
+    try:
+        header = runner.parse_header(text, today)
+    except runner.HeaderError as e:
+        raise ResubmitError(f"its header is not valid today: {e}") from e
+    if header["name"] != name:
+        raise ResubmitError(f"the brief's header names {header['name']}, not {name}")
+    gate = _read_json(done / f"{name}-GATE.json", {}) or {}
+    if gate.get("verdict") == "DEPLOYED" or any(e.get("name") == name and e.get("kind") == "brief" and
+                                                  e.get("state") in COUNTED for e in ledger_read(briefs)):
+        raise ResubmitError(f"{name} was already published (its gate record or the publish ledger)")
+    branch = runner.BRANCH.format(name=name)
+    cand = {"kind": "brief", "name": name, "branch": branch, "header": header, "brief": text,
+            "changes": (done / f"{name}-CHANGES.md").read_text(errors="replace") if (done / f"{name}-CHANGES.md").exists() else "",
+            "resubmitted": today.isoformat()}
+    report = (done / f"{name}-REPORT.md").read_text(errors="replace") if (done / f"{name}-REPORT.md").exists() else ""
+    said = runner.report_field(report, "Session said")
+    if said:
+        cand["session_says"] = said
+    for repo in ("etl", "web"):
+        b = done / f"{name}-{repo}.bundle"
+        if b.exists():
+            cand[repo] = {"src": str(b), "ref": branch}
+    if not any(cand.get(r) for r in ("etl", "web")):
+        raise ResubmitError(f"no bundle for {name} in {done} (nothing to publish)")
+    return cand
+
+
+def resubmit_report(old: str, verdict: str, reasons: list[str], day: dt.date) -> str:
+    """The brief's report as Cowork reads it after a resubmission: the new verdict on top, the earlier one beneath."""
+    head = [f"STATUS: {verdict}",
+            f"Gate: resubmitted to the publish gate by hand on {day.isoformat()} (the earlier verdict is beneath)"]
+    head += [f"Gate: {r}" for r in reasons]
+    return "\n".join(head) + "\n\n## The earlier verdict\n\n" + (old or "(no report)").rstrip() + "\n"
+
+
+def resubmit(name: str, briefs: Path = BRIEFS, state_dir: Path = DEFAULT_STATE, out_reports: Path | None = None,
+             no_push: bool = False, mail_now: bool = True, env: dict | None = None, send=None, ops: Ops | None = None,
+             urls: dict | None = None, run_fn=None, log=print) -> dict:
+    """``--resubmit``: one finished brief through the gate (``run``), then its report, the runner's emails and Cowork's
+    file. Returns the gate's result (``verdict`` "REFUSED" with ``reasons`` when it may not go)."""
+    from . import briefs as runner
+    from . import cowork
+    day = _now().date()
+    try:
+        cand = resubmit_candidate(briefs, name, day)
+    except ResubmitError as e:
+        log(f"REFUSED: {e}")
+        return {"verdict": "REFUSED", "reasons": [str(e)]}
+    done = briefs / "done"
+    res = (run_fn or run)(cand, ops=ops, out=done, briefs=briefs, state_dir=state_dir, no_push=no_push,
+                          urls=urls, log=log)
+    verdict, reasons = res.get("verdict") or "BLOCKED", list(res.get("reasons") or [])
+    if no_push:
+        log(f"VERDICT (a rehearsal; the report is not rewritten): {verdict}")
+        return res
+    rep = done / f"{name}-REPORT.md"
+    old = rep.read_text(errors="replace") if rep.exists() else ""
+    rep.write_text(resubmit_report(old, verdict, reasons, day))
+    kind = verdict if verdict in ("DEPLOYED", "HELD", "BLOCKED", "REVERTED") else "BLOCKED"
+    accept = str(done / f"{name}-ACCEPT.md") if (done / f"{name}-ACCEPT.md").exists() else None
+    report_text = old.split("Session said: ", 1)[-1] if "Session said: " in old else old
+    subj, body = runner.emails_for(kind, name, day, title=runner.brief_title(cand["brief"]), report=report_text,
+                                   reasons=reasons, accept=accept)
+    res["email"] = runner.send_email(subj, body, env or {}, send, log, done / f"{name}-EMAILS.txt", mail_now)
+    if out_reports is not None:
+        r = cowork.refresh(out_reports, "the publish gate (a resubmitted brief)", state_dir=state_dir)
+        if r.get("error"):
+            log(f"COWORK-TODAY.md was not written ({r['error']})")
+    log(f"VERDICT: {verdict} {name}" + (f": {_short('; '.join(reasons), 300)}" if reasons else ""))
+    return res
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="mfetl review publish", description=__doc__.split("\n\n")[0])
     p.add_argument("--quiet-now", action="store_true", help="print every reason the gate may not publish now, and stop")
     p.add_argument("--state-dir", type=Path, default=DEFAULT_STATE)
     p.add_argument("--briefs", type=Path, default=BRIEFS)
+    p.add_argument("--resubmit", metavar="NAME", default=None,
+                   help="send a finished brief (its bundles in briefs/done/) through the gate again, onto today's main")
+    p.add_argument("--no-push", action="store_true", help="with --resubmit: a rehearsal (every check, nothing pushed)")
+    p.add_argument("--no-mail", action="store_true", help="with --resubmit: the emails to done/<name>-EMAILS.txt only")
+    p.add_argument("--out", type=Path, default=fix.DEFAULT_OUT, help="the trust reports folder (COWORK-TODAY.md)")
+    p.add_argument("--env-file", type=Path, default=fix.ROOT / ".env", help="the ETL's .env (the mail key only)")
     a = p.parse_args(argv)
+    if a.resubmit:
+        from . import chemistry as chem
+        res = resubmit(a.resubmit, briefs=a.briefs, state_dir=a.state_dir, out_reports=a.out, no_push=a.no_push,
+                       mail_now=not a.no_mail, env=chem.read_env(a.env_file))
+        return 0 if res.get("verdict") in ("DEPLOYED", "WOULD DEPLOY") else 2
     if a.quiet_now:
         why = quiet_reasons(_now(), a.state_dir, a.briefs)
         print("\n".join(why) if why else "quiet: the gate may publish now")
         return 0
-    print("the gate is run by the brief runner (review.briefs) and the fix agent; --quiet-now shows rule 6 and 7 now")
+    print("the gate is run by the brief runner (review.briefs) and the fix agent; --quiet-now shows rule 6 and 7 now; "
+          "--resubmit <name> sends a finished brief through it again")
     return 0
 
 

@@ -124,8 +124,9 @@ def corpus(seeds: Path = SEEDS_DIR, curated: Path = CURATED_DIR) -> list[tuple[s
     notes = seeds / "structure_notes.yaml"
     if notes.exists():
         for slug, d in ((yaml.safe_load(notes.read_text()) or {}).get("molecules") or {}).items():
-            if isinstance((d or {}).get("line"), str) and d["line"].strip():
-                out.append(("part", f"note.{slug}.line", normalise(d["line"])))
+            for f in ("line", "caption"):            # the caption under the drawing (HOUSEKEEPING-1 line 7)
+                if isinstance((d or {}).get(f), str) and d[f].strip():
+                    out.append(("part", f"note.{slug}.{f}", normalise(d[f])))
     # The 2026-12-care tranche: the no-structure line of a lattice drawn with nothing.
     none = seeds / "structure_none.yaml"
     if none.exists():

@@ -54,34 +54,42 @@ costs nothing. **The session's changes file cites the brief's line numbers**, so
 2. **One a day:** if a brief already started today (Eastern), the next waits for tomorrow. **The oldest file first.**
 3. **Quiet** (the gate's rule 6, section 4): it waits, spending nothing, until 22:00 (`LAST_START`); still not quiet:
    DID NOT START, the brief stays in the inbox, the heartbeat `trust-reports/briefs-last-run.json` says why.
-4. **The start email:** "MoleculeFinder brief: started <name>" (two lines: the brief's title, where the report will be).
-5. **Preparing** (outside the box, `~/Library/Application Support/MoleculeFinder/brief-work/<date>-<name>/`): fresh
+4. **Main first** (HOUSEKEEPING-1, 2026-12-17): the runner clones GitHub's `main` (`<date>-main-suite/` in the work
+   folder) and runs the whole ETL suite on it, after `sync-inputs`. **Main red, or not checkable: no session starts**, the
+   brief stays in the inbox, **today's one start is not used**, the heartbeat says `BLOCKED` with the failing tests, and
+   an ACTION email ("brief <name> BLOCKED (main is red)") names them. Main must be fixed first; the brief runs the next
+   evening on its own. (2026-12-16: release C's session went green on a main whose date test had expired that day.)
+5. **The start email:** "MoleculeFinder brief: started <name>" (two lines: the brief's title, where the report will be).
+6. **Preparing** (outside the box, `~/Library/Application Support/MoleculeFinder/brief-work/<date>-<name>/`): fresh
    clones of both repositories' GitHub `main` on `brief-<name>` (no local main); the Python (`brief-venv`, uv.lock);
    `sync-inputs` and a warm pinned build (it must reproduce main's snapshot); the web's packages; main's web build and
    its frozen strings; the checks (`checks.sh`, the fix agent's, in **brief mode**: a frozen string that differs is
    listed in `checks/frozen-diff.md`, not failed; a drawing that changes is listed as what the gate will hold).
-6. **The box proof** (`fix.prove_box`, about $0.25): a short session tries every forbidden thing once; any check failing
+7. **The box proof** (`fix.prove_box`, about $0.25): a short session tries every forbidden thing once; any check failing
    and the real session never starts (BLOCKED).
-7. **The session:** `claude -p` in the fix agent's box (`fix.command`: `dontAsk`, an allowlist of exact commands, the
+8. **The session:** `claude -p` in the fix agent's box (`fix.command`: `dontAsk`, an allowlist of exact commands, the
    deny list, `--restricted`, `--safe-mode`, the macOS sandbox: no network but localhost, nothing written outside its
    folder, no key in its environment), the header's model and effort, `--max-budget-usd` the header's cap, **3 hours**
    (`TIME_LIMIT_S`). The files it may not change are the gate's protected list (section 5). Its instructions:
    `prompts/brief-session.md`. **Over the time or the spend cap: BLOCKED, whatever it wrote.**
-8. **It must write** `REPORT.md` (first line `STATUS: READY`, `STATUS: NEEDS A RULING` or `STATUS: BLOCKED`; then
+9. **It must write** `REPORT.md` (first line `STATUS: READY`, `STATUS: NEEDS A RULING` or `STATUS: BLOCKED`; then
    `Changed:` and `Look at:` lines) and `CHANGES.md` (one line per frozen-string difference, `- <page> <kind> (brief line
    N): before -> after`, then every other change in plain words). The runner copies both into `done/`.
-9. **The job's own look** at the branches (`fix.branch_audit`: HEAD, `origin/main` unmoved, every commit by Trommsdorff
+10. **The job's own look** at the branches (`fix.branch_audit`: HEAD, `origin/main` unmoved, every commit by Trommsdorff
    with no co-author trailer). READY goes to the gate; NEEDS A RULING is HELD (no gate); anything else BLOCKED.
-10. **The verdict:** the report's first line is rewritten to `STATUS: DEPLOYED`, `HELD`, `BLOCKED` or `REVERTED`, the
+11. **The verdict:** the report's first line is rewritten to `STATUS: DEPLOYED`, `HELD`, `BLOCKED` or `REVERTED`, the
     gate's reasons beneath (`Gate: ...`), then `Session said: <its own first line>` and the rest of its report. A held or
     blocked branch with commits is kept as bundles with `<name>-ACCEPT.md`: **Garrett can still publish it by pasting
     "Read /Users/garrettpoe/137/moleculefinder/briefs/done/<name>-ACCEPT.md and follow it exactly."** The runner then
     rewrites `trust-reports/COWORK-TODAY.md` (a STOP file; any brief finished as DEPLOYED, HELD, BLOCKED or REVERTED; a
     brief waiting in the inbox over two days; the runner not able to run).
-11. **The emails** (the morning email's sender, Resend): DEPLOYED is "MoleculeFinder brief: DEPLOYED <name>", two
+12. **The emails** (the morning email's sender, Resend): DEPLOYED is "MoleculeFinder brief: DEPLOYED <name>", two
     lines ("Changed: ..." and "Look at: <the live address>"). HELD, BLOCKED and REVERTED are "MoleculeFinder ACTION
     <date>: brief <name> <verdict>" with the reason and **what is asked of him in one sentence** (HELD: the line to
     paste; BLOCKED: nothing, Cowork rewrites the brief; REVERTED: remove `briefs/STOP` once Cowork has said what failed).
+13. **Cleaning up** (HOUSEKEEPING-1): when a brief ends, whatever its verdict, every build output in its work folder
+    (`.next`, `.lighthouseci`, and `out` beside a `next.config.*`) is deleted (`briefs.clear_build_output`; the heartbeat
+    lists them under `build_output_deleted`), then the packages and the Python as before.
 
 ## 4. The publish gate: what it checks, and how it decides
 
@@ -123,7 +131,8 @@ step it would take; it pushes, writes and counts nothing.
 
 - **ETL:** every module in `moleculefinder_etl/review/` (this gate, the runner, the fix agent's box and checks, the trust
   reviews) and the reviews' allowlists (`drawings_rulings.yaml`, `facts_differences.yaml`, `walk_rules.yaml`,
-  `pitched_numbers.yaml`, `pitched/`); `prompts/`; the gate's, the runner's and the fix agent's tests; the weekly guards
+  `pitched_numbers.yaml`, `pitched/`); `prompts/`; the gate's, the runner's and the fix agent's tests, the moved clock
+  and its guard (`tests/conftest.py`, `tests/test_moved_clock.py`); the weekly guards
   (`scripts/mac/`, `drawing_guard.py`, `snapshot_guard.py`, `title_hold.py`, `products_hold.py`, `wikidata_age.py`,
   `ld50_hold.py`, `doors.py`, `presence.py`, `claims.py`, `inputs.py`); the source-licence rule (`sources/registry.py`,
   `licences*.yaml`, `licence_gate.py`); the dataset (`dataset.py`, `dataset_published.yaml`: a raised release publishes
@@ -150,7 +159,21 @@ step it would take; it pushes, writes and counts nothing.
     ./.venv/bin/python3 -m moleculefinder_etl.review.briefs --check-header <file>      # is a brief's header valid?
     ./.venv/bin/python3 -m moleculefinder_etl.review.briefs --prove                    # prove the session's box (~$0.25)
     ./.venv/bin/python3 -m moleculefinder_etl.review.publish --quiet-now               # rules 6 and 7, now
+    ./.venv/bin/python3 -m moleculefinder_etl.review.publish --resubmit <name>         # a finished brief, again
     scripts/mac/trust-review.sh briefs --no-wait --no-push --no-mail --no-cowork       # a rehearsal of the next brief
+
+**Resubmitting a finished brief** (HOUSEKEEPING-1, 2026-12-17): a brief that ended HELD or BLOCKED for a reason now
+fixed on `main` goes through the same gate again from its bundles in `done/` (`<name>-etl.bundle`, `<name>-web.bundle`),
+its own brief, header and `CHANGES.md`, merged onto today's `main` with every rule rerun (quiet, one publish a day, the
+smoke and the revert). Its report gets the new verdict on top and keeps the earlier one beneath; the runner's emails go
+out. Refused: a brief already published (its `GATE.json` or the ledger), one with no bundle, a header no longer valid.
+`--no-push` rehearses it. Run it from a person's command (a session the brief or Garrett asked), never from the runner;
+it waits up to the gate's own limits for quiet, so start it in the background. The ACCEPT file stays the fallback.
+
+**Moved clocks** (HOUSEKEEPING-1): `MFETL_TEST_CLOCK=tomorrow|+40d|monday-0330|<ISO time> ./.venv/bin/python3 -m pytest`
+runs the suite with the clock moved (`tests/conftest.py`, time-machine; files written during the run carry the moved
+time). `tests/test_moved_clock.py` runs the runner's, gate's and fix agent's tests under all three in every suite run, so
+a test that reads today's date without setting it fails the day it is written, not weeks later.
 
 A rehearsal can take a separate folder (`--briefs <dir> --out <dir>`) so it touches neither the real inbox's one-a-day
 state nor what Cowork reads.

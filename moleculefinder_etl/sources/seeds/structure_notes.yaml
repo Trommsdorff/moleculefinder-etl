@@ -6,7 +6,10 @@
 # changes a drawing, a key or an identifier: the record gets `structure_note` {line, confidence, source}
 # (assemble.structure_note_for), and only a record with a drawing and no display structure may have one (a display
 # structure carries its own line). The line is checked by the claim rule (kind `part`, key note.<slug>.line) and the
-# drawing seeds' house rules (drawings.text_problems, kind `note`). Each entry: line (shown), basis (why; not shown).
+# drawing seeds' house rules (drawings.text_problems, kind `note`). Each entry: line (shown), basis (why; not shown);
+# optionally caption: one short sentence printed UNDER the drawing itself (HOUSEKEEPING-1 line 7, Cowork 2026-12-17;
+# record `structure_note.caption`), held to the same rules (claim key note.<slug>.caption). A caption is words only:
+# it changes no drawing.
 # Each record here is also on the drawing-truth review's `kept-as-drawn` list (review/drawings_rulings.yaml).
 molecules:
   fluorine:
@@ -22,6 +25,7 @@ molecules:
     line: >-
       The drawing shows both of its isomers: commercial BHA is a mixture of two, with the tert-butyl group next to the
       hydroxyl group in one and next to the methoxy group in the other. Its formula and weight are those of one isomer.
+    caption: Both isomers of commercial BHA are drawn; the formula and weight are those of one.
     # Release B (2026-12-13, section 1): PubChem's record is the two-isomer mixture, so it printed C22H32O4, 361 g/mol,
     # the two molecules added together. BHA's molecule is C11H16O2, 180.24 g/mol (each isomer). `one_isomer` gives the
     # formula and weight the page prints; the build checks the SMILES is one of the record's two pieces and holds that

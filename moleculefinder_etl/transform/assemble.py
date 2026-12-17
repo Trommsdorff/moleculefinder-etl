@@ -1562,21 +1562,22 @@ def structure_note_for(slug: str, has_drawing: bool, display: dict | None) -> di
     if not e:
         return None
     line = " ".join(str(e.get("line") or "").split())
+    caption = " ".join(str(e.get("caption") or "").split())      # HOUSEKEEPING-1 line 7: printed under the drawing
     problems = []
     if not (line and str(e.get("basis") or "").strip()):
         problems.append("needs line and basis")
-    elif any(d in line for d in ("\u2014", "\u2013")):
-        problems.append("a dash in the line")
+    elif any(d in line + caption for d in ("\u2014", "\u2013")):
+        problems.append("a dash in the line or the caption")
     else:                                    # the drawing seeds' house rules (kind `note`, 30 to 280 characters)
         from .drawings import text_problems
-        problems += text_problems([(f"note.{slug}.note", line)])
+        problems += text_problems([(f"note.{slug}.note", line)] + ([(f"note.{slug}.note", caption)] if caption else []))
     if not has_drawing:
         problems.append("the record has no drawing for the note to go with")
     if display:
         problems.append("the record has a display structure, which carries its own line")
     if problems:
         raise SystemExit(f"{STRUCTURE_NOTES.name}: {slug}: " + "; ".join(problems))
-    return {"line": line, "confidence": "from_source", "source": _src("curated")}
+    return {"line": line, **({"caption": caption} if caption else {}), "confidence": "from_source", "source": _src("curated")}
 
 
 def structure_none_stand_in(slug: str) -> bool:

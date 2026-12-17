@@ -9,3 +9,23 @@
 # carcinogenic to humans (Group 1)." Read 2026-12-13.
 benzene:
   - {source: iarc, agent: benzene, group: "1", volume: "120", url: "https://publications.iarc.who.int/576"}
+
+# Potassium iodide (HOUSEKEEPING-1 line 9, Cowork's ruling, 2026-12-17): its line names the thyroid-blocking tablet, so it
+# cites that tablet's DailyMed label (US National Library of Medicine, public domain). iOSAT, Anbex Inc., set id
+# ea98aef8-93b6-4fac-be35-eb17a1a04a92, version 12 (effective 2025-10-03), a HUMAN OTC DRUG label marketed under NDA018664,
+# read 2026-12-17 from DailyMed's SPL. Its one active ingredient is UNII 1C4QK22F9J (POTASSIUM IODIDE, 130 mg), which the
+# FDA's UNII table resolves to PubChem CID 4875, this record (the build checks that). `uses` is the first sentence of the
+# label's "Uses" line, word for word (its second, an instruction, is not printed: no advice). A source on the record only:
+# no product page.
+potassium-iodide:
+  - source: dailymed
+    product: iOSAT
+    labeler: Anbex Inc.
+    setid: ea98aef8-93b6-4fac-be35-eb17a1a04a92
+    version: 12
+    category: NDA
+    application: NDA018664
+    unii: 1C4QK22F9J
+    uses: Helps prevent radioactive iodine from getting into the thyroid gland during a nuclear radiation emergency.
+    read: "2026-12-17"
+    url: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ea98aef8-93b6-4fac-be35-eb17a1a04a92

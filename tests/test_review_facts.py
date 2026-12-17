@@ -381,6 +381,33 @@ def test_a_conventional_formula_in_editorial_text_is_excused_when_the_atoms_matc
     assert ("formula", "one value, written two ways") in shapes(top)     # the top line is not editorial text
 
 
+def test_a_conventional_formula_with_a_group_in_parentheses_is_read_as_a_formula(snap):
+    # Trust fix qce5b8d (2026-12-15): the facts review read Ca3(PO4)2, Al(OH)3 and the other ruled conventional forms
+    # with a group in parentheses (conventional_formulas.yaml, Garrett's ruling 5) as "not a formula" on the embed
+    # card, and skipped them on the molecule page. A group counts its atoms times its subscript, as the build reads it.
+    (snap / "molecules" / "tricalcium-phosphate.json").write_text(json.dumps({
+        "slug": "tricalcium-phosphate", "title": "Tricalcium phosphate", "molecular_formula": "Ca3O8P2",
+        "formula_conventional": "Ca3(PO4)2", "molecular_weight": 310.18}))
+    assert facts.formula_value("Ca3(PO4)2") == facts.formula_value("Ca3O8P2")
+    assert facts.formula_value("(NH4)2CO3") == facts.formula_value("CH8N2O3")
+    assert facts.formula_value("Pt(NH3)2Cl2") == facts.formula_value("Cl2H6N2Pt")
+    assert facts.formula_value("Ca3(PO4") is None and facts.formula_value("Ca3PO4)2") is None
+    assert facts.formula_value("(pure)") is None and facts.formula_value("()2") is None
+    rv = review(snap)
+    card = {"slug": "tricalcium-phosphate", "name": "Tricalcium phosphate", "formula": "Ca3(PO4)2", "weight": 310.18}
+    before = len(rv.findings)
+    facts.check_embed(rv, json.dumps(card), "/embed/tricalcium-phosphate.json")
+    assert not [f for f in rv.findings[before:] if f["fact"] == "formula"]
+    assert rv.compared[("formula", "embed card", "the record")] == 1
+    facts.check_embed(rv, json.dumps({**card, "formula": "Ca3(PO4)3"}), "/embed/tricalcium-phosphate.json")
+    assert ("formula", "two different values") in shapes(rv.findings[before:])
+    page = run_page(rv, "/m/tricalcium-phosphate", mol_page("Tricalcium phosphate", "Ca3(PO4)2", "310.18"))
+    assert not [f for f in page if f["fact"] == "formula"]
+    assert rv.compared[("formula", "molecule page top line", "the record")] == 1     # read, no longer skipped
+    other = run_page(rv, "/m/tricalcium-phosphate", mol_page("Tricalcium phosphate", "Ca3(P2O8)", "310.18"))
+    assert ("formula", "one value, written two ways") in shapes(other)               # only the ruled form agrees
+
+
 def test_with_no_differences_nothing_is_excused(snap):
     rv = review(snap, differences={})
     run_page(rv, "/m/silicon-dioxide", mol_page("Silicon dioxide", "SiO2", "60.084"))

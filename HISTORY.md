@@ -2,6 +2,37 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## HOUSEKEEPING-1 (2026-12-17; Cowork's brief `../HOUSEKEEPING-1-PROMPT.md`; report `../HOUSEKEEPING-1-REPORT.md`)
+- **The date test, at its root.** `tests/test_briefs.py`'s Cowork test now sets its reports' file times (it asserted a
+  date it never set and expired on 2026-12-16, so release C's session went green on a red main). The whole suite and the
+  web's tests were run with the clock moved (tomorrow, +40 days, Monday 03:30 Eastern): one more hidden expiry found and
+  fixed, `tests/test_findings.py` (it read the FDA UNII table only while under 7 days old, so skipped silently six days
+  after each refresh; it now reads whatever table the inputs hold). The web had none.
+- **The guard:** `tests/conftest.py` (`MFETL_TEST_CLOCK`, time-machine 3.6.0, files written during the run carry the
+  moved time) and `tests/test_moved_clock.py`, which runs the runner's, the gate's, the fix agent's and the Mac trust
+  tests under all three clocks in every suite run (~45 s). Both protected (`publish.PROTECTED`).
+- **The runner checks main first** (`briefs.main_suite`): the ETL suite on a fresh clone of GitHub `main` before any
+  session; red or uncheckable: no session, the brief stays, the day's start is not used, BLOCKED in the heartbeat and an
+  ACTION email naming the failing tests. **And cleans up:** every `.next`, `.lighthouseci` and Next `out` in the work
+  folder is deleted when a brief ends (`briefs.clear_build_output`).
+- **Resubmit:** `mfetl review publish --resubmit <name>` (`publish.resubmit`) sends a finished brief's bundles through
+  the gate again onto today's main; refused when already published, bundle-less or the header is invalid.
+- **Line 6:** the fix agent's `b706a70` redone: the facts review reads a formula with a bracketed group through
+  `assemble._formula_atoms` (QUEUE qce5b8d ticked after the push).
+- **Line 7:** butylated hydroxyanisole: `kept-as-drawn` covers `atoms` too, asked only for a record whose note declares
+  `one_isomer` and whose drawing is copies of that formula (`review/drawings.py`); its note's `caption`, "Both isomers of
+  commercial BHA are drawn; the formula and weight are those of one.", is printed under the drawing (web). Words only:
+  the drawing guard lists nothing.
+- **Line 8:** mometasone's DRAWING queue line (qf7063e) ticked, resolved by release A's retitle to "Mometasone furoate".
+- **Line 9:** potassium iodide's line and description: "A salt added to table salt as a source of iodide, and the tablet
+  taken to protect the thyroid in a radiation emergency." It cites the iOSAT label (Anbex Inc., DailyMed set id
+  ea98aef8-93b6-4fac-be35-eb17a1a04a92 v12, NDA018664, OTC), matched by UNII 1C4QK22F9J, which the FDA UNII table
+  resolves to CID 4875 (the build checks it: `relationships.label_cite_errors`). No product page. `why_cites.yaml` takes
+  a `dailymed` label now beside IARC.
+- **Data moved:** two records (BHA's `structure_note.caption`; KI's `description`, `why_it_matters.text` and `.cites`), and
+  `data/seed/titles_held.json` lost KI (its old description named "KI", which made "KI" a pending parenthetical; the
+  live title "Potassium iodide" is unchanged). Pinned build twice, byte-identical, 0 PubChem POSTs.
+
 ## AUTOMATION-1, the brief runner and the publish gate (2026-12-15; branch `automation-2026-12`)
 Brief `../AUTOMATION-1-BRIEF-RUNNER-PROMPT.md` (Cowork, 2026-12-14; Garrett's YES, TRAFFIC-BOARD 2026-12-13 22:00). The
 report: `../AUTOMATION-1-REPORT.md`. Runbook: `docs/MAC-BRIEFS-AND-PUBLISHING.md`. No data change (the pinned build

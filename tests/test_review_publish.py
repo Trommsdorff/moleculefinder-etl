@@ -13,6 +13,7 @@ import fnmatch
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -714,3 +715,91 @@ def test_a_rehearsal_still_waits_for_the_dry_run_s_window(g):
 def test_a_red_suite_is_summarised_by_its_counts_and_failing_tests_never_a_header(out, want):
     """The second rehearsal (2026-12-15): the gate's record said only "short test summary info"."""
     assert publish.pytest_summary(out) == want
+
+
+# ═══ RESUBMITTING A FINISHED BRIEF (HOUSEKEEPING-1 line 10, 2026-12-17) ═══════════════════════════════════════════════
+RESUB_HEADER = """---
+name: test-brief
+model: opus
+titles_descriptions_limit: 0
+---
+# Brief: a wording change
+
+1. The home page's last line says "hello, reader".
+"""
+
+
+def _finished(g, report="STATUS: BLOCKED\nGate: the session reported BLOCKED: main was red\nSession said: STATUS: BLOCKED\n"):
+    """A brief the runner finished BLOCKED: its brief, changes file, report and bundles in briefs/done/."""
+    cand = g.cand(etl={"README.md": "etl, reworded\n"}, web=WORDING)
+    done = g.tmp / "briefs" / "done"
+    done.mkdir(parents=True, exist_ok=True)
+    (done / "test-brief.md").write_text(RESUB_HEADER)
+    (done / "test-brief-CHANGES.md").write_text("The home page's last line (brief line 8).\n")
+    (done / "test-brief-REPORT.md").write_text(report)
+    for repo in ("etl", "web"):
+        subprocess.run(["git", "bundle", "create", "-q", str(done / f"test-brief-{repo}.bundle"), "origin/main..brief-test-brief"],
+                       cwd=cand[repo]["src"], check=True, capture_output=True)
+    return done
+
+
+def _gate_for(g):
+    return lambda cand, **kw: publish.run(cand, ops=g.ops, out=kw["out"], briefs=kw["briefs"], state_dir=g.tmp / "state",
+                                          urls={k: str(v) for k, v in g.urls.items()}, work_root=g.tmp / "gate-work",
+                                          max_wait_s=600, log=lambda *_: None)
+
+
+def test_a_finished_brief_is_resubmitted_from_its_bundles_onto_todays_main_and_published(g):
+    done = _finished(g)
+    # main moves after the brief ended (the fix that unblocks it, on another file): the gate merges onto today's main
+    fixer = g.tmp / "fixer"
+    fix.clone(str(g.urls["etl"]), None, fixer, "fix-main")
+    write(fixer, {"tests/test_a.py": "def test_a():\n    assert True\n"})
+    git(fixer, "add", "-A")
+    git(fixer, "commit", "-q", "-m", "main: the date test sets its time")
+    git(fixer, "push", "-q", "origin", "fix-main:main")
+    moved = g.main("etl")
+    sent = []
+    r = publish.resubmit("test-brief", briefs=g.tmp / "briefs", state_dir=g.tmp / "state", run_fn=_gate_for(g),
+                         env={"RESEND_API_KEY": "k", "TRUST_REVIEW_MAIL_TO": "g@x"},
+                         send=lambda *a: sent.append(a) or {"ok": True}, log=lambda *_: None)
+    assert r["verdict"] == "DEPLOYED", r.get("reasons")
+    assert r["repos"]["etl"]["base"] == moved                                   # merged onto the moved main
+    assert g.main("etl") == r["repos"]["etl"]["tip"] and g.main("web") == r["repos"]["web"]["tip"]
+    rep = (done / "test-brief-REPORT.md").read_text()
+    assert rep.startswith("STATUS: DEPLOYED\nGate: resubmitted to the publish gate by hand on ")
+    assert "## The earlier verdict\n\nSTATUS: BLOCKED" in rep                    # the earlier verdict is kept
+    assert sent and sent[0][3] == "MoleculeFinder brief: DEPLOYED test-brief"
+    assert publish.ledger_today(g.tmp / "briefs", T0.date())["name"] == "test-brief"
+    # and once published it is refused
+    again = publish.resubmit("test-brief", briefs=g.tmp / "briefs", run_fn=_gate_for(g), log=lambda *_: None)
+    assert again["verdict"] == "REFUSED" and "already published" in again["reasons"][0]
+
+
+def test_a_resubmitted_brief_is_checked_like_any_other(g):
+    """The resubmission is the gate itself: an unexplained frozen change still holds it."""
+    _finished(g)
+    g.ops.frozen_branch = {**FROZEN, "index": {**FROZEN["index"], "title": "Another title"}}
+    r = publish.resubmit("test-brief", briefs=g.tmp / "briefs", run_fn=_gate_for(g), mail_now=False, log=lambda *_: None)
+    assert r["verdict"] == "HELD" and any("unexplained frozen change" in x for x in r["reasons"])
+    assert (g.tmp / "briefs" / "done" / "test-brief-REPORT.md").read_text().startswith("STATUS: HELD\n")
+
+
+@pytest.mark.parametrize("break_it,words", [
+    (lambda d: (d / "test-brief.md").unlink(), "no finished brief"),
+    (lambda d: [(d / f"test-brief-{r}.bundle").unlink() for r in ("etl", "web")], "no bundle"),
+    (lambda d: (d / "test-brief-GATE.json").write_text('{"verdict": "DEPLOYED"}'), "already published"),
+    (lambda d: (d / "test-brief.md").write_text(RESUB_HEADER.replace("name: test-brief", "name: other-brief")), "names other-brief"),
+])
+def test_a_brief_that_may_not_be_resubmitted_is_refused_before_anything_is_built(g, break_it, words):
+    done = _finished(g)
+    break_it(done)
+    calls = []
+    r = publish.resubmit("test-brief", briefs=g.tmp / "briefs", run_fn=lambda *a, **k: calls.append(1), log=lambda *_: None)
+    assert r["verdict"] == "REFUSED" and words in r["reasons"][0] and not calls
+
+
+def test_the_resubmit_command_is_in_the_gate_s_cli():
+    out = subprocess.run([sys.executable, "-m", "moleculefinder_etl.review.publish", "--help"], cwd=ROOT,
+                         capture_output=True, text=True, check=True).stdout
+    assert "--resubmit" in out and "--no-push" in out

@@ -29,6 +29,12 @@ goes to the publish gate (review/publish.py). The job then rewrites the report's
 and rewrites ``trust-reports/COWORK-TODAY.md``. A held or blocked branch is kept as bundles beside the report with
 ``<name>-ACCEPT.md``, which Garrett can paste to publish it by hand.
 
+MAIN FIRST (HOUSEKEEPING-1 line 4, 2026-12-17): before a session starts, the job runs the ETL suite on a fresh clone of
+GitHub's ``main`` (``main_suite``). Red (or not checkable): no session; the brief stays in the inbox, the day's one start is
+NOT used, and the ACTION email names the failing tests (the first folder brief, 2026-12-16, ran three hours on a red
+``main`` and could only end BLOCKED). When a brief ends, the work folder's build output (``.next``, ``out``,
+``.lighthouseci``, wherever a build left them) is deleted: the boxed session may not delete anything (the disk rule).
+
 EMAIL (the morning email's sender, Resend): "MoleculeFinder brief: started <name>" and "MoleculeFinder brief: DEPLOYED
 <name>" (two plain lines each); HELD, BLOCKED and REVERTED go out as "MoleculeFinder ACTION <date>: brief <name> <what>"
 with the reason and what is asked of him in one sentence. ``--no-mail`` writes them to the log and
@@ -185,6 +191,67 @@ def record_start(briefs: Path, day: dt.date, name: str, when: dt.datetime) -> No
     (briefs / STATE_FILE).write_text(json.dumps(st, indent=1) + "\n")
 
 
+BUILD_OUTPUT = (".next", ".lighthouseci")      # anywhere under the work folder; ``out`` only beside a Next config
+
+
+def clear_build_output(work: Path) -> list[str]:
+    """The disk rule for a brief's work folder: every web build's output goes when the brief ends (HOUSEKEEPING-1 line
+    5; the session of 2026-12-16 could not delete its ``.next``). Returns what was deleted (relative paths)."""
+    gone = []
+    if not work.is_dir():
+        return gone
+    for dirpath, dirnames, _files in os.walk(work):
+        here = Path(dirpath)
+        next_root = any((here / f"next.config{ext}").exists() for ext in (".ts", ".js", ".mjs"))
+        for d in list(dirnames):
+            if d in BUILD_OUTPUT or (d == "out" and next_root) or d == "node_modules" or d == ".git":
+                dirnames.remove(d)                     # never walk into these
+                if d in BUILD_OUTPUT or d == "out":
+                    shutil.rmtree(here / d, ignore_errors=True)
+                    gone.append(str((here / d).relative_to(work)))
+    return sorted(gone)
+
+
+def main_suite(dest: Path, url: str, venv: Path, log=print) -> dict:
+    """The ETL suite on a fresh clone of GitHub's ``main`` (outside the box, keys blank): {"passed", "sha", "failed":
+    [test ids], "summary", "error"}. ``passed`` False with ``error`` set means it could not be checked."""
+    from .fix_checks import pytest_summary
+    res = {"passed": False, "sha": None, "failed": [], "summary": "", "error": None}
+    try:
+        if dest.exists():
+            shutil.rmtree(dest)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        res["sha"] = fix.clone(url, fix.REAL_ETL, dest, "main-suite", log)
+        fix.ensure_venv(dest, venv, log)
+        (dest / ".venv").symlink_to(venv)
+        py = str(venv / "bin" / "python3")
+        s = publish._sh([py, "-m", "moleculefinder_etl.cli", "sync-inputs"], dest, 1800)
+        if s["rc"] != 0:
+            res["error"] = "sync-inputs failed on main: " + _short(s["tail"], 200)
+            return res
+        log("── the ETL suite on GitHub's main, before any session")
+        s = publish._sh([py, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE"], dest, 3600)
+        out = s["_out"]
+        res["failed"] = sorted({m for m in re.findall(r"^(?:FAILED|ERROR) (\S+)", out, re.MULTILINE)})
+        res["summary"] = pytest_summary(out)
+        res["passed"] = s["rc"] == 0 and " passed" in out and not res["failed"]
+        if not res["passed"] and not res["failed"]:
+            res["error"] = "the suite did not finish: " + _short(s["tail"], 200)
+    except (fix.PrepError, subprocess.SubprocessError, OSError) as e:
+        res["error"] = f"main could not be checked: {_short(e, 300)}"
+    finally:
+        shutil.rmtree(dest / "data" / "raw_cache", ignore_errors=True)
+    return res
+
+
+def main_red_words(suite: dict) -> str:
+    if suite.get("error") and not suite.get("failed"):
+        return f"GitHub's main could not be checked before the session ({suite['error']})"
+    names = ", ".join(suite.get("failed") or []) or "(see the summary)"
+    return (f"GitHub's main is red: the ETL suite fails there ({_short(suite.get('summary'), 120)}); "
+            f"the failing tests: {_short(names, 900)}")
+
+
 def start_reasons(now: dt.datetime, state_dir: Path, briefs: Path, **kw) -> list[str]:
     """Rule 6 at the start (the gate's own words); the one-a-day publish ledger is the gate's, not the start's."""
     return [r for r in publish.quiet_reasons(now, state_dir, briefs, OWN_LOCKS, **kw)
@@ -240,6 +307,7 @@ ASK = {
     "HELD": "Read the reasons in the report; to publish it as it stands, paste into Claude Code: Read {accept} and follow it exactly.",
     "BLOCKED": "Nothing was published and the site is unchanged; Cowork reads the report and writes the brief again, so nothing is needed from you unless Cowork asks.",
     "REVERTED": "The site is back as it was and unattended publishing is stopped; once Cowork has said what failed, remove the file /Users/garrettpoe/137/moleculefinder/briefs/STOP (or tell a Claude Code session to).",
+    "MAIN RED": "Nothing was started and the site is unchanged; main's failing tests need a fix first (Cowork briefs it), and the brief stays in the inbox and starts on the first evening main is green.",
 }
 
 
@@ -254,10 +322,11 @@ def emails_for(kind: str, name: str, day: dt.date, *, title: str = "", report: s
         text = [f"Changed: {report_field(report, 'Changed') or title}",
                 f"Look at: {report_field(report, 'Look at') or publish.SITE + '/'}"]
     else:
-        subject = f"MoleculeFinder ACTION {day.isoformat()}: brief {name} {kind}"
-        text = [f"Why: {_short('; '.join(reasons or []) or 'see the report', 600)}",
+        subject = f"MoleculeFinder ACTION {day.isoformat()}: brief {name} " + ("BLOCKED (main is red)" if kind == "MAIN RED" else kind)
+        text = [f"Why: {_short('; '.join(reasons or []) or 'see the report', 1200 if kind == 'MAIN RED' else 600)}",
                 "Asked of you: " + ASK[kind].format(accept=accept or f"/Users/garrettpoe/137/moleculefinder/briefs/done/{name}-ACCEPT.md"),
-                f"The report: briefs/done/{name}-REPORT.md on the Mac mini."]
+                ("The heartbeat: trust-reports/briefs-last-run.json on the Mac mini." if kind == "MAIN RED" else
+                 f"The report: briefs/done/{name}-REPORT.md on the Mac mini.")]
     return subject, mail.DASHES.sub("-", "\n".join(text)) + "\n"
 
 
@@ -402,6 +471,9 @@ class Hooks:
     def prepare(self, work: Path, name: str, header: dict, text: str) -> dict:
         return prepare(work, name, header, text, self.state_dir / "brief-venv", self.etl_url, self.web_url, self.log)
 
+    def main_suite(self, dest: Path) -> dict:
+        return main_suite(dest, self.etl_url, self.state_dir / "brief-venv", self.log)
+
     def prove(self, base: Path, header: dict, stamp: str) -> dict:
         return fix.prove_box(self.claude, base, self.state_dir / "brief-venv", self.env,
                              self.log_dir / f"brief-proof-{stamp}.jsonl", header["model"],
@@ -520,6 +592,18 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
                 log("waiting: " + "; ".join(why))
                 said = why
             sleep(publish.POLL_S)
+        # main first (HOUSEKEEPING-1 line 4): a red main starts nothing and does not use the day's one start
+        root = work_root or (state_dir / "brief-work")
+        hooks = hooks or Hooks(chem.find_claude(None), env, state_dir, log_dir, log=log)
+        suite = hooks.main_suite(root / f"{day.isoformat()}-main-suite")
+        if not suite.get("passed"):
+            why = main_red_words(suite)
+            subj, body = emails_for("MAIN RED", name, day, reasons=[why])
+            sent = send_email(subj, body, env, send, log, None, mail_now)
+            return stop("did not start", f"VERDICT: BLOCKED {name}, nothing started: {why}; {f.name} stays in the inbox "
+                                         "and today's start is not used", 3,
+                        {"name": name, "main": {k: suite.get(k) for k in ("sha", "failed", "summary", "error")},
+                         "emails": [sent], "reason": why})
         started = now_fn()
         record_start(briefs, day, name, started)
         running = briefs / "running" / f"{name}.md"
@@ -528,10 +612,8 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
         subj, body = emails_for("started", name, day, title=brief_title(text))
         sent = [send_email(subj, body, env, send, log, sink, mail_now)]
         stamp = started.strftime("%Y%m%d-%H%M%S")
-        root = work_root or (state_dir / "brief-work")
         fix.clear_old(root, day)
         work = root / f"{day.isoformat()}-{name}"
-        hooks = hooks or Hooks(chem.find_claude(None), env, state_dir, log_dir, log=log)
         verdict, reasons, report_text, changes_text, extra = "BLOCKED", [], None, None, {}
         try:
             info = hooks.prepare(work, name, header, text)
@@ -596,6 +678,7 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
             verdict, reasons = "BLOCKED", [f"preparing or running the session failed: {_short(e, 400)}"]
         finally:
             if work.exists():
+                extra["build_output_deleted"] = clear_build_output(work)
                 fix.tidy(work)
         rep = finalize(briefs, name, verdict, reasons, report_text)
         if extra.get("refused"):

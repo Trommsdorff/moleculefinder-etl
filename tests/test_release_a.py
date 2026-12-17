@@ -23,7 +23,7 @@ def _rec(slug):
 
 # ── IARC: cite and link only ───────────────────────────────────────────────────────────────────────────────────────────
 def test_benzene_s_line_carries_iarc_s_group_cited_and_linked():
-    cites = relationships.load_why_cites()
+    cites = {k: v for k, v in relationships.load_why_cites().items() if v[0]["source"] == "iarc"}   # KI's: a label
     assert cites == {"benzene": [{"source": "iarc", "agent": "benzene", "group": "1", "volume": "120",
                                   "url": "https://publications.iarc.who.int/576"}]}
     w = _rec("benzene")["why_it_matters"]

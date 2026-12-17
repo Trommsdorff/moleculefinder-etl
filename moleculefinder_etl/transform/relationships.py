@@ -125,6 +125,16 @@ def load_comparisons() -> dict[str, dict[str, str]]:
 CITE_FIELDS = ("source", "agent", "group", "volume", "url")
 IARC_GROUPS = ("1", "2A", "2B", "3")
 IARC_HOSTS = ("publications.iarc.who.int", "monographs.iarc.who.int")
+# A DailyMed label cited for a use a line states (HOUSEKEEPING-1 line 9, 2026-12-17: potassium iodide's thyroid-blocking
+# tablet). The label (US National Library of Medicine, public domain) is named by set id and version, with its product,
+# labeler, marketing category, the active ingredient's UNII, its "Uses" line quoted as the label prints it, and the day
+# it was read. It is a source on the molecule's record only: no product page. The UNII must resolve, in the FDA's UNII
+# table, to the molecule's own PubChem CID (matched by code, never by name; ``label_cite_errors``).
+LABEL_CITE_FIELDS = ("source", "product", "labeler", "setid", "version", "category", "application", "unii", "uses", "read",
+                     "url")
+LABEL_CATEGORIES = ("NDA", "ANDA", "BLA", "OTC MONOGRAPH DRUG")
+DAILYMED_LABEL_URL = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}"
+_SETID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 
 def _cite_errors(cites: list[dict], text: str) -> list[str]:
@@ -137,8 +147,11 @@ def _cite_errors(cites: list[dict], text: str) -> list[str]:
         if not registry.may_display(src):
             errors.append(f"cites: {src!r} is not a registered source that may be displayed")
             continue
+        if src == "dailymed":
+            errors.extend(_label_shape_errors(c))
+            continue
         if src != "iarc":
-            errors.append(f"cites: {src!r} has no citation rule here (only IARC's classifications so far)")
+            errors.append(f"cites: {src!r} has no citation rule here (only IARC's classifications and DailyMed labels)")
             continue
         if c.get("group") not in IARC_GROUPS:
             errors.append(f"cites: IARC group {c.get('group')!r} is not one of {', '.join(IARC_GROUPS)}")
@@ -149,6 +162,42 @@ def _cite_errors(cites: list[dict], text: str) -> list[str]:
         if f"Group {c.get('group')})" not in text and f"Group {c.get('group')} " not in text:
             errors.append(f"cites: the paragraph does not state Group {c.get('group')} in its own words")
     return errors
+
+
+def _label_shape_errors(c: dict) -> list[str]:
+    import datetime as _dt
+    errors = []
+    if not _SETID_RE.match(str(c.get("setid") or "")):
+        errors.append(f"cites: {c.get('setid')!r} is not a DailyMed set id")
+    if not isinstance(c.get("version"), int) or c["version"] < 1:
+        errors.append("cites: a DailyMed label needs its version number")
+    for f in ("product", "labeler", "uses"):
+        if not str(c.get(f) or "").strip():
+            errors.append(f"cites: a DailyMed label needs its {f}")
+    if c.get("category") not in LABEL_CATEGORIES:
+        errors.append(f"cites: the label's marketing category {c.get('category')!r} is not one of {', '.join(LABEL_CATEGORIES)}")
+    if not re.fullmatch(r"[0-9A-Z]{10}", str(c.get("unii") or "")):
+        errors.append(f"cites: {c.get('unii')!r} is not a UNII")
+    if c.get("url") != DAILYMED_LABEL_URL.format(setid=c.get("setid")):
+        errors.append("cites: the link is not the label's own DailyMed page")
+    try:
+        _dt.date.fromisoformat(str(c.get("read")))
+    except ValueError:
+        errors.append("cites: the day the label was read (read: YYYY-MM-DD)")
+    if any(d in str(c.get("uses") or "") for d in ("\u2014", "\u2013")):
+        errors.append("cites: a dash in the quoted use")
+    return errors
+
+
+def label_cite_errors(c: dict, rec: dict, table) -> list[str]:
+    """A DailyMed cite on a record: the label's active ingredient is the record's molecule BY CODE (its UNII resolves to
+    the record's CID in the FDA's UNII table), or an error."""
+    if table is None:
+        return ["cites: the FDA UNII table is not in data/raw_cache (run sync-inputs), so the label's code cannot be checked"]
+    cid = table.cid(c.get("unii")) if hasattr(table, "cid") else None
+    if cid != rec.get("cid"):
+        return [f"cites: the label's UNII {c.get('unii')} resolves to CID {cid}, not the record's CID {rec.get('cid')}"]
+    return []
 
 
 def build_comparisons(molecules: list[dict]) -> dict[str, dict]:
@@ -439,7 +488,7 @@ def attach_trails(molecules: list[dict]) -> None:
 
 
 # ── compile: curated "why it matters" ──────────────────────────────────────────
-def attach_why_it_matters(molecules: list[dict]) -> None:
+def attach_why_it_matters(molecules: list[dict], unii_table=None) -> None:
     """Attach ``rec['why_it_matters']`` = {text, confidence, source} for each molecule that has a
     curated line in why_it_matters.yaml (follow-up #1). Plain, experiential, non-advice wording;
     always ``from_source`` / MoleculeFinder curated. The web shows this in the world SELECTED panel
@@ -467,18 +516,32 @@ def attach_why_it_matters(molecules: list[dict]) -> None:
             errors.append(f"{slug}: cites with no why-it-matters line")
             continue
         errors.extend(f"{slug}: {e}" for e in _cite_errors(cs, curated[slug]))
+        labels = [c for c in cs if c.get("source") == "dailymed"]
+        if labels:                                   # a DailyMed label: matched to the molecule by its UNII
+            if unii_table is None:
+                from ..sources import fda_unii
+                unii_table = fda_unii.cached(max_age_days=10**6)   # whatever table the inputs hold; age is no matter
+            for c in labels:
+                errors.extend(f"{slug}: {e}" for e in label_cite_errors(c, by_slug[slug], unii_table))
         by_slug[slug]["why_it_matters"]["cites"] = cs
     if errors:
         raise SystemExit("why_cites.yaml compile failed:\n  " + "\n  ".join(errors))
 
 
 def load_why_cites() -> dict[str, list[dict]]:
-    """Read why_cites.yaml -> {slug: [{source, agent, group, volume, url}]}."""
+    """Read why_cites.yaml -> {slug: [{source, agent, group, volume, url}]} (an IARC classification) or the
+    ``LABEL_CITE_FIELDS`` of a DailyMed label (its version a number)."""
     if not WHY_CITES_YAML.exists():
         return {}
     data = yaml.safe_load(WHY_CITES_YAML.read_text()) or {}
-    return {str(k): [{f: " ".join(str(c.get(f) or "").split()) for f in CITE_FIELDS} for c in (v or [])]
-            for k, v in data.items()}
+
+    def one(c: dict) -> dict:
+        if c.get("source") == "dailymed":
+            d = {f: " ".join(str(c.get(f) or "").split()) for f in LABEL_CITE_FIELDS}
+            d["version"] = c.get("version") if isinstance(c.get("version"), int) else None
+            return d
+        return {f: " ".join(str(c.get(f) or "").split()) for f in CITE_FIELDS}
+    return {str(k): [one(c or {}) for c in (v or [])] for k, v in data.items()}
 
 
 def load_brands() -> dict[str, list[str]]:
