@@ -442,15 +442,18 @@ def test_a_note_needs_a_drawing_and_no_display_structure():
 # ── The deploy's rulings (Garrett's word, 2026-11-27; brief ../TRUST-2C-DRAWING-FINDINGS-DEPLOY-PROMPT.md) ──────────
 # Ruling 1: each unit's functional groups and elements, matched on the unit. They are the hubs the stand-in record had
 # (the fixture), so no hub count moves for the seven; the weight goes, so inulin leaves the over-1000 g/mol hub.
+# Release C (2026-12-16, brief line 4): a glycoside link's oxygen sits on a carbon that carries a second oxygen, so it
+# is not an ether; the five sugar units leave the Ethers hub (none has a true ether oxygen). RELEASE_C_LEFT says so.
 UNIT_HUBS = {
-    "chitin": {"alcohols", "amides", "ethers", "element-nitrogen"},
-    "hyaluronic-acid": {"alcohols", "carboxylic-acids", "amides", "ethers", "element-nitrogen"},
-    "glycogen": {"alcohols", "ethers"},
-    "maltodextrin": {"alcohols", "ethers"},
-    "inulin": {"alcohols", "ethers"},
+    "chitin": {"alcohols", "amides", "element-nitrogen"},
+    "hyaluronic-acid": {"alcohols", "carboxylic-acids", "amides", "element-nitrogen"},
+    "glycogen": {"alcohols"},
+    "maltodextrin": {"alcohols"},
+    "inulin": {"alcohols"},
     "poly-methyl-methacrylate": {"esters"},
     "acrylonitrile-butadiene-styrene": {"aromatics", "element-nitrogen"},
 }
+RELEASE_C_LEFT = {s: {"ethers"} for s in ("chitin", "hyaluronic-acid", "glycogen", "maltodextrin", "inulin")}
 
 
 def _hub_slugs(slugs):
@@ -467,7 +470,7 @@ def test_ruling_1_each_units_hubs_are_matched_on_the_unit(slug):
     assert got == UNIT_HUBS[slug]
     assert {c["slug"] for c in assemble.unit_hub_categories(slug)} == UNIT_HUBS[slug]
     was = _hub_slugs(before["categories"])
-    assert was - got == ({"over-1000-g-mol"} if slug == "inulin" else set()), slug
+    assert was - got == ({"over-1000-g-mol"} if slug == "inulin" else set()) | RELEASE_C_LEFT.get(slug, set()), slug
     assert got - was == set(), slug
     assert _seed(slug)["hubs"] == assemble.UNIT_HUBS
 

@@ -178,6 +178,7 @@ functional_groups:
   amides:            an amide bond
   amines:            an amine group
   aromatics:         an aromatic ring
+  carbamates:        a carbamate group             # release C line 3 (a carbamate is not an ester)
   carboxylic-acids:  a carboxylic acid group
   esters:            an ester group
   ethers:            an ether linkage

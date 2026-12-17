@@ -31,13 +31,22 @@ CASES: dict[str, tuple[dict[str, str], dict[str, str]]] = {
     ),
     "amines": (
         {"methylamine": "CN", "dopamine": "NCCc1ccc(O)c(O)c1", "amphetamine": "CC(N)Cc1ccccc1",
-         "trimethylamine": "CN(C)C", "diphenhydramine": "CN(C)CCOC(c1ccccc1)c1ccccc1"},
+         "trimethylamine": "CN(C)C", "diphenhydramine": "CN(C)CCOC(c1ccccc1)c1ccccc1",
+         # Release C line 1: a protonated primary, secondary or tertiary amine (agaritine is the snapshot's own SMILES).
+         "agaritine": "C1=CC(=CC=C1CO)NNC(=O)CC[C@@H](C(=O)[O-])[NH3+]",
+         "dimethylammonium": "C[NH2+]C", "trimethylammonium": "C[NH+](C)C"},
         # Release B: an aliphatic tertiary amine counts (trimethylamine and diphenhydramine are in the positives
         # below); a quaternary ammonium ion, a sulfonamide, a guanidine and a hydrazine do not.
         {"acetamide": "CC(N)=O", "urea": "NC(N)=O",
          "caffeine": "Cn1cnc2c1c(=O)n(C)c(=O)n2C", "choline": "C[N+](C)(C)CCO",
          "celecoxib": "CC1=CC=C(C=C1)C2=CC(=NN2C3=CC=C(C=C3)S(=O)(=O)N)C(F)(F)F",
-         "creatine": "CN(CC(=O)O)C(=N)N", "hydralazine": "C1=CC=C2C(=C1)C=NN=C2NN"},
+         "creatine": "CN(CC(=O)O)C(=N)N", "hydralazine": "C1=CC=C2C(=C1)C=NN=C2NN",
+         # Release C line 1: never NH4+, a quaternary nitrogen, or a protonated nitrogen on a C=O, C=S or C=N carbon,
+         # on a sulfonyl, or on N or O.
+         "ammonium chloride": "[NH4+].[Cl-]", "protonated amide": "CC(=O)[NH3+]",
+         "protonated thioamide": "CC(=S)[NH3+]", "protonated guanidine": "NC(=N)[NH3+]",
+         "protonated sulfonamide": "CS(=O)(=O)[NH3+]", "hydrazinium": "C[NH2+]N",
+         "hydroxylammonium": "[NH3+]O", "trimethylamine N-oxide": "C[N+](C)(C)[O-]"},
     ),
     "aromatics": (
         {"benzene": "c1ccccc1", "toluene": "Cc1ccccc1", "aspirin": "CC(=O)Oc1ccccc1C(=O)O"},
@@ -58,7 +67,15 @@ CASES: dict[str, tuple[dict[str, str], dict[str, str]]] = {
         {"ethyl acetate": "CCOC(C)=O", "methyl salicylate": "COC(=O)c1ccccc1O",
          "aspirin": "CC(=O)Oc1ccccc1C(=O)O"},
         {"acetic acid": "CC(=O)O", "diethyl ether": "CCOCC", "acetone": "CC(C)=O",
-         "acetamide": "CC(N)=O"},
+         "acetamide": "CC(N)=O",
+         # Release C line 3: a carbamate is not an ester.
+         "meprobamate": "CCCC(C)(COC(=O)N)COC(=O)N", "methocarbamol": "COc1ccccc1OCC(O)COC(N)=O"},
+    ),
+    "carbamates": (
+        {"meprobamate": "CCCC(C)(COC(=O)N)COC(=O)N", "methocarbamol": "COc1ccccc1OCC(O)COC(N)=O",
+         "methyl carbamate": "COC(N)=O"},
+        {"ethyl acetate": "CCOC(C)=O", "urea": "NC(N)=O", "carbamic acid": "NC(=O)O", "acetamide": "CC(N)=O",
+         "dimethyl carbonate": "COC(=O)OC"},
     ),
     "amides": (
         {"acetamide": "CC(N)=O", "acetaminophen": "CC(=O)Nc1ccc(O)cc1",
@@ -81,7 +98,11 @@ CASES: dict[str, tuple[dict[str, str], dict[str, str]]] = {
     "ethers": (
         {"diethyl ether": "CCOCC", "anisole": "COc1ccccc1", "tetrahydrofuran": "C1CCOC1"},
         {"ethyl acetate": "CCOC(C)=O", "ethanol": "CCO", "acetic acid": "CC(=O)O", "water": "O",
-         "ethylene oxide": "C1CO1"},
+         "ethylene oxide": "C1CO1",
+         # Release C line 4: an acetal, ketal or hemiacetal oxygen, a glycoside link, a methylenedioxy bridge.
+         "glucose (ring)": "OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O", "sucrose": (
+             "C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O"),
+         "safrole": "C=CCc1ccc2c(c1)OCO2", "acetone dimethyl ketal": "COC(C)(C)OC"},
     ),
     "halogenated": (
         {"chloroform": "ClC(Cl)Cl", "iodoform": "IC(I)I",
@@ -93,7 +114,9 @@ CASES: dict[str, tuple[dict[str, str], dict[str, str]]] = {
         {"phosphoric acid": "OP(=O)(O)O", "dimethyl phosphate": "COP(=O)(O)OC",
          "dihydrogen phosphate": "OP(=O)(O)[O-]"},
         {"triphenylphosphine": "c1ccc(cc1)P(c1ccccc1)c1ccccc1", "sulfuric acid": "OS(=O)(=O)O",
-         "ethanol": "CCO", "fosfomycin": "C[C@H]1[C@H](O1)P(=O)(O)O"},
+         "ethanol": "CCO", "fosfomycin": "C[C@H]1[C@H](O1)P(=O)(O)O",
+         # Release C line 2: a P-N (a phosphoramidate) and a P-F are not phosphates.
+         "phosphocreatine": "CN(CC(=O)O)C(=N)NP(=O)(O)O", "sodium monofluorophosphate": "[O-]P(=O)([O-])F.[Na+].[Na+]"},
     ),
     "epoxides": (
         {"ethylene oxide": "C1CO1", "fosfomycin": "C[C@H]1[C@H](O1)P(=O)(O)O"},
@@ -149,8 +172,7 @@ def test_no_structure_is_no_groups():
 
 # ── Release B (2026-12-13): ONE rule per group. A drawing part either names the hub's group (`group:`) or is a narrower
 # rule whose every match lies inside it, so a part can never light a group the molecule's hub line does not list.
-PART_HUB = {"amine": "amines", "tertiary-amine": "amines", "amide": "amides", "ester": "esters", "lactone": "esters",
-            "carbamate": "esters", "ether": "ethers", "phosphate": "phosphates"}
+PART_HUB = {"amine": "amines", "tertiary-amine": "amines", "amide": "amides", "ester": "esters", "lactone": "esters"}
 
 
 def _parts_defaults():
@@ -160,8 +182,11 @@ def _parts_defaults():
     return {d["id"]: d for d in (yaml.safe_load(PARTS_SEED.read_text()) or {}).get("defaults") or []}
 
 
+# Release C (2026-12-16, brief lines 2 to 4): the carbamate, ether and phosphate parts moved from PART_HUB (narrower
+# than the hub) to here (the hub's rule, character for character): the hubs now use the parts' own rules.
 SHARED = {"aldehyde": "aldehydes", "phenol": "phenols", "epoxide": "epoxides", "halogen": "halogenated",
-          "carboxylic-acid": "carboxylic-acids", "ketone": "ketones", "thiol": "thiols", "alcohol": "alcohols"}
+          "carboxylic-acid": "carboxylic-acids", "ketone": "ketones", "thiol": "thiols", "alcohol": "alcohols",
+          "carbamate": "carbamates", "ether": "ethers", "phosphate": "phosphates"}
 
 
 def test_a_shared_part_is_the_hub_rule_character_for_character():
