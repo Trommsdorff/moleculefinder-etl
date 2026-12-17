@@ -13,7 +13,8 @@ from rdkit import Chem
 from rdkit.Chem.rdMolDescriptors import CalcMolFormula
 
 from moleculefinder_etl.review import drawings as D
-from moleculefinder_etl.transform import assemble, claims, relationships as rel, structures
+from moleculefinder_etl.transform import assemble, claims, structures
+from moleculefinder_etl.transform import relationships as rel
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAP = ROOT / "data" / "snapshots"
