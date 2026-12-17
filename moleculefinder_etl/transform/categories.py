@@ -29,13 +29,30 @@ from __future__ import annotations
 #   phosphates    the phosphorus is bonded to no carbon (fosfomycin and glyphosate are phosphonic acids). Narrower than
 #                 the part `phosphate` (all four neighbours oxygens), which also leaves out a P-N and a P-F: not ruled,
 #                 so the hub keeps phosphocreatine, remdesivir and sodium monofluorophosphate (RELEASE-B-REPORT.md).
+#                 Ruled at release C (below): the hub now uses the part's rule.
 #   ethers        the oxygen is not in a three-membered ring (an epoxide is its own group): fosfomycin, scopolamine
 #                 and hyoscine butylbromide left.
 #   epoxides, phosphonic-acids, thioesters   NEW (fosfomycin is a phosphonic acid and an epoxide; benfotiamine an
 #                 amide and a thioester). A group with fewer than three members gets no hub: the molecule's page names it
 #                 without a link (assemble.NAMED_WITHOUT_HUB).
+# ── Release C (2026-12-16, ../BRIEF.md; the patterns release B listed and did not change) ─────────────────────────────
+#   amines        line 1: a PROTONATED primary, secondary or tertiary amine counts (agaritine's glutamyl alpha-amino group
+#                 is drawn as the zwitterion's NH3+, a four-connected nitrogen the three-connected arms never saw). The
+#                 protonated arms carry the neutral arms' exclusions (no nitrogen on a C=O, C=S or C=N carbon, on a
+#                 sulfonyl, or on N or O); a protonated tertiary amine has three saturated carbons, as the neutral one does.
+#                 NH4+ (no carbon) and a quaternary nitrogen (no hydrogen) are never amines.
+#   phosphates    line 2: a phosphorus bonded to four oxygens, the drawing part `phosphate`'s rule character for character:
+#                 a P-N (phosphocreatine, remdesivir: phosphoramidates) and a P-F (sodium monofluorophosphate) leave.
+#   esters, carbamates  line 3: an oxygen and a nitrogen on the same C=O carbon is a carbamate, not an ester; the
+#                 carbamates leave Esters (unless they also carry a true ester) and form the group "Carbamates", the part
+#                 `carbamate`'s rule character for character. A carbonate (two oxygens) stays as it was (the brief: list
+#                 it and leave it).
+#   ethers        line 4: an oxygen on a carbon that carries another oxygen (an acetal, ketal or hemiacetal oxygen, a
+#                 glycoside link, a methylenedioxy bridge) is not an ether: the part `ether`'s rule character for character.
 _AMINE_H = "[NX3;H2,H1;!$(N-C=[O,S,N]);!$(N-S(=O)=O);!$(N-[#7,#8]);!a]"
 _AMINE_TERTIARY = "[NX3;H0;+0;$(N([CX4])([CX4])[CX4])]"
+_AMINE_H_PROTONATED = "[NX4+;H3,H2;!$(N-C=[O,S,N]);!$(N-S(=O)=O);!$(N-[#7,#8])]"
+_AMINE_TERTIARY_PROTONATED = "[NX4+;H1;$(N([CX4])([CX4])[CX4])]"
 
 FUNCTIONAL_GROUPS = {
     "alcohols": "[CX4][OX2H]",
@@ -45,24 +62,30 @@ FUNCTIONAL_GROUPS = {
     # until 2026-09-12 (feedback triage MF-3); carbonic and carbamic acid would have joined
     # them. tests/test_categories.py pins every pattern in this table.
     "carboxylic-acids": "[CX3;$([CX3H1]),$([CX3][#6])](=O)[OX2H1]",
-    "amines": f"[$({_AMINE_H}),$({_AMINE_TERTIARY})]",
+    "amines": f"[$({_AMINE_H}),$({_AMINE_TERTIARY}),$({_AMINE_H_PROTONATED}),$({_AMINE_TERTIARY_PROTONATED})]",
     "aromatics": "c1ccccc1",
     "ketones": "[#6][CX3](=O)[#6]",
     # H1 or H2 on the carbonyl carbon (formaldehyde counts), and no O or N on it (release B).
     "aldehydes": "[CX3;H1,H2;!$(C[O,N;!$(*=*)])]=[OX1]",
-    "esters": "[CX3](=[OX1])[OX2H0][#6]",
+    # Release C line 3: no nitrogen on the C=O carbon (that is a carbamate, below).
+    "esters": "[CX3;!$(C(=O)[NX3])](=[OX1])[OX2H0][#6]",
     "amides": "[NX3][CX3;$([CX3][#6]),$([CX3H1])](=[OX1])",
     # An O-H on a benzene ring. Distinct from "alcohols", which is the aliphatic case.
     "phenols": "[OX2H][c;$(c1ccccc1)]",
     "thiols": "[#16X2H]",
     # Both oxygen neighbors must be non-carbonyl carbons, or every ester would also
-    # read as an ether (the ester oxygen does bridge two carbons); not in a three-membered ring (release B).
-    "ethers": "[OD2;!r3]([#6;!$([#6]=[OX1])])[#6;!$([#6]=[OX1])]",
+    # read as an ether (the ester oxygen does bridge two carbons); not in a three-membered ring (release B); neither
+    # carbon carries a second oxygen (release C line 4: an acetal, ketal, hemiacetal or methylenedioxy oxygen).
+    "ethers": "[OD2;!r3]([#6;!$([#6]=[OX1]);!$([CX4]([OX2])[OX2])])[#6;!$([#6]=[OX1]);!$([CX4]([OX2])[OX2])]",
     "halogenated": "[F,Cl,Br,I;$(*[#6])]",
-    "phosphates": "[PX4;!$(P[#6])](=[OX1])([OX2,OX1-])[OX2,OX1-]",
+    # Release C line 2: all four of the phosphorus's neighbours are oxygens (no P-C, no P-N, no P-F).
+    "phosphates": "[PX4](=[OX1])([OX2,OX1-])([OX2,OX1-])[OX2,OX1-]",
     "epoxides": "[#6;r3]1[OX2;r3][#6;r3]1",
     "phosphonic-acids": "[PX4](=[OX1])([#6])([OX2H1,OX1-])[OX2H1,OX1-]",
     "thioesters": "[#6][CX3](=[OX1])[SX2][#6]",
+    # Release C line 3 (Garrett's ruling, 2026-12-14: its own hub, /in/carbamates). Last in the table, so no record's
+    # other groups change their order.
+    "carbamates": "[NX3][CX3](=[OX1])[OX2][#6]",
 }
 
 

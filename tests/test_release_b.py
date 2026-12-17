@@ -47,10 +47,26 @@ HALOGENATED_OUT = ("sodium-chloride", "potassium-iodide", "sodium-fluoride", "ca
                    "iodine", "sodium-hypochlorite", "hypochlorous-acid", "stannous-fluoride", "cisplatin")
 
 
+# Release C (2026-12-16, brief line 1): agaritine is back in Amines through its glutamyl alpha-amino group (the
+# zwitterion's NH3+), never through its hydrazide nitrogens; for it the test asks exactly that, atom by atom.
+RELEASE_C_AMINES_BACK = ("agaritine",)
+_NOT_AN_AMINE_N = "[#7;$(*-C=[O,S,N]),$(*-S(=O)=O),$(*-[#7,#8])]"
+
+
 @snap
 @pytest.mark.parametrize("slug", AMINES_OUT)
 def test_an_amidine_guanidine_sulfonamide_or_hydrazine_is_not_an_amine(slug):
-    assert "amines" not in groups(slug)
+    from rdkit import Chem
+
+    from moleculefinder_etl.transform.categories import FUNCTIONAL_GROUPS
+    mol = Chem.MolFromSmiles(rec(slug)["isomeric_smiles"])
+    amine_n = {m[0] for m in mol.GetSubstructMatches(Chem.MolFromSmarts(FUNCTIONAL_GROUPS["amines"]))}
+    excluded = {m[0] for m in mol.GetSubstructMatches(Chem.MolFromSmarts(_NOT_AN_AMINE_N))}
+    assert excluded and not amine_n & excluded, slug
+    if slug in RELEASE_C_AMINES_BACK:
+        assert "amines" in groups(slug)
+    else:
+        assert "amines" not in groups(slug)
 
 
 @snap
@@ -123,7 +139,9 @@ def test_the_salts_rule():
     assert assemble.ruled_family(salt, "organic-acid") == "organic-acid-salt"
     assert assemble.ruled_family({"isomeric_smiles": "CCC(=O)[O-]"}, "organic-acid") == "organic-acid"   # lone anion
     assert assemble.ruled_family({"isomeric_smiles": "CC(=O)O"}, "organic-acid") == "organic-acid"
-    assert assemble.ruled_family(salt, "other") == "other"
+    # Release C line 7 (2026-12-16): a carboxylate salt filed under "other" is a salt too; any other family keeps its own.
+    assert assemble.ruled_family(salt, "other") == "organic-acid-salt"
+    assert assemble.ruled_family(salt, "amine") == "amine"
 
 
 def test_the_new_patterns():

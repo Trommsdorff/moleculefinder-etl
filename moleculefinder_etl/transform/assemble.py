@@ -655,13 +655,21 @@ def _apply_primary_ld50(rec: dict) -> None:
 # sorbate, calcium citrate ...) is a salt, not an acid: it has no acidic hydrogen on the carboxyl group left. A lone
 # carboxylate anion (propionate) has no counter-ion and is not a salt: it stays. One rule, so a new salt row cannot be
 # misfiled (tests/test_release_b.py).
-_CARBOXYLATE = "[CX3](=O)[OX1-]"
+# The carboxylate carbon carries a carbon or a single hydrogen (release C, as the carboxylic-acids group asks): a
+# carbonate or bicarbonate ion (C(=O)([O-])[O-], every carbon neighbour an oxygen) is an inorganic salt, not one of these.
+_CARBOXYLATE = "[CX3;$([CX3H1]),$([CX3][#6])](=O)[OX1-]"
 _CATION = "[+,+2,+3,+4;!$([N+](=O)[O-]);!$([#7+][O-])]"   # +2 and up too: calcium and magnesium salts
 
 
+# Release C line 7 (2026-12-16): the same rule for a record still filed under "other" (no family fits): a carboxylate
+# anion with a positive ion beside it is a salt of an organic acid too (chromium(III) picolinate, lithium orotate,
+# magnesium glycinate, tartrazine, thiomersal; tests/test_release_c.py).
+SALT_FROM_FAMILIES = ("organic-acid", "other")
+
+
 def ruled_family(rec: dict, family: str | None) -> str | None:
-    """The family a record is filed under after the ruled rules (release B): an organic acid's salt is a salt."""
-    if family != "organic-acid":
+    """The family a record is filed under after the ruled rules (release B, C): an organic acid's salt is a salt."""
+    if family not in SALT_FROM_FAMILIES:
         return family
     smiles = rec.get("isomeric_smiles") or rec.get("canonical_smiles") or ""
     if "." not in smiles:
