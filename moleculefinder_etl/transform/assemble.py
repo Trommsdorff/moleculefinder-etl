@@ -1130,6 +1130,7 @@ MIN_HUB_MEMBERS = 3
 NAMED_WITHOUT_HUB = frozenset({
     ("family", "sterol"), ("family", "steroid"), ("family", "quaternary-ammonium"), ("family", "amino-sugar"),
     ("family", "organic-acid-salt"),
+    ("family", "nucleoside"),                 # release D line 2: adenosine, the one nucleoside, named without a hub
     ("functional_group", "epoxides"), ("functional_group", "phosphonic-acids"), ("functional_group", "thioesters"),
 })
 
@@ -1382,6 +1383,30 @@ def _replaced_by_unit(slug: str) -> bool:
 
 
 UNIT_HUBS = "repeat-unit"
+GROUP_RULINGS = SEEDS_DIR / "group_rulings.yaml"
+
+
+@functools.lru_cache(maxsize=1)
+def _group_rulings() -> dict:
+    """seeds/group_rulings.yaml ``groups_from`` (release D line 10). Each entry needs a parsing ``smiles`` and a
+    ``reason``; a bad entry stops the build."""
+    from rdkit import Chem
+    data = (yaml.safe_load(GROUP_RULINGS.read_text()) or {}) if GROUP_RULINGS.exists() else {}
+    out = {}
+    for slug, e in (data.get("groups_from") or {}).items():
+        smiles = str((e or {}).get("smiles") or "").strip()
+        if not smiles or not str((e or {}).get("reason") or "").strip():
+            raise SystemExit(f"group_rulings.yaml: {slug}: needs `smiles` and `reason`")
+        if Chem.MolFromSmiles(smiles) is None:
+            raise SystemExit(f"group_rulings.yaml: {slug}: the SMILES does not parse")
+        out[str(slug)] = smiles
+    return out
+
+
+def group_ruling_smiles(slug: str) -> str | None:
+    """The structure a record's functional groups are matched on by a ruling (group_rulings.yaml), or None: the
+    record's own. Only the functional groups move; the drawing, formula and element hubs stay the record's."""
+    return _group_rulings().get(slug)
 
 
 def unit_hub_categories(slug: str) -> list[dict]:
@@ -1824,21 +1849,25 @@ def assemble_record(row: dict, fetched: dict, taken: set, prior: dict | None = N
 
     _apply_primary_ld50(rec)
 
-    # Functional-group categories (RDKit SMARTS → computed membership).
-    for fg in categories.functional_groups(iso or ""):
+    # Functional-group categories (RDKit SMARTS → computed membership). A record with a group ruling
+    # (seeds/group_rulings.yaml, release D line 10: chitosan) is matched on the ruled structure instead.
+    ruled = group_ruling_smiles(slug)
+    mark = {"from": "group_ruling"} if ruled else {}
+    for fg in categories.functional_groups(ruled or iso or ""):
         rec["categories"].append({"slug": fg, "name": _titleize(fg), "kind": "functional_group",
-                                  "confidence": label_for("functional_group"), "source": _src("rdkit")})
+                                  "confidence": label_for("functional_group"), "source": _src("rdkit"), **mark})
     # The deploy of the drawing findings (Garrett's ruling 1, 2026-11-27): a polymer whose repeat unit replaces its
     # PubChem record takes its functional-group and element hubs from that unit (repeat_units.yaml `hubs`).
     rec["categories"].extend(unit_hub_categories(slug))
 
-    # Primary family (Color System Brief §2b): first kind:type membership that maps
-    # to a hued family. Consumed by the family pills/cards/neighbors/roam on the web.
-    rec["family"] = families.family_of(rec["categories"])
-
     # Scope B bucket (the primary color/roam dimension): from the canon row when the core
     # list supplies it. No-op for rows without one; the hand-model path stamps its own.
     apply_scope_bucket(rec, row.get("scope_bucket"), row.get("scope_family"))
+
+    # Primary family (Color System Brief §2b): first kind:type membership that maps
+    # to a hued family, else a scope family that owns a hue (release D: the nucleic families).
+    # Consumed by the family pills/cards/neighbors/roam on the web.
+    rec["family"] = families.family_of(rec["categories"], rec.get("scope_family"))
 
     # Hooks (plan §7.1). hooks.hooks_for reads these exact keys.
     rec["hooks"] = hooks.hooks_for({
@@ -1911,8 +1940,8 @@ def assemble_handmodel(row: dict, meta: dict, taken: set) -> dict:
         rec["categories"].append({"slug": fam_slug, "name": _TYPE_NAMES.get(fam_slug, _titleize(fam_slug)),
                                   "kind": "type", "confidence": label_for("curated_fact"),
                                   "source": _src("curated")})
-    rec["family"] = families.family_of(rec["categories"])
     apply_scope_bucket(rec, meta.get("bucket"), meta.get("family"))
+    rec["family"] = families.family_of(rec["categories"], rec.get("scope_family"))
     rec["sources"] = ["curated"] + (["wikidata"] if rec["summary"] else [])
     return rec
 

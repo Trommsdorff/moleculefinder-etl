@@ -1,0 +1,19 @@
+# Group rulings (release D, 2026-12-18; Garrett's ruling of 2026-12-16 through Cowork's brief, line 10): a record whose
+# PubChem structure carries a group the substance itself does not have takes its functional groups from the structure
+# named here instead, one record at a time, each with its reason. Read by assemble.group_ruling_smiles; the memberships
+# are marked `from: group_ruling` and the molecule page's notes say so. This changes no drawing: the record's own
+# structure, drawing, formula, weight, identifiers and element hubs stay PubChem's.
+#
+#   smiles:  the structure the groups are matched on (`*` marks where a chain carries on; a `*` is no element and
+#            matches no group).
+#   reason:  why the record's own structure is not the one to read.
+groups_from:
+  # Chitosan is the deacetylated polymer of glucosamine units joined beta-1,4: amines and alcohols, no carbamate and no
+  # amide. The unit below is chitin's two-unit chain (repeat_units.yaml) with the acetamido group on each carbon 2
+  # replaced by the free amine (2-amino-2-deoxy-D-glucose, glucosamine), the configuration at carbon 2 unchanged.
+  chitosan:
+    smiles: "*O[C@@H]1O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O*)[C@H](O)[C@H]2N)[C@H](O)[C@H]1N"
+    reason: >-
+      PubChem's record of chitosan, CID 71853, is a chain of nine glucosamine units whose end unit's nitrogen carries a
+      methyl carbamate (a methoxycarbonyl group), which chitosan does not have; its groups are read from its glucosamine
+      repeat unit instead.

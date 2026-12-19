@@ -53,6 +53,12 @@ _AMINE_H = "[NX3;H2,H1;!$(N-C=[O,S,N]);!$(N-S(=O)=O);!$(N-[#7,#8]);!a]"
 _AMINE_TERTIARY = "[NX3;H0;+0;$(N([CX4])([CX4])[CX4])]"
 _AMINE_H_PROTONATED = "[NX4+;H3,H2;!$(N-C=[O,S,N]);!$(N-S(=O)=O);!$(N-[#7,#8])]"
 _AMINE_TERTIARY_PROTONATED = "[NX4+;H1;$(N([CX4])([CX4])[CX4])]"
+# Release D (the carboxylates): any metal atom (the alkali and alkaline-earth metals, the transition metals, the
+# lanthanides, and aluminium, gallium, indium, tin, thallium, lead and bismuth), and a positive ion that is no nitro
+# group's or N-oxide's N+ (assemble._CATION's exclusions).
+_METAL = ("[Li,Na,K,Rb,Cs,Be,Mg,Ca,Sr,Ba,Sc,Ti,V,Cr,Mn,Fe,Co,Ni,Cu,Zn,Y,Zr,Nb,Mo,Tc,Ru,Rh,Pd,Ag,Cd,"
+          "La,Ce,Pr,Nd,Pm,Sm,Eu,Gd,Tb,Dy,Ho,Er,Tm,Yb,Lu,Hf,Ta,W,Re,Os,Ir,Pt,Au,Hg,Al,Ga,In,Sn,Tl,Pb,Bi]")
+_CATION = "[+,+2,+3,+4;!$([N+](=O)[O-]);!$([#7+][O-])]"
 
 FUNCTIONAL_GROUPS = {
     "alcohols": "[CX4][OX2H]",
@@ -86,7 +92,39 @@ FUNCTIONAL_GROUPS = {
     # Release C line 3 (Garrett's ruling, 2026-12-14: its own hub, /in/carbamates). Last in the table, so no record's
     # other groups change their order.
     "carbamates": "[NX3][CX3](=[OX1])[OX2][#6]",
+    # Release D line 7 (Garrett's ruling, 2026-12-16: its own hub, /in/carboxylates). The carboxylic acid's carbon (bonded
+    # to carbon or hydrogen, the same arms as "carboxylic-acids"), its single-bonded oxygen carrying a negative charge or
+    # bonded to a metal. The pattern finds the group; SALT_ONLY below adds the record-level half of the rule: the record
+    # is a salt (line 8: a zwitterion, whose positive charge is on the same molecule, is not). After "carbamates", so no
+    # record's other groups change their order.
+    "carboxylates": "[CX3;$([CX3H1]),$([CX3][#6])](=[OX1])[$([OX1-]),$([OX2]" + _METAL + ")]",
 }
+
+# Groups whose pattern alone is not the whole rule: the match must also sit in a salt (is_carboxylate_salt).
+SALT_ONLY = frozenset({"carboxylates"})
+
+
+def is_carboxylate_salt(mol) -> bool:
+    """Release D lines 7 and 8: a carboxylate group (FUNCTIONAL_GROUPS["carboxylates"]) in a record that has a separate
+    positive ion or metal. A match counts when its oxygen is bonded to a metal, or when some positive ion or metal atom
+    sits in a different fragment of the record (a separate ion, ``.`` in the SMILES). A zwitterion, an amino acid drawn
+    as NH3+ and COO- in one molecule with no ion beside it, is not a salt. A nitro group's or an N-oxide's N+ is no
+    positive ion (the same exclusions as assemble._CATION)."""
+    from rdkit import Chem
+    matches = mol.GetSubstructMatches(Chem.MolFromSmarts(FUNCTIONAL_GROUPS["carboxylates"]))
+    if not matches:
+        return False
+    metal = Chem.MolFromSmarts(_METAL)
+    metals = {m[0] for m in mol.GetSubstructMatches(metal)}
+    cations = {m[0] for m in mol.GetSubstructMatches(Chem.MolFromSmarts(_CATION))} | metals
+    frag_of = {a: i for i, frag in enumerate(Chem.GetMolFrags(mol)) for a in frag}
+    for match in matches:
+        oxygen = match[2]
+        if any(n.GetIdx() in metals for n in mol.GetAtomWithIdx(oxygen).GetNeighbors()):
+            return True
+        if any(frag_of[c] != frag_of[oxygen] for c in cations):
+            return True
+    return False
 
 
 def functional_groups(smiles: str) -> list[str]:
@@ -96,4 +134,5 @@ def functional_groups(smiles: str) -> list[str]:
     if mol is None:
         return []
     return [slug for slug, sm in FUNCTIONAL_GROUPS.items()
-            if mol.HasSubstructMatch(Chem.MolFromSmarts(sm))]
+            if mol.HasSubstructMatch(Chem.MolFromSmarts(sm))
+            and (slug not in SALT_ONLY or is_carboxylate_salt(mol))]

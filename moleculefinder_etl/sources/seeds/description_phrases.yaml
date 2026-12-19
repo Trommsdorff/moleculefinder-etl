@@ -44,6 +44,10 @@ families:
   ketone:               {article: a, phrase: ketone, hub: Ketones}
   neurotransmitter:     {article: a, phrase: neurotransmitter, hub: Neurotransmitters}
   nucleobase:           {article: a, phrase: nucleobase, hub: Nucleobases}
+  # Release D (2026-12-18, Garrett's ruling 2026-12-16): a nucleoside is a base joined to a sugar; a nucleotide is a
+  # nucleoside carrying one or more phosphates (a dinucleotide is two joined). Neither is a nucleobase.
+  nucleoside:           {article: a, phrase: nucleoside, hub: Nucleosides}
+  nucleotide:           {article: a, phrase: nucleotide, hub: Nucleotides}
   organic-acid:         {article: an, phrase: organic acid, hub: Organic acids}
   organic-acid-salt:    {article: a, phrase: salt of an organic acid, hub: Salts of organic acids}   # ruling 3, release B
   otc:                  {article: an, phrase: over-the-counter medicine, hub: Over-the-counter medicines}
