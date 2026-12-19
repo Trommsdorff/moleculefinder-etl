@@ -77,6 +77,18 @@ CASES: dict[str, tuple[dict[str, str], dict[str, str]]] = {
         {"ethyl acetate": "CCOC(C)=O", "urea": "NC(N)=O", "carbamic acid": "NC(=O)O", "acetamide": "CC(N)=O",
          "dimethyl carbonate": "COC(=O)OC"},
     ),
+    # Release D lines 7 and 8: a carboxylate salt (O- with a separate positive ion or metal, or O bonded to a metal);
+    # never the acid, a carbonate, a lone anion, or a zwitterion (the positive charge on the same molecule).
+    "carboxylates": (
+        {"magnesium glycinate": "C(C(=O)[O-])N.C(C(=O)[O-])N.[Mg+2]", "sodium benzoate": "C1=CC=C(C=C1)C(=O)[O-].[Na+]",
+         "sodium formate": "C(=O)[O-].[Na+]", "ammonium acetate": "CC(=O)[O-].[NH4+]",
+         "zinc acetate, bonded": "CC(=O)O[Zn]OC(C)=O",
+         "choline bitartrate": "C[N+](C)(C)CCO.C(C(C(=O)O)O)(C(=O)[O-])O"},
+        {"acetic acid": "CC(=O)O", "propionate anion": "CCC(=O)[O-]",
+         "sodium carbonate": "C(=O)([O-])[O-].[Na+].[Na+]", "sodium bicarbonate": "C(=O)(O)[O-].[Na+]",
+         "glycine zwitterion": "C(C(=O)[O-])[NH3+]", "betaine": "C[N+](C)(C)CC(=O)[O-]",
+         "ethyl acetate": "CCOC(C)=O", "nitro anion beside its own N+": "[O-][N+](=O)CC(=O)[O-]"},
+    ),
     "amides": (
         {"acetamide": "CC(N)=O", "acetaminophen": "CC(=O)Nc1ccc(O)cc1",
          "capsaicin": "COc1cc(CNC(=O)CCCC/C=C/C(C)C)ccc1O", "N-methylformamide": "CNC=O"},

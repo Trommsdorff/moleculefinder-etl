@@ -40,6 +40,8 @@ PHOSPHATES_LEAVE = {"phosphocreatine", "remdesivir", "sodium-monofluorophosphate
 # carries a true ester as well, so each leaves.
 CARBAMATES = {"albendazole", "carisoprodol", "cefuroxime", "chitosan", "eszopiclone", "linezolid", "loratadine",
               "meprobamate", "methocarbamol", "ritonavir", "rivaroxaban", "solifenacin", "zopiclone"}
+# Release D line 10: chitosan's structure still carries the carbamate (its drawing is unchanged), but its groups are ruled.
+RULED_OUT_OF_CARBAMATES = {"chitosan"}
 # Brief line 3: "A carbonate is not an ester either; if any molecule is one, list it and leave it." The records with an
 # organic carbonate (two oxygens on the C=O carbon, each on a carbon), left as they were.
 CARBONATE = "[#6][OX2][CX3](=[OX1])[OX2][#6]"
@@ -128,11 +130,16 @@ def test_line_3_the_carbamates_leave_the_esters_and_are_their_own_group():
     assert left == CARBAMATES and not joined
     members = {p.stem for p in MOLECULES.glob("*.json")
                if "carbamates" in {c["slug"] for c in json.loads(p.read_text()).get("categories", [])}}
-    assert members == CARBAMATES
+    # Release D line 10 (2026-12-18): chitosan's groups are read from its glucosamine unit by a ruling
+    # (seeds/group_rulings.yaml), so it leaves the group its PubChem record's carbamate end put it in; 12 remain.
+    assert members == CARBAMATES - RULED_OUT_OF_CARBAMATES
     joined, left = _moves("carbamates")
     assert joined == CARBAMATES
     for slug in CARBAMATES:
-        assert "esters" not in groups(slug) and "carbamates" in groups(slug), slug
+        assert "esters" not in groups(slug), slug
+        assert ("carbamates" in groups(slug)) == (slug not in RULED_OUT_OF_CARBAMATES), slug
+        if slug in RULED_OUT_OF_CARBAMATES:
+            continue
         name = next(c["name"] for c in rec(slug)["categories"] if c["slug"] == "carbamates")
         assert name == "Carbamates"
 
