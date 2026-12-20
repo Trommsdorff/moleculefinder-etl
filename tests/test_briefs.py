@@ -390,6 +390,88 @@ def test_it_waits_for_quiet_and_starts_nothing_after_its_last_start(w):
     assert (w.b / "inbox" / "wording.md").exists() and briefs.started_today(w.b, T0.date()) is None
 
 
+WORKING = ("a Claude Code session is working in /Users/garrettpoe/137/moleculefinder (pid 4242): it has a child process "
+           "(pid 5074: caffeinate -i -t 300)")
+
+
+def _past_last_start():
+    clock = {"t": T0}
+
+    def now():
+        clock["t"] += dt.timedelta(minutes=10)
+        return clock["t"]
+    return now
+
+
+def test_a_session_still_working_at_22_00_sends_did_not_start_and_cowork_says_so(w, monkeypatch):
+    """Brief PASTED-1 line 7 (2026-12-20): the ACTION email names the session's pid and folder and why it counts."""
+    from moleculefinder_etl.review import cowork
+    w.put()
+    end = dt.datetime(2026, 12, 15, 22, 1, tzinfo=ET)
+    monkeypatch.setattr(briefs, "_now", lambda: end)                 # the heartbeat's time, set
+    h = Hooks(w.tmp)
+    d = w.run(h, quiet=lambda t: [WORKING, "the news job is running"], now_fn=_past_last_start())
+    assert d["state"] == "did not start" and "not quiet by 22:00" in d["verdict"] and not h.calls
+    assert (w.b / "inbox" / "wording.md").exists() and briefs.started_today(w.b, T0.date()) is None
+    assert [m["subject"] for m in w.sent] == ["MoleculeFinder ACTION 2026-12-15: brief wording-test did not start"]
+    text = w.sent[0]["text"]
+    assert text.splitlines()[0] == ("Why: at 22:00 a Claude Code session was still working in the MoleculeFinder "
+                                    "folder, so the brief was not started.")
+    assert ("The session: pid 4242, open in /Users/garrettpoe/137/moleculefinder; it counts as working because it "
+            "has a child process (pid 5074: caffeinate -i -t 300).") in text
+    assert "Also not quiet: the news job is running." in text
+    ask = next(ln for ln in text.splitlines() if ln.startswith("Asked of you: "))
+    assert "close it" in ask and ask.count(". ") <= 1 and ask.endswith(".")
+    assert not re.search("[\u2013\u2014]", text)
+    hb = json.loads((w.out / "briefs-last-run.json").read_text())
+    assert hb["state"] == "did not start" and hb["name"] == "wording-test"
+    assert hb["sessions"] == [{"folder": "/Users/garrettpoe/137/moleculefinder", "pid": 4242,
+                               "why": "it has a child process (pid 5074: caffeinate -i -t 300)"}]
+    day = end.date()
+    items = cowork.brief_items(w.b, day, end, w.out)
+    assert [i["key"] for i in items] == ["briefs-not-run:2026-12-15"]
+    assert items[0]["what"].startswith("The brief wording-test did not start: a Claude Code session was still working at "
+                                       "22:00 (pid 4242 in /Users/garrettpoe/137/moleculefinder, it has a child process")
+    cowork.write(w.out, day, end, "the brief runner", items)
+    today = (w.out / "COWORK-TODAY.md").read_text()
+    assert today.startswith("STATUS: 1 items\n") and "1. The brief wording-test did not start: a Claude Code session" in today
+    assert "   Report: trust-reports/briefs-last-run.json" in today
+
+
+def test_any_other_reason_at_22_00_sends_no_email_as_before(w, monkeypatch):
+    from moleculefinder_etl.review import cowork
+    w.put()
+    end = dt.datetime(2026, 12, 15, 22, 1, tzinfo=ET)
+    monkeypatch.setattr(briefs, "_now", lambda: end)
+    d = w.run(Hooks(w.tmp), quiet=lambda t: ["the fix review is running"], now_fn=_past_last_start())
+    assert d["state"] == "did not start" and w.sent == []
+    items = cowork.brief_items(w.b, end.date(), end, w.out)
+    assert [i["what"][:31] for i in items] == ["The brief runner did not start:"]
+
+
+def test_an_idle_session_does_not_keep_the_brief_from_starting(w):
+    """Brief PASTED-1 line 6: rule 6 at the start, with a session open in the folder but idle, says nothing."""
+    w.put()
+    h = Hooks(w.tmp)
+    folder = w.tmp / "moleculefinder"
+    folder.mkdir()
+    gone = (T0 - dt.timedelta(hours=3)).timestamp()
+    os.utime(folder, (gone, gone))
+    idle = publish.session_reasons(folder, pids=lambda: [4242], cwd_of=lambda pid: str(folder), now=T0,
+                                   children=lambda pid: [])
+    assert idle == []
+    d = w.run(h, quiet=lambda t: idle)
+    assert d["state"] == "ran" and "session" in h.calls
+
+
+def test_the_did_not_start_email_is_plain_and_asks_one_thing():
+    subj, text = briefs.emails_for("DID NOT START", "x", dt.date(2026, 12, 15), reasons=[WORKING])
+    assert subj == "MoleculeFinder ACTION 2026-12-15: brief x did not start"
+    assert "pid 4242" in text and "/Users/garrettpoe/137/moleculefinder" in text and "Also not quiet" not in text
+    ask = next(ln for ln in text.splitlines() if ln.startswith("Asked of you: "))
+    assert ask.count(". ") <= 1 and ask.endswith(".")
+
+
 def test_a_brief_left_running_by_a_dead_runner_is_finished_as_blocked(w):
     (w.b / "running" / "old-brief.md").write_text(HEADER)
     d = w.run(Hooks(w.tmp))
