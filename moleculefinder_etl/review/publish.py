@@ -34,6 +34,10 @@ broken), with every reason:
 7. One unattended publish per calendar day (Eastern), briefs and fixes together: the ledger
    ``briefs/publish-ledger.json``, written BEFORE the push. A second waits for tomorrow. ``briefs/STOP`` halts the
    runner, this gate and the fix agent's publishing until a person removes it.
+8. American spelling (brief PASTED-1 line 8, 2026-12-20): every page the merge built (``.next/server/app``) is read the
+   way the reader walk reads a page, and a British form of the word list tests/test_american_spelling.py reads
+   (moleculefinder_etl/spelling.py, one list) outside the keep rules (review/spelling.py) is HELD, naming the page, the
+   word and the words around it. No built page read: BLOCKED.
 
 PUBLISHING: ETL main first (a fast-forward push of the merge, confirmed on GitHub), then web main when the web changed
 (a deploy). The gate waits for Vercel's production deployment and the deploy smoke on that commit. The smoke FAILED,
@@ -70,6 +74,7 @@ import urllib.request
 from pathlib import Path
 
 from . import fix
+from . import spelling as spelling_check
 from .fix_checks import drawing_changes, pytest_summary, tree_hash
 
 NAME = "publish"
@@ -119,6 +124,8 @@ PROTECTED = {
         "moleculefinder_etl/transform/wikidata_age.py", "moleculefinder_etl/transform/ld50_hold.py",
         "moleculefinder_etl/transform/doors.py", "moleculefinder_etl/transform/presence.py",
         "moleculefinder_etl/transform/claims.py", "moleculefinder_etl/inputs.py",
+        # the word list rule 8 holds a publish on (brief PASTED-1 line 8, 2026-12-20): a keep added is a person's call
+        "moleculefinder_etl/spelling.py",
         # the source-licence rule
         "moleculefinder_etl/sources/registry.py", "moleculefinder_etl/sources/seeds/licences*.yaml",
         "moleculefinder_etl/transform/licence_gate.py",
@@ -1097,6 +1104,14 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
                     added, removed = tip - prod, prod - tip
                     res["pages"] = {"added": sorted(added), "removed": sorted(removed)}
                     res["held"] += page_problems(added, removed, (cand.get("header") or {}).get("pages") or [], t0.date())
+                # rule 8 (brief PASTED-1 line 8, 2026-12-20): American spelling on every page the merge built
+                n_read, found = spelling_check.built_findings(web / ".next" / "server" / "app", web / "data" / "snapshots")
+                res["spelling"] = {"pages": n_read, "findings": found}
+                if not n_read:
+                    res["blocked"].append("the spelling check read no built page (.next/server/app)")
+                res["held"] += spelling_check.held_reasons(found)
+                say(f"the spelling check: {len(found)} British form(s) on "
+                    f"{len({f['page'] for f in found})} of {n_read} built pages")
             say("the web checks: " + ("passed" if w.get("passed") else "FAILED: " + "; ".join(w.get("failed") or ["(no reason recorded)"])))
         else:
             res["web"] = {"note": "the web is unchanged (main)"}

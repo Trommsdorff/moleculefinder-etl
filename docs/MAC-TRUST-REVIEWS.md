@@ -430,6 +430,20 @@ mid-word ("Magnesium diglyci.", live until 2026-11-27), and the copy rules on th
   (the docstring says how); 9 basics (one H1, alt text, named links, no link from a pinned page to a 404 or 410: each
   address HEAD once); 10 dates (a relative date in the server's HTML; a "refreshed" date unlike the home page's). The
   copy checks count a text once per page (the same words at both widths).
+- **American spelling (brief PASTED-1 line 8, 2026-12-20), part of check 8.** Every page walked is also read for the
+  British forms of the ONE word list `tests/test_american_spelling.py` reads (`moleculefinder_etl/spelling.py`: line 1's
+  forms, line 2's -ise, -isation, -yse with its American keep list, line 3's word keeps). The check is
+  `moleculefinder_etl/review/spelling.py`; it reads the page's served HTML with `walk.html_probe` (the same blocks and
+  exclusions as the browser's probe and the web's built-page claim check), plus the text a reader opens by hand (a part's
+  sentence behind its chip, a closed panel; aria-hidden twins are left out), so the walk and the publish gate read the
+  same text. Kept: text in quotation marks or marked as a label's own, `code`, formulas and links to molecule and label
+  pages; the "Also called" and "Also sold as" lines; every name and brand the snapshot carries; the source and document
+  titles derived from `sources/registry.py` ("Open Government Licence v3.0", "EFSA Panel on Food Additives and
+  Flavourings"); a record's Wikidata description printed whole. The legal pages are not excused. A finding is a copy
+  class `a British spelling ("<word>")` with the page and the words around it, queued like any class on its second run.
+  The fix is the copy (American), or, for a real name or title, the keep rules in those two files. The publish gate
+  HOLDS on the same check over every built page (`docs/MAC-BRIEFS-AND-PUBLISHING.md`, rule 8). Tests:
+  `tests/test_spelling_check.py`.
 - **Screenshots:** `trust-reports/walk-shots/<date>/`: for every page at both widths a full-page JPEG (half size at
   1280 px: the map) and strips 1,200 px tall at full size, each with an amber bar burned into its top (address, width,
   strip N of M, date) and the same in its file name (`m_caffeine__375px__strip-02-of-05.jpg`). A visual finding names its
