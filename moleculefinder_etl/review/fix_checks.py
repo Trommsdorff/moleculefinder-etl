@@ -7,7 +7,8 @@ with ``python -I`` inside the sandbox, the job's environment and the agent's ali
                            the built snapshot committed; no drawing, part layer, pair or repeat unit changed against main
     ./checks.sh web        the web's snapshot equals the ETL's; the CI sequence the way CI runs it (rm -rf .next,
                            verify-snapshot, typecheck, the tests with no build, the build, the tests on the build: the
-                           built-pages claim check is among them); the frozen text identical to main's build
+                           built-pages claim check is among them); American spelling on every built page (the gate's
+                           rule 8, brief PASTED-1 line 8); the frozen text identical to main's build
     ./checks.sh reviews    the reviews of the eligible lines against the local build (served on localhost), compared
                            with the same reviews on main's build (made by the job before the session)
     ./checks.sh all        etl, web and reviews, in that order, on the branches' tips: the run the report rests on
@@ -311,6 +312,18 @@ def check_web() -> dict:
             failed.append(f"{name}: {s['summary'][:300]}")
             break
     else:
+        # American spelling on every built page (brief PASTED-1 line 8, 2026-12-20): the publish gate's rule 8, the same
+        # check (moleculefinder_etl/review/spelling.py, run from the branch's ETL); a British form fails ``web`` here, so
+        # the session sees what the gate would HOLD. Every finding: checks/spelling.json.
+        (work() / "checks").mkdir(exist_ok=True)
+        sp = sh(["./.venv/bin/python3", "-m", "moleculefinder_etl.review.spelling", "--app",
+                 str(web / ".next" / "server" / "app"), "--snapshot", str(web / "data" / "snapshots"), "--json",
+                 str(work() / "checks" / "spelling.json")], etl, 900)
+        sp["summary"] = sp["tail"][-400:]
+        steps.append({"step": "American spelling on the built pages (the gate's rule 8)", **sp})
+        if sp["rc"] != 0:
+            failed.append(f"British spelling on the built pages (the gate would HOLD; checks/spelling.json): "
+                          f"{sp['tail'][-300:]}")
         branch_json = work() / "checks" / "frozen-branch.json"
         branch_json.parent.mkdir(exist_ok=True)
         s = frozen(web, branch_json)

@@ -64,7 +64,8 @@ costs nothing. **The session's changes file cites the brief's line numbers**, so
    clones of both repositories' GitHub `main` on `brief-<name>` (no local main); the Python (`brief-venv`, uv.lock);
    `sync-inputs` and a warm pinned build (it must reproduce main's snapshot); the web's packages; main's web build and
    its frozen strings; the checks (`checks.sh`, the fix agent's, in **brief mode**: a frozen string that differs is
-   listed in `checks/frozen-diff.md`, not failed; a drawing that changes is listed as what the gate will hold).
+   listed in `checks/frozen-diff.md`, not failed; a drawing that changes is listed as what the gate will hold; a
+   British spelling on a built page fails `checks.sh web`, every one in `checks/spelling.json`: the gate's rule 8).
 7. **The box proof** (`fix.prove_box`, about $0.25): a short session tries every forbidden thing once; any check failing
    and the real session never starts (BLOCKED).
 8. **The session:** `claude -p` in the fix agent's box (`fix.command`: `dontAsk`, an allowlist of exact commands, the
@@ -106,6 +107,7 @@ not merge cleanly is BLOCKED.
 | 5 | No protected file changed (`publish.PROTECTED`, section 5); no hold removed or shortened in `fix_holds.yaml` (one added or extended is allowed); no test deleted. Every commit by the global identity with no co-author trailer (else BLOCKED). | HELD |
 | 6 | **Quiet:** no weekly refresh, news job, review, checker, fix agent, brief runner or other gate running; no Claude Code session open in `~/137/moleculefinder`; not within 15 minutes of a news slot (01:50, 07:50, 13:50, 19:50); not from Sunday 23:00 until Monday's refresh has succeeded; no open "FAILED" alarm issue by github-actions on either repository; both of the Mac's mains level with GitHub. **It waits, never forces** (up to 8 hours for a brief, to 19:30 for a fix); still not quiet: HELD with why. The dry run (it holds the weekly lock for ~40 min, and the news job steps aside for that lock) waits for a window that ends before the next slot. | waits, then HELD |
 | 7 | **One unattended publish per calendar day (Eastern), briefs and fixes together** (`publish-ledger.json`, written before the push). A second waits for tomorrow (a wait that crosses midnight publishes after it). `briefs/STOP` halts it. | waits, then HELD |
+| 8 | **American spelling on every built page** (brief PASTED-1 line 8, 2026-12-20): every page of the merge's web build (`.next/server/app/**/*.html`) is read the way the reader walk reads a page (`walk.html_probe`, plus the text a reader opens by hand), and a British form of the one word list (`moleculefinder_etl/spelling.py`, which `tests/test_american_spelling.py` reads) outside the keep rules (`review/spelling.py`: quoted and label words, the "Also called" and "Also sold as" lines, the snapshot's names and brands, the registry's source titles, a Wikidata description) holds the publish. The reason reads `a British spelling on a built page (brief PASTED-1 line 8): <page>: "<word>", ... (in "<the words around it>")`, one per page for ten pages, then `a British spelling on N more built page(s)`; every finding is in the gate's JSON (`spelling`). No built page read: BLOCKED. By hand: `./.venv/bin/python3 -m moleculefinder_etl.review.spelling --app <web>/.next/server/app --snapshot <web>/data/snapshots`. | HELD |
 
 `mfetl review publish --quiet-now` prints every reason rules 6 and 7 give right now.
 
@@ -134,7 +136,8 @@ step it would take; it pushes, writes and counts nothing.
   `pitched_numbers.yaml`, `pitched/`); `prompts/`; the gate's, the runner's and the fix agent's tests, the moved clock
   and its guard (`tests/conftest.py`, `tests/test_moved_clock.py`); the weekly guards
   (`scripts/mac/`, `drawing_guard.py`, `snapshot_guard.py`, `title_hold.py`, `products_hold.py`, `wikidata_age.py`,
-  `ld50_hold.py`, `doors.py`, `presence.py`, `claims.py`, `inputs.py`); the source-licence rule (`sources/registry.py`,
+  `ld50_hold.py`, `doors.py`, `presence.py`, `claims.py`, `inputs.py`); rule 8's word list
+  (`moleculefinder_etl/spelling.py`, brief PASTED-1 line 8: a keep added is a person's call); the source-licence rule (`sources/registry.py`,
   `licences*.yaml`, `licence_gate.py`); the dataset (`dataset.py`, `dataset_published.yaml`: a raised release publishes
   to Zenodo); the database (`supabase/`, `migrate.py`, `load/`, `news.py`); `.github/`, `uv.lock`, `pyproject.toml`.
 - **Web:** `.github/`, `vercel.json`; the smoke's checking code (`scripts/deploy-smoke.mjs` and its two tests; **its table

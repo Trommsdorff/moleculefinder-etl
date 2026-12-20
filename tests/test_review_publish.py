@@ -35,6 +35,10 @@ HOLDS = """holds:
 FROZEN = {"index": {"title": "MoleculeFinder", "description": "The molecules in everyday things."},
           "m/caffeine": {"title": "Caffeine", "description": "What caffeine is.", "h1": "Caffeine"}}
 PAGES = {"/", "/m/caffeine"}
+# The pages the stand-in build writes (``.next/server/app``), read by the gate's spelling check (rule 8, brief PASTED-1
+# line 8, 2026-12-20): American throughout.
+BUILT = {"index.html": "<html><body><main><h1>MoleculeFinder</h1><p>The color of everyday chemistry.</p></main></body></html>",
+         "m/caffeine.html": "<html><body><main><h1>Caffeine</h1><p>A stimulant, flavor and all.</p></main></body></html>"}
 
 
 @pytest.fixture(autouse=True)
@@ -73,7 +77,8 @@ def origins(tmp: Path) -> dict:
     files = {
         "etl": {**snapshot(), "moleculefinder_etl/review/fix_holds.yaml": HOLDS, "moleculefinder_etl/sources/registry.py": "X = 1\n",
                 "tests/test_a.py": "def test_a():\n    pass\n", "README.md": "etl\n"},
-        "web": {**snapshot(), "vercel.json": "{}\n", "app/legal/privacy/page.tsx": "privacy\n", "app/page.tsx": "hello\n",
+        "web": {**snapshot(), ".gitignore": ".next/\n", "vercel.json": "{}\n", "app/legal/privacy/page.tsx": "privacy\n",
+                "app/page.tsx": "hello\n",
                 "scripts/deploy-smoke.mjs": "check\n", "scripts/deploy-smoke.config.mjs": "export const PAGES = [];\n",
                 "scripts/frozen-text.mjs": "export function extract() { return {}; }\n", "lib/a.test.ts": "test\n"},
     }
@@ -122,6 +127,7 @@ class Stand(publish.Ops):
         self.dry = {"passed": True, "failed": [], "log": "dry.log"}
         self.frozen_main, self.frozen_branch = FROZEN, FROZEN
         self.sitemap_branch, self.prod = set(PAGES), set(PAGES)
+        self.built = dict(BUILT)             # the branch build's pages, written where next build writes them
         self.plan: list[str] = []            # the smoke on each new commit, in order: pass, fail, none, not started
         self.deploy_plan: list[str] = []
         self.seen: list[str] = []
@@ -160,6 +166,10 @@ class Stand(publish.Ops):
         self.calls.append("web_checks")
         if self.web_failed:
             return {"passed": False, "failed": self.web_failed, "steps": []}
+        app = web / ".next" / "server" / "app"
+        for rel, html in self.built.items():
+            (app / rel).parent.mkdir(parents=True, exist_ok=True)
+            (app / rel).write_text(html)
         return self._build(tools, "branch", self.frozen_branch, self.sitemap_branch)
 
     def dry_run(self, etl, name):
@@ -411,6 +421,49 @@ def test_a_removed_page_is_held_unless_declared(g):
     assert r["verdict"] == "HELD" and any("removed that the header does not declare: /m/caffeine" in x for x in r["reasons"])
 
 
+# ── rule 8, American spelling on the built pages (brief PASTED-1 line 8, 2026-12-20) ──────────────────────────────────
+BRITISH = "<html><body><main><h1>Caffeine</h1><p>Its colour is white; it is easily oxidised.</p></main></body></html>"
+
+
+def test_a_british_spelling_on_a_built_page_is_held(g):
+    before = _before(g)
+    g.ops.built["m/caffeine.html"] = BRITISH
+    r = g.gate(g.cand(web=WORDING))
+    assert r["verdict"] == "HELD"
+    held = [x for x in r["reasons"] if x.startswith("a British spelling on a built page")]
+    assert held == [('a British spelling on a built page (brief PASTED-1 line 8): /m/caffeine: "colour", "oxidised" '
+                     '(in "Its colour is white; it is easily oxidised.")')]
+    assert r["spelling"]["pages"] == 2 and {f["word"] for f in r["spelling"]["findings"]} == {"colour", "oxidised"}
+    _unpublished(g, before)
+
+
+def test_without_rule_8_the_same_candidate_would_publish(g, monkeypatch):
+    # The knock-out: the candidate above is otherwise publishable, so the rule is what holds it.
+    g.ops.built["m/caffeine.html"] = BRITISH
+    monkeypatch.setattr(publish.spelling_check, "held_reasons", lambda found: [])
+    r = g.gate(g.cand(web=WORDING), no_push=True)
+    assert r["verdict"] == "WOULD DEPLOY", r["held"]
+
+
+def test_the_keep_rules_hold_on_a_built_page_and_it_publishes(g):
+    g.ops.built["m/caffeine.html"] = (
+        "<html><body><main><h1>Caffeine</h1><p class=\"meet__aka\">Also called Aluminium hydroxide and colourless "
+        "caffeine.</p><p>The label says \"colour added\".</p><p>Contains public sector information licensed under the "
+        "Open Government Licence v3.0.</p><p>Source: EFSA Panel on Food Additives and Flavourings.</p>"
+        "<p data-quote=\"label\">Artificial flavour</p></main></body></html>")
+    r = g.gate(g.cand(web=WORDING), no_push=True)
+    assert r["verdict"] == "WOULD DEPLOY", r["held"]
+    assert r["spelling"] == {"pages": 2, "findings": []}
+
+
+def test_a_build_with_no_page_for_the_spelling_check_is_blocked(g):
+    before = _before(g)
+    g.ops.built = {}
+    r = g.gate(g.cand(web=WORDING))
+    assert r["verdict"] == "BLOCKED" and "the spelling check read no built page (.next/server/app)" in r["reasons"]
+    _unpublished(g, before)
+
+
 def test_a_test_deleted_is_held(g):
     before = _before(g)
     r = g.gate(g.cand(etl={"tests/test_a.py": None, "README.md": "etl, reworded\n"}))
@@ -472,7 +525,8 @@ def test_the_protected_list_covers_every_thing_the_brief_names():
                 "moleculefinder_etl/transform/licence_gate.py",
                 "supabase/migrations/20261215_x.sql", "moleculefinder_etl/migrate.py",               # the database
                 "moleculefinder_etl/load/supabase_load.py",
-                ".github/workflows/etl.yml", "moleculefinder_etl/sources/seeds/dataset_published.yaml"],
+                ".github/workflows/etl.yml", "moleculefinder_etl/sources/seeds/dataset_published.yaml",
+                "moleculefinder_etl/spelling.py", "moleculefinder_etl/review/spelling.py"],     # rule 8's list and check
         "web": [".github/workflows/smoke.yml", "vercel.json", "scripts/deploy-smoke.mjs", "app/legal/privacy/page.tsx",
                 "app/legal/dmca/page.tsx", "app/api/e/route.ts"],
     }

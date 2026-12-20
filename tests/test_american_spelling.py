@@ -2,48 +2,29 @@
 
 Every string the seeds (``sources/seeds/``) and the curated files (``sources/curated/``) hold is read, and a British
 form from the brief's line 1 (aluminium, colour, centre, haem-, anaesth-, licence, ...) or line 2 (-ise, -isation,
--yse) fails the test. The keep rules of line 3 are the exceptions, written out below: names (every synonym, "Also
-called" name, display name, brand, listed_as name and proper name), quoted label, regulator, register and licence-page
-words, source titles, code identifiers and field values, and the files the brief leaves alone (line 14: part layers,
-drawings and drawing rulings, fix holds, the licence registry). Comments are not read: YAML drops them.
+-yse) fails the test. The keep rules of line 3 are the exceptions, written out in moleculefinder_etl/spelling.py and
+below: names (every synonym, "Also called" name, display name, brand, listed_as name and proper name), quoted label,
+regulator, register and licence-page words, source titles, code identifiers and field values, and the files the brief
+leaves alone (line 14: part layers, drawings and drawing rulings, fix holds, the licence registry). Comments are not
+read: YAML drops them. The word list is shared with the copy check on every built page (brief PASTED-1 line 8,
+2026-12-20): one list, not two.
 """
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import yaml
 
+from moleculefinder_etl import spelling
 from moleculefinder_etl.config import CURATED_DIR, SEEDS_DIR
 from moleculefinder_etl.transform.assemble import ELEMENT_HUBS, element_hub_slug
 
-# ── line 1: the word list, every inflected form ────────────────────────────────────────────────────────────────────
-LINE_1 = re.compile(
-    r"\b(?:aluminium\w*|caesium\w*|\w*sulph\w*|\w*colour\w*|\w*flavour\w*|\w*odour\w*|\w*vapour\w*|\w*behaviour\w*"
-    r"|fibres?|\w*centres?|\w*litres?|\w*metres?|grey\w*|mould\w*|liquorice|jeweller\w*|petrol|tyres?|crisps"
-    r"|programmes?|\w*tonnes?|licences?|defence\w*|haem\w*|\w*aemi(?:a|as|c)|oestr\w*|\w*anaesth\w*|paediatric\w*"
-    r"|oedema\w*|diarrhoea\w*|\w*glycaemic\w*)\b",
-    re.IGNORECASE,
-)
-
-# ── line 2: -ise, -isation, -yse ───────────────────────────────────────────────────────────────────────────────────
-LINE_2 = re.compile(r"\b\w+(?:is(?:e|es|ed|ing|ation|ations)|ys(?:e|ed|ing))\b", re.IGNORECASE)
-LINE_2_KEEP = {
-    # the brief's own list (line 2)
-    "exercise", "otherwise", "promise", "raise", "rise", "surprise", "advertise", "advise", "revise", "comprise",
-    "bruise", "anise", "mayonnaise", "precise", "noise",
-    # words that are spelled -ise in American English too, or are not -ise verbs at all
-    "arise", "praise", "poise", "wise", "likewise", "clockwise", "premise", "expertise", "franchise", "merchandise",
-    "enterprise", "concise", "demise", "paradise", "cruise", "disguise", "devise", "supervise", "improvise",
-    "televise", "excise", "incise", "treatise", "despise", "compromise", "crises", "chemise", "imprecise", "turquoise",
-    "porpoise", "tortoise", "valise", "reprise", "apprise", "chastise", "guise", "elise", "louise", "denise",
-}
-
-# ── line 3: names and proper names kept as they are ───────────────────────────────────────────────────────────────
-KEEP_NAMES = {
-    "oestroglandol", "fibrex", "haematococcus",
-}
+# ── lines 1, 2 and 3: the word list, the -ise rule and its keep list, the keep rules ─────────────────────────────────
+# ONE copy, in moleculefinder_etl/spelling.py, shared with the copy check on every built page (the reader walk and the
+# publish gate). Moved there by brief PASTED-1 line 8 (2026-12-20): "Share one word list ... do not keep two." The
+# function below is that module's own object, so this test reads exactly the list the check reads.
+_british = spelling.british          # the same function the copy check calls
 
 # Files the brief leaves alone (line 14) or that hold only names, keys and rulings, never page copy.
 SKIP_FILES = {
@@ -74,15 +55,6 @@ SKIP_FILE_KEYS = {
     "structure_notes.yaml": {"basis"},
 }
 
-# A line said on purpose in the source's own spelling (line 6: "the on-purpose sentences turn round").
-ON_PURPOSE = (
-    "called paracetamol outside the US",
-    "known outside the US as chlorphenamine",
-    "known as pethidine outside the United States",
-)
-
-QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”")
-
 
 def _strings(node, path=()):
     """Every (key path, string) under a parsed YAML node."""
@@ -94,27 +66,6 @@ def _strings(node, path=()):
             yield from _strings(v, path)
     elif isinstance(node, str):
         yield path, node
-
-
-def _kept_ise(word: str) -> bool:
-    """A word of the line 2 keep list in any inflected form: rises, raised, surprising."""
-    w = word.casefold()
-    forms = {w}
-    if w.endswith("ing"):
-        forms.add(w[:-3] + "e")
-    if w.endswith(("s", "d")):
-        forms.add(w[:-1])
-    return bool(forms & LINE_2_KEEP)
-
-
-def _british(text: str) -> list[str]:
-    """The line 1 and line 2 forms in a copy string, after the line 3 exceptions are taken out."""
-    text = QUOTED.sub(" ", text)
-    for keep in ON_PURPOSE:
-        text = text.replace(keep, " ")
-    found = [m.group(0) for m in LINE_1.finditer(text)]
-    found += [m.group(0) for m in LINE_2.finditer(text) if not _kept_ise(m.group(0))]
-    return [w for w in found if w.casefold() not in KEEP_NAMES]
 
 
 def _copy_files() -> list[Path]:

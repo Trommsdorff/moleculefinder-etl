@@ -79,6 +79,14 @@ THE CHECKS (the brief's numbering; each finding goes in a named CLASS, the check
                   advice phrases are the terms of use; the dash rule still holds). One that is not is
                   said to come from a record's description (Wikidata's, not under the build's claim check) or from the
                   site's own text.
+                  AMERICAN SPELLING (brief PASTED-1 line 8, 2026-12-20): on the page's served HTML, read by
+                  ``html_probe`` with the text a reader opens by hand (a part's sentence behind its chip), the text the
+                  publish gate reads on a built page, every British form of the word list
+                  tests/test_american_spelling.py reads (moleculefinder_etl/spelling.py, one list) is a finding,
+                  class "a British spelling ("<word>")", once a page, with the keep rules of review/spelling.py (quoted
+                  words, the "Also called" and "Also sold as" lines, the snapshot's names and brands, the registry's
+                  source titles, a record's Wikidata description). The legal pages are NOT excused from it. The publish
+                  gate runs the same check on every built page and HOLDS on one.
  9. basics        exactly one H1; every image has alt text (an svg with role img has a name); no link with empty text;
                   no link on a pinned page to an address answering 404 or 410 (each address asked once, HEAD).
 10. dates         a relative phrase ("3 days ago", "yesterday") baked into the server's HTML; a "refreshed" date label
@@ -115,6 +123,7 @@ import yaml
 
 from ..transform import claims as claims_mod
 from . import drawings as shared
+from . import spelling as spelling_check
 from .facts import Node, family_of, parse_html, sitemap_paths
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -231,8 +240,10 @@ CHECKS = {
     "cutoff": (7, "Cut-off text", ("Let the name wrap at a word boundary (no overflow-wrap: anywhere on titles; a "
                                   "soft hyphen or <wbr> in a long chemical word); never cut a name to fit.")),
     "copy": (8, "Copy rules on what the browser shows", ("Rewrite the line (house rules: no dash, no advice or dosing, "
-                                                         "the claim and completeness rules), or rule an excuse in "
-                                                         "walk_rules.yaml with its reason.")),
+                                                         "the claim and completeness rules, American spelling), or rule "
+                                                         "an excuse in walk_rules.yaml with its reason; a British form "
+                                                         "that is a name or a source's title goes on the keep rules of "
+                                                         "moleculefinder_etl/spelling.py or review/spelling.py.")),
     "basics": (9, "A reader's basics", ("One H1 per page, alt text on every image, a name on every link, no link to a "
                                        "missing page.")),
     "dates": (10, "Dates and counts as shown", ("Print dates from meta.json at build time in words that do not age; "
@@ -336,6 +347,9 @@ class Truth:
         # the descriptions, so a claim word found in one is said to come from it
         self.description_skels = {skel(t) for r in self.recs.values() for t in (r.get("description"), r.get("summary"))
                                   if isinstance(t, str) and t}
+        # the spelling check's keep rules from the snapshot and the registry (brief PASTED-1 line 8, 2026-12-20)
+        prod_list = self.products.values() if isinstance(self.products, dict) else self.products or []
+        self.spelling = spelling_check.Keep.from_records(self.recs.values(), [p for p in prod_list if isinstance(p, dict)])
 
     def expect(self, path: str) -> str | None:
         """What a molecule page's top shows: "drawing", "repeat unit" or "panel"; None for other pages."""
@@ -848,29 +862,41 @@ BLOCK_TAGS = {"p", "li", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6", "figcap
               "label", "blockquote", "button", "legend", "div", "section", "article", "header", "footer", "nav", "main",
               "figure", "table", "tr", "ul", "ol", "dl", "details", "aside", "form", "body", "#root"}
 EXCLUDE_TAGS = {"q", "cite", "blockquote", "code", "kbd", "samp"}
+EXCLUDE_CLASSES = {"mono", "formula", "meet__formula"}
 
 
 def _excluded(n: Node) -> bool:
+    """Inside a name or a quotation: the browser probe's EXCLUDE (walk_probe.js), the same list. The formula classes,
+    [translate=no], a label's own words ([data-quote='label']) and an absolute link to a molecule page were added to
+    match it (brief PASTED-1 line 8, 2026-12-20: the spelling check reads built pages through this probe)."""
     while n is not None:
-        if n.tag in EXCLUDE_TAGS or "mono" in n.classes:
+        if n.tag in EXCLUDE_TAGS or n.classes & EXCLUDE_CLASSES:
             return True
-        if n.tag == "a" and ((n.attrs.get("href") or "").startswith(("/m/", "/whats-in/"))):
+        if n.attrs.get("translate") == "no" or n.attrs.get("data-quote") == "label":
+            return True
+        href = n.attrs.get("href") or ""
+        if n.tag == "a" and (href.startswith(("/m/", "/whats-in/")) or "moleculefinder.com/m/" in href):
             return True
         n = n.parent
     return False
 
 
-def _hidden(n: Node) -> bool:
+def _hidden(n: Node, openable: bool = False) -> bool:
+    """Not shown. ``openable``: only aria-hidden counts, so the text a reader opens by hand (a part's sentence behind
+    its chip, a closed panel: the ``hidden`` attribute, display:none) is read too (brief PASTED-1 line 8, 2026-12-20)."""
     while n is not None:
-        if "hidden" in n.attrs or n.attrs.get("aria-hidden") == "true" or "display:none" in (n.attrs.get("style") or "").replace(" ", ""):
+        if n.attrs.get("aria-hidden") == "true":
+            return True
+        if not openable and ("hidden" in n.attrs or "display:none" in (n.attrs.get("style") or "").replace(" ", "")):
             return True
         n = n.parent
     return False
 
 
-def html_probe(raw: str) -> dict:
+def html_probe(raw: str, openable: bool = False) -> dict:
     """The same shape as the browser's probe, from the served HTML: blocks, headings, images, links, tables. The
-    pixel fields are None (not measured)."""
+    pixel fields are None (not measured). ``openable``: the blocks also hold the text a reader opens by hand (the
+    spelling check reads it so: review/spelling.py)."""
     root = parse_html(raw)
     blocks: dict[int, dict] = {}
     order: list[int] = []
@@ -883,7 +909,7 @@ def html_probe(raw: str) -> dict:
     def walk(n: Node) -> None:
         for k in n.kids:
             if isinstance(k, str):
-                if not k.strip() or n.tag in ("script", "style", "svg", "template", "noscript", "head", "title") or _hidden(n):
+                if not k.strip() or n.tag in ("script", "style", "svg", "template", "noscript", "head", "title") or _hidden(n, openable):
                     continue
                 b = block_of(n)
                 if id(b) not in blocks:
@@ -1062,6 +1088,24 @@ def check_copy(rv: Review, path: str, width, blocks: list[dict], truth: Truth, r
             counted.add(key)
         for shape, detail in found:
             rv.add("copy", shape, path, width, b["sel"], detail.strip())
+
+
+def check_spelling(rv: Review, read: dict, truth: Truth, counted: set) -> None:
+    """Check 8's American spelling (brief PASTED-1 line 8, 2026-12-20): the page's served HTML read the way the publish
+    gate reads a built page (``html_probe`` with the text a reader opens by hand, review/spelling.py), so the walk and
+    the gate read the same text; the browser's blocks only when no served HTML was kept. The served HTML is the same
+    at both widths: a finding is the page's, made once."""
+    path, width = read["path"], read.get("width")
+    if path == EMBED_HOST:                         # the blank host page is the walk's own, not the site's
+        return
+    served = read.get("served")
+    blocks = html_probe(served, openable=True)["blocks"] if served else (read.get("probe") or {}).get("blocks") or []
+    for f in spelling_check.block_findings(path, blocks, truth.spelling):
+        key = ("spelling", path, f["word"].lower(), f["context"])
+        if key in counted:
+            continue
+        counted.add(key)
+        rv.add("copy", f"a British spelling (\"{f['word'].lower()}\")", path, width, f["where"], f["context"])
 
 
 def soft_break_declared(token: str, at: list[int], breaks: dict) -> bool:
@@ -1247,6 +1291,7 @@ def check_page(rv: Review, read: dict, truth: Truth, rules: dict, allowed: list[
                 rv.add("cutoff", "a name cut short with an ellipsis", path, width, b["sel"], b["text"][:160], S(b.get("y")))
     # 8. copy
     check_copy(rv, path, width, blocks, truth, rules, allowed, counted)
+    check_spelling(rv, read, truth, counted)
     for i in pr.get("inputs") or []:
         if i["type"] in ("number", "range", "text") and _CALC_INPUT.search(i["label"] or ""):
             rv.add("copy", "a personal dose calculator (an input asking for weight, age or a dose)", path, width, i["sel"], i["label"])
