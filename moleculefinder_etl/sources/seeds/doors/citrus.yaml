@@ -28,9 +28,9 @@ stops:
     mark: {list: citrus}
     text: {why: citric-acid, pin: "08a2525ab9b4"}
     more:
-      - {sentence: citric-acid-vs-ascorbic-acid, starts: "Citric acid preserves by lowering pH", pin: "1860a0bf16d6"}
+      - {sentence: citric-acid-vs-ascorbic-acid, starts: "Citric acid preserves by lowering pH", pin: "b83baada7d39"}
       - {answer: citric-acid-vs-ascorbic-acid, pin: "461f99e17243"}
-      - {answer: acetic-acid-vs-citric-acid, pin: "44018020079c"}
+      - {answer: acetic-acid-vs-citric-acid, pin: "9214193d73d3"}
     links: [{molecule: citric-acid}, {pair: citric-acid-vs-ascorbic-acid}, {pair: acetic-acid-vs-citric-acid}]
   - heading: "The scent in the peel: limonene"
     molecule: limonene
@@ -44,7 +44,7 @@ stops:
     items:
       - {molecule: linalool, mark: {list: citrus}, text: {why: linalool, pin: "98e03aaadfa0"}}
       - {molecule: hesperidin, mark: {list: citrus}, text: {why: hesperidin, pin: "f14b81d1f3c9"}}
-      - {molecule: pectin, mark: {list: citrus}, text: {why: pectin, pin: "8fccb67bc485"}}
+      - {molecule: pectin, mark: {list: citrus}, text: {why: pectin, pin: "25b94c4fe8ac"}}
       - {molecule: sucrose, mark: {list: citrus}, text: {why: sucrose, pin: "f4639bd8936c"}}
       - {molecule: citral, mark: {list: citrus}, text: {why: citral, pin: "4a38cd39f802"}}
       - {molecule: naringin, mark: {list: citrus}, text: {why: naringin, pin: "d432e95c4962"}}

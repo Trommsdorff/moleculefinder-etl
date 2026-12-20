@@ -71,7 +71,7 @@ chocolate:
     - {slug: oleic-acid, presence: natural, presence_note: "Part of the fats of cocoa butter."}
     - {slug: palmitic-acid, presence: natural, presence_note: "Part of the fats of cocoa butter."}
     - {slug: lecithin, presence: added, presence_note: "The emulsifier the maker adds to the bar."}   # the standard emulsifier in a bar
-    - {slug: vanillin, presence: added, presence_note: "The flavouring the maker adds to the bar."}   # the standard flavoring in a bar
+    - {slug: vanillin, presence: added, presence_note: "The flavoring the maker adds to the bar."}   # the standard flavoring in a bar
     - {slug: sucrose, presence: added, presence_note: "The sugar the maker adds to the bar."}
     - {slug: magnesium, presence: natural, presence_note: "A mineral of the cocoa solids."}   # dark chocolate is among the densest food sources
     - {slug: iron, presence: natural, presence_note: "A mineral of the cocoa solids."}
@@ -239,7 +239,7 @@ red-meat:
     - {slug: taurine, presence: natural, presence_note: "Present in the animal's muscle."}   # abundant in muscle tissue
     - {slug: cholesterol, presence: natural, presence_note: "Part of every animal cell membrane."}   # in every animal cell membrane
     - {slug: vitamin-b12, presence: natural, presence_note: "Made by microbes and stored in the animal's tissues."}   # essentially absent from plants
-    - {slug: iron, presence: natural, presence_note: "Mostly as haem iron in the muscle."}   # haem iron, the readily absorbed form
+    - {slug: iron, presence: natural, presence_note: "Mostly as heme iron in the muscle."}   # haem iron, the readily absorbed form
     - {slug: zinc, presence: natural, presence_note: "A mineral of the meat."}
     - {slug: coenzyme-q10, presence: natural, presence_note: "Present in the animal's tissues, highest in heart."}   # highest in heart and other organ meat
     - {slug: palmitic-acid, presence: natural, presence_note: "Part of the fats of the meat."}   # the main saturated fat in beef fat
@@ -307,7 +307,7 @@ nuts:
 shellfish:
   name: Shellfish
   molecules:
-    - {slug: copper, presence: natural, presence_note: "Part of the haemocyanin in their blood."}   # their blood carries copper, not iron
+    - {slug: copper, presence: natural, presence_note: "Part of the hemocyanin in their blood."}   # their blood carries copper, not iron
     - {slug: zinc, presence: natural, presence_note: "A mineral of the shellfish, notably oysters."}   # oysters are the densest common source
     - {slug: taurine, presence: natural, presence_note: "Present in the shellfish's muscle."}
     - {slug: vitamin-b12, presence: natural, presence_note: "Present in the shellfish's tissues."}
@@ -321,7 +321,7 @@ leafy-greens:
     - {slug: folic-acid, presence: none, presence_note: "Greens hold natural folates, the family folic acid belongs to; folic acid itself is the form added to fortified foods."}   # folate, named after foliage
     - {slug: lutein, presence: natural, presence_note: "A pigment of the leaf."}
     - {slug: oxalic-acid, presence: natural, presence_note: "Made by the plant, notably spinach."}   # the chalky feel of spinach on the teeth
-    - {slug: magnesium, presence: natural, presence_note: "The metal at the centre of chlorophyll."}   # the metal at the centre of chlorophyll
+    - {slug: magnesium, presence: natural, presence_note: "The metal at the center of chlorophyll."}   # the metal at the centre of chlorophyll
     - {slug: iron, presence: natural, presence_note: "A mineral of the leaf."}
     - {slug: beta-carotene, presence: natural, presence_note: "A pigment of the leaf."}
     - {slug: quercetin, presence: natural, presence_note: "A flavonol of the leaf."}
@@ -395,7 +395,7 @@ soft-drinks:
     - {slug: sucrose, presence: added, presence_note: "The sugar the maker adds."}
     - {slug: caffeine, presence: added, presence_note: "The maker adds it to colas."}
     - {slug: sodium-benzoate, presence: added, presence_note: "The preservative the maker adds."}   # preservative
-    - {slug: allura-red-ac, presence: added, presence_note: "The colour the maker adds."}   # Red 40
+    - {slug: allura-red-ac, presence: added, presence_note: "The color the maker adds."}   # Red 40
     - {slug: aspartame, presence: added, presence_note: "The sweetener the maker adds to diet versions."}
     - {slug: water, presence: added, presence_note: "The base of the drink."}
 
@@ -452,12 +452,12 @@ citrus:
 processed-snacks:
   name: Processed snacks
   molecules:
-    - {slug: monosodium-glutamate, presence: added, presence_note: "The flavour enhancer the maker adds."}
+    - {slug: monosodium-glutamate, presence: added, presence_note: "The flavor enhancer the maker adds."}
     - {slug: sodium-chloride, presence: added, presence_note: "Salt the maker adds."}
     - {slug: maltodextrin, presence: added, presence_note: "A carrier and filler the maker adds."}
     - {slug: silicon-dioxide, presence: added, presence_note: "The anti caking agent the maker adds."}   # anti-caking
-    - {slug: allura-red-ac, presence: added, presence_note: "The colour the maker adds."}
-    - {slug: propylene-glycol, presence: added, presence_note: "A carrier for flavour the maker adds."}   # carries flavour and holds moisture
+    - {slug: allura-red-ac, presence: added, presence_note: "The color the maker adds."}
+    - {slug: propylene-glycol, presence: added, presence_note: "A carrier for flavor the maker adds."}   # carries flavour and holds moisture
     - {slug: acrylamide, presence: formed, formed_when: cooked, presence_note: "Formed when starchy foods are fried or baked hot."}   # forms when starch is fried or baked hot
     - {slug: sodium-benzoate, presence: added, presence_note: "The preservative the maker adds."}
     - {slug: potassium-sorbate, presence: added, presence_note: "The preservative the maker adds."}
@@ -469,4 +469,4 @@ whipped-cream:
     - {slug: cholesterol, presence: natural, presence_note: "From the cream."}
     - {slug: casein, presence: natural, presence_note: "From the cream."}
     - {slug: sucrose, presence: added, presence_note: "The sugar the maker adds."}
-    - {slug: vanillin, presence: added, presence_note: "The flavouring the maker adds."}
+    - {slug: vanillin, presence: added, presence_note: "The flavoring the maker adds."}

@@ -15,8 +15,8 @@ products:
     - {slug: sodium-nitrite, presence: added, presence_note: "The cure the maker adds."}
   chitato:
     - {slug: oleic-acid, presence: added, presence_note: "Comes with the frying oil the maker uses."}
-    - {slug: monosodium-glutamate, presence: added, presence_note: "The flavour enhancer the maker adds."}
-    - {slug: disodium-inosinate, presence: added, presence_note: "The flavour enhancer the maker adds."}
+    - {slug: monosodium-glutamate, presence: added, presence_note: "The flavor enhancer the maker adds."}
+    - {slug: disodium-inosinate, presence: added, presence_note: "The flavor enhancer the maker adds."}
   diet-pepsi:
     - {slug: phosphoric-acid, presence: added, presence_note: "The acid the maker adds."}
     - {slug: sucralose, presence: added, presence_note: "The sweetener the maker adds."}
@@ -26,18 +26,18 @@ products:
   glico-wings-frost-bite:
     - {slug: water, presence: added, presence_note: "An ingredient the maker adds."}
     - {slug: maltodextrin, presence: added, presence_note: "An ingredient the maker adds."}
-    - {slug: sunset-yellow-fcf, presence: added, presence_note: "The colour the maker adds."}
-    - {slug: brilliant-blue-fcf, presence: added, presence_note: "The colour the maker adds."}
+    - {slug: sunset-yellow-fcf, presence: added, presence_note: "The color the maker adds."}
+    - {slug: brilliant-blue-fcf, presence: added, presence_note: "The color the maker adds."}
   m-and-ms:
     - {slug: lactose, presence: added, presence_note: "Comes with the milk the maker adds to the chocolate."}
     - {slug: sodium-chloride, presence: added, presence_note: "Salt the maker adds."}
-    - {slug: curcumin, presence: added, presence_note: "The colour the maker adds to the shell."}
-    - {slug: carmine, presence: added, presence_note: "The colour the maker adds to the shell."}
-    - {slug: brilliant-blue-fcf, presence: added, presence_note: "The colour the maker adds to the shell."}
+    - {slug: curcumin, presence: added, presence_note: "The color the maker adds to the shell."}
+    - {slug: carmine, presence: added, presence_note: "The color the maker adds to the shell."}
+    - {slug: brilliant-blue-fcf, presence: added, presence_note: "The color the maker adds to the shell."}
     - {slug: titanium-dioxide, presence: added, presence_note: "The white the maker adds to the shell."}   # 2026-12-care: Wikidata Q739550 P186
   mcdonalds-chicken-strips:
     - {slug: water, presence: added, presence_note: "An ingredient the maker adds."}
-    - {slug: monosodium-glutamate, presence: added, presence_note: "The flavour enhancer the maker adds."}
+    - {slug: monosodium-glutamate, presence: added, presence_note: "The flavor enhancer the maker adds."}
     - {slug: maltodextrin, presence: added, presence_note: "An ingredient the maker adds."}
   milk:
     - {slug: sodium-chloride, presence: natural, presence_note: "Milk carries sodium and chloride ions of its own."}
@@ -59,15 +59,15 @@ products:
   smarties:
     - {slug: shellac, presence: added, presence_note: "The glaze the maker adds."}
     - {slug: maltodextrin, presence: added, presence_note: "An ingredient the maker adds."}
-    - {slug: curcumin, presence: added, presence_note: "The colour the maker adds to the shell."}
-    - {slug: carmine, presence: added, presence_note: "The colour the maker adds to the shell."}
-    - {slug: beta-carotene, presence: added, presence_note: "The colour the maker adds to the shell."}
+    - {slug: curcumin, presence: added, presence_note: "The color the maker adds to the shell."}
+    - {slug: carmine, presence: added, presence_note: "The color the maker adds to the shell."}
+    - {slug: beta-carotene, presence: added, presence_note: "The color the maker adds to the shell."}
   valio-valsa-milk-salt:
     - {slug: potassium, presence: none, presence_note: "The milk salt's composition is not confirmed, so it carries no mark."}
     - {slug: magnesium, presence: none, presence_note: "The milk salt's composition is not confirmed, so it carries no mark."}
     - {slug: calcium, presence: none, presence_note: "The milk salt's composition is not confirmed, so it carries no mark."}
     - {slug: sodium, presence: none, presence_note: "The milk salt's composition is not confirmed, so it carries no mark."}
   vegeta:
-    - {slug: monosodium-glutamate, presence: added, presence_note: "The flavour enhancer the maker adds."}
-    - {slug: disodium-inosinate, presence: added, presence_note: "The flavour enhancer the maker adds."}
+    - {slug: monosodium-glutamate, presence: added, presence_note: "The flavor enhancer the maker adds."}
+    - {slug: disodium-inosinate, presence: added, presence_note: "The flavor enhancer the maker adds."}
     - {slug: riboflavin, presence: added, presence_note: "The maker adds it."}

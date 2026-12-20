@@ -50,7 +50,7 @@ stops:
     number: {sweetness: sucralose}
     more:
       - {editorial: sucralose, starts: "Sucralose is roughly six hundred times", pin: "dc96521b9542"}
-      - {sentence: sucralose-vs-aspartame, starts: "Sucralose actually starts as sucrose", pin: "13b7020dfb63"}
+      - {sentence: sucralose-vs-aspartame, starts: "Sucralose actually starts as sucrose", pin: "50bb0233afcd"}
       - {answer: sucralose-vs-aspartame, pin: "846711065687"}
     links: [{molecule: sucralose}, {product: diet-soda}, {pair: sucralose-vs-aspartame}]
     requires:
@@ -59,13 +59,13 @@ stops:
   - heading: "From a leaf: stevioside"
     molecule: stevioside
     mark: {list: stevia}
-    text: {why: stevioside, pin: "4368ccfc271d"}
+    text: {why: stevioside, pin: "7d01a6c8a648"}
     number: {sweetness: stevioside}
     more:
       - {editorial: stevioside, starts: "Stevioside is the sweet molecule", pin: "e85128e06863"}
       - {editorial: stevioside, starts: "Because it comes from a leaf", pin: "0b79fac1804c"}
       - {answer: sucralose-vs-stevioside, pin: "3d3ac6dc730b"}
-      - {answer: stevioside-vs-rebaudioside-a, pin: "67021c257740"}
+      - {answer: stevioside-vs-rebaudioside-a, pin: "acaa3ef8af71"}
     links: [{molecule: stevioside}, {hub: stevia}, {pair: sucralose-vs-stevioside}, {pair: stevioside-vs-rebaudioside-a}]
   - heading: "One carbon apart: xylitol and erythritol"
     nav: "Xylitol and erythritol"

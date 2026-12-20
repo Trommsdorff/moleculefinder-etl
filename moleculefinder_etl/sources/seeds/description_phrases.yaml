@@ -76,7 +76,7 @@ families:
   # this file never states an indication and never implies advice.
   alpha-2-agonist:      {article: an, phrase: alpha-2 agonist, hub: Alpha-2 agonists}
   anabolic-steroid:     {article: an, phrase: anabolic steroid, hub: Anabolic steroids}
-  anaesthetic:          {article: an, phrase: anaesthetic, hub: Anaesthetics}
+  anaesthetic:          {article: an, phrase: anesthetic, hub: Anesthetics}
   analgesic:            {article: a, phrase: non-opioid painkiller, hub: Non-opioid painkillers}
   antibiotic:           {article: an, phrase: antibiotic, hub: Antibiotics}
   anticoagulant:        {article: a, phrase: blood thinner, hub: Blood thinners}

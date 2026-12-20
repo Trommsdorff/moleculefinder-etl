@@ -80,7 +80,7 @@
   "title_synonym": null
  },
  "aciclovir": {
-  "title": "Aciclovir",
+  "title": "Acyclovir",
   "title_synonym": null
  },
  "acrylamide": {
@@ -192,15 +192,15 @@
   "title_synonym": null
  },
  "aluminium": {
-  "title": "Aluminium",
+  "title": "Aluminum",
   "title_synonym": null
  },
  "aluminium-hydroxide": {
-  "title": "Aluminium hydroxide",
+  "title": "Aluminum hydroxide",
   "title_synonym": null
  },
  "aluminium-oxide": {
-  "title": "Aluminium oxide",
+  "title": "Aluminum oxide",
   "title_synonym": null
  },
  "aluminum-chlorohydrate": {
@@ -624,7 +624,7 @@
   "title_synonym": null
  },
  "caesium": {
-  "title": "Caesium",
+  "title": "Cesium",
   "title_synonym": null
  },
  "caffeic-acid": {
@@ -848,7 +848,7 @@
   "title_synonym": null
  },
  "chlorphenamine": {
-  "title": "Chlorphenamine",
+  "title": "Chlorpheniramine",
   "title_synonym": null
  },
  "chlorpromazine": {
@@ -884,7 +884,7 @@
   "title_synonym": null
  },
  "ciclosporin": {
-  "title": "Ciclosporin",
+  "title": "Cyclosporine",
   "title_synonym": null
  },
  "cimetidine": {
@@ -2632,8 +2632,8 @@
   "title_synonym": null
  },
  "pethidine": {
-  "title": "Pethidine",
-  "title_synonym": "meperidine"
+  "title": "Meperidine",
+  "title_synonym": "pethidine"
  },
  "phenazopyridine": {
   "title": "Phenazopyridine",
@@ -3584,7 +3584,7 @@
   "title_synonym": "ursodiol"
  },
  "valaciclovir": {
-  "title": "Valaciclovir",
+  "title": "Valacyclovir",
   "title_synonym": null
  },
  "valeric-acid": {

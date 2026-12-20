@@ -215,7 +215,7 @@ def test_the_compiler_is_deterministic_and_has_no_timestamp():
 
 
 def test_registry_words_reads_the_registrys_notation():
-    assert findings.registry_words("CROSPOVIDONE (120 .MU.M)") == "crospovidone (120 micrometres)"
+    assert findings.registry_words("CROSPOVIDONE (120 .MU.M)") == "crospovidone (120 micrometers)"
     assert findings.registry_words(".ALPHA.-TOCOPHEROL") == "alpha-tocopherol"
     assert findings.registry_words("D&C RED NO. 28") == "D&C red no. 28"
 

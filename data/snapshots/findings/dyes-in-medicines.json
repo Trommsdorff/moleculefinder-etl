@@ -1,7 +1,7 @@
 {
  "id": "dyes-in-medicines",
  "version": 1,
- "question": "Which medicine labels on MoleculeFinder list one of the six synthetic colour additives the FDA has asked food makers to stop using?",
+ "question": "Which medicine labels on MoleculeFinder list one of the six synthetic color additives the FDA has asked food makers to stop using?",
  "totals": {
   "labels": {
    "labels": 300,

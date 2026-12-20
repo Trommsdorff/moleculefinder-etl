@@ -56,7 +56,7 @@ elements:
   mercury:
     symbol: Hg
     name: hydrargyrum
-    line: "Its symbol, Hg, comes from hydrargyrum, its Latinised Greek name, meaning water silver."
+    line: "Its symbol, Hg, comes from hydrargyrum, its Latinized Greek name, meaning water silver."
     from: standard chemistry; hydrargyrum is the Latin form of the Greek hydrargyros, water silver.
   lead:
     symbol: Pb

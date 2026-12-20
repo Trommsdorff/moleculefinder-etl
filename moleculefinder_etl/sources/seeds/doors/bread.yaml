@@ -16,7 +16,7 @@ card:
 title: "What's inside bread?"
 lede: "Start with starch, the glucose chain your body takes apart, and cellulose, the one it cannot. Then meet gluten, the protein network that traps the gas, and the ethanol the yeast makes as the dough rises. End at the crust, where baking makes the smell."
 requires:
-  - says: {ref: {answer: starch-vs-cellulose, pin: "95fde5738ca9"}, words: "alpha bonds digest and a cellulose chain's beta bonds do not"}
+  - says: {ref: {answer: starch-vs-cellulose, pin: "e7c84ab8f5e9"}, words: "alpha bonds digest and a cellulose chain's beta bonds do not"}
   - in_list: {list: fresh-bread, molecule: maltol}
 stops:
   - heading: "The glucose chain you digest: starch"
@@ -33,8 +33,8 @@ stops:
     unmarked: "Not on our bread list: cellulose is here as starch's counterpart, the same glucose joined the other way."
     text: {why: cellulose, pin: "4617b8be3886"}
     more:
-      - {sentence: starch-vs-cellulose, starts: "Cellulose links them with beta bonds", pin: "778e08afe602"}
-      - {sentence: starch-vs-cellulose, starts: "Those flat ribbons stack", pin: "02750483a42e"}
+      - {sentence: starch-vs-cellulose, starts: "Cellulose links them with beta bonds", pin: "406469332758"}
+      - {sentence: starch-vs-cellulose, starts: "Those flat ribbons stack", pin: "255d78fb287e"}
       - {sentence: starch-vs-cellulose, starts: "Cows and termites", pin: "4ab232c52d28"}
     links: [{molecule: cellulose}, {pair: starch-vs-cellulose}]
   - heading: "The protein network that lets the loaf rise: gluten"
@@ -69,7 +69,7 @@ stops:
       - {molecule: thiamine, mark: {list: bread}, text: {why: thiamine, pin: "5bc349cd3742"}}
       - {molecule: niacin, mark: {list: bread}, text: {why: niacin, pin: "82defca3973d"}}
       - {molecule: folic-acid, mark: {list: bread}, text: {why: folic-acid, pin: "b8a81401fa6b"}}
-      - {molecule: iron, mark: {list: bread}, text: {why: iron, pin: "ab0248bd467b"}}
+      - {molecule: iron, mark: {list: bread}, text: {why: iron, pin: "0a7ccf32c34a"}}
     links: [{product: bread}]
 also: []
 where_next:
@@ -82,4 +82,4 @@ where_next:
   - go: "Compare starch and cellulose"
     to: {pair: starch-vs-cellulose}
     pair_drawing: starch-vs-cellulose
-    text: {answer: starch-vs-cellulose, pin: "95fde5738ca9"}
+    text: {answer: starch-vs-cellulose, pin: "e7c84ab8f5e9"}

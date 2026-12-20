@@ -91,7 +91,7 @@ why_it_matters:
     why: "Only some people carry the gut bacteria that make equol (standard microbiology)."}
   dapoxetine: {words: ["first"], basis: history, line: "60a0736333db",
     why: "Priligy, approved in 2009 (Sweden and Finland), the first medicine for premature ejaculation."}
-  daraxonrasib: {words: ["most"], basis: science, line: "6ba187eeca83",
+  daraxonrasib: {words: ["most"], basis: science, line: "c391c25a1dea",
     why: "RAS genes are mutated in about one in five human cancers, among the most frequently mutated oncogenes (standard oncology)."}
   dehydroepiandrosterone: {words: ["most"], basis: science, line: "a20762ec0580",
     why: "DHEA sulfate is the most abundant circulating steroid (standard endocrinology)."}
@@ -117,7 +117,7 @@ why_it_matters:
     why: "Francium is the second rarest naturally occurring element, after astatine (standard chemistry)."}
   geosmin: {words: ["first"], basis: ordinary, line: "31012af50b56",
     why: "\"The first drops of rain\" ranks nothing."}
-  germanium: {words: ["first"], basis: history, line: "e84cd91d090c",
+  germanium: {words: ["first"], basis: history, line: "e1f9d2ac1909",
     why: "Bell Labs' 1947 point-contact transistor used germanium. Datable history."}
   glucono-delta-lactone: {words: ["only"], basis: ordinary, line: "a78bfb790d50",
     why: "\"Only once dissolved\" ranks nothing: GDL hydrolyses to gluconic acid in water."}
@@ -131,13 +131,13 @@ why_it_matters:
     why: "Helium is the second most abundant element in the universe and does not solidify at 1 atm at any temperature (standard chemistry)."}
   homocapsaicin: {words: ["only"], basis: ordinary, line: "0d9ae132c7a7",
     why: "\"Only a small share\" ranks nothing."}
-  imatinib: {words: ["first"], basis: history, line: "c98681b4246c",
+  imatinib: {words: ["first"], basis: history, line: "df3ef975086f",
     why: "Gleevec, FDA 2001, the first targeted drug for CML. Datable history."}
   imipramine: {words: ["first"], basis: history, line: "0d5bc13a3285",
     why: "Kuhn, 1950s: imipramine, the first tricyclic antidepressant. Datable history."}
   insulin: {words: ["first"], basis: history, line: "b0ff70273bfa",
     why: "Humulin, FDA 30 October 1982, the first recombinant DNA medicine approved."}
-  iodine: {words: ["first"], basis: ordinary, line: "48d54e9b5406",
+  iodine: {words: ["first"], basis: ordinary, line: "157d54fdba0a",
     why: "\"First aid kit\" ranks nothing."}
   iridium: {words: ["first"], basis: history, line: "b1433643ac88",
     why: "Alvarez et al., Science 1980: the iridium anomaly at the K-Pg boundary first suggested the impact."}
@@ -155,7 +155,7 @@ why_it_matters:
     why: "Luteolin was first extracted from weld (Reseda luteola), its dye source. Datable history."}
   meprobamate: {words: ["first"], basis: history, line: "a6652fb93847",
     why: "Miltown (1955), the first blockbuster psychotropic medicine. Datable history."}
-  mercury: {words: ["only"], basis: science, line: "199d915e71fa",
+  mercury: {words: ["only"], basis: science, line: "9edef7de0fb0",
     why: "Mercury is the only metal liquid at 25 C (melts at -38.8 C; standard chemistry)."}
   metformin: {words: ["first"], basis: history, line: "5dd56a5a42ff",
     why: "NICE guideline NG28 names standard-release metformin the first-line medicine for type 2 diabetes. A datable guideline."}
@@ -207,11 +207,11 @@ why_it_matters:
     why: "Silicon is about 28 percent of the crust, second to oxygen; quartz is the commonest mineral of sand (standard geochemistry)."}
   sodium-nitrate: {words: ["world's"], basis: history, line: "e42376094bbf",
     why: "Chilean nitrate was the world's main traded nitrogen fertilizer and saltpetre source before Haber-Bosch (datable 19th to early 20th century history)."}
-  sorbic-acid: {words: ["first"], basis: history, line: "fc9651456c27",
+  sorbic-acid: {words: ["first"], basis: history, line: "43247a85e4c9",
     why: "First isolated from rowan berries by von Hofmann, 1859. Datable history."}
   spermidine: {words: ["first"], basis: history, line: "fbeaadf459be",
     why: "\"First seen\": Leeuwenhoek's spermine crystals, 1678. Datable history."}
-  stevioside: {words: ["most"], basis: science, line: "4368ccfc271d",
+  stevioside: {words: ["most"], basis: science, line: "7d01a6c8a648",
     why: "Stevioside is the most abundant steviol glycoside in the stevia leaf, about 5 to 10 percent of dry weight (standard food chemistry)."}
   sumatriptan: {words: ["first"], basis: history, line: "6cb452f1fd4a",
     why: "Sumatriptan (Imitrex, 1991), the first triptan. Datable history."}
@@ -223,7 +223,7 @@ why_it_matters:
     why: "Telmisartan's half-life (about 24 h) is the longest of the sartans (standard pharmacology)."}
   triiodothyronine: {words: ["most"], basis: science, line: "408e170824d3",
     why: "About 80 percent of T3 comes from peripheral deiodination of T4 (standard endocrinology)."}
-  trimethylglycine: {words: ["first"], basis: history, line: "51d2de58638b",
+  trimethylglycine: {words: ["first"], basis: history, line: "1ce7cc9a0b58",
     why: "Betaine was first isolated from sugar beet (Scheibler, 1869). Datable history."}
   uracil: {words: ["only"], basis: ordinary, line: "5c8c4ac6409b",
     why: "\"The only difference\" between uracil and thymine is one methyl group: a structural statement (our records' formulas)."}
@@ -255,11 +255,11 @@ editorial:
     why: "Fahlberg, 1879: saccharin, the first artificial sweetener. Datable history."}
 
 comparison:
-  "aciclovir/valaciclovir": {words: ["first", "only"], basis: science, line: "8d0fc2238362",
-    why: "\"First pass\" is the pharmacology term; aciclovir is activated only by viral thymidine kinase (standard pharmacology)."}
+  "aciclovir/valaciclovir": {words: ["first", "only"], basis: science, line: "5d0e054926bf",
+    why: "\"First pass\" is the pharmacology term; acyclovir is activated only by viral thymidine kinase (standard pharmacology)."}
   "adapalene/tretinoin": {words: ["first", "only"], basis: history, line: "1b25d0ae1bea",
     why: "Differin OTC switch, July 2016, the first retinoid sold OTC in the US; tretinoin remains Rx there."}
-  "agar/gelatin": {words: ["only"], basis: ordinary, line: "6785ae3451f9",
+  "agar/gelatin": {words: ["only"], basis: ordinary, line: "6c3864c8f70c",
     why: "\"Only melts around 85 degrees\" ranks nothing."}
   "amlodipine/lisinopril": {words: ["first"], basis: history, line: "90f34d85aee7",
     why: "NICE NG136 and the 2017 ACC/AHA guideline list CCBs and ACE inhibitors as first-line. Datable guidelines."}
@@ -271,7 +271,7 @@ comparison:
     why: "RECOVERY trial, June 2020: the first treatment shown to reduce deaths from severe COVID-19."}
   "bupropion/sertraline": {words: ["most"], basis: ordinary, line: "b77486b44fa3",
     why: "\"Most of what separates them\" ranks nothing beyond the two records."}
-  "calcium-carbonate/sodium-bicarbonate": {words: ["only"], basis: ordinary, line: "f3771098185f",
+  "calcium-carbonate/sodium-bicarbonate": {words: ["only"], basis: ordinary, line: "5b5dd02c0c26",
     why: "\"Reacts only as acid reaches it\" ranks nothing."}
   "cannabidiol/cannabigerol": {words: ["most"], basis: science, line: "0179a726feec",
     why: "CBGA is the precursor converted to THCA and CBDA, so little CBG remains in mature plants (standard plant biochemistry)."}
@@ -283,19 +283,19 @@ comparison:
     why: "Both are Schedule IV under the UN 1971 Convention on Psychotropic Substances, so controlled across Europe; US Schedule IV."}
   "cortisone/cortisol": {words: ["first"], basis: history, line: "11dc69cfe168",
     why: "Hench, Kendall and Reichstein, 1950 Nobel Prize: cortisone, the first steroid medicine."}
-  "creatine/creatinine": {words: ["first"], basis: ordinary, line: "d5e020c2664d",
+  "creatine/creatinine": {words: ["first"], basis: ordinary, line: "4cc947b84088",
     why: "\"The first seconds\" ranks nothing."}
   "diltiazem/verapamil": {words: ["only"], basis: ordinary, line: "f8aa9d379793",
     why: "\"Not only for\" ranks nothing."}
   "diphenhydramine/cetirizine": {words: ["first"], basis: ordinary, line: "d81844d68436",
     why: "\"First and second generation\" are antihistamine class names."}
-  "donepezil/memantine": {words: ["most"], basis: ordinary, line: "d94c2027793d",
+  "donepezil/memantine": {words: ["most"], basis: ordinary, line: "23eef962079f",
     why: "\"Making the most of\" is an idiom; it ranks nothing."}
   "duloxetine/venlafaxine": {words: ["only"], basis: science, line: "440eb7bcf89d",
     why: "Venlafaxine's norepinephrine reuptake inhibition appears only at higher concentrations (standard pharmacology)."}
   "estradiol/progesterone": {words: ["first"], basis: ordinary, line: "1408f9c6a0bd",
     why: "\"The first half of the cycle\" and \"its first ring\" rank nothing."}
-  "estradiol/testosterone": {words: ["first"], basis: ordinary, line: "eb45d1057b39",
+  "estradiol/testosterone": {words: ["first"], basis: ordinary, line: "dc318bc5e4a4",
     why: "\"The first ring\" (the A ring) ranks nothing."}
   "fluorouracil/uracil": {words: ["first"], basis: history, line: "a56328c18868",
     why: "Heidelberger, 1957: fluorouracil, one of the first rationally designed anticancer drugs."}
@@ -307,7 +307,7 @@ comparison:
     why: "\"The only option of the two\" compares two records; it ranks nothing beyond them."}
   "glucose/glycogen": {words: ["only"], basis: science, line: "a5f109fabeaa",
     why: "Muscle lacks glucose-6-phosphatase, so its glycogen serves only the muscle (standard biochemistry)."}
-  "hydrogen-peroxide/isopropyl-alcohol": {words: ["first"], basis: ordinary, line: "ac10cdd1052a",
+  "hydrogen-peroxide/isopropyl-alcohol": {words: ["first"], basis: ordinary, line: "af58c03e86f2",
     why: "\"First-aid cabinet\" ranks nothing."}
   "hydroxyzine/diphenhydramine": {words: ["first", "only"], basis: ordinary, line: "2c8141ad16ee",
     why: "\"First generation\" is a class name; \"prescription-only\" is US and UK status."}
@@ -317,7 +317,7 @@ comparison:
     why: "Victoza 2009, before Ozempic 2017. Datable history."}
   "lisdexamfetamine/dextroamphetamine": {words: ["only"], basis: ordinary, line: "e8e7bc9183fd",
     why: "\"Only part of that weight\" ranks nothing (computed from the records' weights)."}
-  "limonene/linalool": {words: ["most"], basis: science, line: "97cb88c3e6ca",
+  "limonene/linalool": {words: ["most"], basis: science, line: "8904b1abc6fa",
     why: "\"Makes up most of citrus peel oil\": d-limonene is the main constituent of orange and lemon peel oil, typically well over half by weight (standard flavour chemistry); our own presence note on citrus says \"The main part of the peel oil\". Was \"is the whole of\" (Garrett, 2026-11-10)."}
   "loratadine/cetirizine": {words: ["most"], basis: science, line: "f74c52ed581a",
     why: "Desloratadine, the active metabolite, carries most of loratadine's activity (standard pharmacology)."}
@@ -325,11 +325,11 @@ comparison:
     why: "\"First generation\" is a class name; second-generation antihistamines are non-sedating for most people at labelled amounts (standard pharmacology)."}
   "melatonin/serotonin": {words: ["only"], basis: ordinary, line: "2d0fe5134610",
     why: "\"Prescription-only\" ranks nothing (UK and EU status)."}
-  "melatonin/zolpidem": {words: ["only"], basis: ordinary, line: "d805562c82ce",
+  "melatonin/zolpidem": {words: ["only"], basis: ordinary, line: "83d7f9cb9711",
     why: "\"Prescription-only\" ranks nothing (UK and EU status)."}
   "meloxicam/ibuprofen": {words: ["only"], basis: ordinary, line: "c4119fa7d283",
     why: "\"Prescription only\" ranks nothing (US and UK status)."}
-  "metformin/semaglutide": {words: ["first", "only"], basis: history, line: "7cb8d6701757",
+  "metformin/semaglutide": {words: ["first", "only"], basis: history, line: "bb0ffb4f1142",
     why: "NICE NG28 names metformin first-line; \"only slightly\" ranks nothing."}
   "methylphenidate/amphetamine": {words: ["only"], basis: ordinary, line: "e1b05cf871cf",
     why: "\"Rather than only preserving it\" ranks nothing."}
@@ -339,19 +339,19 @@ comparison:
     why: "Nifedipine (1975) preceded amlodipine (1989). Datable history."}
   "oleic-acid/linoleic-acid": {words: ["most"], basis: science, line: "4b306a2a2e19",
     why: "Oleic acid is 55 to 83 percent of olive oil's fatty acids (Codex standard for olive oils)."}
-  "oxazepam/diazepam": {words: ["first"], basis: ordinary, line: "1e823b35b976",
+  "oxazepam/diazepam": {words: ["first"], basis: ordinary, line: "5423095c8f18",
     why: "\"Its first breakdown product\" is a sequence; it ranks nothing."}
-  "palmitic-acid/stearic-acid": {words: ["first", "most"], basis: science, line: "5816dcce4ae1",
+  "palmitic-acid/stearic-acid": {words: ["first", "most"], basis: science, line: "20c96593a0d0",
     why: "Palmitic acid is the most common saturated fatty acid in diet and tissue, and the product of fatty acid synthase (standard biochemistry)."}
   "quetiapine/olanzapine": {words: ["only"], basis: ordinary, line: "1c1c860554da",
     why: "\"Prescription only\" ranks nothing."}
   "sertraline/fluoxetine": {words: ["first"], basis: history, line: "10953482bc27",
     why: "Prozac, FDA 29 December 1987, the first SSRI approved in the US."}
-  "starch/cellulose": {words: ["only"], basis: ordinary, line: "f6db0b36a7ac",
+  "starch/cellulose": {words: ["only"], basis: ordinary, line: "60e16393b597",
     why: "\"Only by hosting microbes\" ranks nothing."}
-  "sumatriptan/naratriptan": {words: ["first"], basis: history, line: "436285ec55c0",
+  "sumatriptan/naratriptan": {words: ["first"], basis: history, line: "b0b86db7cac9",
     why: "Sumatriptan (1991) was the first triptan. Datable history."}
-  "temazepam/zopiclone": {words: ["never"], basis: history, line: "dc0d4277541c",
+  "temazepam/zopiclone": {words: ["never"], basis: history, line: "fa8ad7474580",
     why: "Zopiclone has never been approved by the FDA; eszopiclone (Lunesta) was approved in 2004."}
   "tetrahydrocannabinol/cannabidiol": {words: ["only"], basis: science, line: "5aecd89e7ca4",
     why: "THC is a CB1 partial agonist; CBD does not activate CB1 (standard pharmacology)."}
@@ -601,7 +601,7 @@ site:
     ruled: "2026-11-28"
     why: "A statement about which sources the pipeline reads."
   methodology-licence-gate:
-    text: "Every source the pipeline reads carries its licence, and a value reaches a page only when its source's terms allow publishing it; the build stops if any value names a source that does not."
+    text: "Every source the pipeline reads carries its license, and a value reaches a page only when its source's terms allow publishing it; the build stops if any value names a source that does not."
     pages: ["/about/methodology"]
     words: ["only"]
     basis: rule

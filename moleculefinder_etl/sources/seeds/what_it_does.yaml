@@ -48,7 +48,7 @@ starch:
 cellulose:
   sentences:
     - {pair: starch-vs-cellulose, starts: "Starch links its glucose units", pin: "641d813af4e7"}
-    - {pair: starch-vs-cellulose, starts: "Cellulose links them with beta bonds", pin: "778e08afe602"}
+    - {pair: starch-vs-cellulose, starts: "Cellulose links them with beta bonds", pin: "406469332758"}
   illustration: null
 maltodextrin:
   sentences:
@@ -64,7 +64,7 @@ aspartame:
   illustration: null
 sucralose:
   sentences:
-    - {pair: sucralose-vs-aspartame, starts: "Sucralose actually starts as sucrose", pin: "13b7020dfb63"}
+    - {pair: sucralose-vs-aspartame, starts: "Sucralose actually starts as sucrose", pin: "50bb0233afcd"}
   illustration: null
 xylitol:
   sentences:
@@ -92,11 +92,11 @@ sodium-hydroxide:
   illustration: null
 citric-acid:
   sentences:
-    - {pair: citric-acid-vs-ascorbic-acid, starts: "Citric acid preserves by lowering pH", pin: "1860a0bf16d6"}
+    - {pair: citric-acid-vs-ascorbic-acid, starts: "Citric acid preserves by lowering pH", pin: "b83baada7d39"}
   illustration: null
 ascorbic-acid:
   sentences:
-    - {pair: citric-acid-vs-ascorbic-acid, starts: "Citric acid preserves by lowering pH", pin: "1860a0bf16d6"}
+    - {pair: citric-acid-vs-ascorbic-acid, starts: "Citric acid preserves by lowering pH", pin: "b83baada7d39"}
   illustration: null
 ammonia:
   sentences:

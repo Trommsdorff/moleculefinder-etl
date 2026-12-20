@@ -312,7 +312,7 @@ def compile_dyes(products: list[dict], *,
                 "codes": [{k: c[k] for k in ("unii", "form", "gsrs_name", "gsrs_status")} for c in d["codes"]]}
     return {
         "id": DYES_FINDING, "version": VERSION,
-        "question": "Which medicine labels on MoleculeFinder list one of the six synthetic colour additives the FDA has asked food makers to stop using?",
+        "question": "Which medicine labels on MoleculeFinder list one of the six synthetic color additives the FDA has asked food makers to stop using?",
         "totals": totals,
         "dyes": [dye_row(d) for d in colours["dyes"]],
         "not_counted": colours["not_counted"],
@@ -424,9 +424,10 @@ _GREEK = re.compile(r"\.(ALPHA|BETA|GAMMA|DELTA|OMEGA)\.", re.IGNORECASE)
 
 def registry_words(name: str) -> str:
     """An FDA registry name as a page prints it among other ingredients: lower case, its notation
-    in words (".ALPHA." -> "alpha", ".MU.M" -> "micrometres"), a colour's "D&C"/"FD&C" kept."""
+    in words (".ALPHA." -> "alpha", ".MU.M" -> "micrometers", the site's American spelling), a colour's
+    "D&C"/"FD&C" kept."""
     s = _GREEK.sub(lambda m: m.group(1).lower(), name)
-    s = re.sub(r"\.MU\.M\b", " micrometres", s, flags=re.IGNORECASE).lower()
+    s = re.sub(r"\.MU\.M\b", " micrometers", s, flags=re.IGNORECASE).lower()
     return re.sub(r"\b(fd&c|d&c)\b", lambda m: m.group(1).upper(), " ".join(s.split()))
 
 
