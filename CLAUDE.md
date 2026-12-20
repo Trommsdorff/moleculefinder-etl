@@ -29,6 +29,8 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
   group patterns (`transform/categories.py`), ruled families, conventional formulas from ONE seed
   (`seeds/conventional_formulas.yaml`), fluorine is F2. **Deferred:** monthly tranches (`../drugs-wing-deferred.csv`);
   the ~10k bulk canon, gated on `/dashboard`.
+- **American spelling (brief spelling-us-2026-12):** hand-written copy is American, held by
+  `tests/test_american_spelling.py`; British and international names stay as names ("Also called"), slugs never change.
 
 ## Golden rules (do not break these)
 1. **License firewall.** Never ingest a BLOCKED source (DrugBank, HMDB, FooDB, FlavorDB, Leffingwell, ChEMBL). Route

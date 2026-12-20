@@ -329,8 +329,13 @@ OTHER_NAMES = SEEDS_DIR / "other_names.yaml"
 
 def attach_other_names(records: list[dict]) -> list[str]:
     """``rec['other_names']``, the "Also called" line chosen by hand (seeds/other_names.yaml; the chemistry findings,
-    2026-11-30). Every name must be one the record carries (its PubChem synonyms, its Wikidata names or its built
-    line), compared without case, and none may be on the do-not-use list; otherwise the build stops. Returns the slugs."""
+    2026-11-30). Every name must be one the record carries (its PubChem synonyms, its Wikidata names, its built
+    line, or its Wikipedia title, the name the record is listed under there), compared without case, and none may be
+    on the do-not-use list; otherwise the build stops. Returns the slugs.
+
+    The Wikipedia title counts since the American-spelling brief (spelling-us-2026-12, lines 4 and 6): a page that
+    takes its American or US name as its title keeps the name it was titled by on "Also called", and for aluminium
+    hydroxide that name ("Aluminium hydroxide", Wikipedia's title) is not among PubChem's first synonyms."""
     if not OTHER_NAMES.exists():
         return []
     seed = yaml.safe_load(OTHER_NAMES.read_text()) or {}
@@ -348,6 +353,8 @@ def attach_other_names(records: list[dict]) -> list[str]:
             continue
         carried = {str(n).casefold() for key in ("synonyms", "wikidata_names", "display_synonyms")
                    for n in (rec.get(key) or []) if n}
+        if rec.get("wikipedia_title"):
+            carried.add(str(rec["wikipedia_title"]).casefold())
         for n in names:
             if n.casefold() not in carried:
                 problems.append(f"{slug}: {n!r} is not a name the record carries")
@@ -989,8 +996,17 @@ ELEMENT_HUBS: dict[str, str] = {
     "F": "Fluorine", "Cl": "Chlorine", "Br": "Bromine", "I": "Iodine",
     "Na": "Sodium", "K": "Potassium", "Ca": "Calcium", "Mg": "Magnesium",
     "Fe": "Iron", "Zn": "Zinc", "Se": "Selenium", "Co": "Cobalt",
-    "Cr": "Chromium", "Al": "Aluminium", "Bi": "Bismuth", "Li": "Lithium",
+    "Cr": "Chromium", "Al": "Aluminum", "Bi": "Bismuth", "Li": "Lithium",
 }
+# A hub's address is never renamed (brief spelling-us-2026-12, line 7: slugs do not change). The aluminum hub was
+# published as /in/element-aluminium before the site took American spelling; its name follows the spelling, its
+# address stays.
+_ELEMENT_HUB_SLUG_WORD: dict[str, str] = {"Al": "aluminium"}
+
+
+def element_hub_slug(sym: str) -> str:
+    """The /in/ slug of an element hub: ``element-`` and the element's name, as first published."""
+    return "element-" + _ELEMENT_HUB_SLUG_WORD.get(sym, ELEMENT_HUBS[sym].lower())
 # Two-letter symbols must be tried before one-letter ones, or "Na" reads as N + a.
 _FORMULA_TOKEN = re.compile(r"([A-Z][a-z]?)")
 
@@ -1042,7 +1058,7 @@ def attach_derived_categories(records: list[dict]) -> None:
             # Prefix the slug so an element can never collide with a family or bucket of
             # the same name: /in/sulfur the family (9 sulfur compounds) and /in/sulfur the
             # element (55 molecules containing an S) are different questions.
-            slug = "element-" + ELEMENT_HUBS[sym].lower()
+            slug = element_hub_slug(sym)
             if ("element", slug) not in have:
                 cats.append({"slug": slug, "name": ELEMENT_HUBS[sym], "kind": "element",
                              "confidence": label_for("functional_group"), "source": _src("pubchem")})
@@ -1435,7 +1451,7 @@ def unit_hub_categories(slug: str) -> list[dict]:
     out = [{"slug": fg, "name": _titleize(fg), "kind": "functional_group", **mark}
            for fg in categories.functional_groups(smiles)]
     present = {a.GetSymbol() for a in mol.GetAtoms() if a.GetAtomicNum() > 0}
-    out += [{"slug": "element-" + name.lower(), "name": name, "kind": "element", **mark}
+    out += [{"slug": element_hub_slug(sym), "name": name, "kind": "element", **mark}
             for sym, name in ELEMENT_HUBS.items() if sym in present]
     return out
 

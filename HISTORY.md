@@ -2,6 +2,24 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief spelling-us-2026-12, American spelling at the seeds (2026-12-19; branch `brief-spelling-us-2026-12`)
+Brief `spelling-us-2026-12` (Cowork, 2026-12-19; Garrett, 2026-12-15: the site is American). Built by the brief runner's
+session; the report is the brief folder's `REPORT.md`, every changed title and description in its `CHANGES.md`.
+- **Copy:** every hand-written copy field in `sources/seeds/` and `sources/curated/` is in American spelling (the word
+  list of brief line 1, -ize/-ization/-yze of line 2): why_it_matters, the /vs texts and answers, door lines, food and
+  product hub notes, what_it_does, status bases, inactive groups, element symbols, the findings' dyes question and the
+  inactive finding's registry words ("micrometers"). Claim and door pins re-read where a line moved (door `requires:`
+  facts unchanged in meaning). Kept: names, synonyms, "Also called", quoted register words, source titles, slugs, field
+  values, Wikidata descriptions, and the files the brief leaves alone (structure_parts, drawings, licences*, fix holds).
+- **Titles (lines 4 and 6):** Aluminum, Aluminum hydroxide, Aluminum oxide, Cesium, Acyclovir, Valacyclovir,
+  Chlorpheniramine, Cyclosporine, Meperidine (Pethidine): a curated `display_name` overlay each, ruled in
+  `title_changes.yaml`, the old name kept by hand in the names ledger and on "Also called" (`other_names.yaml`).
+  `attach_other_names` now counts the record's Wikipedia title as a name it carries ("Aluminium hydroxide").
+- **Hubs:** the element hub's name follows the title ("Aluminum"), its address stays `/in/element-aluminium`
+  (`assemble.element_hub_slug`); the anaesthetic family reads "Anesthetics", "an anesthetic" (key and address kept).
+- **Test:** `tests/test_american_spelling.py` reads every string in the seeds and curated files and fails on a line 1 or
+  line 2 form, with the line 3 keep rules as its exceptions; it also pins the nine titles and the hub address.
+
 ## HOUSEKEEPING-1 (2026-12-17; Cowork's brief `../HOUSEKEEPING-1-PROMPT.md`; report `../HOUSEKEEPING-1-REPORT.md`)
 - **The date test, at its root.** `tests/test_briefs.py`'s Cowork test now sets its reports' file times (it asserted a
   date it never set and expired on 2026-12-16, so release C's session went green on a red main). The whole suite and the

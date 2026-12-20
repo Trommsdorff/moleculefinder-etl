@@ -26,6 +26,36 @@ isotretinoin:
 guaiacol:
   names: [Guasol, Pyroguaiac acid, 2-methoxyphenol, O-Methoxy-Phenol]
   why: TRUST-8C; "Methoxyphenol" (any of three isomers) becomes 2-methoxyphenol
+# Brief spelling-us-2026-12 (Garrett, 2026-12-15), lines 4 and 6: the page now takes its American or US name as the
+# title, and the British or international name the page was titled by stays first on "Also called" (kept, by hand, in
+# names_ledger.yaml), so a reader who searches it still finds the page; the rest of each line is the one it printed.
+aluminium:
+  names: [Aluminium]
+  why: brief spelling-us-2026-12 line 4; the title is now Aluminum
+aluminium-hydroxide:
+  names: [Aluminium hydroxide, Basalgel, Dermadrox, DermaMed]
+  why: brief spelling-us-2026-12 line 4; the title is now Aluminum hydroxide
+aluminium-oxide:
+  names: [Aluminium oxide, Abramant, Abramax, Abrarex, Abrasit]
+  why: brief spelling-us-2026-12 line 4; the title is now Aluminum oxide
+caesium:
+  names: [Caesium]
+  why: brief spelling-us-2026-12 line 4; the title is now Cesium
+aciclovir:
+  names: [Aciclovir, acycloguanosine]
+  why: brief spelling-us-2026-12 line 6; the title is now Acyclovir
+valaciclovir:
+  names: [Valaciclovir, L-valyl Ester Acyclovir, L-valylacyclovir, Val-ACV, ValACV]
+  why: brief spelling-us-2026-12 line 6; the title is now Valacyclovir
+chlorphenamine:
+  names: [Chlorphenamine, chlorophenylpyridamine]
+  why: brief spelling-us-2026-12 line 6; the title is now Chlorpheniramine
+ciclosporin:
+  names: [Ciclosporin, cyclosporine A]
+  why: brief spelling-us-2026-12 line 6; the title is now Cyclosporine
+pethidine:
+  names: [pethidine, Demerol]
+  why: brief spelling-us-2026-12 line 6; the title is now Meperidine, so meperidine leaves the line
 calcitonin:
   names: [human calcitonin, CT]
   why: >-

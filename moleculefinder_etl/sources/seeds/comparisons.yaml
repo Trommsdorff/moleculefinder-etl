@@ -9,7 +9,7 @@
 #   * 4 to 6 sentences, at least 320 characters. Shorter is not worth a page.
 #   * Written from the STRUCTURED RECORD only: formula, weight, family, functional groups,
 #     GHS, the oral LD50 with its route and species, sweetness, Scoville, half-life, foods,
-#     brands. Plus public-domain background a reader would recognise. No Wikipedia prose.
+#     brands. Plus public-domain background a reader would recognize. No Wikipedia prose.
 #   * No medical advice, no dosing, no "which should I take". These pages line two records
 #     up beside each other. Choosing between two medicines is not a thing a database does.
 #   * No em-dashes (house rule). Plain English.
@@ -230,7 +230,7 @@ sucralose/aspartame:
   text: >
     Both replace sugar and neither is a sugar. Sucralose actually starts as sucrose with three
     hydroxyl groups swapped for chlorine, which is why its formula carries Cl3 and why the
-    body cannot digest it: the enzymes no longer recognise the shape. Aspartame is not a
+    body cannot digest it: the enzymes no longer recognize the shape. Aspartame is not a
     carbohydrate at all but a dipeptide, phenylalanine joined to aspartic acid, which the body
     does break down, and that is why products carry a phenylalanine warning for people with
     phenylketonuria. Sucralose is the sweeter of the two at roughly 600 times sugar against
@@ -254,9 +254,9 @@ sucralose/stevioside:
     Where each comes from is half the story; the molecules differ just as much. Sucralose is sucrose with
     three chlorines substituted in, indigestible and about 600 times as sweet as sugar.
     Stevioside is a steviol glycoside from the Stevia rebaudiana leaf, a much larger molecule
-    at 804.9 against 397.6, around 300 times as sweet, and it carries a liquorice bitterness
+    at 804.9 against 397.6, around 300 times as sweet, and it carries a licorice bitterness
     in the aftertaste that sucralose does not have. Stevia sweeteners are often purified away from stevioside toward rebaudioside A precisely to lose that bitterness.
-    Both pass through largely unmetabolised, which is why both contribute essentially no
+    Both pass through largely unmetabolized, which is why both contribute essentially no
     calories.
 
 xylitol/erythritol:
@@ -271,24 +271,24 @@ xylitol/erythritol:
     is not about people at all: xylitol is dangerously toxic to dogs, and erythritol is not.
 
 erythritol/allulose:
-  answer: "Erythritol is a sugar alcohol and allulose is a real sugar, so allulose browns and caramelises like sugar while erythritol does not."
+  answer: "Erythritol is a sugar alcohol and allulose is a real sugar, so allulose browns and caramelizes like sugar while erythritol does not."
   text: >
     These are both sugar substitutes that behave almost like sugar in the mouth but not in the
     body, and they belong to different chemical classes. Erythritol is a sugar alcohol,
     C4H10O4, absorbed and excreted essentially unchanged. Allulose is a real sugar, a rare
     epimer of fructose with the same C6H12O6 formula as glucose, which the body absorbs but
-    barely metabolises. That distinction matters in the kitchen: allulose browns and
-    caramelises the way sugar does because it is one, and erythritol does not. Erythritol has
+    barely metabolizes. That distinction matters in the kitchen: allulose browns and
+    caramelizes the way sugar does because it is one, and erythritol does not. Erythritol has
     the cooling mouthfeel that sugar alcohols share, while allulose does not, and allulose is
     the sweeter of the two, roughly 70 percent as sweet as sugar against erythritol's 60.
 
 stevioside/rebaudioside-a:
-  answer: "Stevioside and rebaudioside A are steviol glycosides from the same leaf, one sugar unit apart, and rebaudioside A lacks stevioside's liquorice bitterness."
+  answer: "Stevioside and rebaudioside A are steviol glycosides from the same leaf, one sugar unit apart, and rebaudioside A lacks stevioside's licorice bitterness."
   text: >
     That extra sugar unit is why rebaudioside A is the heavier molecule at 967.0 against
     804.9. Both are steviol glycosides: the same steviol core with different sugars hung off
     it. Stevioside is the more abundant compound in the raw leaf and around 300 times as sweet
-    as sugar, but it carries a liquorice bitterness in the finish. Rebaudioside A is the cleaner tasting of the two and as sweet, near 300 times sugar, which is why stevia sweeteners are often purified toward it. Reading a stevia label as one
+    as sugar, but it carries a licorice bitterness in the finish. Rebaudioside A is the cleaner tasting of the two and as sweet, near 300 times sugar, which is why stevia sweeteners are often purified toward it. Reading a stevia label as one
     ingredient hides this: the taste depends almost entirely on the ratio between these two.
 
 glucose/fructose:
@@ -355,7 +355,7 @@ ethanol/methanol:
   answer: "Ethanol and methanol differ by one carbon, but the body turns methanol into formic acid, which attacks the optic nerve, and ethanol into acetic acid."
   text: >
     The formulas show that one carbon, C2H6O against CH4O, and it is the difference between an
-    intoxicant and a poison. The body oxidises both with the same enzymes. Ethanol becomes
+    intoxicant and a poison. The body oxidizes both with the same enzymes. Ethanol becomes
     acetaldehyde and then acetic acid, which the body handles routinely. Methanol becomes
     formaldehyde and then formic acid, which attacks the optic nerve and drives the acidosis
     that makes methanol poisoning dangerous. Methanol's listed oral LD50 is {ld50:methanol}, not a figure that marks it as a poison, which is exactly why the LD50 is a poor
@@ -367,7 +367,7 @@ ethanol/isopropyl-alcohol:
   answer: "Ethanol and isopropyl alcohol, or isopropanol, both disinfect, but only ethanol is a drink: the body turns isopropyl alcohol into acetone, not acetic acid."
   text: >
     Isopropyl alcohol has one more carbon and branches, C3H8O against C2H6O, and the body
-    oxidises it to acetone rather than to acetic acid, which is why swallowing it causes a
+    oxidizes it to acetone rather than to acetic acid, which is why swallowing it causes a
     very different and more dangerous picture than drinking ethanol. As a disinfectant, 70
     percent solutions of either outperform higher concentrations, because some water is needed
     for the alcohol to get through a cell wall before it denatures the proteins inside.
@@ -398,21 +398,21 @@ acetone/ethyl-acetate:
     hazard class.
 
 hydrogen-peroxide/isopropyl-alcohol:
-  answer: "Hydrogen peroxide kills microbes by oxidising them and breaks down to water and oxygen; isopropyl alcohol, rubbing alcohol, denatures proteins and evaporates."
+  answer: "Hydrogen peroxide kills microbes by oxidizing them and breaks down to water and oxygen; isopropyl alcohol, rubbing alcohol, denatures proteins and evaporates."
   text: >
     Both sit in the same first-aid cabinet and they kill microbes by different mechanisms.
-    Hydrogen peroxide is an oxidiser: it breaks down into water and oxygen, and the fizzing on
-    a cut is that reaction being catalysed by an enzyme in your own tissue. Isopropyl alcohol
+    Hydrogen peroxide is an oxidizer: it breaks down into water and oxygen, and the fizzing on
+    a cut is that reaction being catalyzed by an enzyme in your own tissue. Isopropyl alcohol
     denatures proteins and dissolves membranes instead, which is faster and does not depend on
     contact with tissue enzymes. Peroxide is the milder disinfectant of the two at the 3
     percent strength sold for household use, and it also damages healthy cells in a wound,
-    which is why its use on open cuts has fallen out of favour. Alcohol evaporates and leaves
+    which is why its use on open cuts has fallen out of favor. Alcohol evaporates and leaves
     nothing behind; peroxide leaves water.
 
 hydrogen-peroxide/sodium-hypochlorite:
   answer: "Hydrogen peroxide breaks down into only water and oxygen, while sodium hypochlorite, household bleach, leaves salt behind and is the stronger disinfectant."
   text: >
-    Both are oxidising bleaches sold for household cleaning, and they leave very different
+    Both are oxidizing bleaches sold for household cleaning, and they leave very different
     residues. Hydrogen peroxide decomposes into water and oxygen and nothing else, which is
     why it is the one used on fabric and hair where a chlorine smell would be unwelcome.
     Sodium hypochlorite releases hypochlorous acid in water, which is the active destroyer of
@@ -438,22 +438,22 @@ ethylene-glycol/propylene-glycol:
   answer: "The body turns ethylene glycol into oxalic acid, which harms the kidneys, and propylene glycol into lactic acid, which it handles routinely."
   text: >
     The difference is toxicological rather than chemical. Ethylene glycol is C2H6O2 and the
-    body oxidises it to oxalic acid, which forms calcium oxalate crystals in the kidneys, and
+    body oxidizes it to oxalic acid, which forms calcium oxalate crystals in the kidneys, and
     that is what makes antifreeze poisoning so damaging. Propylene glycol is C3H8O2 and is
-    metabolised to lactic acid, which the body handles routinely, which is why it is permitted
+    metabolized to lactic acid, which the body handles routinely, which is why it is permitted
     in food, e-liquid, and medicines. Both are sweet tasting, and the sweetness of ethylene
     glycol is a recurring hazard to pets and children. Many antifreeze products now use
     propylene glycol for exactly that reason, and some add a bitterant to the ethylene glycol
     kind.
 
 glycerol/propylene-glycol:
-  answer: "Glycerol has one more hydroxyl group than propylene glycol, making it thicker and a stronger humectant, while propylene glycol is the better flavour solvent."
+  answer: "Glycerol has one more hydroxyl group than propylene glycol, making it thicker and a stronger humectant, while propylene glycol is the better flavor solvent."
   text: >
     Both are viscous, sweet-tasting alcohols used to hold water in a product, C3H8O3 against
     C3H8O2. That extra group makes glycerol thicker and more strongly humectant, which is why
     it dominates in skincare, toothpaste and food glazes. Propylene glycol is thinner and a
-    better solvent for flavour compounds, which is why it carries the flavour in e-liquid and
-    in many oral medicines while glycerol supplies the visible vapour. Glycerol is also a real
+    better solvent for flavor compounds, which is why it carries the flavor in e-liquid and
+    in many oral medicines while glycerol supplies the visible vapor. Glycerol is also a real
     metabolic molecule: it is the backbone every triglyceride is built on, so the body has an
     established route for it. Both are widely permitted in food.
 
@@ -472,13 +472,13 @@ sodium-bicarbonate/sodium-carbonate:
 
 # SEO run 2 (2026-10-28): "calcium carbonate vs baking soda" in Search Console with no page.
 calcium-carbonate/sodium-bicarbonate:
-  answer: "Calcium carbonate is chalk, neutralising acid slowly and leaving calcium behind, while sodium bicarbonate is baking soda, neutralising it fast with a fizz."
+  answer: "Calcium carbonate is chalk, neutralizing acid slowly and leaving calcium behind, while sodium bicarbonate is baking soda, neutralizing it fast with a fizz."
   text: >
-    Both are mild alkalis that neutralise stomach acid, and both appear on antacid labels, but
+    Both are mild alkalis that neutralize stomach acid, and both appear on antacid labels, but
     they are different kinds of substance. Calcium carbonate, CaCO3 at 100.09, is chalk,
     limestone and eggshell: insoluble in water, it reacts only as acid reaches it, so it works
     slowly and leaves calcium behind, which is why it doubles as a calcium supplement. Sodium
-    bicarbonate, NaHCO3 at 84.007, is baking soda: it dissolves readily, neutralises acid at once
+    bicarbonate, NaHCO3 at 84.007, is baking soda: it dissolves readily, neutralizes acid at once
     and releases carbon dioxide as it does, the fizz of an effervescent tablet and the lift in a
     cake. That reaction also means baking soda carries sodium, which calcium carbonate does not.
     Neither carries a GHS hazard label, and their reported oral LD50 values in rats are close,
@@ -488,7 +488,7 @@ sodium-hydroxide/sodium-bicarbonate:
   answer: "Sodium bicarbonate is a weak alkali mild enough to eat, while sodium hydroxide is caustic soda, strong enough to dissolve fat and hair and corrosive to skin."
   text: >
     Both are alkaline and they sit at opposite ends of that scale. Sodium bicarbonate is weak
-    enough to eat and is used to neutralise acid in a stomach or a recipe. Sodium hydroxide is
+    enough to eat and is used to neutralize acid in a stomach or a recipe. Sodium hydroxide is
     caustic soda, strong enough to saponify fat and dissolve hair, which is what makes it the
     active ingredient in drain cleaner and in soap making. The GHS classifications say it
     plainly: sodium hydroxide carries the corrosive pictogram and bicarbonate does not.
@@ -505,16 +505,16 @@ borax/sodium-bicarbonate:
     compound, more strongly alkaline (pH 9.3 for a 3% solution): boron compounds carry reproductive-toxicity
     classifications in the EU and borax is restricted in consumer products there. Borax is the
     better water softener and stain remover of the two because of that higher alkalinity, and
-    bicarbonate is the better deodoriser because it neutralises acids directly. Their weights
+    bicarbonate is the better deodorizer because it neutralizes acids directly. Their weights
     are far apart, 201.2 for the anhydrous borax on record against 84.01.
 
 acetic-acid/citric-acid:
-  answer: "Acetic acid has one acid group and is the sour and smell of vinegar, while citric acid has three, is an odourless solid and binds metal ions well."
+  answer: "Acetic acid has one acid group and is the sour and smell of vinegar, while citric acid has three, is an odorless solid and binds metal ions well."
   text: >
     Both are the sour in a kitchen and they behave differently because of how many acid groups
     each carries. Acetic acid has one carboxylic acid group and is the whole of vinegar's
     sourness and smell, volatile enough to fill a room. Citric acid has three, is a solid
-    crystal, and has no smell at all, which is why lemon-flavoured products use citric acid
+    crystal, and has no smell at all, which is why lemon-flavored products use citric acid
     for the sour and something else for the aroma. Those three groups also make citric acid a
     good chelator, binding metal ions, which is why it descales a kettle better than vinegar
     does. Citric acid is far heavier at 192.12 against 60.05, and it is a real intermediate in
@@ -528,7 +528,7 @@ citric-acid/ascorbic-acid:
     used as preservatives. Ascorbic acid is vitamin C, which humans cannot make and must eat;
     citric acid is not a vitamin at all and the body produces it constantly as part of the
     citric acid cycle. Citric acid preserves by lowering pH, while ascorbic acid preserves by
-    being oxidised in place of the food, which is why it stops cut apples browning. Their
+    being oxidized in place of the food, which is why it stops cut apples browning. Their
     weights are close, 192.12 and 176.12, and both are white crystalline powders, which is
     part of why the labels get misread. A product listing citric acid is making no claim about
     vitamin C.
@@ -549,7 +549,7 @@ agar/gelatin:
   answer: "Agar, or agar agar, is a seaweed polysaccharide that sets firm and melts only near 85 degrees Celsius; gelatin is an animal protein that melts near body heat."
   text: >
     Agar is the plant answer to gelatin and it does not behave the same way. Agar is a
-    polysaccharide from red seaweed; gelatin is hydrolysed animal collagen, a protein. Agar
+    polysaccharide from red seaweed; gelatin is hydrolyzed animal collagen, a protein. Agar
     sets much firmer, holds at room temperature, and only melts around 85 degrees Celsius,
     which is why it is the standard medium for growing bacteria in a warm incubator where
     gelatin would liquefy. Gelatin melts near body temperature, which is precisely why it
@@ -578,18 +578,18 @@ maltodextrin/starch:
     it. Maltodextrin is the same glucose chains cut down to a few units, which makes it
     dissolve instantly, taste faintly sweet where starch tastes of nothing, and raise blood
     glucose faster than table sugar does. That combination is why it is everywhere in sports
-    drinks, powdered foods and seasoning blends: it carries flavour, adds body, and dissolves
+    drinks, powdered foods and seasoning blends: it carries flavor, adds body, and dissolves
     without lumping. Starch is the storage form plants actually make; maltodextrin is an
     industrial product.
 
 starch/cellulose:
-  answer: "Starch and cellulose are both glucose chains, but a starch chain's alpha bonds digest and a cellulose chain's beta bonds do not, so cellulose is fibre."
+  answer: "Starch and cellulose are both glucose chains, but a starch chain's alpha bonds digest and a cellulose chain's beta bonds do not, so cellulose is fiber."
   text: >
     Neither contains anything but glucose. Starch links its glucose units with alpha bonds,
     which human amylase can cut, so starch is food. Cellulose links them with beta bonds,
     which flips every second unit over and produces a flat ribbon that human enzymes cannot
-    touch, so cellulose is dietary fibre. Those flat ribbons stack and hydrogen-bond into
-    fibres, which is why cellulose is structural in plants and starch is not: one is the
+    touch, so cellulose is dietary fiber. Those flat ribbons stack and hydrogen-bond into
+    fibers, which is why cellulose is structural in plants and starch is not: one is the
     plant's warehouse and the other is its scaffolding. Cows and termites manage cellulose
     only by hosting microbes that carry the missing enzyme.
 
@@ -600,7 +600,7 @@ collagen/gelatin:
     bone, three chains wound into a rigid triple helix that gives tissue its tensile strength.
     Heat in water unwinds that helix irreversibly, and the loose chains that result are
     gelatin, which is why simmering a bone broth thickens it as it cools. Collagen supplements
-    are generally hydrolysed further into short peptides, so what is sold as collagen powder
+    are generally hydrolyzed further into short peptides, so what is sold as collagen powder
     is closer to gelatin than to the intact protein. Neither reaches the skin as collagen
     after being eaten: both are digested into amino acids like any other protein.
 
@@ -658,7 +658,7 @@ epinephrine/norepinephrine:
     The formulas show it, C9H13NO3 against C8H11NO3, and the enzyme that adds the methyl works
     mostly in the adrenal medulla. That is the cleanest way to think about the pair:
     norepinephrine is the version the nervous system releases at nerve endings, and adrenaline
-    is the version the adrenal gland pours into the blood as a hormone. They also favour
+    is the version the adrenal gland pours into the blood as a hormone. They also favor
     different receptors. Norepinephrine acts mainly on alpha receptors, tightening blood
     vessels and raising blood pressure, while adrenaline hits beta receptors strongly too,
     which is what opens the airways and is the reason an adrenaline injector works for
@@ -727,7 +727,7 @@ estradiol/testosterone:
   answer: "Estradiol is made from testosterone by the enzyme aromatase; testosterone predominates in men and estradiol in women, and everyone makes both."
   text: >
     These are the two headline sex hormones. The enzyme aromatase converts testosterone into
-    estradiol by aromatising the first ring, which is visible in the table: estradiol carries
+    estradiol by aromatizing the first ring, which is visible in the table: estradiol carries
     a phenol group and testosterone a ketone, and estradiol has lost a carbon at 272.4 against
     288.4. Everyone makes both. Testosterone predominates in men and drives muscle, bone
     density and body hair; estradiol predominates in women and drives the menstrual cycle, and
@@ -765,7 +765,7 @@ creatine/creatinine:
     These two are constantly mixed up. Creatine is stored in muscle as phosphocreatine, a
     rapid phosphate reserve that regenerates ATP in the first seconds of hard effort, which is
     what makes it useful as a sports supplement. Creatinine is what creatine becomes when that
-    molecule spontaneously cyclises and loses water, at a fairly constant rate proportional to
+    molecule spontaneously cyclizes and loses water, at a fairly constant rate proportional to
     muscle mass. The kidneys clear creatinine, so its level in blood is a standard measure of
     kidney function, and that is why a creatine supplement can raise a measured creatinine
     reading without anything being wrong with the kidneys. The weights differ by exactly the
@@ -778,7 +778,7 @@ urea/uric-acid:
     streams. Urea is the product of breaking down amino acids, made in the liver, very soluble
     in water, and excreted in large quantity in urine. Uric acid comes from breaking down
     purines, the bases in DNA, RNA and ATP, and it is poorly soluble, which is the whole
-    problem with it: when concentrations rise it crystallises in joints, which is gout. Birds
+    problem with it: when concentrations rise it crystallizes in joints, which is gout. Birds
     and reptiles excrete uric acid instead of urea precisely because it needs so little water.
     Urea is the smaller molecule by a wide margin, 60.06 against 168.11, and it turns up in
     skincare as a humectant, which uric acid does not.
@@ -821,17 +821,17 @@ lycopene/beta-carotene:
   text: >
     Their weights are identical as well, and lycopene's chain stays open where beta-carotene's
     closes. That ring is what makes beta-carotene a vitamin A precursor and lycopene not one:
-    the body cuts the molecule at its centre and needs the ring to make retinol. Colour
+    the body cuts the molecule at its center and needs the ring to make retinol. Color
     follows the same structural difference, lycopene reading red in tomato and watermelon and
     beta-carotene orange in carrot. Both are fat soluble, so both are absorbed better with
     oil, and lycopene is unusual in becoming more available after cooking, which is why
     processed tomato products carry more usable lycopene than raw tomatoes.
 
 lutein/zeaxanthin:
-  answer: "Lutein and zeaxanthin are isomers that differ in one double bond; zeaxanthin sits at the centre of the eye's macula and lutein toward its edge."
+  answer: "Lutein and zeaxanthin are isomers that differ in one double bond; zeaxanthin sits at the center of the eye's macula and lutein toward its edge."
   text: >
     They share the formula C40H56O2, and with meso-zeaxanthin, which the eye makes from lutein, they are the carotenoids the macula concentrates. That single bond changes how each orients in the retina: zeaxanthin sits at
-    the very centre of the macula and lutein spreads more toward the periphery. Both absorb
+    the very center of the macula and lutein spreads more toward the periphery. Both absorb
     blue light and both are antioxidants, which is the basis of the interest in them for eye
     health. Dietary sources differ, with lutein highest in kale, spinach and other dark greens
     and zeaxanthin higher in corn, orange peppers and egg yolk. The body can convert lutein
@@ -853,7 +853,7 @@ quercetin/epigallocatechin-gallate:
     Both are plant polyphenols with antioxidant reputations and they come from different
     chemical families. Quercetin is a flavonol with a flat, conjugated three-ring core and
     five hydroxyl groups, widespread in onions, apples, capers and tea. Epigallocatechin gallate is a flavan-3-ol from green tea specifically, much larger at 458.4 against 302.2, and its extra gallate ester adds a fourth ring carrying three more hydroxyl groups. EGCG
-    is also the more unstable of the two, oxidising readily in warm water and in the gut,
+    is also the more unstable of the two, oxidizing readily in warm water and in the gut,
     which complicates comparing studies. Both bind proteins and metal ions
     readily, which is part of why both interfere with the absorption of iron from a meal.
 
@@ -903,8 +903,8 @@ limonene/linalool:
     peel oil, which is why it is the solvent in orange-oil cleaners as well as a fragrance.
     Linalool carries an alcohol group, C10H18O, and is the floral, slightly spicy note in
     lavender, coriander and basil. That single oxygen makes linalool the less volatile and the
-    more soluble of the two. Both oxidise on exposure to air into products that are more
-    sensitising than the fresh molecules, which is why an old bottle of citrus oil is more
+    more soluble of the two. Both oxidize on exposure to air into products that are more
+    sensitizing than the fresh molecules, which is why an old bottle of citrus oil is more
     likely to irritate skin than a new one.
 
 tetrahydrocannabinol/cannabidiol:
@@ -1099,7 +1099,7 @@ aripiprazole/risperidone:
     Risperidone is a straightforward D2 blocker with strong 5-HT2A blocking added, so at
     higher amounts it behaves much like an older antipsychotic, including a marked rise in
     prolactin. Aripiprazole is a partial agonist: it occupies the same receptor and produces a
-    low level of activation, damping signalling where dopamine is high and supporting it where
+    low level of activation, damping signaling where dopamine is high and supporting it where
     dopamine is low. That mechanism is why aripiprazole tends to be more activating and less
     prolactin raising, while risperidone is the more sedating. Aripiprazole is the heavier of
     the two at 448.4 against 410.5.
@@ -1149,7 +1149,7 @@ melatonin/zolpidem:
     of Europe. Zolpidem is a prescription sedative that acts on the GABA-A receptor, the same
     target as the benzodiazepines, and it induces sleep directly. That mechanistic difference
     shows in what each does to sleep architecture and in the risks attached: zolpidem carries
-    well-documented associations with complex sleep behaviours and next-day impairment,
+    well-documented associations with complex sleep behaviors and next-day impairment,
     melatonin does not. Melatonin's own half-life is very short at around 45 minutes.
 
 zolpidem/temazepam:
@@ -1158,7 +1158,7 @@ zolpidem/temazepam:
     Both act on the GABA-A receptor and both are prescribed for insomnia. Temazepam is a full
     benzodiazepine and binds across the receptor subtypes, so it carries the anxiety-reducing
     and muscle-relaxing effects of the class along with the sedation. Zolpidem is an
-    imidazopyridine, not a benzodiazepine at all, and favours the alpha-1 subtype that
+    imidazopyridine, not a benzodiazepine at all, and favors the alpha-1 subtype that
     mediates sedation specifically, which is why it does comparatively little for anxiety.
     Zolpidem also acts and clears faster, with a half-life near 2.5 hours against temazepam's
     8 to 10. Both are controlled substances in the US.
@@ -1172,7 +1172,7 @@ temazepam/zopiclone:
     Restoril in the United States, and it binds across the receptor's subtypes, so it brings the
     anxiety-easing and muscle-relaxing effects of the class along with the sedation. Zopiclone,
     C17H17ClN6O3 at 388.8 and sold as Zimovane in the UK, is a cyclopyrrolone, one of the
-    z-drugs, which favour the subtype behind sedation and do less for anxiety. Zopiclone is
+    z-drugs, which favor the subtype behind sedation and do less for anxiety. Zopiclone is
     cleared faster, with a half-life near 5 hours against temazepam's 8 to 10, and it is secreted
     into saliva, which is the bitter metallic taste people report the next morning. Zopiclone has
     never been approved in the United States, where its single active form, eszopiclone, is sold
@@ -1208,7 +1208,7 @@ donepezil/memantine:
     Both are used in Alzheimer's disease and they act on opposite sides of the synapse.
     Donepezil blocks acetylcholinesterase, so the acetylcholine that is still being released
     lasts longer, which is a way of making the most of a declining supply. Memantine blocks
-    the NMDA glutamate receptor partially, which is aimed at the excess glutamate signalling
+    the NMDA glutamate receptor partially, which is aimed at the excess glutamate signaling
     thought to damage neurons in later disease. Because the two mechanisms do not overlap,
     they are frequently used together rather than as alternatives. Donepezil is the larger
     molecule at 379.5 against memantine's 179.3, and memantine is an adamantane, the same cage
@@ -1292,7 +1292,7 @@ metformin/semaglutide:
     goat's rue, and it works mainly by reducing glucose production in the liver and improving
     insulin sensitivity. Semaglutide is a peptide of 31 amino acids at 4114, a modified copy
     of the gut hormone GLP-1 with a fatty acid chain attached so it binds albumin and lasts a
-    week rather than minutes. Semaglutide slows stomach emptying and acts on appetite centres,
+    week rather than minutes. Semaglutide slows stomach emptying and acts on appetite centers,
     which is why it also produces substantial weight loss, and metformin does so only
     slightly. Metformin is taken by mouth and remains the usual first-line choice; semaglutide
     is normally injected, with one oral formulation.
@@ -1312,7 +1312,7 @@ finasteride/minoxidil:
   text: >
     Both are used for male pattern hair loss and they attack it from different directions.
     Finasteride blocks 5 alpha reductase, the enzyme that converts testosterone into
-    dihydrotestosterone, and DHT is what miniaturises the follicle, so finasteride addresses
+    dihydrotestosterone, and DHT is what miniaturizes the follicle, so finasteride addresses
     the cause. Minoxidil does nothing to hormones at all: it was a blood pressure medicine
     whose side effect was hair growth, and applied to the scalp it widens vessels and appears
     to lengthen the growth phase of the follicle. Finasteride is a prescription steroid-like
@@ -1324,22 +1324,22 @@ isotretinoin/tretinoin:
   text: >
     The formula is C20H28O2 for both, and the weights are identical. Tretinoin is all-trans
     retinoic acid, the natural active form of vitamin A, used topically for acne and
-    photoaging and given systemically for one type of leukaemia. Isotretinoin is the 13-cis
+    photoaging and given systemically for one type of leukemia. Isotretinoin is the 13-cis
     isomer, used by mouth for severe acne, where it shrinks sebaceous glands in a way topical
     retinoids do not. Both are potent teratogens, which is why isotretinoin is dispensed under
-    strict pregnancy-prevention programmes in the US and Europe. That is the practical meaning
+    strict pregnancy-prevention programs in the US and Europe. That is the practical meaning
     of the pair: the same atoms, one bond flipped, and two very different regulatory regimes.
 
 aciclovir/valaciclovir:
-  answer: "Valaciclovir is aciclovir with the amino acid valine attached, which the body removes, so swallowed valaciclovir delivers far more aciclovir to the blood."
+  answer: "Valacyclovir is acyclovir with the amino acid valine attached, which the body removes, so swallowed valacyclovir delivers far more acyclovir to the blood."
   text: >
     The body removes that valine almost completely on first pass through the liver, so what
-    circulates is aciclovir. The attachment exists purely to solve an absorption problem:
-    aciclovir taken by mouth is poorly absorbed, and valaciclovir raises the amount that
+    circulates is acyclovir. The attachment exists purely to solve an absorption problem:
+    acyclovir taken by mouth is poorly absorbed, and valacyclovir raises the amount that
     reaches the blood several fold. Both therefore work the same way, being activated only
     inside virus-infected cells by a viral enzyme and then jamming the viral DNA polymerase,
-    which is what makes them so selective. Valaciclovir is the heavier molecule at 324.34
-    against 225.2 because of the added valine, and more of it reaches the blood from the gut. Aciclovir's
+    which is what makes them so selective. Valacyclovir is the heavier molecule at 324.34
+    against 225.2 because of the added valine, and more of it reaches the blood from the gut. Acyclovir's
     discovery won a share of the 1988 Nobel Prize in Medicine.
 
 amoxicillin/azithromycin:
@@ -1423,7 +1423,7 @@ sumatriptan/naratriptan:
   answer: "Sumatriptan acts fast and clears in about 2.5 hours, while naratriptan is slower to start and lasts longer, with a half-life near 6 hours."
   text: >
     Both are triptans, agonists at serotonin 5-HT1B and 1D receptors, and both act on migraine
-    by constricting cranial vessels and damping the trigeminal signalling that carries the
+    by constricting cranial vessels and damping the trigeminal signaling that carries the
     pain. Sumatriptan was the first of the class and acts fast; naratriptan is slower to take
     effect and lasts considerably longer, with a half-life around 6 hours against
     sumatriptan's 2.5. That makes naratriptan the one aimed at long or recurring attacks and
@@ -1432,7 +1432,7 @@ sumatriptan/naratriptan:
 
 # ── Fuels, fats and simple molecules ───────────────────────────────────────────
 oleic-acid/linoleic-acid:
-  answer: "Oleic acid has one double bond and the body can make it, while linoleic acid has two, oxidises faster and is essential, so it has to come from food."
+  answer: "Oleic acid has one double bond and the body can make it, while linoleic acid has two, oxidizes faster and is essential, so it has to come from food."
   text: >
     Both are eighteen-carbon fatty acids, C18H34O2 against C18H32O2. Oleic acid has a single
     cis double bond and is monounsaturated; linoleic acid has two and is the parent of the
@@ -1449,7 +1449,7 @@ palmitic-acid/stearic-acid:
     That length difference raises stearic acid's melting point, which is why it is the one
     that gives a candle and a bar of soap their body and why cocoa butter is solid at room
     temperature and melts in the mouth. Palmitic acid is the most common saturated fat in the
-    food supply and in human tissue, and is the one the body makes first when it synthesises
+    food supply and in human tissue, and is the one the body makes first when it synthesizes
     fat. Their metabolic reputations differ: stearic acid is largely converted to oleic acid
     in the liver and has little effect on blood cholesterol, while palmitic acid raises LDL,
     which is unusual for two molecules so nearly identical.
@@ -1459,7 +1459,7 @@ butane/propane:
   text: >
     Both are alkanes sold as bottled fuel. Propane boils at about minus 42 degrees Celsius and
     butane at about minus 1, which means propane stays a usable gas in cold weather and butane
-    will not vaporise properly near freezing. That is the whole reason a winter camping stove
+    will not vaporize properly near freezing. That is the whole reason a winter camping stove
     takes propane and a lighter takes butane. Butane is the heavier at 58.12 against 44.1 and
     liquefies under gentler pressure, which is why it can be held in a thin clear lighter body
     while propane needs a steel cylinder. Butane delivers slightly more energy per unit volume
@@ -1491,7 +1491,7 @@ benzene/toluene:
     The formulas show the one group, C7H8 against C6H6, and it changes the hazard picture
     completely. IARC classifies benzene as carcinogenic to humans (Group 1) and toluene as not
     classifiable as to its carcinogenicity to humans (Group 3), and benzene's use in consumer
-    products is tightly restricted. The body can oxidise toluene's methyl group and
+    products is tightly restricted. The body can oxidize toluene's methyl group and
     excrete the result, a route benzene has no equivalent of. Toluene is still a neurotoxin on
     repeated inhalation, which is what makes solvent abuse dangerous, and it is the smell of
     paint thinner and permanent marker. Benzene's reported oral LD50 is {ld50:benzene}, a
@@ -1662,7 +1662,7 @@ oxazepam/diazepam:
     benzodiazepine in its own right. That is the whole difference in the formulas,
     C15H11ClN2O2 at 286.7 against C16H13ClN2O at 284.7. Diazepam and its first breakdown
     product, nordazepam, stay in the body for days, while oxazepam is cleared within hours by
-    being joined to a sugar acid. Because oxazepam skips the liver's oxidising enzymes, its
+    being joined to a sugar acid. Because oxazepam skips the liver's oxidizing enzymes, its
     clearance changes less when the liver is impaired. Both are prescription medicines, sold
     as Serax and Valium.
 

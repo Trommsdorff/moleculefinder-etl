@@ -166,7 +166,7 @@ def test_the_overreaching_lines_are_gone():
 def test_garretts_review_fixes_2026_11_10():
     c = _corpus()
     assert c[("why_it_matters", "doxorubicin")].endswith(
-        "Its deep red colour comes from the four fused rings at the molecule's core.")
+        "Its deep red color comes from the four fused rings at the molecule's core.")
     radon = c[("why_it_matters", "radon")]
     assert "densest gaseous element" in radon and "The US EPA ranks it second only to smoking" in radon
     assert claims.load_allowed()[("why_it_matters", "radon")]["basis"] == "history"

@@ -125,7 +125,7 @@ groups:
   - id: iron-oxides
     name: "Iron oxides"
     phrase: "iron oxides"
-    note: "Red, yellow, black and brown iron oxide are different oxides of iron. The FDA lists them as one colour additive, synthetic iron oxide, which is any one or any combination of them (21 CFR 73.1200), so they are one group here and each is shown."
+    note: "Red, yellow, black and brown iron oxide are different oxides of iron. The FDA lists them as one color additive, synthetic iron oxide, which is any one or any combination of them (21 CFR 73.1200), so they are one group here and each is shown."
     watch: "IRON OXIDE|FERRIC OXIDE|FERROSOFERRIC"
     codes:
       - {unii: 1K09F3G675, member: "red iron oxide", gsrs_name: "FERRIC OXIDE RED", gsrs_status: approved}
@@ -231,7 +231,7 @@ groups:
     watch: "CROSPOVIDONE"
     codes:
       - {unii: 2S7830E561, member: "crospovidone, grade not given", gsrs_name: "CROSPOVIDONE, UNSPECIFIED", gsrs_status: approved}
-      - {unii: 68401960MK, member: "crospovidone (120 micrometres)", gsrs_name: "CROSPOVIDONE (120 .MU.M)", gsrs_status: approved}
+      - {unii: 68401960MK, member: "crospovidone (120 micrometers)", gsrs_name: "CROSPOVIDONE (120 .MU.M)", gsrs_status: approved}
   - id: ethylcellulose
     name: "Ethylcellulose"
     phrase: "ethylcellulose"

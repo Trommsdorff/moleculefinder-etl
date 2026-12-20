@@ -99,6 +99,7 @@ acetylene:
     why: 'different substance (CHECK): Vinylene is the divalent -CH=CH- group, not acetylene (HC≡CH).'
     search: 'no'
 aciclovir:
+  Aciclovir: kept, by hand (brief spelling-us-2026-12 line 6, the international name of the medicine)
   acycloguanosine: kept, 2026-11-30 audit
   zovirax: kept, 2026-11-30 audit
   ACV: kept, 2026-11-30 audit
@@ -203,7 +204,10 @@ alprazolam:
   Alpronax: kept, 2026-11-30 audit
   Niravam: kept, 2026-11-30 audit
   Nu-Alpraz: kept, 2026-11-30 audit
+aluminium:
+  Aluminium: kept, by hand (brief spelling-us-2026-12 line 4, the British spelling of the title)
 aluminium-hydroxide:
+  Aluminium hydroxide: kept, by hand (brief spelling-us-2026-12 line 4, the British spelling of the title)
   Basalgel: kept, 2026-11-30 audit
   Dermadrox: kept, 2026-11-30 audit
   DermaMed: kept, 2026-11-30 audit
@@ -212,6 +216,7 @@ aluminium-hydroxide:
     why: 'foreign-language form (SURE): This is the French form of aluminium hydroxide.'
     search: keep
 aluminium-oxide:
+  Aluminium oxide: kept, by hand (brief spelling-us-2026-12 line 4, the British spelling of the title)
   Abramant: kept, 2026-11-30 audit
   Abramax: kept, 2026-11-30 audit
   Abrarex: kept, 2026-11-30 audit
@@ -622,6 +627,7 @@ cadaverine:
 cadmium:
   Cd: kept, 2026-11-30 audit
 caesium:
+  Caesium: kept, by hand (brief spelling-us-2026-12 line 4, the British spelling of the title)
   Cs: kept, 2026-11-30 audit
 caffeic-acid:
   Cichoric acid:
@@ -839,6 +845,7 @@ chlorogenic-acid:
   Chlorogenate: kept, 2026-11-30 audit
   Heriguard: kept, 2026-11-30 audit
 chlorphenamine:
+  Chlorphenamine: kept, by hand (brief spelling-us-2026-12 line 6, the international name of the medicine)
   chlorophenylpyridamine: kept, 2026-11-30 audit
   Clorfeniramina:
     dropped: 2026-11-30 audit
@@ -880,6 +887,7 @@ chromium:
   Chrome: kept, 2026-11-30 audit
   Cr: kept, 2026-11-30 audit
 ciclosporin:
+  Ciclosporin: kept, by hand (brief spelling-us-2026-12 line 6, the international name of the medicine)
   cyclosporine A: kept, 2026-11-30 audit
   CsA: kept, 2026-11-30 audit
   CyA: kept, 2026-11-30 audit
@@ -2680,6 +2688,7 @@ permethrin:
   Elimite: kept, 2026-11-30 audit
   Nix: kept, 2026-11-30 audit
 pethidine:
+  Pethidine: kept, by hand (brief spelling-us-2026-12 line 6, the international name of the medicine)
   meperidine: kept, 2026-11-30 audit
   Demerol: kept, 2026-11-30 audit
 phenazopyridine:
@@ -3655,6 +3664,7 @@ ursodeoxycholic-acid:
   ursodiol: kept, 2026-11-30 audit
   UDCA: kept, 2026-11-30 audit
 valaciclovir:
+  Valaciclovir: kept, by hand (brief spelling-us-2026-12 line 6, the international name of the medicine)
   L-valyl Ester Acyclovir: kept, 2026-11-30 audit
   L-valylacyclovir: kept, 2026-11-30 audit
   Val-ACV: kept, 2026-11-30 audit

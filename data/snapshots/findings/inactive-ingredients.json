@@ -389,7 +389,7 @@
    "kind": "group",
    "name": "Iron oxides",
    "phrase": "iron oxides",
-   "note": "Red, yellow, black and brown iron oxide are different oxides of iron. The FDA lists them as one colour additive, synthetic iron oxide, which is any one or any combination of them (21 CFR 73.1200), so they are one group here and each is shown.",
+   "note": "Red, yellow, black and brown iron oxide are different oxides of iron. The FDA lists them as one color additive, synthetic iron oxide, which is any one or any combination of them (21 CFR 73.1200), so they are one group here and each is shown.",
    "codes": [
     {
      "unii": "1K09F3G675",
@@ -1077,7 +1077,7 @@
     },
     {
      "unii": "68401960MK",
-     "member": "crospovidone (120 micrometres)",
+     "member": "crospovidone (120 micrometers)",
      "gsrs_name": "CROSPOVIDONE (120 .MU.M)",
      "gsrs_status": "approved",
      "labels": 16

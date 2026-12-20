@@ -57,7 +57,7 @@ levomethamphetamine:
     - {kind: label, setid: 3ec7309d-96e9-44f3-bb98-dbfba0c29c0a, version: 3, product: Sinu Inhaler, labeler: "NeilMed Pharmaceuticals, Inc.", category: OTC MONOGRAPH FINAL, status: active, read: "2026-11-27"}
 
 unsettled:
-  cyclizine: "Its licence record is the MHRA's (Valoid), which states no over-the-counter or prescription status; Drugs@FDA lists no cyclizine product marketed today."
-  hyoscine-butylbromide: "Its licence record is the MHRA's (Buscopan), which states no over-the-counter or prescription status; Drugs@FDA lists no hyoscine butylbromide product marketed today."
+  cyclizine: "Its license record is the MHRA's (Valoid), which states no over-the-counter or prescription status; Drugs@FDA lists no cyclizine product marketed today."
+  hyoscine-butylbromide: "Its license record is the MHRA's (Buscopan), which states no over-the-counter or prescription status; Drugs@FDA lists no hyoscine butylbromide product marketed today."
 # phenazopyridine left this list on 2026-11-28: Garrett ruled it an exception (approvals.yaml, `exception:`, marketed
 # unapproved), and its line is the fourth outcome, from its label (transform/medicine_status.py).
