@@ -39,6 +39,13 @@ EMAIL (the morning email's sender, Resend): "MoleculeFinder brief: started <name
 <name>" (two plain lines each); HELD, BLOCKED and REVERTED go out as "MoleculeFinder ACTION <date>: brief <name> <what>"
 with the reason and what is asked of him in one sentence. ``--no-mail`` writes them to the log and
 ``done/<name>-EMAILS.txt`` instead.
+
+A SESSION STILL WORKING AT 22:00 (brief PASTED-1 lines 6 and 7, 2026-12-20): an open Claude Code session in the folder
+stops the start only while it is working (``publish.session_reasons``: a child process that is work, or a write in the
+folder within 2 hours); an idle, finished one does not. When the wait reaches ``LAST_START`` with a working session
+among the reasons, the brief stays in the inbox and "MoleculeFinder ACTION <date>: brief <name> did not start" names
+the session's pid and folder and what keeps it counted; the heartbeat carries the same ("sessions"), and
+COWORK-TODAY.md says so (``cowork.brief_items``). Any other reason at 22:00 is as before: the heartbeat only.
 """
 from __future__ import annotations
 
@@ -308,11 +315,13 @@ ASK = {
     "BLOCKED": "Nothing was published and the site is unchanged; Cowork reads the report and writes the brief again, so nothing is needed from you unless Cowork asks.",
     "REVERTED": "The site is back as it was and unattended publishing is stopped; once Cowork has said what failed, remove the file /Users/garrettpoe/137/moleculefinder/briefs/STOP (or tell a Claude Code session to).",
     "MAIN RED": "Nothing was started and the site is unchanged; main's failing tests need a fix first (Cowork briefs it), and the brief stays in the inbox and starts on the first evening main is green.",
+    # brief PASTED-1 line 7 (2026-12-20): a session still working at 22:00
+    "DID NOT START": "If that Claude Code session is finished, close it (type /exit in it, or close its Terminal window) and the brief, which stays in the inbox, starts on the next quiet evening on its own; if it is still working, nothing is needed.",
 }
 
 
 def emails_for(kind: str, name: str, day: dt.date, *, title: str = "", report: str | None = None,
-               reasons: list[str] | None = None, accept: str | None = None) -> tuple[str, str]:
+               reasons: list[str] | None = None, accept: str | None = None, at: dt.time = LAST_START) -> tuple[str, str]:
     """(subject, text) for each email the runner sends. Plain text, no dash of either kind."""
     if kind == "started":
         subject = f"MoleculeFinder brief: started {name}"
@@ -321,6 +330,19 @@ def emails_for(kind: str, name: str, day: dt.date, *, title: str = "", report: s
         subject = f"MoleculeFinder brief: {kind} {name}" + (" (a rehearsal, nothing pushed)" if kind == "WOULD DEPLOY" else "")
         text = [f"Changed: {report_field(report, 'Changed') or title}",
                 f"Look at: {report_field(report, 'Look at') or publish.SITE + '/'}"]
+    elif kind == "DID NOT START":
+        # brief PASTED-1 line 7 (2026-12-20): ``reasons`` are rule 6's at 22:00; each working session is named by its
+        # pid and folder, with what keeps it counted as working
+        subject = f"MoleculeFinder ACTION {day.isoformat()}: brief {name} did not start"
+        sessions = [s for s in (publish.parse_session_reason(r) for r in reasons or []) if s]
+        others = [r for r in reasons or [] if not publish.parse_session_reason(r)]
+        text = [(f"Why: at {at:%H:%M} a Claude Code session was still working in the MoleculeFinder folder, "
+                 "so the brief was not started.")]
+        text += [f"The session: pid {s['pid']}, open in {s['folder']}; it counts as working because {_short(s['why'], 300)}."
+                 for s in sessions]
+        if others:
+            text.append(f"Also not quiet: {_short('; '.join(others), 400)}.")
+        text += ["Asked of you: " + ASK[kind], "The heartbeat: trust-reports/briefs-last-run.json on the Mac mini."]
     else:
         subject = f"MoleculeFinder ACTION {day.isoformat()}: brief {name} " + ("BLOCKED (main is red)" if kind == "MAIN RED" else kind)
         text = [f"Why: {_short('; '.join(reasons or []) or 'see the report', 1200 if kind == 'MAIN RED' else 600)}",
@@ -586,8 +608,20 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
                 log("not quiet (a rehearsal goes on): " + "; ".join(why))
                 break
             if t.time() > last_start:
-                return stop("did not start", f"VERDICT: nothing started: not quiet by {last_start:%H:%M} ({'; '.join(why)}); "
-                                             f"{f.name} stays in the inbox", 3)
+                verdict = (f"VERDICT: nothing started: not quiet by {last_start:%H:%M} ({'; '.join(why)}); "
+                           f"{f.name} stays in the inbox")
+                sessions = [r for r in why if publish.parse_session_reason(r)]
+                if not sessions:
+                    return stop("did not start", verdict, 3)
+                # brief PASTED-1 line 7 (2026-12-20): a session still counted as working at LAST_START is named to
+                # Garrett (an ACTION email: its pid and folder, and what keeps it counted) and to Cowork (the
+                # heartbeat's "sessions", which cowork.brief_items reads into COWORK-TODAY.md)
+                subj, body = emails_for("DID NOT START", name, day, reasons=why, at=last_start)
+                sent = send_email(subj, body, env, send, log, None, mail_now)
+                return stop("did not start", verdict, 3,
+                            {"name": name, "reason": f"a Claude Code session was still working at {last_start:%H:%M}: "
+                                                     + "; ".join(sessions),
+                             "sessions": [publish.parse_session_reason(r) for r in sessions], "emails": [sent]})
             if why != said:
                 log("waiting: " + "; ".join(why))
                 said = why

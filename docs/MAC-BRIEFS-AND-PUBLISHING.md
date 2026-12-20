@@ -53,7 +53,14 @@ costs nothing. **The session's changes file cites the brief's line numbers**, so
    agent runs). An empty inbox ends there (seconds, no cost). `briefs/STOP` ends there.
 2. **One a day:** if a brief already started today (Eastern), the next waits for tomorrow. **The oldest file first.**
 3. **Quiet** (the gate's rule 6, section 4): it waits, spending nothing, until 22:00 (`LAST_START`); still not quiet:
-   DID NOT START, the brief stays in the inbox, the heartbeat `trust-reports/briefs-last-run.json` says why.
+   DID NOT START, the brief stays in the inbox, the heartbeat `trust-reports/briefs-last-run.json` says why. A Claude
+   Code session open in `~/137/moleculefinder` holds it only while that session is **working** (section 4a); an idle,
+   finished one does not (brief PASTED-1 line 6, 2026-12-20). **When a working session is among the reasons at 22:00**
+   (PASTED-1 line 7), an ACTION email "MoleculeFinder ACTION <date>: brief <name> did not start" names the session's
+   pid and folder and what keeps it counted (a child process, with its command, or the last write, with its time and
+   file), and asks him to close it if it is finished; the heartbeat carries the same (`sessions`), and COWORK-TODAY says
+   "The brief <name> did not start: a Claude Code session was still working at 22:00 (pid ..., ...)". Any other reason
+   at 22:00 sends nothing, as before (the heartbeat, and COWORK-TODAY's "The brief runner did not start").
 4. **Main first** (HOUSEKEEPING-1, 2026-12-17): the runner clones GitHub's `main` (`<date>-main-suite/` in the work
    folder) and runs the whole ETL suite on it, after `sync-inputs`. **Main red, or not checkable: no session starts**, the
    brief stays in the inbox, **today's one start is not used**, the heartbeat says `BLOCKED` with the failing tests, and
@@ -104,10 +111,34 @@ not merge cleanly is BLOCKED.
 | 3 | Every frozen string (main's own `extract` from `scripts/frozen-text.mjs`, run on main's build and the merge's) that differs is in `CHANGES.md` as `- <page> <kind> (brief line N)`, N a non-blank line of the brief; the titles and descriptions changed (a title counts its og:title once; a description its OpenGraph and Twitter copies) are at most the header's limit. A fix's limit is 0. | HELD |
 | 4 | The pages added and removed (the merge's built sitemap against production's live one) are exactly the header's, each with a ruling date not in the future. A declared page the build does not add or remove is HELD too. | HELD |
 | 5 | No protected file changed (`publish.PROTECTED`, section 5); no hold removed or shortened in `fix_holds.yaml` (one added or extended is allowed); no test deleted. Every commit by the global identity with no co-author trailer (else BLOCKED). | HELD |
-| 6 | **Quiet:** no weekly refresh, news job, review, checker, fix agent, brief runner or other gate running; no Claude Code session open in `~/137/moleculefinder`; not within 15 minutes of a news slot (01:50, 07:50, 13:50, 19:50); not from Sunday 23:00 until Monday's refresh has succeeded; no open "FAILED" alarm issue by github-actions on either repository; both of the Mac's mains level with GitHub. **It waits, never forces** (up to 8 hours for a brief, to 19:30 for a fix); still not quiet: HELD with why. The dry run (it holds the weekly lock for ~40 min, and the news job steps aside for that lock) waits for a window that ends before the next slot. | waits, then HELD |
+| 6 | **Quiet:** no weekly refresh, news job, review, checker, fix agent, brief runner or other gate running; no Claude Code session **working** in `~/137/moleculefinder` (section 4a: an open session that is idle and finished is not a reason); not within 15 minutes of a news slot (01:50, 07:50, 13:50, 19:50); not from Sunday 23:00 until Monday's refresh has succeeded; no open "FAILED" alarm issue by github-actions on either repository; both of the Mac's mains level with GitHub. **It waits, never forces** (up to 8 hours for a brief, to 19:30 for a fix); still not quiet: HELD with why. The dry run (it holds the weekly lock for ~40 min, and the news job steps aside for that lock) waits for a window that ends before the next slot. | waits, then HELD |
 | 7 | **One unattended publish per calendar day (Eastern), briefs and fixes together** (`publish-ledger.json`, written before the push). A second waits for tomorrow (a wait that crosses midnight publishes after it). `briefs/STOP` halts it. | waits, then HELD |
 
 `mfetl review publish --quiet-now` prints every reason rules 6 and 7 give right now.
+
+### 4a. An open Claude Code session: working or idle (brief PASTED-1 line 6, 2026-12-20)
+
+A session is found as before: `pgrep -x claude`, then each one's folder (`lsof -d cwd`); only one whose folder is
+`~/137/moleculefinder` or inside it is looked at (`publish.session_reasons`). It is a reason to wait only while it is
+**working**, which is either of:
+
+- **It has a child process that is work** (`publish.session_children`, from one `ps -o pid=,ppid=,command= -A`). Claude
+  Code runs every command it is given, in the foreground or the background, as its own child, and keeps a
+  `caffeinate -i -t 300` while a turn is running. It also keeps, for its whole life, git's file watcher
+  (`git ... fsmonitor--daemon run` under a `/bin/sh -c exec 3<&0; ...` wrapper), which is not work and does not count
+  (`SESSION_HELPERS`). Seen on the mini on 2026-12-20: sessions idle for 13 hours and for a day had only those
+  watchers. Any other child counts (the safe way): the 22:00 email names its command, and a new kind of helper is added
+  to `SESSION_HELPERS` by a ruling.
+- **Something under `~/137/moleculefinder` was written less than 2 hours ago** (`SESSION_IDLE_S`; `publish.last_write`,
+  a walk of the whole folder, files and folders, under a second on the mini). Not read: every `.git` folder (the
+  gate's own quiet check fetches GitHub's main into both repositories every minute, and Claude Code's file watcher
+  writes there), `briefs/` and `trust-reports/` at the top (the jobs, the gate, the runner and Cowork write those) and
+  Finder's `.DS_Store`. `node_modules`, `.next` and the rest are read: a write there is a write. A walk that takes over
+  30 seconds (`SESSION_SCAN_S`) or a process list that cannot be read counts as working.
+
+Otherwise the session is **idle** and is not a reason. Exactly 2 hours since the last write is idle. The clock is the
+gate's own (`publish._now`), so the moved clock (section 7) moves it; the tests are in `tests/test_review_publish.py`
+and `tests/test_briefs.py`.
 
 **Publishing:** ETL `main` first (a fast-forward push of the merge, confirmed with `git ls-remote`), then web `main` if
 the web changed (a deploy). `main` moved since the checks: nothing is pushed (BLOCKED). Then it waits for Vercel's
@@ -196,6 +227,6 @@ state nor what Cowork reads.
 - **Install** (done 2026-12-15): `cp scripts/mac/com.137finder.moleculefinder.brief-runner.plist ~/Library/LaunchAgents/`
   then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.137finder.moleculefinder.brief-runner.plist`.
 - **Garrett rules on any change** to the limits (`briefs.py`: `TIME_LIMIT_S`, `DEFAULT_CAP_USD`, `LAST_START`;
-  `publish.py`: `MAX_WAIT_S`, the quiet rules, one a day), the box, the protected list or the instructions. A change is
+  `publish.py`: `MAX_WAIT_S`, the quiet rules (`SESSION_IDLE_S`, `SESSION_HELPERS` among them), one a day), the box, the protected list or the instructions. A change is
   a commit on a branch, the tests, then the push; the job runs GitHub's `main`, and every one of these files is itself
   protected, so no brief can change them unattended.

@@ -30,7 +30,8 @@ An ITEM exists only for (``collect``):
   Cowork's check (both were "needs a person" lines in the email; they have no other reader);
 - (AUTOMATION-1, ``brief_items``) ``briefs/STOP`` present; a brief the runner finished as DEPLOYED, HELD, BLOCKED or
   REVERTED in the last ``BRIEF_DAYS`` days (a DEPLOYED one so Cowork knows the next may go in); a brief waiting in the
-  inbox over ``BRIEF_WAIT_DAYS`` days; the runner not able to run or start.
+  inbox over ``BRIEF_WAIT_DAYS`` days; the runner not able to run or start (a Claude Code session still working at
+  22:00 is named with its pid and folder: brief PASTED-1 line 7, 2026-12-20).
 NOT items: a held finding, a finding the fix agent will take, a records-only commit, and anything already listed on an
 earlier day and unchanged (``STATE``: an item's key and a fingerprint of its words; unchanged ones are counted on line 2).
 The last ``KEEP_DAYS`` days are kept as ``COWORK-<date>.md``.
@@ -371,7 +372,17 @@ def brief_items(briefs: Path, day: dt.date, now: dt.datetime, out: Path | None =
                     res.append(item(f"brief-waiting:{f.name}", f"The brief {f.name} has waited {age} days in the inbox",
                                     "trust-reports/briefs-last-run.json", "why the runner has not taken it (quiet, STOP, one a day)"))
     hb = _read_json((out or briefs) / "briefs-last-run.json") or {}
-    if hb.get("state") in ("could not run", "did not start") and _day(hb.get("time")) and (day - _day(hb.get("time"))).days <= 1:
+    recent = _day(hb.get("time")) and (day - _day(hb.get("time"))).days <= 1
+    if hb.get("state") == "did not start" and hb.get("sessions") and recent:
+        # brief PASTED-1 line 7 (2026-12-20): a Claude Code session still working at 22:00 kept the brief from starting
+        s = [x for x in hb["sessions"] if isinstance(x, dict)]
+        named = "; ".join(f"pid {x.get('pid')} in {x.get('folder')}, {x.get('why')}" for x in s) or "(not named)"
+        res.append(item(f"briefs-not-run:{_day(hb.get('time'))}",
+                        f"The brief {hb.get('name') or '(unnamed)'} did not start: a Claude Code session was still "
+                        f"working at 22:00 ({_short(named, 190)})", "trust-reports/briefs-last-run.json",
+                        "whether that session is finished; if it is, Garrett closes it and the brief starts on the next "
+                        "quiet evening on its own (the ACTION email asked him the same)"))
+    elif hb.get("state") in ("could not run", "did not start") and recent:
         res.append(item(f"briefs-not-run:{_day(hb.get('time'))}", f"The brief runner {hb.get('state')}: "
                         f"{_short(hb.get('reason') or hb.get('verdict'), 200)}", "trust-reports/briefs-last-run.json",
                         "why, and whether it needs a fix or Garrett's hands"))

@@ -390,9 +390,118 @@ def lock_reasons(state_dir: Path, own: tuple[str, ...] = ()) -> list[str]:
     return out
 
 
-def session_reasons(folder: Path = MF, pids=None, cwd_of=None) -> list[str]:
-    """A Claude Code session open in the MoleculeFinder folder (someone may be mid-change in the real repositories).
-    The boxed sessions run in the state folder, never here, and are covered by their jobs' locks."""
+# ── an open Claude Code session: working or idle (brief PASTED-1 line 6, 2026-12-20) ───────────────────────────────
+#: How long nothing may have been written in the folder before an open session with no child process counts as idle.
+SESSION_IDLE_S = 2 * 3600
+#: The words every "a session is working" reason starts with (the runner finds them in rule 6's list by these words).
+SESSION_WORKING = "a Claude Code session is working in "
+#: Children Claude Code keeps for the whole life of a session, idle or not: they are not work. Seen on this Mac on
+#: 2026-12-20 (``ps -o pid,ppid,command -A``): a session idle for 13 hours and one idle for a day had no child but
+#: git's file watcher (``git ... fsmonitor--daemon run``, under a ``/bin/sh -c exec 3<&0; ...`` wrapper), one per
+#: repository it had looked at. A session at work had, besides those, a ``caffeinate -i -t 300`` (it keeps the Mac
+#: awake while a turn runs) and a ``/bin/zsh -c source ~/.claude/shell-snapshots/...`` for each command it was running.
+SESSION_HELPERS = ("fsmonitor--daemon",)
+#: Not read for writes: every ``.git`` folder (the gate's own quiet check fetches GitHub's main into both real
+#: repositories every minute, which writes FETCH_HEAD there, and Claude Code's file watcher writes its cookies there; a
+#: session's real work shows in the files it changes); ``briefs/`` and ``trust-reports/`` at the top of the folder
+#: (written by the scheduled jobs, this gate, the runner and Cowork, never a sign that a session is at work); and
+#: Finder's ``.DS_Store`` (written when a person only looks at a folder). Everything else counts, ``node_modules`` and
+#: ``.next`` included: a write there is a write.
+SESSION_SKIP_DIRS = (".git",)
+SESSION_SKIP_TOP = ("briefs", "trust-reports")
+SESSION_SKIP_FILES = (".DS_Store",)
+SESSION_SCAN_S = 30                           # a folder read that takes longer is not finished: the session counts as working
+
+
+def session_children(table: list[tuple[int, int, str]], pid: int) -> list[tuple[int, str]]:
+    """The children of ``pid`` that are work: every direct child but Claude Code's own long-lived helpers
+    (``SESSION_HELPERS``). A helper's own children are the helper's. ``table`` is ``ps``'s (pid, ppid, command) rows.
+
+    Why "child" means this (brief PASTED-1 line 6, 2026-12-20): a session runs every shell command it is given, in the
+    foreground or the background, as its own child process, and keeps ``caffeinate`` running while a turn is in
+    progress; when the turn ends and nothing it started is still running, only the helpers are left. An unknown
+    child counts as work (the safe way: the brief waits and the 22:00 email names the child's command, so a new kind
+    of helper is seen and can be added here by a ruling)."""
+    out = []
+    for c, p, cmd in table:
+        if p != pid or any(h in cmd for h in SESSION_HELPERS):
+            continue
+        if "/.claude/shell-snapshots/" in cmd:          # the shell a command runs in: name the command, not the shell
+            inner, at = None, c
+            for _ in range(5):                          # a pipe or a subshell nests the shell: look a few levels down
+                g = next(((g, gcmd) for g, gp, gcmd in table if gp == at), None)
+                if g is None:
+                    break
+                at, inner = g
+                if "/.claude/shell-snapshots/" not in inner:
+                    break
+            cmd = (f"a shell running {inner}" if inner and "/.claude/shell-snapshots/" not in inner
+                   else "a shell command it started")
+        out.append((c, cmd))
+    return out
+
+
+def _ps_table() -> list[tuple[int, int, str]]:
+    r = subprocess.run(["ps", "-o", "pid=,ppid=,command=", "-A"], capture_output=True, text=True, check=False, timeout=20)
+    rows = []
+    for ln in r.stdout.splitlines():
+        parts = ln.split(None, 2)
+        if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
+            rows.append((int(parts[0]), int(parts[1]), parts[2] if len(parts) > 2 else ""))
+    return rows
+
+
+def last_write(folder: Path, since: float, limit_s: float | None = None) -> tuple[float, str] | None:
+    """The newest write under ``folder`` after ``since`` (a POSIX time): (its time, the path inside the folder), or None
+    when nothing was written since then. Files and folders both count (a file deleted changes its folder's time);
+    ``SESSION_SKIP_*`` are not read; links are not followed. Times come through ``os.lstat``, so the moved clock
+    (tests/conftest.py) moves a file written during a test run. A read that takes over ``limit_s`` seconds raises
+    TimeoutError (the caller counts the session as working)."""
+    limit_s = SESSION_SCAN_S if limit_s is None else limit_s
+    deadline = time.monotonic() + limit_s
+    best: tuple[float, str] | None = None
+    try:                                        # the folder itself: a file added or removed at its top
+        t = os.lstat(folder).st_mtime
+        best = (t, ".") if t > since else None
+    except OSError:
+        pass
+    stack = [folder]
+    while stack:
+        d = stack.pop()
+        if time.monotonic() > deadline:
+            raise TimeoutError(f"reading the folder took over {limit_s:.0f} s")
+        try:
+            entries = list(os.scandir(d))
+        except OSError:
+            continue
+        for e in entries:
+            if e.name in SESSION_SKIP_FILES:
+                continue
+            is_dir = e.is_dir(follow_symlinks=False)
+            if is_dir and (e.name in SESSION_SKIP_DIRS or (d == folder and e.name in SESSION_SKIP_TOP)):
+                continue
+            try:
+                t = os.lstat(e.path).st_mtime
+            except OSError:
+                continue
+            if t > since and (best is None or t > best[0]):
+                best = (t, os.path.relpath(e.path, folder))
+            if is_dir:
+                stack.append(Path(e.path))
+    return best
+
+
+def session_reasons(folder: Path = MF, pids=None, cwd_of=None, *, now: dt.datetime | None = None, children=None,
+                    written=None) -> list[str]:
+    """A Claude Code session open in the MoleculeFinder folder that is still WORKING (someone may be mid-change in the
+    real repositories). The boxed sessions run in the state folder, never here, and are covered by their jobs' locks.
+
+    Brief PASTED-1 line 6 (2026-12-20): an open session is a reason to wait only while it is working: it has a child
+    process that is work (``session_children``), or something under the folder was written less than
+    ``SESSION_IDLE_S`` (2 hours) before ``now`` (``last_write``). A session that is idle and finished (no such child,
+    nothing written for 2 hours) is not a reason: a session left open overnight no longer stops every brief. ``now``
+    is the gate's clock (``_now``, which the moved clock moves). Stand-ins for the tests: ``pids()``, ``cwd_of(pid)``,
+    ``children(pid)`` (a list of (pid, command)) and ``written(since)`` (``last_write``'s answer)."""
     def _pids():
         r = subprocess.run(["pgrep", "-x", "claude"], capture_output=True, text=True, check=False, timeout=20)
         return [int(x) for x in r.stdout.split()]
@@ -403,16 +512,59 @@ def session_reasons(folder: Path = MF, pids=None, cwd_of=None) -> list[str]:
         return next((ln[1:] for ln in r.stdout.splitlines() if ln.startswith("n")), "")
 
     try:
-        found = []
+        open_ = []
         for pid in (pids or _pids)():
             if pid == os.getpid():
                 continue
             cwd = (cwd_of or _cwd)(pid)
             if cwd and (cwd == str(folder) or cwd.startswith(str(folder) + "/")):
-                found.append(f"a Claude Code session is open in the MoleculeFinder folder (pid {pid})")
-        return found
+                open_.append((pid, cwd))
     except (OSError, subprocess.SubprocessError, ValueError):
         return []
+    if not open_:
+        return []
+    now = now or _now()
+    since = now.timestamp() - SESSION_IDLE_S
+    if children is None:
+        try:
+            table = _ps_table()
+        except (OSError, subprocess.SubprocessError, ValueError) as e:
+            table = f"{type(e).__name__}"
+    wrote = None
+    found = []
+    for pid, cwd in open_:
+        if children is None and isinstance(table, str):          # unread is not idle: it counts as working
+            found.append(f"{SESSION_WORKING}{cwd} (pid {pid}): its child processes could not be listed ({table})")
+            continue
+        kids = children(pid) if children is not None else session_children(table, pid)
+        if kids:
+            c, cmd = kids[0]
+            more = f" and {len(kids) - 1} more" if len(kids) > 1 else ""
+            why = f"it has a child process (pid {c}: {_short(cmd, 90)}){more}"
+        else:
+            if wrote is None:
+                try:
+                    w = (written or (lambda s: last_write(folder, s)))(since)
+                    wrote = ("written", w)
+                except (OSError, TimeoutError) as e:
+                    wrote = ("unread", _short(e, 120))
+            if wrote[0] == "unread":
+                why = f"the folder could not be read for its last write ({wrote[1]})"
+            elif wrote[1] is None:
+                continue                                                      # idle and finished: not a reason
+            else:
+                t, rel = wrote[1]
+                when = dt.datetime.fromtimestamp(t, ET).strftime("%Y-%m-%d %H:%M")
+                why = (f"something in the folder was written at {when} Eastern ({_short(rel, 90)}), "
+                       f"less than {SESSION_IDLE_S // 3600} hours ago")
+        found.append(f"{SESSION_WORKING}{cwd} (pid {pid}): {why}")
+    return found
+
+
+def parse_session_reason(text: str) -> dict | None:
+    """A "session is working" reason read back: {"folder", "pid", "why"} (the runner's 22:00 email), else None."""
+    m = re.match(re.escape(SESSION_WORKING) + r"(?P<folder>.+?) \(pid (?P<pid>\d+)\): (?P<why>.+)\Z", text or "", re.DOTALL)
+    return {"folder": m.group("folder"), "pid": int(m.group("pid")), "why": m.group("why")} if m else None
 
 
 def issue_reasons(gh_json=None) -> list[str]:
@@ -463,7 +615,7 @@ def quiet_reasons(now: dt.datetime, state_dir: Path, briefs: Path, own_locks: tu
     if r:
         out.append(r)
     out += lock_reasons(state_dir, own_locks)
-    out += sessions if sessions is not None else session_reasons()
+    out += sessions if sessions is not None else session_reasons(now=now)      # PASTED-1 line 6: idle is not a reason
     out += issue_reasons(issues)
     out += level_reasons(levels)
     return out
