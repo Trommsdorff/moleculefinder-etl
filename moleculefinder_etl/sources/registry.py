@@ -27,7 +27,7 @@ LICENCE_CLASSES: dict[str, tuple[bool, bool, str]] = {
     "computed": (True, False, "Computed by open-source software (the output carries no licence of its own)"),
     "cc_by": (True, True, "Creative Commons Attribution (reuse, including commercial, with attribution)"),
     "ogl": (True, True, "Open Government Licence (reuse, including commercial, with attribution)"),
-    "acknowledged": (True, True, "Reproduction authorised provided the source is acknowledged"),
+    "acknowledged": (True, True, "Reproduction authorized provided the source is acknowledged"),
     # IARC (TRUST-8C, Garrett's ruling, 2026-11-30): all rights reserved, so nothing of the source's is reproduced. The
     # site states one kind of fact in its own words (``facts``) and links to the source's own page for it. Never in the
     # CC0 dataset (dataset.DATASET_CLASSES leaves the class out).
@@ -70,7 +70,7 @@ SOURCES: dict[str, dict] = {
                      license_url="https://www.fda.gov/about-fda/about-website/website-policies",
                      homepage="https://www.fda.gov/drugs/drug-approvals-and-databases/drugsfda-data-files",
                      commercial_ok=True, attribution_required=False),
-    "ema":      dict(name="European Medicines Agency", license="Reproduction authorised, source acknowledged",
+    "ema":      dict(name="European Medicines Agency", license="Reproduction authorized, source acknowledged",
                      licence_class="acknowledged", attribution="Source: European Medicines Agency.",
                      license_url="https://www.ema.europa.eu/en/about-us/legal-notice",
                      homepage="https://www.ema.europa.eu/en/medicines/download-medicine-data",
@@ -213,7 +213,7 @@ SOURCES: dict[str, dict] = {
                      pugview_names=("Toxin and Toxin Target Database (T3DB)",)),
     # ECHA's legal notice: reproduction is authorised provided the source is acknowledged.
     "echa":     dict(name="European Chemicals Agency (ECHA)",
-                     license="Reproduction authorised, source acknowledged", licence_class="acknowledged",
+                     license="Reproduction authorized, source acknowledged", licence_class="acknowledged",
                      attribution="Source: European Chemicals Agency, echa.europa.eu.",
                      license_url="https://echa.europa.eu/legal-notice",
                      homepage="https://echa.europa.eu/information-on-chemicals/cl-inventory-database",
@@ -222,7 +222,7 @@ SOURCES: dict[str, dict] = {
     # The CLP Regulation's harmonised classifications, published on EUR-Lex (Commission Decision
     # 2011/833/EU: reuse authorised, source acknowledged).
     "eu_clp":   dict(name="Regulation (EC) No 1272/2008 (CLP), EUR-Lex",
-                     license="Reuse authorised, source acknowledged (Decision 2011/833/EU)",
+                     license="Reuse authorized, source acknowledged (Decision 2011/833/EU)",
                      licence_class="acknowledged",
                      attribution="Source: EUR-Lex, Regulation (EC) No 1272/2008, © European Union.",
                      license_url="https://eur-lex.europa.eu/content/legal-notice/legal-notice.html",

@@ -204,6 +204,10 @@ def test_the_part_words_and_the_cas_line_are_american():
     assert "easily oxidized" in parts and "straight to vapor" in parts
     reg = (SEEDS_DIR.parent / "registry.py").read_text()
     assert "requires a CAS licence" not in reg and "requires a CAS license" in reg
+    # the licence summaries /about/methodology prints are ours, not a quotation: the spelling check found "authorised"
+    from moleculefinder_etl.sources import registry
+    printed = [str(v.get("license") or "") for v in registry.SOURCES.values()] + [str(m) for *_, m in registry.LICENCE_CLASSES.values()]
+    assert not [s for s in printed if "authorised" in s]
     for slug in ("vanillin", "benzaldehyde", "camphor"):
         assert "oxidised" not in json.dumps(rec(slug)) and "vapour" not in json.dumps(rec(slug)), slug
 
