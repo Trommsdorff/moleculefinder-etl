@@ -8,7 +8,7 @@
 # source names its form (toxicity.apply_forms; the record's toxicity rows and its one LD50 go).
 #
 # Each entry: why (the plain reason, not shown).
-caesium:
+cesium:
   why: "Caesium metal ignites in water and is not what a toxicity study doses: a caesium LD50 is a caesium salt's. HSDB's line (LD50 Mouse ip 1700 mg/kg) names no salt."
 sodium-hypochlorite:
   why: "Sodium hypochlorite is handled only as a water solution of some strength: an LD50 is a solution's. HSDB's lines (LD50 Rat oral 8.91 g/kg, LD50 Mouse oral 5800 mg/kg) name no solution."

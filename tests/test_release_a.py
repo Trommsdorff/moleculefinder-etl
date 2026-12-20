@@ -58,13 +58,13 @@ ROW = {"endpoint": "LD50", "species": "mouse", "route": "other", "value_num": 17
 
 
 def test_a_record_that_is_not_the_form_dosed_shows_only_a_source_named_form():
-    assert set(toxicity.not_pure_slugs()) == {"caesium", "sodium-hypochlorite"}
-    assert toxicity.apply_forms("caesium", [dict(ROW)]) == []
-    assert toxicity.apply_forms("caesium", [dict(ROW, form="caesium chloride")]) == [dict(ROW, form="caesium chloride")]
+    assert set(toxicity.not_pure_slugs()) == {"cesium", "sodium-hypochlorite"}
+    assert toxicity.apply_forms("cesium", [dict(ROW)]) == []
+    assert toxicity.apply_forms("cesium", [dict(ROW, form="caesium chloride")]) == [dict(ROW, form="caesium chloride")]
     assert toxicity.apply_forms("caffeine", [dict(ROW)]) == [dict(ROW)]
 
 
-@pytest.mark.parametrize("slug", ["caesium", "sodium-hypochlorite"])
+@pytest.mark.parametrize("slug", ["cesium", "sodium-hypochlorite"])  # /m/cesium since brief PASTED-1
 def test_caesium_and_hypochlorite_show_no_ld50_with_a_form_no_source_gave(slug):
     r = _rec(slug)
     assert r.get("ld50_mg_per_kg") is None and not r.get("toxicity")

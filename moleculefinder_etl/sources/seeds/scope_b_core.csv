@@ -498,7 +498,7 @@ rank,molecule,pubchem_cid,wikipedia_views_monthly,bucket,family,is_otc,dual_use,
 498,Hydrogen sulfide,402,3000,scent-aroma,sulfur,,yes,pungent,,
 499,Dimethyl disulfide,12232,300,scent-aroma,sulfur,,yes,pungent,,
 500,Gabapentin,3446,89984,prescription-medicine,anticonvulsant,,,,,2026-09-A
-501,Propofol,4943,85913,prescription-medicine,anaesthetic,,,,,2026-09-A
+501,Propofol,4943,85913,prescription-medicine,anesthetic,,,,,2026-09-A
 502,Bupropion,444,78554,prescription-medicine,antidepressant,,,,,2026-09-A
 503,Gold,23985,75213,element-material,element,,,,,2026-09-A
 504,Methylphenidate,4158,74179,prescription-medicine,stimulant,,,,,2026-09-A
@@ -600,7 +600,7 @@ rank,molecule,pubchem_cid,wikipedia_views_monthly,bucket,family,is_otc,dual_use,
 600,Boron,5462311,24906,element-material,element,,,,,2026-09-A
 601,Palladium,23938,24433,element-material,element,,,,,2026-09-A
 602,Chromium,23976,24261,element-material,element,,yes,,,2026-09-A
-603,Lidocaine,3676,24231,prescription-medicine,anaesthetic,yes,,,,2026-09-A
+603,Lidocaine,3676,24231,prescription-medicine,anesthetic,yes,,,,2026-09-A
 604,Citalopram,2771,24142,prescription-medicine,ssri,,,,,2026-09-A
 605,Selenium,6326970,23865,element-material,element,,yes,,,2026-09-A
 606,Tizanidine,5487,23576,prescription-medicine,muscle-relaxant,,,,,2026-09-A
@@ -693,7 +693,7 @@ rank,molecule,pubchem_cid,wikipedia_views_monthly,bucket,family,is_otc,dual_use,
 698,Carbamazepine,2554,14263,prescription-medicine,anticonvulsant,,,,,2026-09-A
 699,Boric acid,7628,14239,everyday-chemistry,inorganic,,yes,,,2026-09-A
 700,Sulfur dioxide,1119,14002,everyday-chemistry,inorganic,,yes,,,2026-09-A
-701,Methoxyflurane,4116,13977,prescription-medicine,anaesthetic,,yes,,,2026-09-A
+701,Methoxyflurane,4116,13977,prescription-medicine,anesthetic,,yes,,,2026-09-A
 702,Pethidine,4058,13861,prescription-medicine,opioid,,,,,2026-09-A
 703,Digoxin,2724385,13698,prescription-medicine,glycoside,,yes,,,2026-09-A
 704,Hydrochlorothiazide,3639,13669,prescription-medicine,antihypertensive,,,,,2026-09-A
@@ -754,7 +754,7 @@ rank,molecule,pubchem_cid,wikipedia_views_monthly,bucket,family,is_otc,dual_use,
 763,Melamine,7955,11242,element-material,other,,,,,2026-09-A
 764,Tellurium,6327182,11204,element-material,element,,,,,2026-09-A
 765,Californium,23997,11172,element-material,element,,,,,2026-09-A
-766,Etomidate,667484,11159,prescription-medicine,anaesthetic,,,,,2026-09-A
+766,Etomidate,667484,11159,prescription-medicine,anesthetic,,,,,2026-09-A
 767,Tetracycline,54675776,11097,prescription-medicine,antibiotic,,,,,2026-09-A
 768,Bisphenol A,6623,11056,everyday-chemistry,phenolic,,,,,2026-09-A
 769,Domperidone,3151,10991,prescription-medicine,antiemetic,,,,,2026-09-A
@@ -835,7 +835,7 @@ rank,molecule,pubchem_cid,wikipedia_views_monthly,bucket,family,is_otc,dual_use,
 844,Eszopiclone,969472,7367,prescription-medicine,hypnotic,,,,,2026-10-A
 845,Levonorgestrel,13109,7341,prescription-medicine,hormone-medicine,yes,,,,2026-10-A
 846,Ursodeoxycholic acid,31401,7340,prescription-medicine,other,,yes,,,2026-10-A
-847,Benzocaine,2337,7227,otc-medicine,anaesthetic,yes,,,,2026-10-A
+847,Benzocaine,2337,7227,otc-medicine,anesthetic,yes,,,,2026-10-A
 848,Fluticasone propionate,444036,7196,prescription-medicine,corticosteroid,yes,,,,2026-10-A
 849,Nefopam,4450,7189,prescription-medicine,analgesic,,,,,2026-10-A
 850,Ramipril,5362129,7156,prescription-medicine,antihypertensive,,,,,2026-10-A

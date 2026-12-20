@@ -56,3 +56,39 @@ molecules:
       441336, C27H30Cl2O6, 521.4 g/mol) and its drawing are mometasone furoate, the 17-furoate ester sold in Nasonex,
       Elocon and Asmanex. The page is titled Mometasone furoate (curated/mometasone.yaml) and keeps its drawing; this
       line says what mometasone without the ester is.
+  # ── Brief PASTED-1, part D (Cowork, 2026-12-20): four true drawings that need a sentence. No drawing changes.
+  isomalt:
+    line: >-
+      Isomalt is a near one-to-one mixture of two sugar alcohols, GPM and GPS, that differ only at one carbon. The
+      drawing leaves that carbon unspecified, so it stands for both; they share one formula and weight.
+    caption: >-
+      Isomalt is a near one-to-one mixture of two sugar alcohols, GPM and GPS, that differ only at one carbon. The
+      drawing leaves that carbon unspecified, so it stands for both; they share one formula and weight.
+    basis: >-
+      PubChem's record (CID 3034828) specifies every stereocentre but one: the carbon next to the terminal CH2OH of
+      the sugar-alcohol half. Set one way the record is GPS (6-O-alpha-D-glucopyranosyl-D-glucitol), the other way GPM
+      (1-O-alpha-D-glucopyranosyl-D-mannitol), checked with RDKit against D-glucitol (CID 5780) and D-mannitol (CID
+      6251) on 2026-12-20 (tests/test_pasted_1.py). Both are C12H24O11.
+  citral:
+    line: >-
+      Citral is a mixture of two isomers, geranial and neral, that differ only around the double bond next to the
+      aldehyde. The drawing leaves that bond unspecified, so it stands for both.
+    caption: >-
+      Citral is a mixture of two isomers, geranial and neral, that differ only around the double bond next to the
+      aldehyde. The drawing leaves that bond unspecified, so it stands for both.
+    basis: >-
+      PubChem's record (CID 8843, CC(=CCCC(=CC=O)C)C) gives no E or Z for the C=C next to the CHO; geranial is the E
+      isomer and neral the Z (tests/test_pasted_1.py checks the bond is unspecified).
+  bismuth-subsalicylate:
+    line: >-
+      In the solid, bismuth subsalicylate is a layered coordination polymer of bismuth, oxide and salicylate, often
+      written BiO(C7H5O3). The drawing shows one bismuth with one salicylate.
+    basis: >-
+      Brief PASTED-1 line 15. The conventional formula C7H5BiO4 is not given: conventional_formulas.yaml must hold
+      exactly the record's atoms, and the record (CID 16682734) is C7H6BiO4, 363.1 g/mol, so it would change the
+      formula's and weight's source. The note alone; its kept-as-drawn ruling stands.
+  borax:
+    line: >-
+      Borax is sodium tetraborate decahydrate, Na2B4O7·10H2O. In the crystal the borate is a B4O5(OH)4 cage among
+      sodium ions and water. The drawing shows the tetraborate ion and two sodium ions.
+    basis: Brief PASTED-1 line 16. Its existing rulings (salts-as-ions) are unchanged.

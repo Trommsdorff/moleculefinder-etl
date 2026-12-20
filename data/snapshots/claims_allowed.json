@@ -158,7 +158,7 @@
   },
   {
    "kind": "comparison",
-   "key": "aciclovir/valaciclovir",
+   "key": "acyclovir/valacyclovir",
    "words": [
     "first",
     "only"
@@ -714,6 +714,51 @@
    "text": "Drawn as a ring, as nearly all fructose in water is. This is the five-membered ring, the form sucrose is built from; most free fructose in water is the six-membered ring. The SMILES and identifiers are PubChem's open-chain record of the same sugar."
   },
   {
+   "kind": "part",
+   "key": "note.citral.caption",
+   "words": [
+    "only"
+   ],
+   "basis": "science",
+   "text": "Citral is a mixture of two isomers, geranial and neral, that differ only around the double bond next to the aldehyde. The drawing leaves that bond unspecified, so it stands for both."
+  },
+  {
+   "kind": "part",
+   "key": "note.citral.line",
+   "words": [
+    "only"
+   ],
+   "basis": "science",
+   "text": "Citral is a mixture of two isomers, geranial and neral, that differ only around the double bond next to the aldehyde. The drawing leaves that bond unspecified, so it stands for both."
+  },
+  {
+   "kind": "part",
+   "key": "note.isomalt.caption",
+   "words": [
+    "only"
+   ],
+   "basis": "science",
+   "text": "Isomalt is a near one-to-one mixture of two sugar alcohols, GPM and GPS, that differ only at one carbon. The drawing leaves that carbon unspecified, so it stands for both; they share one formula and weight."
+  },
+  {
+   "kind": "part",
+   "key": "note.isomalt.line",
+   "words": [
+    "only"
+   ],
+   "basis": "science",
+   "text": "Isomalt is a near one-to-one mixture of two sugar alcohols, GPM and GPS, that differ only at one carbon. The drawing leaves that carbon unspecified, so it stands for both; they share one formula and weight."
+  },
+  {
+   "kind": "part",
+   "key": "repeat.chitosan.line",
+   "words": [
+    "most"
+   ],
+   "basis": "science",
+   "text": "Chitosan is chitin with most of its acetyl groups removed: a chain of glucosamine units joined beta-1,4. Commercial grades keep a share of acetylated units. The drawing shows two units."
+  },
+  {
    "kind": "why_it_matters",
    "key": "acetaldehyde",
    "words": [
@@ -796,7 +841,7 @@
   },
   {
    "kind": "why_it_matters",
-   "key": "aluminium",
+   "key": "aluminum",
    "words": [
     "always"
    ],
@@ -838,15 +883,6 @@
    ],
    "basis": "science",
    "text": "A benzodiazepine sold as Lexotan, used for anxiety in Europe. The bromine atom in its structure sets it apart from most of its class."
-  },
-  {
-   "kind": "why_it_matters",
-   "key": "caesium",
-   "words": [
-    "most"
-   ],
-   "basis": "science",
-   "text": "The most reactive metal there is, liquid just above room temperature, and the atom whose vibration defines the length of a second. Element 55."
   },
   {
    "kind": "why_it_matters",
@@ -892,6 +928,15 @@
    ],
    "basis": "science",
    "text": "The most abundant organic polymer on earth: long chains of glucose that build every plant cell wall. Cotton is nearly pure cellulose."
+  },
+  {
+   "kind": "why_it_matters",
+   "key": "cesium",
+   "words": [
+    "most"
+   ],
+   "basis": "science",
+   "text": "The most reactive metal there is, liquid just above room temperature, and the atom whose vibration defines the length of a second. Element 55."
   },
   {
    "kind": "why_it_matters",

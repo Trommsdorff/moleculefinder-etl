@@ -209,3 +209,52 @@ units:
       ABS has no single repeat unit: chains of styrene and acrylonitrile units are grafted onto, and blended with, a
       rubber made of butadiene units; the drawing shows the three units.
     replaces: PubChem's record of it, CID 24756, is its three monomers, each with its double bond, what goes into the reactor and not what is in the plastic.
+
+  # ── Brief PASTED-1, part D (Cowork, 2026-12-20; the drawing-truth review's "a polymer record drawn as one molecule"
+  # finding on amylose, amylopectin and chitosan). Each REPLACES its PubChem record's drawing (`replaces`), as the
+  # drawing-findings pass did for glycogen and chitin, and its hubs are matched on the unit (`hubs: repeat-unit`, the
+  # ruling of 2026-11-27 that every replacing unit since has carried). Cowork checked the chemistry of each SMILES and
+  # viewed the three drawings rendered from them on 2026-12-20; tests/test_pasted_1.py derives each from the units above.
+  #
+  # Amylose: exactly starch's unit (two alpha-D-glucose joined 1->4), the unbranched part of starch.
+  amylose:
+    hubs: repeat-unit
+    smiles: "*O[C@H]1O[C@H](CO)[C@@H](O[C@H]2O[C@H](CO)[C@@H](O*)[C@H](O)[C@H]2O)[C@H](O)[C@H]1O"
+    linkage: alpha-1,4
+    linkage_smarts: "[#6;R]-[#8;!R]-[#6;R]"
+    linkages: 1
+    units: 2
+    label: Two units of the chain
+    line: >-
+      Amylose is the unbranched part of starch: a chain of glucose units joined alpha-1,4, which coils into a helix.
+      The drawing shows two units.
+    replaces: PubChem's record of it, CID 53477771, is two glucose units with methyl caps, not the polymer.
+  # Amylopectin: exactly glycogen's three-unit SMILES with its alpha-1,6 `also:` entry, the branched part of starch.
+  amylopectin:
+    hubs: repeat-unit
+    smiles: "*O[C@H]1O[C@H](CO[C@H]3O[C@H](CO)[C@@H](O*)[C@H](O)[C@H]3O)[C@@H](O[C@H]2O[C@H](CO)[C@@H](O*)[C@H](O)[C@H]2O)[C@H](O)[C@H]1O"
+    linkage: alpha-1,4
+    linkage_smarts: "[#6;R]-[#8;!R]-[#6;R]"
+    linkages: 1
+    also:
+      - {linkage: "alpha-1,6", linkage_smarts: "[#6;R]-[#8;!R]-[CH2;!R;$([CH2][#6;R])]", linkages: 1}
+    units: 3
+    label: Three units of the chain, one a branch
+    line: >-
+      Amylopectin is the branched part of starch: glucose joined alpha-1,4, with an alpha-1,6 branch about every 24 to
+      30 units, far less often than glycogen. The drawing shows three units, one a branch.
+    replaces: PubChem's record of it, CID 439207, is a piece of five glucose units with one branch, not the polymer.
+  # Chitosan: chitin's unit with an amine in place of each acetamido group (glucosamine, beta-1,4). Its groups stay
+  # alcohols and amines (the release D group ruling), now matched on this unit.
+  chitosan:
+    hubs: repeat-unit
+    smiles: "*O[C@@H]1O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O*)[C@H](O)[C@H]2N)[C@H](O)[C@H]1N"
+    linkage: beta-1,4
+    linkage_smarts: "[#6;R]-[#8;!R]-[#6;R]"
+    linkages: 1
+    units: 2
+    label: Two units of the chain
+    line: >-
+      Chitosan is chitin with most of its acetyl groups removed: a chain of glucosamine units joined beta-1,4.
+      Commercial grades keep a share of acetylated units. The drawing shows two units.
+    replaces: PubChem's record of it, CID 71853, is a nine-unit piece capped with a methyl carbamate, not the polymer.

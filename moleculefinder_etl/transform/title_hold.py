@@ -39,6 +39,7 @@ from pathlib import Path
 import yaml
 
 from ..config import SEED_DIR, SEEDS_DIR
+from . import renames
 
 log = logging.getLogger("mfetl")
 
@@ -123,6 +124,10 @@ def hold(records: list[dict], shipped: dict[str, dict] | None = None, changes: d
         if not slug:
             continue
         old = shipped.get(slug)
+        if old is None and renames.old_slug(slug) in shipped:
+            # A renamed record (brief PASTED-1, 2026-12-20; seeds/slug_renames.yaml): the title it published under its
+            # old address is its published title, held exactly as any other.
+            old = shipped[renames.old_slug(slug)]
         if old is None:
             shipped[slug] = {f: rec.get(f) for f in FIELDS}
             continue

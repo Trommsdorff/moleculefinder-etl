@@ -207,10 +207,12 @@ def test_line_10_chitosan_takes_its_groups_from_its_glucosamine_unit():
     fgs = [c for c in r["categories"] if c.get("kind") == "functional_group"]
     assert {c["slug"] for c in fgs} == {"alcohols", "amines"}
     assert all(c.get("from") == "group_ruling" for c in fgs)
-    # The drawing is PubChem's record, unchanged; it still carries the carbamate the ruling reads past.
+    # Brief PASTED-1 (2026-12-20): the drawing is now the glucosamine repeat unit (the ruling's own SMILES), which has no
+    # carbamate; PubChem's nine-unit record with its methyl carbamate end is no longer drawn. The groups stay as ruled.
     from rdkit import Chem
-    assert Chem.MolFromSmiles(r["isomeric_smiles"]).HasSubstructMatch(Chem.MolFromSmarts(FUNCTIONAL_GROUPS["carbamates"]))
-    assert r["structure_repeat_unit"] is None
+    unit = r["structure_repeat_unit"]
+    assert unit and not r.get("structure_svg") and not r.get("isomeric_smiles")
+    assert not Chem.MolFromSmiles(unit["smiles"]).HasSubstructMatch(Chem.MolFromSmarts(FUNCTIONAL_GROUPS["carbamates"]))
 
 
 @snap

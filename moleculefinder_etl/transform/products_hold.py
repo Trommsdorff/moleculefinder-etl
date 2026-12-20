@@ -45,6 +45,7 @@ import logging
 from pathlib import Path
 
 from ..config import SEED_DIR, SNAPSHOTS
+from . import renames
 
 log = logging.getLogger("mfetl")
 
@@ -111,8 +112,11 @@ def hold(passed: list[dict], report: dict, seed: list[dict], shipped: list[dict]
         if row is None:
             removed.append({"slug": slug, "name": s.get("name"), "kind": s.get("kind")})
             continue
-        mols = [{**m, "title": titles[m["slug"]]} for m in s.get("molecules", []) if m["slug"] in titles]
-        left = [m["slug"] for m in s.get("molecules", []) if m["slug"] not in titles]
+        # A molecule whose address moved (brief PASTED-1, 2026-12-20; seeds/slug_renames.yaml) is the same molecule:
+        # the held page links it at its new address.
+        shipped_mols = [{**m, "slug": renames.new_slug(m["slug"])} for m in s.get("molecules", [])]
+        mols = [{**m, "title": titles[m["slug"]]} for m in shipped_mols if m["slug"] in titles]
+        left = [m["slug"] for m in shipped_mols if m["slug"] not in titles]
         if len(mols) < min_molecules:
             raise SystemExit(
                 f"products: {slug} would be held (it is live and its row is in products.yaml), but "

@@ -76,13 +76,16 @@ MONDAY = [
     # panel with its part set (42nd with no drawing; 714 with parts).
     # Release A (2026-12-13): amobarbital, secobarbital and oxymetholone leave the catalog (the approved-medicine rule),
     # each with its drawing and part set (884; 711 with parts).
-    "structure drawings: 884 carried, 0 repainted, 0 drawn, 42 with no drawing",
-    "structure parts: 711 carried, 0 made, 212 with no part, 3 drawings unreadable",
+    # Brief PASTED-1 (2026-12-20): amylose, amylopectin and chitosan drawn as their repeat units in place of PubChem's
+    # drawing (43rd to 45th with no drawing; 14 repeat units); amylose's and amylopectin's part sets go with their
+    # drawings (709 with parts), and chitosan's drawing was one no reading could prove (now two).
+    "structure drawings: 881 carried, 0 repainted, 0 drawn, 45 with no drawing",
+    "structure parts: 709 carried, 0 made, 215 with no part, 2 drawings unreadable",
     # Phase 3A (2026-11-14): erythritol vs allulose leaves "aligned+highlight" for "shipped" and sucrose vs
     # fructose leaves "shipped" for "aligned" (allulose and fructose drawn as their rings).
     ("compare drawings: 147 pairs (aligned 45, aligned+highlight 29, shipped 72, shipped+highlight 1); "
     "147 carried, 0 repainted, 0 made"),
-    "repeat units: 11 (11 carried, 0 repainted, 0 drawn this run)",
+    "repeat units: 14 (14 carried, 0 repainted, 0 drawn this run)",
 ]
 
 SMALL = ["caffeine", "theobromine", "isotretinoin", "tretinoin", "sodium-bicarbonate", "sodium-carbonate",
@@ -168,7 +171,7 @@ def test_the_guard_counts_in_the_recipes_own_words(caplog):
     logged = [r.getMessage().strip() for r in caplog.records]
     v = DG.check(fresh, again, SNAP, allow_seeds=False)
     assert v.lines[1] in logged and v.lines[2] in logged
-    assert "repeat units: 11 (0 drawn this run)" in logged and made == 0
+    assert "repeat units: 14 (0 drawn this run)" in logged and made == 0
     assert v.lines == MONDAY and v.made == []
 
 

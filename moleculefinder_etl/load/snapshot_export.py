@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Callable
 from ..config import SNAPSHOTS
 from ..sources import registry
-from ..transform import claims, licence_gate, name_breaks, products_hold, roam_layout, relationships
+from ..transform import claims, licence_gate, name_breaks, products_hold, renames, roam_layout, relationships
 from . import snapshot_guard
 
 # The snapshot's own date, for the "Data refreshed" line on every molecule page (feedback
@@ -37,6 +37,8 @@ SOURCES = "sources.json"
 # lines (transform/claims.export_allowed) and the declared break points of long names (transform/name_breaks).
 CLAIMS_ALLOWED = "claims_allowed.json"
 NAME_BREAKS = "name_breaks.json"
+# Renamed page addresses (brief PASTED-1, 2026-12-20; transform/renames.py): the web's 308s and IndexNow read it.
+RENAMES = renames.SNAPSHOT_FILE
 
 
 def _prune(directory: Path, keep: set[str]) -> None:
@@ -142,6 +144,7 @@ def export(molecules: list[dict], leaderboards: dict[str, dict],
     outputs[SNAPSHOTS / SOURCES] = json.dumps({"sources": registry.public_registry()}, ensure_ascii=False)
     outputs[SNAPSHOTS / CLAIMS_ALLOWED] = json.dumps(claims.export_allowed(), ensure_ascii=False, indent=1) + "\n"
     outputs[SNAPSHOTS / NAME_BREAKS] = json.dumps(name_breaks.compiled(), ensure_ascii=False, indent=1) + "\n"
+    outputs[SNAPSHOTS / RENAMES] = json.dumps(renames.snapshot(), ensure_ascii=False, indent=1) + "\n"
 
     lb_index = []
     for slug, board in leaderboards.items():

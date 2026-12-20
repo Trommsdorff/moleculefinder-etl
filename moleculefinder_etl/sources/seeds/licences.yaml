@@ -55,7 +55,7 @@ acetylcysteine:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021539
-aciclovir:
+acyclovir:
   application: NDA 018604
   authorised: '1982-03-29'
   basis: Marketed today (prescription) under NDA 018604 in the Drugs@FDA data files.
@@ -111,7 +111,7 @@ alprazolam:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018276
-aluminium-hydroxide:
+aluminum-hydroxide:
   basis: Listed under ALUMINIUM HYDROXIDE in the MHRA products database (medicines with a UK marketing authorisation).
   combination: true
   product: Maalox
@@ -561,7 +561,7 @@ chlordiazepoxide:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=083116
-chlorphenamine:
+chlorpheniramine:
   application: ANDA 040829
   authorised: '2009-05-13'
   basis: Marketed today (over-the-counter) under ANDA 040829 in the Drugs@FDA data files.
@@ -579,16 +579,6 @@ chlorpromazine:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=080365
-ciclosporin:
-  application: NDA 050573
-  authorised: '1983-11-14'
-  basis: Marketed today (prescription) under NDA 050573 in the Drugs@FDA data files.
-  holder: Novartis
-  product: Sandimmune
-  read: '2026-10-21'
-  register: Drugs@FDA
-  regulator: US Food and Drug Administration
-  source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050573
 cimetidine:
   application: NDA 020238
   authorised: '1995-06-19'
@@ -771,6 +761,16 @@ cyclophosphamide:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012141
+cyclosporine:
+  application: NDA 050573
+  authorised: '1983-11-14'
+  basis: Marketed today (prescription) under NDA 050573 in the Drugs@FDA data files.
+  holder: Novartis
+  product: Sandimmune
+  read: '2026-10-21'
+  register: Drugs@FDA
+  regulator: US Food and Drug Administration
+  source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050573
 cyproheptadine:
   application: ANDA 088212
   authorised: '1983-05-26'
@@ -1741,6 +1741,16 @@ memantine:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=090048
+meperidine:
+  application: NDA 021171
+  authorised: '1942-11-10'
+  basis: Marketed today (prescription) under NDA 021171 in the Drugs@FDA data files.
+  holder: Hospira
+  product: Demerol
+  read: '2026-10-21'
+  register: Drugs@FDA
+  regulator: US Food and Drug Administration
+  source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021171
 meprobamate:
   application: ANDA 040797
   authorised: '2008-02-27'
@@ -2233,16 +2243,6 @@ pentobarbital:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=083246
-pethidine:
-  application: NDA 021171
-  authorised: '1942-11-10'
-  basis: Marketed today (prescription) under NDA 021171 in the Drugs@FDA data files.
-  holder: Hospira
-  product: Demerol
-  read: '2026-10-21'
-  register: Drugs@FDA
-  regulator: US Food and Drug Administration
-  source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021171
 phenobarbital:
   application: NDA 215910
   authorised: '2022-11-17'
@@ -2876,7 +2876,7 @@ ursodeoxycholic-acid:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019594
-valaciclovir:
+valacyclovir:
   application: NDA 020487
   authorised: '1995-06-23'
   basis: Marketed today (prescription) under NDA 020487 in the Drugs@FDA data files.

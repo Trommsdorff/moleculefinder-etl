@@ -998,15 +998,14 @@ ELEMENT_HUBS: dict[str, str] = {
     "Fe": "Iron", "Zn": "Zinc", "Se": "Selenium", "Co": "Cobalt",
     "Cr": "Chromium", "Al": "Aluminum", "Bi": "Bismuth", "Li": "Lithium",
 }
-# A hub's address is never renamed (brief spelling-us-2026-12, line 7: slugs do not change). The aluminum hub was
-# published as /in/element-aluminium before the site took American spelling; its name follows the spelling, its
-# address stays.
-_ELEMENT_HUB_SLUG_WORD: dict[str, str] = {"Al": "aluminium"}
+# The aluminum hub was published as /in/element-aluminium before the site took American spelling (brief
+# spelling-us-2026-12 kept that address); brief PASTED-1 (2026-12-20) moved it to /in/element-aluminum, and the old
+# address answers 308 (seeds/slug_renames.yaml).
 
 
 def element_hub_slug(sym: str) -> str:
-    """The /in/ slug of an element hub: ``element-`` and the element's name, as first published."""
-    return "element-" + _ELEMENT_HUB_SLUG_WORD.get(sym, ELEMENT_HUBS[sym].lower())
+    """The /in/ slug of an element hub: ``element-`` and the element's name."""
+    return "element-" + ELEMENT_HUBS[sym].lower()
 # Two-letter symbols must be tried before one-letter ones, or "Na" reads as N + a.
 _FORMULA_TOKEN = re.compile(r"([A-Z][a-z]?)")
 

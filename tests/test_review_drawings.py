@@ -373,7 +373,7 @@ def test_every_allowlist_entry_names_an_existing_record_and_carries_a_reason():
     recs = D.load_records(SNAP)
     allow = RULINGS["allow"]
     assert {k: len(v["records"]) for k, v in allow.items()} == \
-        {"salts-as-ions": 72, "kept-as-drawn": 6, "discrete-inorganic": 16, "hand-layout-wanted": 1}
+        {"salts-as-ions": 72, "kept-as-drawn": 8, "discrete-inorganic": 16, "hand-layout-wanted": 1}   # +isomalt, citral: PASTED-1
     for name, rule in allow.items():
         assert isinstance(rule["date"], dt.date) and rule["by"].strip() and rule["what"].strip(), name
         assert set(rule["covers"]) <= {"metal-floating", "lattice", "fragments", "overlap", "atoms"}, name   # atoms: HOUSEKEEPING-1 line 7
@@ -403,7 +403,8 @@ def test_the_allowlists_hold_only_the_two_rulings():
         {"an ionic salt of a discrete organic ion, drawn as its ions"}
     kept = RULINGS["allow"]["kept-as-drawn"]["records"]
     assert set(kept) == {"stannous-fluoride", "sucralfate", "bismuth-subsalicylate", "povidone-iodine",
-                         "butylated-hydroxyanisole", "ivermectin"}
+                         "butylated-hydroxyanisole", "ivermectin",
+                         "isomalt", "citral"}      # brief PASTED-1 lines 13 and 14 (Cowork's ruling, 2026-12-20)
     assert "shellac" not in kept          # held: its record's chain acid is not shellac's (see the yaml)
     assert set(RULINGS["allow"]["discrete-inorganic"]["records"]) == {k for k, v in s.items() if v["group"] == "c"}
 

@@ -48,7 +48,7 @@ antihistamines:           # allergy, OTC
 antacids_and_gi:          # heartburn / stomach, OTC
   - Calcium carbonate       # Tums (also a mineral; OTC use keeps it in core)
   - Magnesium hydroxide     # milk of magnesia
-  - Aluminium hydroxide
+  - Aluminum hydroxide     # the record's title (it matched the old address /m/aluminium-hydroxide until brief PASTED-1 moved it)
   - Famotidine
   - Cimetidine
   - Omeprazole              # OTC in many markets

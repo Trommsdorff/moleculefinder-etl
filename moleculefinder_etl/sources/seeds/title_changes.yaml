@@ -6,13 +6,13 @@
 #   <slug>: {title: "New title", title_synonym: "New name" (or null), ruled: "Garrett, <date>: <why>"}
 #
 # An entry may be removed once the change has shipped (data/seed/titles_shipped.json then carries it).
-aluminium: {title: "Aluminum", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 4): the site uses American spelling"}
-aluminium-hydroxide: {title: "Aluminum hydroxide", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 4): the site uses American spelling"}
-aluminium-oxide: {title: "Aluminum oxide", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 4): the site uses American spelling"}
-caesium: {title: "Cesium", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 4): the site uses American spelling"}
-aciclovir: {title: "Acyclovir", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
-valaciclovir: {title: "Valacyclovir", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
-chlorphenamine: {title: "Chlorpheniramine", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
-ciclosporin: {title: "Cyclosporine", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
-pethidine: {title: "Meperidine", title_synonym: "Pethidine", ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
+aluminum: {title: "Aluminum", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 4): the site uses American spelling"}
+aluminum-hydroxide: {title: "Aluminum hydroxide", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 4): the site uses American spelling"}
+aluminum-oxide: {title: "Aluminum oxide", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 4): the site uses American spelling"}
+cesium: {title: "Cesium", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 4): the site uses American spelling"}
+acyclovir: {title: "Acyclovir", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
+valacyclovir: {title: "Valacyclovir", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
+chlorpheniramine: {title: "Chlorpheniramine", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
+cyclosporine: {title: "Cyclosporine", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
+meperidine: {title: "Meperidine", title_synonym: "Pethidine", ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
 mometasone: {title: "Mometasone furoate", title_synonym: "Elocon", ruled: "Cowork, 2026-12-13 (release A, section 3; the chemistry read of 2026-12-08, finding 2): the record and its drawing are mometasone furoate"}

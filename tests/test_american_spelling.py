@@ -161,18 +161,19 @@ def test_skipped_files_are_only_those_the_brief_names_or_name_only_files():
     assert SKIP_FILES <= present, sorted(SKIP_FILES - present)
 
 
-# ── line 4: the element hub keeps its address, its name follows the title ────────────────────────────────────────
+# ── line 4: the element hub's name follows the title; brief PASTED-1 (2026-12-20) moved its address too ───────────────
 def test_aluminum_hub_name_follows_the_title_and_keeps_its_address():
     assert ELEMENT_HUBS["Al"] == "Aluminum"
-    assert element_hub_slug("Al") == "element-aluminium"
+    assert element_hub_slug("Al") == "element-aluminum"     # /in/element-aluminium answers 308 (slug_renames.yaml)
     assert element_hub_slug("Fe") == "element-" + ELEMENT_HUBS["Fe"].lower()
 
 
 # ── lines 4 and 6: the nine titles, their rulings, and the British or international name kept as "Also called" ────
+# Keyed by today's address: brief PASTED-1 (2026-12-20) moved each from its British or international slug.
 NINE = {
-    "aluminium": "Aluminum", "aluminium-hydroxide": "Aluminum hydroxide", "aluminium-oxide": "Aluminum oxide",
-    "caesium": "Cesium", "aciclovir": "Acyclovir", "valaciclovir": "Valacyclovir",
-    "chlorphenamine": "Chlorpheniramine", "ciclosporin": "Cyclosporine", "pethidine": "Meperidine",
+    "aluminum": "Aluminum", "aluminum-hydroxide": "Aluminum hydroxide", "aluminum-oxide": "Aluminum oxide",
+    "cesium": "Cesium", "acyclovir": "Acyclovir", "valacyclovir": "Valacyclovir",
+    "chlorpheniramine": "Chlorpheniramine", "cyclosporine": "Cyclosporine", "meperidine": "Meperidine",
 }
 
 

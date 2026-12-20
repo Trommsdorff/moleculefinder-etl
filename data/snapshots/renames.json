@@ -1,0 +1,21 @@
+{
+ "ruled": "brief PASTED-1, part A (Garrett, 2026-12-19)",
+ "molecules": {
+  "aciclovir": "acyclovir",
+  "aluminium": "aluminum",
+  "aluminium-hydroxide": "aluminum-hydroxide",
+  "aluminium-oxide": "aluminum-oxide",
+  "caesium": "cesium",
+  "chlorphenamine": "chlorpheniramine",
+  "ciclosporin": "cyclosporine",
+  "pethidine": "meperidine",
+  "valaciclovir": "valacyclovir"
+ },
+ "hubs": {
+  "anaesthetic": "anesthetic",
+  "element-aluminium": "element-aluminum"
+ },
+ "pairs": {
+  "aciclovir-vs-valaciclovir": "acyclovir-vs-valacyclovir"
+ }
+}

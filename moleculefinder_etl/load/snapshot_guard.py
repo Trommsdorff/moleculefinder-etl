@@ -73,6 +73,12 @@ def _prior(snapshots: Path) -> dict[str, dict]:
             continue
         if isinstance(rec, dict) and rec.get("slug"):
             out[rec["slug"]] = rec
+    # A renamed record (brief PASTED-1, 2026-12-20; seeds/slug_renames.yaml) is compared with what it shipped as
+    # under its old address, as every other record is compared with its shipped self.
+    from ..transform import renames
+    for old, new in renames.molecules().items():
+        if old in out and new not in out:
+            out[new] = out[old]
     return out
 
 

@@ -12,7 +12,7 @@
 # `mfetl licences` merges these, only for a medicine with no FDA or EMA record, into licences.yaml.
 # Content: Crown copyright, Open Government Licence v3.0.
 
-aluminium-hydroxide: {substance: ALUMINIUM HYDROXIDE, product: Maalox, combination: true, read: "2026-10-21"}
+aluminum-hydroxide: {substance: ALUMINIUM HYDROXIDE, product: Maalox, combination: true, read: "2026-10-21"}
 benzocaine: {substance: BENZOCAINE, product: Ultra Chloraseptic, read: "2026-10-21"}
 betahistine: {substance: BETAHISTINE DIHYDROCHLORIDE, product: Serc, read: "2026-10-21"}
 bilastine: {substance: BILASTINE, product: Ilaxten, read: "2026-10-21"}

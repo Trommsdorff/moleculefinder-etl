@@ -37,8 +37,8 @@ allow:
         what: The 31 salts of a discrete organic ion (the survey's group b, magnesium glycinate aside) stay drawn as their ions.
     covers: [metal-floating, lattice, fragments]
     records:
-      aluminium-hydroxide: "Gibbsite, layers of Al(OH)6 octahedra; drawn as Al3+ and three OH-."
-      aluminium-oxide: "Corundum, an ionic and partly covalent lattice; drawn as two Al3+ and three O2- ions."
+      aluminum-hydroxide: "Gibbsite, layers of Al(OH)6 octahedra; drawn as Al3+ and three OH-."
+      aluminum-oxide: "Corundum, an ionic and partly covalent lattice; drawn as two Al3+ and three O2- ions."
       ammonium-bicarbonate: "NH4+ and hydrogen carbonate; drawn as the ions."
       ammonium-carbonate: "NH4+ and carbonate; drawn as the ions."
       ammonium-chloride: "Ionic lattice of NH4+ and Cl-; drawn as the two ions."
@@ -118,6 +118,9 @@ allow:
     by: Garrett, the same review (group d, recommendation "Keep")
     what: Stannous fluoride, sucralfate, bismuth subsalicylate and povidone-iodine keep the drawing they have.
     later:
+      - date: 2026-12-20
+        by: Cowork's ruling, brief PASTED-1 lines 13 and 14 (../PASTED-1-ADDRESSES-CHECK-DRAWINGS-PROMPT.md)
+        what: Isomalt and citral, each drawn with the one stereo element that tells its two components apart left open, keep their drawing, with a note and caption.
       - date: 2026-11-27
         by: Cowork's ruling C on the drawing-truth review of 2026-11-27, Garrett's word (../TRUST-2B-DRAWING-FINDINGS-PROMPT.md)
         what: Butylated hydroxyanisole and ivermectin, each a defined mixture of the two compounds drawn, keep their drawing.
@@ -138,6 +141,10 @@ allow:
       # straight-chain acid is C15 (9,10,15-trihydroxypentadecanoic acid), not shellac's aleuritic acid (C16); held for a ruling.
       butylated-hydroxyanisole: {reason: "a defined mixture of the two isomers shown", date: 2026-11-27}
       ivermectin: {reason: "a defined mixture of the two compounds shown, B1a and B1b", date: 2026-11-27}
+      # Joined 2026-12-20 (brief PASTED-1 lines 13 and 14, Cowork's ruling): each record leaves open exactly the
+      # stereo that tells its two components apart, so the one drawing stands for both; a note and caption say so.
+      isomalt: {reason: "a near one-to-one mixture of GPM and GPS; the record leaves unspecified the one carbon where they differ, so the drawing stands for both", date: 2026-12-20}
+      citral: {reason: "a mixture of geranial and neral; the record leaves the double bond next to the aldehyde unspecified, so the drawing stands for both", date: 2026-12-20}
   discrete-inorganic:
     date: 2026-11-26
     by: the extended-solids survey, group c (16 entries, each rightly drawn as a molecule or a discrete ion); named as check 3's allowlist by the trust-2 brief, 2026-11-27
@@ -198,8 +205,8 @@ pinned:
 survey:
   acesulfame-potassium: {group: b, why: "The acesulfame anion and K+."}
   allura-red-ac: {group: b, why: "A sulfonated azo dye anion and Na+."}
-  aluminium-hydroxide: {group: a, kind: "ions", why: "Gibbsite, layers of Al(OH)6 octahedra; drawn as Al3+ and three OH-."}
-  aluminium-oxide: {group: a, kind: "ions", why: "Corundum, an ionic and partly covalent lattice; drawn as two Al3+ and three O2- ions."}
+  aluminum-hydroxide: {group: a, kind: "ions", why: "Gibbsite, layers of Al(OH)6 octahedra; drawn as Al3+ and three OH-."}
+  aluminum-oxide: {group: a, kind: "ions", why: "Corundum, an ionic and partly covalent lattice; drawn as two Al3+ and three O2- ions."}
   aluminum-chlorohydrate: {group: a, kind: "hand", why: "A basic aluminium chloride, a mix of polymeric Al-O-OH clusters; no PubChem structure."}
   aluminum-sesquichlorohydrate: {group: a, kind: "hand", why: "A basic aluminium chloride; no PubChem structure."}
   aluminum-zirconium-octachlorohydrex-gly: {group: a, kind: "hand", why: "Aluminium and zirconium chlorohydrate clusters with glycine; no PubChem structure."}

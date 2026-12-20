@@ -1,0 +1,32 @@
+# Page addresses renamed (brief PASTED-1, part A; Garrett, 2026-12-19: "Fix them"). The site is American and its copy
+# uses American spelling (brief spelling-us-2026-12, which changed the titles and kept the addresses); this file moves
+# the addresses too. Read by transform/renames.py: the build refuses a record or hub still on an old address, and
+# exports the list to the snapshot (renames.json), from which the web answers each old address with a permanent 308
+# (next.config.ts) and IndexNow submits both addresses on the deploy that carries it.
+#
+# A rename is a rename, not a change: the same record (same CID), the same drawing, title and products. The weekly
+# guards read this file to see a renamed record as the one that shipped (transform/drawing_guard.py for a compare
+# pair, whose key and entry name its two molecules; transform/title_hold.py, transform/products_hold.py and
+# load/snapshot_guard.py, which key what shipped by slug).
+#
+# An entry is never removed: the old address answers 308 for good. A new address must not already be a page.
+#
+#   molecules: /m/<old> -> /m/<new> (and /embed/<old>.json and .svg)
+#   hubs:      /in/<old> -> /in/<new>
+#   pairs:     /vs/<old> -> /vs/<new> (a pair whose molecules were renamed; comparisons.yaml carries the new key)
+ruled: "Garrett, 2026-12-19 (brief PASTED-1, part A, line 1): American page addresses"
+molecules:
+  aluminium: aluminum
+  aluminium-hydroxide: aluminum-hydroxide
+  aluminium-oxide: aluminum-oxide
+  caesium: cesium
+  aciclovir: acyclovir
+  valaciclovir: valacyclovir
+  chlorphenamine: chlorpheniramine
+  ciclosporin: cyclosporine
+  pethidine: meperidine
+hubs:
+  anaesthetic: anesthetic
+  element-aluminium: element-aluminum
+pairs:
+  aciclovir-vs-valaciclovir: acyclovir-vs-valacyclovir

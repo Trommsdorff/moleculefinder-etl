@@ -150,7 +150,7 @@ defaults:
     smarts: "[CX3;H1,H2;!$(C[O,N;!$(*=*)])]=[OX1]"
     label: The aldehyde group
     sentence: >-
-      A C=O with a hydrogen on its carbon, written CHO. It reacts readily and is easily oxidised
+      A C=O with a hydrogen on its carbon, written CHO. It reacts readily and is easily oxidized
       to a carboxylic acid.
     from: standard chemistry.
   - id: ketone
@@ -714,7 +714,7 @@ molecules:
         label: The bridged cage
         sentence: >-
           Two rings bridged into a compact cage. Camphor is a waxy solid that slowly turns
-          straight to vapour at room temperature.
+          straight to vapor at room temperature.
         from: standard chemistry (camphor sublimes).
       - id: methyl-groups
         smarts: "[CH3]-[#6]"

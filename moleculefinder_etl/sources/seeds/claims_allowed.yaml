@@ -37,7 +37,7 @@ why_it_matters:
     why: "Conversion of ALA to EPA and DHA is only a few percent (standard nutrition science); \"only\" ranks nothing."}
   alpha-pinene: {words: ["most"], basis: science, line: "eb1558140cd1",
     why: "Alpha-pinene is commonly described as the most widely distributed terpene in nature, and the main component of turpentine (standard chemistry)."}
-  aluminium: {words: ["always"], basis: science, line: "c55c894caa30",
+  aluminum: {words: ["always"], basis: science, line: "c55c894caa30",
     why: "Aluminium always carries a passivating oxide film in air (standard chemistry)."}
   amygdalin: {words: ["never"], basis: history, line: "ae145b0f5c43",
     why: "\"Never shown to be\" a cancer cure: the NCI-sponsored trial (Moertel et al., NEJM 1982) found no benefit; FDA has never approved it."}
@@ -47,7 +47,7 @@ why_it_matters:
     why: "The santalols make up most of sandalwood oil, and (Z)-beta-santalol carries its characteristic odour (standard flavour chemistry)."}
   bromazepam: {words: ["most"], basis: science, line: "b3da2edd9202",
     why: "Most benzodiazepines carry chlorine, not bromine (standard medicinal chemistry)."}
-  caesium: {words: ["most"], basis: science, line: "34e67a8ec396",
+  cesium: {words: ["most"], basis: science, line: "34e67a8ec396",
     why: "Caesium is the most electropositive and reactive of the stable metals (standard chemistry; francium is too scarce to test)."}
   calcium-oxalate: {words: ["most"], basis: science, line: "13d07c1719f9",
     why: "Calcium oxalate makes up most kidney stones (NIDDK; standard urology). A composition fact about stones, kept."}
@@ -255,7 +255,7 @@ editorial:
     why: "Fahlberg, 1879: saccharin, the first artificial sweetener. Datable history."}
 
 comparison:
-  "aciclovir/valaciclovir": {words: ["first", "only"], basis: science, line: "5d0e054926bf",
+  "acyclovir/valacyclovir": {words: ["first", "only"], basis: science, line: "5d0e054926bf",
     why: "\"First pass\" is the pharmacology term; acyclovir is activated only by viral thymidine kinase (standard pharmacology)."}
   "adapalene/tretinoin": {words: ["first", "only"], basis: history, line: "1b25d0ae1bea",
     why: "Differin OTC switch, July 2016, the first retinoid sold OTC in the US; tretinoin remains Rx there."}
@@ -393,6 +393,18 @@ answer:
 # The drawing seeds' new writing (phase 5A, 2026-11-12): part labels, sentences and notes
 # (structure_parts.yaml), pair captions (compare_drawings.yaml), repeat unit labels (repeat_units.yaml).
 part:
+  # Brief PASTED-1, part D (Cowork, 2026-12-20; the chemistry checked by Cowork and, for isomalt and citral, by RDKit on
+  # the record: tests/test_pasted_1.py).
+  "repeat.chitosan.line": {words: ["most"], basis: science, line: "33c7eaf6cf66",
+    why: "Chitosan is defined as chitin deacetylated past about half its units (standard polymer chemistry: a degree of deacetylation above roughly 50 percent is what makes it chitosan and soluble in dilute acid); \"most of its acetyl groups removed\" ranks nothing."}
+  "note.isomalt.line": {words: ["only"], basis: science, line: "11723806465e",
+    why: "GPM (1-O-alpha-D-glucopyranosyl-D-mannitol) and GPS (6-O-alpha-D-glucopyranosyl-D-glucitol) differ in the configuration of one carbon of the hexitol (mannitol and glucitol are C2 epimers); checked on the record with RDKit, 2026-12-20."}
+  "note.isomalt.caption": {words: ["only"], basis: science, line: "11723806465e",
+    why: "The same sentence as the line, printed under the drawing (brief PASTED-1 line 13: line and caption)."}
+  "note.citral.line": {words: ["only"], basis: science, line: "0d1162e766ce",
+    why: "Geranial and neral are the E and Z isomers of 3,7-dimethylocta-2,6-dienal: the same atoms and bonds, differing only in the geometry of the C2=C3 double bond next to the aldehyde (standard chemistry)."}
+  "note.citral.caption": {words: ["only"], basis: science, line: "0d1162e766ce",
+    why: "The same sentence as the line, printed under the drawing (brief PASTED-1 line 14: note and caption)."}
   "display.fructose.line": {words: ["most"], basis: science, line: "1bfc8460795a",
     why: "Standard carbohydrate chemistry: in water at room temperature D-fructose is almost entirely rings (under 1 percent the open keto chain), and the six-membered beta-D-fructopyranose is the largest share, about 70 percent, against under 30 percent for the two five-membered furanoses (the equilibrium composition of D-fructose in water; Angyal, Adv. Carbohydr. Chem. Biochem. 42, 1984). Garrett's wording, 2026-11-14."}
   "caffeine.carbonyl-oxygens.sentence": {words: ["only"], basis: ordinary, line: "3b667928ad47",

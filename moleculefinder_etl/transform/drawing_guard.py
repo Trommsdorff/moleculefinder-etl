@@ -483,6 +483,24 @@ def _pair(g: _Guard, t: _Tally, slug: str, new: dict, prev: dict | None,
         g.unexplained(name, "remade", _what_differs(prev, new), "its entry in compare_drawings.yaml")
 
 
+def _renamed_pair_carried(new: dict, prev: dict, now: dict[str, dict], was: dict[str, dict]) -> bool:
+    """A pair that moved address with nothing else moved (brief PASTED-1): every field but its key and the names of its
+    two molecules byte for byte as shipped, the two names exactly the shipped ones' renames, and the inputs the key
+    covers unchanged (the first molecule's drawing, both SMILES). Anything else goes through ``_pair`` like any pair."""
+    from . import renames
+    if (renames.new_slug(prev.get("a")), renames.new_slug(prev.get("b"))) != (new.get("a"), new.get("b")):
+        return False
+    rest = ("key", "a", "b")
+    if _bytes({k: v for k, v in new.items() if k not in rest}) != _bytes({k: v for k, v in prev.items() if k not in rest}):
+        return False
+    a_now, b_now = now.get(new.get("a"), {}), now.get(new.get("b"), {})
+    a_was, b_was = was.get(prev.get("a"), {}), was.get(prev.get("b"), {})
+    return (bool(a_now) and bool(b_now)
+            and _geometry(a_now.get("structure_svg")) == _geometry(a_was.get("structure_svg"))
+            and structures.drawn_smiles(a_now) == structures.drawn_smiles(a_was)
+            and structures.drawn_smiles(b_now) == structures.drawn_smiles(b_was))
+
+
 def _modes(pairs: dict[str, dict]) -> str:
     modes: dict[str, int] = {}
     for p in pairs.values():
@@ -521,9 +539,22 @@ def check(molecules: list[dict], compare: dict | None, snapshots: Path,
     was_pairs = (was_compare or {}).get("pairs") or {}
     now_by_slug = {m["slug"]: m for m in molecules}
     was_by_slug = {r["slug"]: r for r in was_by_cid.values() if r.get("slug")}
+    from . import renames
+    moved_from: dict[str, str] = {}
     for slug in sorted(now_pairs):
-        _pair(g, pairs_t, slug, now_pairs[slug], was_pairs.get(slug), now_by_slug, was_by_slug)
-    for slug in sorted(set(was_pairs) - set(now_pairs)):
+        prev = was_pairs.get(slug)
+        was_at = renames.old_pair(slug) if prev is None else None
+        if was_at and was_at in was_pairs:
+            # A renamed pair (brief PASTED-1, 2026-12-20; seeds/slug_renames.yaml): compared with what shipped under its
+            # old address, exactly as any other pair is compared with what shipped.
+            moved_from[was_at] = slug
+            if _renamed_pair_carried(now_pairs[slug], was_pairs[was_at], now_by_slug, was_by_slug):
+                pairs_t.add("carried")
+                pairs_t.add("renamed")
+                continue
+            prev = was_pairs[was_at]
+        _pair(g, pairs_t, slug, now_pairs[slug], prev, now_by_slug, was_by_slug)
+    for slug in sorted(set(was_pairs) - set(now_pairs) - set(moved_from)):
         g.made(f"{slug} (compare drawing)", "removed", "the pair left comparisons.yaml")
     if compare and was_compare:
         for k in ("recipe", "thresholds"):
@@ -537,8 +568,9 @@ def check(molecules: list[dict], compare: dict | None, snapshots: Path,
                                             if svg["removed"] else ""),
         (f"structure parts: {parts['carried']} carried, {parts['made']} made, {parts['none']} with no part, "
          f"{parts['unreadable']} drawings unreadable"),
-        (f"compare drawings: {len(now_pairs)} pairs ({_modes(now_pairs)}); {pairs_t['carried']} carried, "
-         f"{pairs_t['repainted']} repainted, {pairs_t['made']} made"),
+        (f"compare drawings: {len(now_pairs)} pairs ({_modes(now_pairs)}); {pairs_t['carried']} carried"
+         + (f" ({pairs_t['renamed']} under a renamed address)" if pairs_t["renamed"] else "")
+         + f", {pairs_t['repainted']} repainted, {pairs_t['made']} made"),
         (f"repeat units: {units['units']} ({units['carried']} carried, {units['repainted']} repainted, "
          f"{units['drawn']} drawn this run)"),
     ]

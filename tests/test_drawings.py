@@ -42,7 +42,7 @@ MANIFEST = Path(__file__).parent / "fixtures" / "shipped-drawings-2026-11-12.jso
 # Bonded drawings with no proven positions on this machine: not reproduced by this RDKit, and the
 # reading's own proof does not close (anchors off by 7.5 to 9 px, or a glyph count that differs).
 # They keep their shipped drawing and carry no highlight. A new one here fails this test on purpose.
-UNPROVEN = {"aldosterone", "chitosan", "insulin"}          # inulin left 2026-11-27: drawn as its repeat unit
+UNPROVEN = {"aldosterone", "insulin"}          # inulin left 2026-11-27, chitosan 2026-12-20 (brief PASTED-1): repeat units
 
 
 def _records() -> list[dict]:
@@ -97,7 +97,8 @@ def sweep(records):
 def test_every_bonded_drawing_has_proven_positions_but_four(sweep):
     unproven = {s for s, row in sweep.items() if row["bonded"] and row["reading"] is None}
     assert unproven == UNPROVEN
-    assert len(sweep) == 884          # release A (2026-12-13): -3 (amobarbital, secobarbital, oxymetholone removed);
+    assert len(sweep) == 881          # brief PASTED-1 (2026-12-20): -3 (amylose, amylopectin, chitosan: repeat units);
+    # before it 884: release A (2026-12-13): -3 (amobarbital, secobarbital, oxymetholone removed);
     # before it 887: TRUST-10B (2026-12-01): -1 (leptin, the no-structure panel, ruling 4);
                                       # the drawing findings' deploy (2026-11-27): -1 (shellac, the no-structure panel);
                                       # drawing findings (2026-11-27): -7 (six polymers and ABS, their repeat units);
@@ -112,7 +113,7 @@ def test_every_bonded_drawing_has_proven_positions_but_four(sweep):
     # every proof within its tolerance
     assert all(row["reading"].difference <= G.REDRAW_TOLERANCE
                for row in sweep.values() if row["reading"])
-    assert sum(methods.values()) >= 880
+    assert sum(methods.values()) >= 878          # 880 until brief PASTED-1 (2026-12-20): amylose and amylopectin, repeat units
 
 
 # Drawings this machine reproduces byte for byte (so proven that way) whose reading from the SVG
@@ -363,8 +364,10 @@ def test_starch_is_alpha_and_cellulose_beta_and_nothing_else_differs(by_slug):
     assert (_count(st["smiles"], alpha), _count(st["smiles"], beta)) == (2, 0)
     assert (_count(ce["smiles"], alpha), _count(ce["smiles"], beta)) == (0, 2)
     assert (st["linkage"], ce["linkage"]) == ("alpha-1,4", "beta-1,4")
-    # the catalog's own amylose model (alpha-1,4, methyl ends) agrees with the pattern
-    assert _count(by_slug["amylose"]["isomeric_smiles"], alpha) == 2
+    # amylose is drawn as exactly starch's unit (brief PASTED-1, 2026-12-20; its PubChem model, alpha-1,4 with methyl
+    # ends, agreed with the pattern before it was replaced): the pattern matches it twice
+    assert by_slug["amylose"]["structure_repeat_unit"]["smiles"] == st["smiles"]
+    assert _count(by_slug["amylose"]["structure_repeat_unit"]["smiles"], alpha) == 2
     flat = [Chem.MolToSmiles(Chem.MolFromSmiles(u["smiles"]), isomericSmiles=False) for u in (st, ce)]
     assert flat[0] == flat[1]
     for u in (st, ce):

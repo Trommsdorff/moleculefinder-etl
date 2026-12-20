@@ -27,7 +27,7 @@ from .config import (Settings, SEED_DIR, RAW_CACHE, CURATED_DIR, PUBCHEM_BATCH, 
 from .transform import canon as canon_stage
 from .transform import toxicity, ghs, assemble, leaderboards, relationships, featured, products, products_hold, findings
 from .transform import presence, claims, doors, drawings, drawing_guard
-from .transform import wikidata_age, ld50_hold, medicine_status, names_ledger, title_hold
+from .transform import wikidata_age, ld50_hold, medicine_status, names_ledger, title_hold, renames
 from .sources import cache, fda_unii, pubchem
 from .load import supabase_loader, snapshot_export, snapshot_guard
 from . import freshness, inputs
@@ -738,6 +738,9 @@ def _preflight(molecules: list[dict], *, guard: bool = True) -> tuple[dict, dict
         molecules, comparisons, json.loads(prior_pairs.read_text()) if prior_pairs.exists() else None)
     # Every drawing output against what shipped: a change under an unchanged key, or a key that moved
     # with no input moving, stops the run here, naming each entry, before the load and the export.
+    # Renamed addresses (brief PASTED-1): no record, hub or pair is still built at an old address, and every new one is.
+    renames.check(molecules)
+    renames.check_pairs((compare or {}).get("pairs") or {})
     verdict = drawing_guard.check(molecules, compare, SNAPSHOTS)
     _report_drawings(verdict, summary=not guard)
     drawing_guard.enforce(verdict)

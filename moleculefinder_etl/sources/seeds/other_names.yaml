@@ -29,31 +29,31 @@ guaiacol:
 # Brief spelling-us-2026-12 (Garrett, 2026-12-15), lines 4 and 6: the page now takes its American or US name as the
 # title, and the British or international name the page was titled by stays first on "Also called" (kept, by hand, in
 # names_ledger.yaml), so a reader who searches it still finds the page; the rest of each line is the one it printed.
-aluminium:
+aluminum:
   names: [Aluminium]
   why: brief spelling-us-2026-12 line 4; the title is now Aluminum
-aluminium-hydroxide:
+aluminum-hydroxide:
   names: [Aluminium hydroxide, Basalgel, Dermadrox, DermaMed]
   why: brief spelling-us-2026-12 line 4; the title is now Aluminum hydroxide
-aluminium-oxide:
+aluminum-oxide:
   names: [Aluminium oxide, Abramant, Abramax, Abrarex, Abrasit]
   why: brief spelling-us-2026-12 line 4; the title is now Aluminum oxide
-caesium:
+cesium:
   names: [Caesium]
   why: brief spelling-us-2026-12 line 4; the title is now Cesium
-aciclovir:
+acyclovir:
   names: [Aciclovir, acycloguanosine]
   why: brief spelling-us-2026-12 line 6; the title is now Acyclovir
-valaciclovir:
+valacyclovir:
   names: [Valaciclovir, L-valyl Ester Acyclovir, L-valylacyclovir, Val-ACV, ValACV]
   why: brief spelling-us-2026-12 line 6; the title is now Valacyclovir
-chlorphenamine:
+chlorpheniramine:
   names: [Chlorphenamine, chlorophenylpyridamine]
   why: brief spelling-us-2026-12 line 6; the title is now Chlorpheniramine
-ciclosporin:
+cyclosporine:
   names: [Ciclosporin, cyclosporine A]
   why: brief spelling-us-2026-12 line 6; the title is now Cyclosporine
-pethidine:
+meperidine:
   names: [pethidine, Demerol]
   why: brief spelling-us-2026-12 line 6; the title is now Meperidine, so meperidine leaves the line
 calcitonin:

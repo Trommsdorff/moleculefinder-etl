@@ -79,10 +79,6 @@
   "title": "Acetylene",
   "title_synonym": null
  },
- "aciclovir": {
-  "title": "Acyclovir",
-  "title_synonym": null
- },
  "acrylamide": {
   "title": "Acrylamide",
   "title_synonym": null
@@ -90,6 +86,10 @@
  "acrylonitrile-butadiene-styrene": {
   "title": "Acrylonitrile butadiene styrene",
   "title_synonym": "ABS"
+ },
+ "acyclovir": {
+  "title": "Acyclovir",
+  "title_synonym": null
  },
  "adapalene": {
   "title": "Adapalene",
@@ -191,20 +191,20 @@
   "title": "Alprazolam",
   "title_synonym": null
  },
- "aluminium": {
+ "aluminum": {
   "title": "Aluminum",
-  "title_synonym": null
- },
- "aluminium-hydroxide": {
-  "title": "Aluminum hydroxide",
-  "title_synonym": null
- },
- "aluminium-oxide": {
-  "title": "Aluminum oxide",
   "title_synonym": null
  },
  "aluminum-chlorohydrate": {
   "title": "Aluminum chlorohydrate",
+  "title_synonym": null
+ },
+ "aluminum-hydroxide": {
+  "title": "Aluminum hydroxide",
+  "title_synonym": null
+ },
+ "aluminum-oxide": {
+  "title": "Aluminum oxide",
   "title_synonym": null
  },
  "aluminum-sesquichlorohydrate": {
@@ -623,10 +623,6 @@
   "title": "Cadmium",
   "title_synonym": null
  },
- "caesium": {
-  "title": "Cesium",
-  "title_synonym": null
- },
  "caffeic-acid": {
   "title": "Caffeic acid",
   "title_synonym": null
@@ -811,6 +807,10 @@
   "title": "Cellulose",
   "title_synonym": null
  },
+ "cesium": {
+  "title": "Cesium",
+  "title_synonym": null
+ },
  "cetirizine": {
   "title": "Cetirizine",
   "title_synonym": null
@@ -847,7 +847,7 @@
   "title": "Chlorophyll a",
   "title_synonym": null
  },
- "chlorphenamine": {
+ "chlorpheniramine": {
   "title": "Chlorpheniramine",
   "title_synonym": null
  },
@@ -881,10 +881,6 @@
  },
  "chromium-iii-picolinate": {
   "title": "Chromium(III) picolinate",
-  "title_synonym": null
- },
- "ciclosporin": {
-  "title": "Cyclosporine",
   "title_synonym": null
  },
  "cimetidine": {
@@ -1057,6 +1053,10 @@
  },
  "cyclophosphamide": {
   "title": "Cyclophosphamide",
+  "title_synonym": null
+ },
+ "cyclosporine": {
+  "title": "Cyclosporine",
   "title_synonym": null
  },
  "cyproheptadine": {
@@ -2147,6 +2147,10 @@
   "title": "Menthol",
   "title_synonym": null
  },
+ "meperidine": {
+  "title": "Meperidine",
+  "title_synonym": "pethidine"
+ },
  "meprobamate": {
   "title": "Meprobamate",
   "title_synonym": null
@@ -2630,10 +2634,6 @@
  "permethrin": {
   "title": "Permethrin",
   "title_synonym": null
- },
- "pethidine": {
-  "title": "Meperidine",
-  "title_synonym": "pethidine"
  },
  "phenazopyridine": {
   "title": "Phenazopyridine",
@@ -3583,7 +3583,7 @@
   "title": "Ursodeoxycholic acid",
   "title_synonym": "ursodiol"
  },
- "valaciclovir": {
+ "valacyclovir": {
   "title": "Valacyclovir",
   "title_synonym": null
  },

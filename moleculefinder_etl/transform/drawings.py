@@ -677,6 +677,22 @@ def caption_rule(a: dict, b: dict, entry: dict) -> str | None:
     return f"{_NUMBER[sites]} differences: " + ", and ".join(sides) + "."
 
 
+def _renamed_pair(slug: str, a: dict, b: dict, caption, override, stereo, old: dict) -> dict | None:
+    """The shipped entry of a /vs pair that moved to ``slug`` (brief PASTED-1), when it can be carried: the shipped
+    entry under the old address, whose key is ``pair_key`` with the two molecules' OLD slugs and every other input as
+    it is now (so the drawing, SMILES, caption, override and mark are all unchanged). None otherwise."""
+    from . import renames
+    was = renames.old_pair(slug)
+    prev = old.get(was) if was else None
+    if not prev or slug in old:
+        return None
+    a_old = {**a, "slug": renames.old_slug(a["slug"]) or a["slug"]}
+    b_old = {**b, "slug": renames.old_slug(b["slug"]) or b["slug"]}
+    if (prev.get("a"), prev.get("b")) != (a_old["slug"], b_old["slug"]):
+        return None
+    return prev if prev.get("key") == pair_key(a_old, b_old, caption, override, stereo) else None
+
+
 def compile_compare_drawings(molecules: list[dict], comparisons: dict[str, dict],
                              prior: dict | None = None, seed: dict | None = None) -> dict:
     """``compare_drawings.json``: one entry per /vs pair, carried by key (see ``pair_key``)."""
@@ -701,6 +717,12 @@ def compile_compare_drawings(molecules: list[dict], comparisons: dict[str, dict]
         stereo = stereo_marks.get(slug)
         key = pair_key(a, b, caption, override, stereo)
         prev = old.get(slug)
+        moved = _renamed_pair(slug, a, b, caption, override, stereo, old)
+        if moved is not None:
+            # A renamed pair (brief PASTED-1, 2026-12-20; seeds/slug_renames.yaml): its key names its two molecules,
+            # so the move alone changes it. Carried as shipped when the shipped entry's key is exactly the one its old
+            # addresses give with every other input unchanged; only the key and the two names move.
+            prev = dict(moved, key=key, a=a["slug"], b=b["slug"])
         if prev and prev.get("key") == key:
             entry = dict(prev)
             if entry.get("b_svg") and entry.get("palette") != structures.RECIPE_VERSION:

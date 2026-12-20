@@ -42,6 +42,10 @@ CARBAMATES = {"albendazole", "carisoprodol", "cefuroxime", "chitosan", "eszopicl
               "meprobamate", "methocarbamol", "ritonavir", "rivaroxaban", "solifenacin", "zopiclone"}
 # Release D line 10: chitosan's structure still carries the carbamate (its drawing is unchanged), but its groups are ruled.
 RULED_OUT_OF_CARBAMATES = {"chitosan"}
+# Brief PASTED-1 (2026-12-20): chitosan is drawn as its glucosamine unit, which has no carbamate, so the rule reads its
+# structure (now the unit) as neither an ester nor a carbamate and it no longer moves; amylose is drawn as starch's unit,
+# whose glycoside oxygens are not ethers, so it leaves the ethers with the rest (its record's methyl caps were ethers).
+DRAWN_AS_UNITS = {"chitosan"}
 # Brief line 3: "A carbonate is not an ester either; if any molecule is one, list it and leave it." The records with an
 # organic carbonate (two oxygens on the C=O carbon, each on a carbon), left as they were.
 CARBONATE = "[#6][OX2][CX3](=[OX1])[OX2][#6]"
@@ -49,7 +53,7 @@ CARBONATES: set[str] = set()
 # Brief line 4: an oxygen on a carbon that carries another oxygen is not an ether; these 45 have no true ether oxygen
 # and leave (release B counted about 40 sugars and glycosides). None joins.
 ETHERS_LEAVE = {
-    "amygdalin", "amylopectin", "artemisinin", "betanin", "budesonide", "chitin", "chitosan", "deoxyribose", "digoxin",
+    "amygdalin", "amylopectin", "amylose", "artemisinin", "betanin", "budesonide", "chitin", "chitosan", "deoxyribose", "digoxin",
     "galactose",
     "glucosamine", "glucose", "glycogen", "glycyrrhizin", "hyaluronic-acid", "inulin", "isomalt", "lactose", "lactulose",
     "lugduname", "maltitol", "maltodextrin", "maltose", "mogroside-v", "n-acetylglucosamine", "natamycin", "nystatin",
@@ -127,14 +131,14 @@ def test_line_2_a_phosphoramidate_and_a_fluorophosphate_leave_the_phosphates():
 @snap
 def test_line_3_the_carbamates_leave_the_esters_and_are_their_own_group():
     joined, left = _moves("esters")
-    assert left == CARBAMATES and not joined
+    assert left == CARBAMATES - DRAWN_AS_UNITS and not joined
     members = {p.stem for p in MOLECULES.glob("*.json")
                if "carbamates" in {c["slug"] for c in json.loads(p.read_text()).get("categories", [])}}
     # Release D line 10 (2026-12-18): chitosan's groups are read from its glucosamine unit by a ruling
     # (seeds/group_rulings.yaml), so it leaves the group its PubChem record's carbamate end put it in; 12 remain.
     assert members == CARBAMATES - RULED_OUT_OF_CARBAMATES
     joined, left = _moves("carbamates")
-    assert joined == CARBAMATES
+    assert joined == CARBAMATES - DRAWN_AS_UNITS
     for slug in CARBAMATES:
         assert "esters" not in groups(slug), slug
         assert ("carbamates" in groups(slug)) == (slug not in RULED_OUT_OF_CARBAMATES), slug

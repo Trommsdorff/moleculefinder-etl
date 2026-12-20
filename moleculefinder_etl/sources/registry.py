@@ -274,7 +274,7 @@ SOURCES: dict[str, dict] = {
     # to publish CAS RNs to the public or to use them to power a public platform. They reach the
     # pipeline inside PubChem's synonym lists, but the numbers are CAS's.
     "cas_registry": dict(name="CAS Registry (American Chemical Society)",
-                     license="Publication requires a CAS licence", licence_class="restricted",
+                     license="Publication requires a CAS license", licence_class="restricted",
                      license_url="https://www.cas.org/training/documentation/chemical-substances/cas-rn-verified-partner-program",
                      homepage="https://www.cas.org/cas-data/cas-registry",
                      commercial_ok=False, attribution_required=True),

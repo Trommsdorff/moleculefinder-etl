@@ -12,7 +12,7 @@
 # Scope: salts of inorganic acids and simple inorganic compounds whose Hill order differs from the conventional one.
 # An organic salt (sodium benzoate, C7H5NaO2) keeps Hill order, the convention for organic compounds.
 molecules:
-  aluminium-hydroxide: Al(OH)3
+  aluminum-hydroxide: Al(OH)3
   ammonia: NH3
   ammonium-bicarbonate: NH4HCO3
   ammonium-carbonate: (NH4)2CO3
