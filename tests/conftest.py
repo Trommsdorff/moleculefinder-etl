@@ -2,7 +2,7 @@
 
     MFETL_TEST_CLOCK=tomorrow     ./.venv/bin/python3 -m pytest      # this time tomorrow
     MFETL_TEST_CLOCK=+40d         ./.venv/bin/python3 -m pytest      # 40 days on
-    MFETL_TEST_CLOCK=monday-0330  ./.venv/bin/python3 -m pytest      # the next Monday, 03:30 Eastern (the weekly run's hour)
+    MFETL_TEST_CLOCK=monday-0330  ./.venv/bin/python3 -m pytest      # the next Monday at least a day away, 03:30 Eastern
     MFETL_TEST_CLOCK=2027-01-04T03:30:00-05:00 ...                  # any moment (ISO 8601 with an offset)
 
 Unset (the normal run), this file does nothing. Set, the whole process runs on the moved clock (``time_machine``,
@@ -39,7 +39,11 @@ def destination(spec: str, now: dt.datetime) -> dt.datetime:
         local = now.astimezone(ET)
         ahead = (7 - local.weekday()) % 7 or 7                  # the NEXT Monday, never today
         day = (local + dt.timedelta(days=ahead)).date()
-        return dt.datetime.combine(day, dt.time(3, 30), ET)
+        t = dt.datetime.combine(day, dt.time(3, 30), ET)
+        # ... and never within a day: on a Sunday the next Monday's 03:30 is hours away, which the guard's own check (every
+        # clock at least a day on, tests/test_moved_clock.py) refused, so the suite was red every Sunday from 07:30 and the
+        # 20:07 brief runner, which runs main's suite first, could not start (found by brief PASTED-1, 2026-12-20)
+        return t if t - local >= dt.timedelta(days=1) else t + dt.timedelta(days=7)
     t = dt.datetime.fromisoformat(spec.upper() if "t" in spec else spec)
     if t.tzinfo is None:
         raise ValueError(f"{ENV}={spec!r}: give an offset (e.g. -05:00)")

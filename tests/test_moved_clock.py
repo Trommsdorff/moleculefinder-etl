@@ -67,3 +67,25 @@ def test_under_a_moved_clock_the_clock_and_new_files_move_and_old_files_and_set_
     set_at = dt.datetime(2026, 12, 15, 21, 30, tzinfo=dt.UTC).timestamp()   # a time a test sets stands as set
     os.utime(f, (set_at, set_at))
     assert f.stat().st_mtime == set_at
+
+
+def test_the_monday_clock_is_the_next_monday_at_least_a_day_away():
+    """Brief PASTED-1 (2026-12-20): on a Sunday the next Monday's 03:30 is under a day away, which the check above refuses
+    (every clock at least a day on), so the suite went red every Sunday from 07:30. The clock skips such a Monday."""
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+
+    # the conftest pytest already loaded (its module name depends on how pytest was started; loading it again would
+    # install a second moved clock)
+    destination = next(m.destination for name, m in list(sys.modules.items())
+                       if name.rsplit(".", 1)[-1] == "conftest" and hasattr(m, "destination"))
+    et = ZoneInfo("America/New_York")
+    at = lambda *a: dt.datetime(*a, tzinfo=et)
+    assert destination("monday-0330", at(2026, 12, 20, 10, 55)) == at(2026, 12, 28, 3, 30)   # Sunday midday: a week on
+    assert destination("monday-0330", at(2026, 12, 20, 2, 0)) == at(2026, 12, 21, 3, 30)     # Sunday 02:00: 25.5 h
+    assert destination("monday-0330", at(2026, 12, 19, 12, 0)) == at(2026, 12, 21, 3, 30)    # Saturday
+    assert destination("monday-0330", at(2026, 12, 21, 3, 0)) == at(2026, 12, 28, 3, 30)     # Monday: never today
+    for h in range(0, 24 * 7, 5):
+        now = at(2026, 12, 14, 0, 0) + dt.timedelta(hours=h)
+        t = destination("monday-0330", now)
+        assert t.weekday() == 0 and (t.hour, t.minute) == (3, 30) and dt.timedelta(days=1) <= t - now <= dt.timedelta(days=8)
