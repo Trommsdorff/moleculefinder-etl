@@ -2,6 +2,31 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief PASTED-1: American addresses, idle sessions, the spelling check, four drawings (2026-12-20; branch `pasted-1-2026-12`)
+Brief `PASTED-1-ADDRESSES-CHECK-DRAWINGS-PROMPT.md` (Cowork, 2026-12-20), run by hand. Report `../PASTED-1-REPORT.md`.
+- **Part A, twelve addresses:** `sources/seeds/slug_renames.yaml` is the one list (nine molecules, the hubs
+  `anesthetic` and `element-aluminum`, the pair `acyclovir-vs-valacyclovir`); `transform/renames.py` reads it. The
+  curated files and every seed keyed by slug moved (names ledger, other names, brands, claims, conventional formulas,
+  LD50 forms, licences, MHRA licences, title changes, why it matters, comparisons, drawings rulings, the shipped
+  titles); the family key `anaesthetic` became `anesthetic` (only the address used it). `element_hub_slug` now follows
+  the name. The OTC allowlist names "Aluminum hydroxide" (the record's title; the old slug had kept its heartburn hub).
+  The export writes `renames.json`; the build refuses an old address still built. **The guards follow a rename** without
+  being weakened: the title hold reads the title shipped under the old slug, the products hold maps a held product's
+  molecules, the snapshot guard compares a renamed record with its shipped self, and the compare recipe and the drawing
+  guard carry the renamed pair only when every byte but its key and names is unchanged (`tests/test_pasted_1.py`).
+- **Part B (items 6, 7):** `review/publish.py` `session_reasons`: an open session with no child process (other than
+  git's file watcher) and nothing written in the folder for 2 hours no longer holds the runner or the gate; a session
+  still working at 22:00 sends "MoleculeFinder ACTION <date>: brief <name> did not start" and COWORK-TODAY says so
+  (`review/briefs.py`, `review/cowork.py`; docs section 4a).
+- **Part C:** ONE word list, `moleculefinder_etl/spelling.py`, read by `tests/test_american_spelling.py`, the walk
+  (`check_spelling`, check 8), the gate (rule 8: a British form on a built page HOLDS; no page read BLOCKS) and
+  `checks.sh web`; the check is `review/spelling.py`. Line 9: "oxidized" and "vapor" (14 part sets, words only), "CAS
+  license"; and the check found "authorised" in three licence summaries on /about/methodology: now "authorized".
+- **Part D:** amylose, amylopectin and chitosan drawn as repeat units (14 units, 881 structure drawings carried, 45
+  with none, 709 part sets); notes on isomalt and citral (kept as drawn), bismuth subsalicylate (the note alone: the
+  record is C7H6BiO4, so no conventional C7H5BiO4) and borax. Built once with `MFETL_DRAWING_SEEDS_CHANGED=1`
+  (aldosterone's unread part set's key moved with the aldehyde word), then twice without it: byte-identical.
+
 ## Brief spelling-us-2026-12, American spelling at the seeds (2026-12-19; branch `brief-spelling-us-2026-12`)
 Brief `spelling-us-2026-12` (Cowork, 2026-12-19; Garrett, 2026-12-15: the site is American). Built by the brief runner's
 session; the report is the brief folder's `REPORT.md`, every changed title and description in its `CHANGES.md`.

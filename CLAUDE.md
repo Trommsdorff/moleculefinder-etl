@@ -9,11 +9,11 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
 ## Current state (update these lines; the record goes in HISTORY.md)
 - **The plan in force:** `../BUILD-PLAN-everyday-chemistry-2026-11.md`. **All ten phases are live** (with the gate hold
   and the drawing guard). Catalog 926 molecules (release A, 2026-12-13); 430 product pages; 6 doors; release B 2026-12-13.
-- **Next weekly run's Drawings:** 884 / 711 / 147 / 11 carried, 42 none.
+- **Next weekly run's Drawings:** 881 / 709 / 147 / 14 carried, 45 none.
 - **Both scheduled jobs run on the Mac mini:** the weekly refresh (`scripts/mac/weekly-refresh.sh`, Mon 03:10 ET;
   `docs/MAC-WEEKLY-REFRESH.md`) and the news job (`scripts/mac/news.sh`, 01:50, 07:50, 13:50, 19:50 ET;
   `docs/MAC-NEWS.md`). `etl.yml`/`news.yml` are manual backups; the watchdog is on GitHub.
-- **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`), both mirrors; `release:` 2026.12 due Monday (2026-12-17).
+- **Dataset 2026.11 on Zenodo** (`10.5281/zenodo.24407566`), both mirrors; `release:` 2026.12 due.
 - **Trust reviews** (read-only, `mfetl review <name>`; Mac `scripts/mac/trust-review.sh <name>`; runbook
   `docs/MAC-TRUST-REVIEWS.md`): 3 `drawings` 06:30 ET; 2 `facts` 06:45, all Tue; 5 `findings` 06:55; 4 `sources`
   08:15, all Tue; 6 `walk` 07:05, Tue 09:00 (Brave). Allowlists and exceptions: a ruling.
@@ -21,16 +21,15 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
   boxed `claude -p` (Opus), SURE to QUEUE.md (docs 10). **`checker`** 11:50: a second boxed session checks each queued
   chemistry line; `APPROVED by checker <date>` (docs 12). **8 `fix`** 12:30: a gate on QUEUE.md (`review/fix_holds.yaml`),
   then one boxed session on `trust-fix-<date>`, then the publish gate (the paste `fix-<date>-ACCEPT.md` is the fallback;
-  docs 11). **Cowork reads only `trust-reports/COWORK-TODAY.md`** (`STATUS: NOTHING` on a clear day; docs 12).
-- **AUTOMATION-1 (2026-12-15):** `review/briefs.py` (launchd `brief-runner`, 20:07 ET) runs one brief a day from
+  docs 11). **Cowork reads only `trust-reports/COWORK-TODAY.md`** (docs 12).
+- **AUTOMATION-1 (2026-12-15):** `review/briefs.py` (20:07 ET) runs one brief a day from
   `../briefs/inbox/` in the fix agent's box, then the publish gate (below). Runbook `docs/MAC-BRIEFS-AND-PUBLISHING.md`.
   Main's suite first (red: no start); `--resubmit`; `tests/test_moved_clock.py`: a test sets the time it asserts.
-- **Names ledger (8C):** `seeds/names_ledger.yaml`. **Release C DEPLOYED 2026-12-17.** **Release B (2026-12-13):**
-  group patterns (`transform/categories.py`), ruled families, conventional formulas from ONE seed
-  (`seeds/conventional_formulas.yaml`), fluorine is F2. **Deferred:** monthly tranches (`../drugs-wing-deferred.csv`);
-  the ~10k bulk canon, gated on `/dashboard`.
-- **American spelling (brief spelling-us-2026-12):** hand-written copy is American, held by
-  `tests/test_american_spelling.py`; British and international names stay as names ("Also called"), slugs never change.
+- **Names ledger:** `seeds/names_ledger.yaml`. Group patterns `transform/categories.py`; conventional formulas from ONE
+  seed (`seeds/conventional_formulas.yaml`). **Deferred:** monthly tranches; the ~10k bulk canon (`/dashboard`).
+- **American spelling:** copy is American; British names stay as names ("Also called"). ONE word list,
+  `spelling.py` (the seed test, the walk, gate rule 8: a British form on a built page HOLDS). PASTED-1 moved twelve
+  addresses: ONE list, `seeds/slug_renames.yaml` (`transform/renames.py`, read by every guard; the web 308s each).
 
 ## Golden rules (do not break these)
 1. **License firewall.** Never ingest a BLOCKED source (DrugBank, HMDB, FooDB, FlavorDB, Leffingwell, ChEMBL). Route
@@ -205,9 +204,8 @@ Fresh setup: `uv sync --frozen --extra dev` (no pip). After a run, `npm run sync
 - PubChem: read `SMILES` + `ConnectivitySMILES`; batched POSTs take ONE comma-separated `cid=1,2,3`.
 
 ## Where things live
-- `moleculefinder_etl/`: `cli.py`, `pipeline.py`, `inputs.py`, `migrate.py`, `news.py`, `dataset.py`; `sources/`
-  (`registry.py`, the fetchers, `seeds/`: every hand-curated YAML and CSV); `transform/` (assembly, drawings, the guards);
-  `load/` (`snapshot_guard.py`, the loaders); `review/` (the trust reviews, the fix agent, the brief runner, the gate).
+- `moleculefinder_etl/`: `sources/` (`registry.py`, fetchers, `seeds/`), `transform/` (assembly, drawings, guards),
+  `load/`, `review/` (trust reviews, fix agent, brief runner, gate).
 - **Recipes:** `docs/DRAWING-RECIPES.md` (section 10: what to do on a drawing stop). **Scripts:** `scripts/door_pins.py`,
   `draft_products.py`, `scripts/*_review.py` (review pages into the web's `docs/design/`), `scripts/mac/` (the Mac jobs).
 - `supabase/migrations/`; `tests/`; `.github/workflows/` (`etl.yml`, `mac-alarm.yml`, `news.yml`, `migrations.yml`, `watchdog.yml`).
