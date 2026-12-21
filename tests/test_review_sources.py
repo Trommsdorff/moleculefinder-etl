@@ -412,6 +412,32 @@ def test_the_live_pages_lines_must_carry_their_chip_and_source():
                                                  "a value shown without its kind or its line"}
 
 
+# Queue line q7ff79c (2026-12-21): brief spelling-us-2026-12 (item 8) renamed the molecule page's licence line to
+# "License"; the review still looked for "Licence", so every medicine page read as "Licence: line MISSING".
+def test_a_medicine_pages_license_line_is_found():
+    page = ("<details class='srcnote'><summary>Sources and notes</summary><ul><li><b>License</b>"
+            "<span class='mf-chip mf-chip--from_source'>from source</span><span class='srcnote__src'>Drugs@FDA</span></li>"
+            "</ul></details><span class='kind kind--reported'>Reported</span>")
+    rec = {"approval": {"register": "Drugs@FDA"}}
+    rv = S.Review()
+    S.check_page_kinds(rv, "x", rec, f"<html><body><main>{page}</main></body></html>")
+    assert rv.findings == []
+    rv = S.Review()
+    S.check_page_kinds(rv, "x", rec, f"<html><body><main>{page.replace('License', 'Data refreshed')}</main></body></html>")
+    assert [f["shape"] for f in rv.findings] == ["a value shown without its kind or its line"]
+
+
+WEB_MOLECULE_PAGE = Path(__file__).resolve().parents[2] / "moleculefinder-web" / "app" / "m" / "[slug]" / "page.tsx"
+
+
+@pytest.mark.skipif(not WEB_MOLECULE_PAGE.exists(), reason="the web repo is not beside this one")
+def test_every_line_the_review_looks_for_is_a_line_the_molecule_page_prints():
+    import re
+    src = WEB_MOLECULE_PAGE.read_text()
+    printed = set(re.findall(r'\.(?:value|kind|line)\(\s*"([^"]+)"', src))
+    assert {label for label, _ in S.LINE_FOR.values()} - printed == set()
+
+
 # ── the report and the queue ────────────────────────────────────────────────────────────────────────────────────────
 def test_the_two_alarm_classes_queue_at_once_and_the_rest_on_two_runs(tmp_path):
     rv = S.Review()

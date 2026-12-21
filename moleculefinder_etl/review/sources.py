@@ -914,8 +914,10 @@ def srcnote_lines(root: Node) -> list[dict]:
     return out
 
 
+# The labels the molecule page prints (web app/m/[slug]/page.tsx); a test holds the two together. "License" since
+# brief spelling-us-2026-12 (item 8, web 44c521f) renamed the page's line (queue line q7ff79c, 2026-12-21).
 LINE_FOR = {"formula": ("Formula and weight", "calculated"), "ld50": ("LD50", "measured"),
-            "ghs": ("Hazard label", "reported"), "licence": ("Licence", "reported"), "status": ("The line above", None)}
+            "ghs": ("Hazard label", "reported"), "licence": ("License", "reported"), "status": ("The line above", None)}
 
 
 def check_page_kinds(rv: Review, slug: str, r: dict, raw: str) -> None:
