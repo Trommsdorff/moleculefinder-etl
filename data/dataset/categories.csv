@@ -2,19 +2,19 @@ slug,name,kind,molecules
 addiction-medicine,Addiction medicines,family,3
 aerosol-can,Aerosol cans,product,6
 alcohol,Alcohols,family,7
-alcohols,Alcohols,functional_group,253
+alcohols,Alcohols,functional_group,250
 aldehyde,Aldehydes,family,11
-aldehydes,Aldehydes,functional_group,17
+aldehydes,Aldehydes,functional_group,15
 alkaloid,Plant alkaloids,family,18
 alkane,Alkanes,family,4
 allergy,Allergy,use,13
 alpha-2-agonist,Alpha-2 agonists,family,3
-amides,Amides,functional_group,148
-amine,Amines,family,13
-amines,Amines,functional_group,201
+amides,Amides,functional_group,146
+amine,Amines,family,9
+amines,Amines,functional_group,275
 amino-acid,Amino acids,family,35
-anaesthetic,Anaesthetics,family,5
 analgesic,Non-opioid painkillers,family,10
+anesthetic,Anesthetics,family,5
 antibiotic,Antibiotics,family,25
 anticoagulant,Blood thinners,family,4
 anticonvulsant,Anticonvulsants,family,9
@@ -32,8 +32,8 @@ antispasmodic,Antispasmodics,family,4
 antiviral,Antivirals,family,7
 anxiolytic,Anti-anxiety medicines,family,3
 aromatic,Aromatic hydrocarbons,family,3
-aromatics,Aromatics,functional_group,390
-barbiturate,Barbiturates,family,5
+aromatics,Aromatics,functional_group,389
+barbiturate,Barbiturates,family,3
 battery-and-electronics,Batteries and electronics,product,11
 beer,Beer,food,14
 benzodiazepine,Benzodiazepines,family,12
@@ -42,7 +42,9 @@ black-pepper,Black pepper,food,6
 body-endogenous,Body,bucket,132
 bread,Bread,food,9
 breakfast-cereal,Breakfast cereal,food,10
-carboxylic-acids,Carboxylic Acids,functional_group,162
+carbamates,Carbamates,functional_group,12
+carboxylates,Carboxylates,functional_group,22
+carboxylic-acids,Carboxylic Acids,functional_group,160
 carotenoid,Carotenoids,family,5
 cheese,Cheese,food,7
 chili-peppers,Chili peppers,food,10
@@ -58,7 +60,7 @@ depressant,Depressant,type,1
 diet-soda,Diet Soda,food,6
 eggs,Eggs,food,8
 element,Chemical elements,family,70
-element-aluminium,Aluminium,element,4
+element-aluminum,Aluminum,element,4
 element-bromine,Bromine,element,4
 element-calcium,Calcium,element,12
 element-chlorine,Chlorine,element,87
@@ -67,17 +69,18 @@ element-fluorine,Fluorine,element,46
 element-iodine,Iodine,element,8
 element-iron,Iron,element,3
 element-magnesium,Magnesium,element,11
-element-material,Element & material,bucket,78
-element-nitrogen,Nitrogen,element,477
+element-material,Element & material,bucket,79
+element-nitrogen,Nitrogen,element,474
 element-phosphorus,Phosphorus,element,34
 element-potassium,Potassium,element,13
 element-sodium,Sodium,element,37
-element-sulfur,Sulfur,element,118
+element-sulfur,Sulfur,element,117
 element-zinc,Zinc,element,3
 energy-drinks,Energy drinks,food,22
+epoxides,Epoxides,functional_group,5
 ester,Esters,family,8
-esters,Esters,functional_group,91
-ethers,Ethers,functional_group,224
+esters,Esters,functional_group,78
+ethers,Ethers,functional_group,175
 everyday-chemistry,Everyday chemistry,bucket,62
 fatty-acid,Fatty acids,family,20
 first-aid-kit,First aid kit,product,8
@@ -88,7 +91,7 @@ fruit,Fruit,food,12
 fuel-and-flame,Fuel and flame,product,8
 garden-and-pest,Garden and pest control,product,8
 glycoside,Glycosides,family,7
-halogenated,Halogenated,functional_group,139
+halogenated,Halogenated,functional_group,119
 heartburn-and-digestion,Heartburn and digestion,use,14
 honey,Honey,food,8
 hormone,Hormone,type,5
@@ -99,7 +102,7 @@ hypnotic,Sleep medicines,family,7
 immunosuppressant,Immunosuppressants,family,3
 inorganic,Inorganic compounds,family,32
 ketone,Ketones,family,7
-ketones,Ketones,functional_group,98
+ketones,Ketones,functional_group,97
 leafy-greens,Leafy greens,food,8
 lipid-lowering,Cholesterol medicines,family,5
 methylxanthine,Methylxanthine,type,3
@@ -109,26 +112,28 @@ muscle-relaxant,Muscle relaxants,family,5
 mushrooms,Mushrooms,food,7
 neurotransmitter,Neurotransmitters,family,8
 nsaid,NSAIDs,family,10
-nucleobase,Nucleobases,family,14
-nutrient-vitamin,Nutrient,bucket,71
+nucleobase,Nucleobases,family,6
+nucleotide,Nucleotides,family,8
+nutrient-vitamin,Nutrient,bucket,70
 nuts,Nuts,food,8
 opioid,Opioids,family,12
-organic-acid,Organic acids,family,37
+organic-acid,Organic acids,family,23
+organic-acid-salt,Salts of organic acids,family,19
 organohalogen,Organohalogens,family,6
 otc,Over-the-counter medicines,family,42
-otc-medicine,OTC medicine,bucket,56
-over-1000-g-mol,Over 1000 g/mol,size,28
+otc-medicine,OTC medicine,bucket,55
+over-1000-g-mol,Over 1000 g/mol,size,25
 pain-and-fever,Pain and fever,use,5
 paint-and-solvent,Paint and solvent,product,10
 parkinsons-medicine,Parkinson's medicines,family,6
 peptide,Peptides,family,15
 phenolic,Phenolic compounds,family,34
-phenols,Phenols,functional_group,115
-phosphates,Phosphates,functional_group,32
+phenols,Phenols,functional_group,109
+phosphates,Phosphates,functional_group,27
 plant-compound,Plant,bucket,83
 polymer,Polymers,family,3
-polysaccharide,Polysaccharides,family,9
-prescription-medicine,Prescription medicine,bucket,286
+polysaccharide,Polysaccharides,family,15
+prescription-medicine,Prescription medicine,bucket,284
 processed-snacks,Processed snacks,food,9
 protein,Proteins,family,7
 pungent,Pungent,type,2
@@ -145,11 +150,11 @@ soft-drinks,Soft drinks,food,9
 soy-sauce,Soy sauce,food,6
 spirits,Spirits,food,9
 ssri,SSRIs,family,7
-steroid,Steroid,type,5
-steroid-hormone,Steroid hormones,family,14
+steroid,Steroids,family,6
+steroid-hormone,Steroid hormones,family,12
 stevia,Stevia,food,2
 stimulant,Stimulants,family,12
-sugar,Sugars,family,20
+sugar,Sugars,family,12
 sugar-alcohol,Sugar alcohols,family,8
 sugar-free-gum,Sugar Free Gum,food,4
 sulfur,Sulfur compounds,family,3
@@ -160,7 +165,8 @@ tabletop-sweetener,Tabletop Sweetener,food,11
 tea,Tea,food,10
 terpene,Terpenes,family,6
 terpenoid,Terpenoids,family,20
-thiols,Thiols,functional_group,9
+thioesters,Thioesters,functional_group,3
+thiols,Thiols,functional_group,7
 tonic-water,Tonic water,food,5
 toothpaste,Toothpaste,product,11
 tricyclic-antidepressant,Tricyclic antidepressants,family,5

@@ -3,7 +3,7 @@ acamprosate,US Food and Drug Administration,ANDA 202229,,2013-07-16,Glenmark Pha
 acetaminophen,US Food and Drug Administration,NDA 018337,,1980-04-22,Taro,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018337
 acetazolamide,US Food and Drug Administration,ANDA 084840,,1978-03-31,Chartwell Molecular,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=084840
 acetylcysteine,US Food and Drug Administration,NDA 021539,Acetadote,2004-01-23,Apotex,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021539
-aciclovir,US Food and Drug Administration,NDA 018604,,1982-03-29,Bausch,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018604
+acyclovir,US Food and Drug Administration,NDA 018604,,1982-03-29,Bausch,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018604
 adapalene,US Food and Drug Administration,NDA 020380,,1996-05-31,Galderma Labs Lp,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020380
 albendazole,US Food and Drug Administration,ANDA 208979,,2018-12-14,Zydus Pharms,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=208979
 allopurinol,US Food and Drug Administration,NDA 016084,,1966-08-19,Casper Pharma Llc,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016084
@@ -56,9 +56,8 @@ cefuroxime,US Food and Drug Administration,ANDA 064125,,1997-05-30,Acs Dobfar Sp
 celecoxib,US Food and Drug Administration,NDA 020998,,1998-12-31,Upjohn,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020998
 cetirizine,US Food and Drug Administration,NDA 019835,Zyrtec Allergy,1995-12-08,Kenvue Brands,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019835
 chlordiazepoxide,US Food and Drug Administration,ANDA 083116,,1976-06-10,Barr,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=083116
-chlorphenamine,US Food and Drug Administration,ANDA 040829,,2009-05-13,Avanthi Inc,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=040829
+chlorpheniramine,US Food and Drug Administration,ANDA 040829,,2009-05-13,Avanthi Inc,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=040829
 chlorpromazine,US Food and Drug Administration,ANDA 080365,,1974-02-13,DR Reddys,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=080365
-ciclosporin,US Food and Drug Administration,NDA 050573,Sandimmune,1983-11-14,Novartis,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050573
 cimetidine,US Food and Drug Administration,NDA 020238,Tagamet HB,1995-06-19,Medtech Products,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020238
 ciprofloxacin,US Food and Drug Administration,NDA 019537,Cipro,1987-10-22,Bayer Hlthcare,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019537
 cisplatin,US Food and Drug Administration,NDA 018057,,1978-12-19,Hq Spclt Pharma,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018057
@@ -77,6 +76,7 @@ codeine,US Food and Drug Administration,NDA 022402,,2009-07-16,Hikma,false,https
 colchicine,US Food and Drug Administration,NDA 022351,Colcrys,2009-07-30,Ar Holding Co Inc,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022351
 cyclobenzaprine,US Food and Drug Administration,NDA 021777,,2007-02-01,Teva Pharms Intl,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021777
 cyclophosphamide,US Food and Drug Administration,NDA 012141,Cytoxan,1959-11-16,Baxter Hlthcare,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012141
+cyclosporine,US Food and Drug Administration,NDA 050573,Sandimmune,1983-11-14,Novartis,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050573
 cyproheptadine,US Food and Drug Administration,ANDA 088212,,1983-05-26,Chartwell Rx,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=088212
 dapagliflozin,US Food and Drug Administration,NDA 202293,Farxiga,2014-01-08,Astrazeneca Ab,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=202293
 daraxonrasib,US Food and Drug Administration,NDA 220910,Rasonque,2026-08-26,Revolution Medicines,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=220910
@@ -174,6 +174,7 @@ medroxyprogesterone-acetate,US Food and Drug Administration,NDA 011839,,1959-06-
 mefenamic-acid,US Food and Drug Administration,NDA 015034,,1967-03-28,Avion Pharms,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=015034
 meloxicam,US Food and Drug Administration,NDA 021530,,2004-06-01,Avondale Pharms,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021530
 memantine,US Food and Drug Administration,ANDA 090048,,2010-04-14,DR Reddys Labs Ltd,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=090048
+meperidine,US Food and Drug Administration,NDA 021171,Demerol,1942-11-10,Hospira,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021171
 meprobamate,US Food and Drug Administration,ANDA 040797,,2008-02-27,Invagen Pharms,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=040797
 metformin,US Food and Drug Administration,ANDA 075972,,2002-01-24,Chartwell,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=075972
 methadone,US Food and Drug Administration,NDA 021624,,1947-08-13,Mylan Institutional,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021624
@@ -228,7 +229,6 @@ pantoprazole,US Food and Drug Administration,NDA 020988,Protonix IV,2001-03-22,W
 paroxetine,US Food and Drug Administration,NDA 020031,Paxil,1992-12-29,Apotex,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020031
 pembrolizumab,US Food and Drug Administration,BLA 125514,,2014-09-04,Merck Sharp Dohme,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125514
 pentobarbital,US Food and Drug Administration,ANDA 083246,Nembutal Sodium,1973-09-19,Rising,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=083246
-pethidine,US Food and Drug Administration,NDA 021171,Demerol,1942-11-10,Hospira,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021171
 phenobarbital,US Food and Drug Administration,NDA 215910,Sezaby,2022-11-17,Sun Pharm Inds Inc,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=215910
 phentermine,US Food and Drug Administration,ANDA 085128,Adipex-P,1980-10-22,Teva,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=085128
 phenylephrine,US Food and Drug Administration,NDA 203826,Immphentiv,2012-12-20,Hikma,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203826
@@ -296,7 +296,7 @@ triamcinolone-acetonide,US Food and Drug Administration,NDA 012041,Kenalog-10,19
 triamcinolone,US Food and Drug Administration,NDA 012041,Kenalog-10,1960-01-04,Apothecon,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012041
 triazolam,US Food and Drug Administration,NDA 017892,,1982-11-15,Pfizer,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017892
 ursodeoxycholic-acid,US Food and Drug Administration,NDA 019594,Actigall,1987-12-31,Teva Branded Pharm,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019594
-valaciclovir,US Food and Drug Administration,NDA 020487,,1995-06-23,Glaxosmithkline,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020487
+valacyclovir,US Food and Drug Administration,NDA 020487,,1995-06-23,Glaxosmithkline,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020487
 valproate,US Food and Drug Administration,NDA 018723,Depakote,1983-03-10,Abbvie,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018723
 valsartan,US Food and Drug Administration,NDA 021283,Diovan,2001-07-18,Novartis,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021283
 vancomycin,US Food and Drug Administration,NDA 050606,,1986-04-15,Ani Pharms,false,https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050606

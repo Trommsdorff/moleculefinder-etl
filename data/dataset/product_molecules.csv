@@ -130,7 +130,7 @@ aleve,titanium-dioxide,inactive,TITANIUM DIOXIDE,,unii
 aleve,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 aleve-pm,diphenhydramine,active,DIPHENHYDRAMINE HYDROCHLORIDE,Nighttime sleep-aid,moiety
 aleve-pm,naproxen,active,NAPROXEN SODIUM,Pain reliever,moiety
-aleve-pm,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+aleve-pm,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 aleve-pm,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 aleve-pm,cellulose,inactive,"CELLULOSE, MICROCRYSTALLINE",,alias
 aleve-pm,water,inactive,WATER,,unii
@@ -220,7 +220,7 @@ arrid-extra-dry,butane,inactive,BUTANE,,unii
 arrid-extra-dry,1-1-difluoroethane,inactive,"1,1-DIFLUOROETHANE",,unii
 aspercreme,lidocaine,active,LIDOCAINE,Topical anesthetic,unii
 aspercreme,glycine,inactive,DIHYDROXYALUMINUM AMINOACETATE ANHYDROUS,,parent
-aspercreme,aluminium-hydroxide,inactive,ALUMINUM HYDROXIDE,,unii
+aspercreme,aluminum-hydroxide,inactive,ALUMINUM HYDROXIDE,,unii
 aspercreme,carboxymethyl-cellulose,inactive,"CARBOXYMETHYLCELLULOSE SODIUM, UNSPECIFIED FORM",,alias
 aspercreme,glycerol,inactive,GLYCERIN,,unii
 aspercreme,polysorbate-80,inactive,POLYSORBATE 80,,unii
@@ -312,7 +312,7 @@ banana-boat-sport-ultra-lip-balm,octisalate,active,OCTISALATE,Sunscreen Agent,un
 banana-boat-sport-ultra-lip-balm,saccharin,inactive,SACCHARIN SODIUM ANHYDROUS,,parent
 bayer-low-dose-aspirin,aspirin,active,ASPIRIN,Pain reliever,unii
 bayer-low-dose-aspirin,starch,inactive,"STARCH, CORN",,alias
-bayer-low-dose-aspirin,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+bayer-low-dose-aspirin,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 bayer-low-dose-aspirin,sunset-yellow-fcf,inactive,FD&C YELLOW NO. 6,,unii
 bayer-low-dose-aspirin,polysorbate-80,inactive,POLYSORBATE 80,,unii
 bayer-low-dose-aspirin,cellulose,inactive,POWDERED CELLULOSE,,alias
@@ -389,7 +389,7 @@ blue-lizard-sport-spf-50,zinc-oxide,active,ZINC OXIDE,Sunscreen,unii
 blue-lizard-sport-spf-50,gluconic-acid,inactive,ZINC GLUCONATE,,parent
 blue-lizard-sport-spf-50,tocopherol,inactive,TOCOPHEROL,,unii
 blue-lizard-sport-spf-50,aspartic-acid,inactive,MAGNESIUM ASPARTATE,,parent
-blue-lizard-sport-spf-50,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+blue-lizard-sport-spf-50,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 blue-lizard-sport-spf-50,stearic-acid,inactive,ALUMINUM STEARATE,,parent
 blue-lizard-sport-spf-50,ethylenediaminetetraacetic-acid,inactive,EDETATE DISODIUM,,parent
 blue-lizard-sport-spf-50,water,inactive,WATER,,unii
@@ -507,10 +507,10 @@ cerave-hydrating-mineral-sunscreen-spf-30,water,inactive,WATER,,unii
 cerave-hydrating-mineral-sunscreen-spf-30,stearic-acid,inactive,STEARIC ACID,,unii
 cerave-hydrating-mineral-sunscreen-spf-30,nicotinamide,inactive,NIACINAMIDE,,unii
 cerave-hydrating-mineral-sunscreen-spf-30,sodium-chloride,inactive,SODIUM CHLORIDE,,unii
-cerave-hydrating-mineral-sunscreen-spf-30,hyaluronic-acid,inactive,SODIUM HYALURONATE,,skeleton
+cerave-hydrating-mineral-sunscreen-spf-30,hyaluronic-acid,inactive,SODIUM HYALURONATE,,alias
 cerave-hydrating-mineral-sunscreen-spf-30,cholesterol,inactive,CHOLESTEROL,,unii
-cerave-hydrating-mineral-sunscreen-spf-30,aluminium-oxide,inactive,ALUMINA,,unii
-cerave-hydrating-mineral-sunscreen-spf-30,aluminium-hydroxide,inactive,ALUMINUM HYDROXIDE,,unii
+cerave-hydrating-mineral-sunscreen-spf-30,aluminum-oxide,inactive,ALUMINA,,unii
+cerave-hydrating-mineral-sunscreen-spf-30,aluminum-hydroxide,inactive,ALUMINUM HYDROXIDE,,unii
 cerave-hydrating-mineral-sunscreen-spf-30,tocopherol,inactive,TOCOPHEROL,,unii
 cerave-hydrating-mineral-sunscreen-spf-30,citric-acid,inactive,CITRIC ACID,,parent
 cerave-hydrating-mineral-sunscreen-spf-30,xanthan-gum,inactive,XANTHAN GUM,,unii
@@ -524,7 +524,7 @@ certain-dri,limonene,inactive,"LIMONENE, (+)-",,skeleton
 certain-dri,linalool,inactive,"LINALOOL, (+/-)-",,unii
 cetaphil-sheer-mineral-stick-spf-50,titanium-dioxide,active,Titanium Dioxide,Sunscreen,unii
 cetaphil-sheer-mineral-stick-spf-50,zinc-oxide,active,Zinc Oxide,Sunscreen,unii
-cetaphil-sheer-mineral-stick-spf-50,aluminium-hydroxide,inactive,Aluminum Hydroxide,,unii
+cetaphil-sheer-mineral-stick-spf-50,aluminum-hydroxide,inactive,Aluminum Hydroxide,,unii
 cetaphil-sheer-mineral-stick-spf-50,butylated-hydroxytoluene,inactive,Butylated Hydroxytoluene,,unii
 cetaphil-sheer-mineral-stick-spf-50,stearic-acid,inactive,Isostearic Acid,,unii
 chapstick,avobenzone,active,AVOBENZONE,,unii
@@ -958,7 +958,7 @@ delsym,propylene-glycol,inactive,PROPYLENE GLYCOL,,unii
 delsym,water,inactive,WATER,,unii
 delsym,sucrose,inactive,SUCROSE,,unii
 delsym,xanthan-gum,inactive,XANTHAN GUM,,unii
-demerol,pethidine,active,MEPERIDINE HYDROCHLORIDE,,moiety
+demerol,meperidine,active,MEPERIDINE HYDROCHLORIDE,,moiety
 demerol,sodium-hydroxide,inactive,SODIUM HYDROXIDE,,unii
 demerol,water,inactive,WATER,,unii
 demerol,sodium-chloride,inactive,SODIUM CHLORIDE,,unii
@@ -992,7 +992,7 @@ dexilant,silicon-dioxide,inactive,silicon dioxide,,unii
 dexilant,carrageenan,inactive,carrageenan,,unii
 dexilant,potassium-chloride,inactive,potassium chloride,,unii
 dexilant,starch,inactive,"STARCH, CORN",,alias
-dexilant,aluminium-oxide,inactive,aluminum oxide,,unii
+dexilant,aluminum-oxide,inactive,aluminum oxide,,unii
 dial-antibacterial,water,inactive,WATER,,unii
 dial-antibacterial,glycerol,inactive,GLYCERIN,,unii
 dial-antibacterial,sorbitol,inactive,SORBITOL,,unii
@@ -1016,16 +1016,16 @@ diet-soda,rebaudioside-a,curated,,,curated
 diet-soda,saccharin,curated,,,curated
 diet-soda,stevioside,curated,,,curated
 diet-soda,sucralose,curated,,,curated
-differin,adapalene,active,Adapalene,,unii
-differin,ethylenediaminetetraacetic-acid,inactive,Edetate Disodium,,parent
-differin,propylene-glycol,inactive,Propylene Glycol,,unii
-differin,water,inactive,Water,,unii
-differin,sodium-hydroxide,inactive,Sodium Hydroxide,,unii
+differin,adapalene,active,ADAPALENE,Acne treatment,unii
+differin,ethylenediaminetetraacetic-acid,inactive,EDETATE DISODIUM,,parent
+differin,propylene-glycol,inactive,PROPYLENE GLYCOL,,unii
+differin,water,inactive,WATER,,unii
+differin,sodium-hydroxide,inactive,SODIUM HYDROXIDE,,unii
 diflucan,fluconazole,active,FLUCONAZOLE,,unii
 diflucan,cellulose,inactive,MICROCRYSTALLINE CELLULOSE,,alias
 diflucan,dicalcium-phosphate,inactive,ANHYDROUS DIBASIC CALCIUM PHOSPHATE,,unii
 diflucan,allura-red-ac,inactive,FD&C RED NO. 40,,unii
-diflucan,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+diflucan,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 diflucan,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 diflucan,sucrose,inactive,SUCROSE,,unii
 diflucan,citric-acid,inactive,TRISODIUM CITRATE DIHYDRATE,,parent
@@ -1125,7 +1125,7 @@ eltamd-uv-clear,carnosine,inactive,CARNOSINE,,unii
 eltamd-uv-clear,tocopherol,inactive,TOCOPHEROL,,unii
 eltamd-uv-clear,lactic-acid,inactive,LACTIC ACID,,unii
 eltamd-uv-clear,butylated-hydroxytoluene,inactive,BHT,,unii
-eltamd-uv-clear,hyaluronic-acid,inactive,SODIUM HYALURONATE,,skeleton
+eltamd-uv-clear,hyaluronic-acid,inactive,SODIUM HYALURONATE,,alias
 eltamd-uv-clear,phosphoric-acid,inactive,PHOSPHORIC ACID,,unii
 emetrol-chewables,citric-acid,active,TRISODIUM CITRATE DIHYDRATE,Upset stomach reliever/antacid,moiety
 emetrol-chewables,glucose,inactive,"DEXTROSE, UNSPECIFIED FORM",,unii
@@ -1298,7 +1298,7 @@ gas-x-total-relief,sorbitol,inactive,SORBITOL,,unii
 gas-x-total-relief,lecithin,inactive,SOYBEAN LECITHIN,,alias
 gas-x-total-relief,sucrose,inactive,SUCROSE,,unii
 gas-x-total-relief,titanium-dioxide,inactive,TITANIUM DIOXIDE,,unii
-gaviscon,aluminium-hydroxide,active,ALUMINUM HYDROXIDE,Antacid,unii
+gaviscon,aluminum-hydroxide,active,ALUMINUM HYDROXIDE,Antacid,unii
 gaviscon,magnesium-carbonate,active,MAGNESIUM CARBONATE,Antacid,unii
 gaviscon,benzyl-alcohol,inactive,BENZYL ALCOHOL,,unii
 gaviscon,ethylenediaminetetraacetic-acid,inactive,EDETATE DISODIUM,,parent
@@ -1387,11 +1387,11 @@ hysingla-er,polysorbate-80,inactive,POLYSORBATE 80,,unii
 hysingla-er,titanium-dioxide,inactive,TITANIUM DIOXIDE,,unii
 hysingla-er,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 hysingla-er,butylated-hydroxytoluene,inactive,BUTYLATED HYDROXYTOLUENE,,unii
-hysingla-er,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+hysingla-er,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 icy-hot,lidocaine,active,LIDOCAINE,Topical anesthetic,unii
 icy-hot,menthol,active,"MENTHOL, UNSPECIFIED FORM",Topical analgesic,skeleton
 icy-hot,glycine,inactive,DIHYDROXYALUMINUM AMINOACETATE ANHYDROUS,,parent
-icy-hot,aluminium-hydroxide,inactive,ALUMINUM HYDROXIDE,,unii
+icy-hot,aluminum-hydroxide,inactive,ALUMINUM HYDROXIDE,,unii
 icy-hot,carboxymethyl-cellulose,inactive,"CARBOXYMETHYLCELLULOSE SODIUM, UNSPECIFIED FORM",,alias
 icy-hot,glycerol,inactive,GLYCERIN,,unii
 icy-hot,polysorbate-80,inactive,POLYSORBATE 80,,unii
@@ -1478,7 +1478,7 @@ kenalog-10,sodium-hydroxide,inactive,sodium hydroxide,,unii
 kenalog-10,carboxymethyl-cellulose,inactive,"CARBOXYMETHYLCELLULOSE SODIUM, UNSPECIFIED FORM",,alias
 keppra,levetiracetam,active,LEVETIRACETAM,,unii
 keppra,indigo-carmine,inactive,INDIGOTINDISULFONATE SODIUM,,unii
-keppra,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+keppra,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 keppra,silicon-dioxide,inactive,SILICON DIOXIDE,,unii
 keppra,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 keppra,titanium-dioxide,inactive,TITANIUM DIOXIDE,,unii
@@ -1773,18 +1773,18 @@ mounjaro,glycerol,inactive,Glycerin,,unii
 mounjaro,phenol,inactive,Phenol,,unii
 mucinex,guaifenesin,active,GUAIFENESIN,Expectorant,unii
 mucinex,brilliant-blue-fcf,inactive,FD&C BLUE NO. 1,,unii
-mucinex,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+mucinex,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 mucinex,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 mucinex,cellulose,inactive,MICROCRYSTALLINE CELLULOSE,,alias
 mucinex-d,guaifenesin,active,GUAIFENESIN,Expectorant,unii
 mucinex-d,pseudoephedrine,active,PSEUDOEPHEDRINE HYDROCHLORIDE,Nasal Decongestant,moiety
 mucinex-d,sunset-yellow-fcf,inactive,FD&C YELLOW NO. 6,,unii
-mucinex-d,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+mucinex-d,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 mucinex-d,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 mucinex-d,cellulose,inactive,MICROCRYSTALLINE CELLULOSE,,alias
 mucinex-dm,guaifenesin,active,GUAIFENESIN,Expectorant,unii
 mucinex-dm,dextromethorphan,active,DEXTROMETHORPHAN HYDROBROMIDE,Cough suppressant,moiety
-mucinex-dm,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+mucinex-dm,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 mucinex-dm,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 mucinex-dm,cellulose,inactive,MICROCRYSTALLINE CELLULOSE,,alias
 mucinex-fast-max-cold-and-flu,acetaminophen,active,ACETAMINOPHEN,,unii
@@ -1928,7 +1928,7 @@ nucynta,cellulose,inactive,MICROCRYSTALLINE CELLULOSE,,alias
 nucynta,lactose,inactive,LACTOSE MONOHYDRATE,,alias
 nucynta,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 nucynta,titanium-dioxide,inactive,TITANIUM DIOXIDE,,unii
-nucynta,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+nucynta,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 nuts,oleic-acid,curated,,,curated
 nuts,linoleic-acid,curated,,,curated
 nuts,tocopherol,curated,,,curated
@@ -2126,7 +2126,7 @@ prograf,ethanol,inactive,ALCOHOL,,unii
 prograf,lactose,inactive,LACTOSE MONOHYDRATE,,alias
 proscar,finasteride,active,FINASTERIDE,,unii
 proscar,docusate,inactive,DOCUSATE SODIUM,,unii
-proscar,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+proscar,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 proscar,lactose,inactive,LACTOSE MONOHYDRATE,,alias
 proscar,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 proscar,cellulose,inactive,MICROCRYSTALLINE CELLULOSE,,alias
@@ -2208,7 +2208,7 @@ reglan,cellulose,inactive,MICROCRYSTALLINE CELLULOSE,,alias
 reglan,stearic-acid,inactive,STEARIC ACID,,unii
 reglan,lactose,inactive,ANHYDROUS LACTOSE,,alias
 reglan,brilliant-blue-fcf,inactive,FD&C BLUE NO. 1,,unii
-reglan,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+reglan,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 reglan,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 reglan,mannitol,inactive,MANNITOL,,unii
 remeron,mirtazapine,active,MIRTAZAPINE,,unii
@@ -2223,7 +2223,7 @@ remeron,mannitol,inactive,MANNITOL,,unii
 remeron,cellulose,inactive,MICROCRYSTALLINE CELLULOSE,,alias
 remeron,sodium-bicarbonate,inactive,SODIUM BICARBONATE,,unii
 remeron,sucrose,inactive,SUCROSE,,unii
-restasis,ciclosporin,active,CYCLOSPORINE,,unii
+restasis,cyclosporine,active,CYCLOSPORINE,,unii
 restasis,glycerol,inactive,GLYCERIN,,unii
 restasis,polysorbate-80,inactive,POLYSORBATE 80,,unii
 restasis,water,inactive,WATER,,unii
@@ -2237,7 +2237,7 @@ restoril,lactose,inactive,"LACTOSE, UNSPECIFIED FORM",,alias
 restoril,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 restoril,shellac,inactive,SHELLAC,,unii
 restoril,titanium-dioxide,inactive,TITANIUM DIOXIDE,,unii
-restoril,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+restoril,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 restoril,isopropyl-alcohol,inactive,ISOPROPYL ALCOHOL,,unii
 restoril,propylene-glycol,inactive,PROPYLENE GLYCOL,,unii
 retin-a,tretinoin,active,TRETINOIN,,unii
@@ -2261,7 +2261,7 @@ retrovir,glycerol,inactive,GLYCERIN,,unii
 retrovir,sucrose,inactive,SUCROSE,,unii
 retrovir,sodium-hydroxide,inactive,SODIUM HYDROXIDE,,unii
 retrovir,water,inactive,WATER,,unii
-rexulti,brexpiprazole,active,brexpiprazole,,unii
+rexulti,brexpiprazole,active,BREXPIPRAZOLE,,unii
 rexulti,lactose,inactive,LACTOSE MONOHYDRATE,,alias
 rexulti,starch,inactive,"STARCH, CORN",,alias
 rexulti,cellulose,inactive,MICROCRYSTALLINE CELLULOSE,,alias
@@ -2280,7 +2280,7 @@ risperdal,sodium-lauryl-sulfate,inactive,SODIUM LAURYL SULFATE,,unii
 risperdal,starch,inactive,"STARCH, CORN",,alias
 risperdal,titanium-dioxide,inactive,TITANIUM DIOXIDE,,unii
 risperdal,sunset-yellow-fcf,inactive,FD&C YELLOW NO. 6,,unii
-risperdal,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+risperdal,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 risperdal,gelatin,inactive,"GELATIN, UNSPECIFIED",,unii
 risperdal,mannitol,inactive,MANNITOL,,unii
 risperdal,glycine,inactive,GLYCINE,,unii
@@ -2308,7 +2308,7 @@ robitussin-long-acting-coughgels,water,inactive,WATER,,unii
 robitussin-long-acting-coughgels,sorbitol,inactive,SORBITOL,,unii
 rolaids-advanced-soft-chews,calcium-carbonate,active,CALCIUM CARBONATE,Antacid,unii
 rolaids-advanced-soft-chews,magnesium-hydroxide,active,MAGNESIUM HYDROXIDE,Antacid,unii
-rolaids-advanced-soft-chews,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+rolaids-advanced-soft-chews,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 rolaids-advanced-soft-chews,silicon-dioxide,inactive,SILICON DIOXIDE,,unii
 rolaids-advanced-soft-chews,starch,inactive,"STARCH, CORN",,alias
 rolaids-advanced-soft-chews,allura-red-ac,inactive,FD&C RED NO. 40,,unii
@@ -2344,7 +2344,7 @@ salonpas,isopropyl-alcohol,inactive,ISOPROPYL ALCOHOL,,unii
 salonpas,propylene-glycol,inactive,PROPYLENE GLYCOL,,unii
 salonpas,water,inactive,WATER,,unii
 salonpas,ammonia,inactive,AMMONIA,,unii
-sandimmune,ciclosporin,active,CYCLOSPORINE,,unii
+sandimmune,cyclosporine,active,CYCLOSPORINE,,unii
 sandimmune,ethanol,inactive,ALCOHOL,,unii
 sandimmune,gelatin,inactive,GELATIN,,unii
 sandimmune,glycerol,inactive,GLYCERIN,,unii
@@ -2503,7 +2503,7 @@ sudafed-pe-head-congestion-plus-pain,lactose,inactive,LACTOSE MONOHYDRATE,,alias
 sudafed-sinus-congestion,pseudoephedrine,active,PSEUDOEPHEDRINE HYDROCHLORIDE,Nasal decongestant,moiety
 sudafed-sinus-congestion,silicon-dioxide,inactive,SILICON DIOXIDE,,unii
 sudafed-sinus-congestion,allura-red-ac,inactive,FD&C RED NO. 40,,unii
-sudafed-sinus-congestion,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+sudafed-sinus-congestion,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 sudafed-sinus-congestion,sunset-yellow-fcf,inactive,FD&C YELLOW NO. 6,,unii
 sudafed-sinus-congestion,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 sudafed-sinus-congestion,cellulose,inactive,MICROCRYSTALLINE CELLULOSE,,alias
@@ -2695,7 +2695,7 @@ tylenol-cold-plus-flu-severe,titanium-dioxide,inactive,TITANIUM DIOXIDE,,unii
 tylenol-extra-strength,acetaminophen,active,ACETAMINOPHEN,Pain reliever/fever reducer,unii
 tylenol-extra-strength,starch,inactive,"STARCH, CORN",,alias
 tylenol-extra-strength,allura-red-ac,inactive,FD&C RED NO. 40,,unii
-tylenol-extra-strength,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+tylenol-extra-strength,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 tylenol-extra-strength,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 tylenol-extra-strength,cellulose,inactive,POWDERED CELLULOSE,,alias
 tylenol-extra-strength,propylene-glycol,inactive,PROPYLENE GLYCOL,,unii
@@ -2743,7 +2743,7 @@ valium,starch,inactive,"STARCH, CORN",,alias
 valium,stearic-acid,inactive,CALCIUM STEARATE,,parent
 valium,sunset-yellow-fcf,inactive,FD&C YELLOW NO. 6,,unii
 valium,brilliant-blue-fcf,inactive,FD&C BLUE NO. 1,,unii
-valtrex,aciclovir,active,VALACYCLOVIR HYDROCHLORIDE,,moiety
+valtrex,acyclovir,active,VALACYCLOVIR HYDROCHLORIDE,,moiety
 valtrex,silicon-dioxide,inactive,SILICON DIOXIDE,,unii
 valtrex,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 valtrex,cellulose,inactive,MICROCRYSTALLINE CELLULOSE,,alias
@@ -3052,7 +3052,7 @@ zoloft,magnesium-stearate,inactive,MAGNESIUM STEARATE,,unii
 zoloft,cellulose,inactive,MICROCRYSTALLINE CELLULOSE,,alias
 zoloft,polysorbate-80,inactive,POLYSORBATE 80,,unii
 zoloft,titanium-dioxide,inactive,TITANIUM DIOXIDE,,unii
-zoloft,aluminium-oxide,inactive,ALUMINUM OXIDE,,unii
+zoloft,aluminum-oxide,inactive,ALUMINUM OXIDE,,unii
 zoloft,glycerol,inactive,GLYCERIN,,unii
 zoloft,ethanol,inactive,ALCOHOL,,unii
 zoloft,menthol,inactive,"MENTHOL, UNSPECIFIED FORM",,skeleton
@@ -3065,7 +3065,7 @@ zonalon,sorbitol,inactive,SORBITOL,,unii
 zonalon,benzyl-alcohol,inactive,BENZYL ALCOHOL,,unii
 zonalon,titanium-dioxide,inactive,TITANIUM DIOXIDE,,unii
 zonalon,water,inactive,WATER,,unii
-zovirax,aciclovir,active,acyclovir,,unii
+zovirax,acyclovir,active,acyclovir,,unii
 zovirax,sodium-lauryl-sulfate,inactive,Sodium lauryl sulfate,,unii
 zovirax,water,inactive,Water,,unii
 zovirax,propylene-glycol,inactive,Propylene glycol,,unii

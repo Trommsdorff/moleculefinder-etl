@@ -6,7 +6,7 @@
 # A new version: `mfetl zenodo` publishes it and appends it here with the DOI Zenodo reserved, and
 # moves zenodo_record (never edit by hand). The site names only concept_doi, so it needs no change.
 concept_doi: 10.5281/zenodo.23605767    # Zenodo's "Cite all versions" DOI: always the latest version
-zenodo_record: https://zenodo.org/records/24407566
+zenodo_record: https://zenodo.org/records/25487158
 kaggle: trommsdorff/moleculefinder-molecules-in-everyday-products
 # The Hugging Face dataset repo, owner/name, once Garrett creates it (the links kit, 2026-10-29;
 # `docs/outreach/LINKS-KIT-2026-10.md` in the web repo). Empty is allowed. When set, run
@@ -22,3 +22,4 @@ versions:                                # each published version's own DOI
   "2026.10": 10.5281/zenodo.23605768
   "2026.10.1": 10.5281/zenodo.23620892
   "2026.11": 10.5281/zenodo.24407566
+  "2026.12": 10.5281/zenodo.25487158

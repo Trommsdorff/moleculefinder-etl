@@ -1,8 +1,8 @@
 {
   "title": "MoleculeFinder: Molecules in Everyday Products",
   "id": "trommsdorff/moleculefinder-molecules-in-everyday-products",
-  "subtitle": "929 molecules, 430 foods, drinks and products, CC0",
-  "description": "929 molecules from everyday life (coffee, chili, chocolate, sweeteners, medicines, cleaning products, PFAS) and the 430 foods, drinks and products they are in, from MoleculeFinder (https://moleculefinder.com). Each molecule carries its PubChem identity and computed properties (formula, weight, SMILES, InChI, descriptors), its Wikidata item and names, MoleculeFinder's one-line description and everyday group, and, where a US government source reports it, one LD50 with species, route and source. Product ingredient lists are read from DailyMed labels, Wikidata and MoleculeFinder's curated food lists, matched to molecules by code, never by name. Also included: curated relationships, structural neighbours, the ten everyday worlds and FDA approval records. Every column states its source; every field is public domain or CC0, and the whole dataset is released under CC0 1.0. Snapshot of 2026-11-16.\n\nColumn dictionary and provenance: README.md. Website: https://moleculefinder.com. Cite: https://doi.org/10.5281/zenodo.23605767",
+  "subtitle": "926 molecules, 430 foods, drinks and products, CC0",
+  "description": "926 molecules from everyday life (coffee, chili, chocolate, sweeteners, medicines, cleaning products, PFAS) and the 430 foods, drinks and products they are in, from MoleculeFinder (https://moleculefinder.com). Each molecule carries its PubChem identity and computed properties (formula, weight, SMILES, InChI, descriptors), its Wikidata item and names, MoleculeFinder's one-line description and everyday group, and, where a US government source reports it, one LD50 with species, route and source. Product ingredient lists are read from DailyMed labels, Wikidata and MoleculeFinder's curated food lists, matched to molecules by code, never by name. Also included: curated relationships, structural neighbours, the ten everyday worlds and FDA approval records. Every column states its source; every field is public domain or CC0, and the whole dataset is released under CC0 1.0. Snapshot of 2026-12-21.\n\nColumn dictionary and provenance: README.md. Website: https://moleculefinder.com. Cite: https://doi.org/10.5281/zenodo.23605767",
   "licenses": [
     {
       "name": "CC0-1.0"
@@ -17,7 +17,7 @@
   "resources": [
     {
       "path": "molecules.csv",
-      "description": "One row per molecule (929 rows).",
+      "description": "One row per molecule (926 rows).",
       "schema": {
         "fields": [
           {
@@ -336,7 +336,7 @@
     },
     {
       "path": "categories.csv",
-      "description": "Moleculefinder's groups, families, food and product hubs, functional groups (169 rows).",
+      "description": "Moleculefinder's groups, families, food and product hubs, functional groups (175 rows).",
       "schema": {
         "fields": [
           {
@@ -364,7 +364,7 @@
     },
     {
       "path": "molecule_categories.csv",
-      "description": "Which molecules each category holds (5,131 rows).",
+      "description": "Which molecules each category holds (5,127 rows).",
       "schema": {
         "fields": [
           {
@@ -420,7 +420,7 @@
     },
     {
       "path": "similarity.csv",
-      "description": "Structural neighbours (tanimoto, morgan fingerprints) (3,326 rows).",
+      "description": "Structural neighbours (tanimoto, morgan fingerprints) (3,134 rows).",
       "schema": {
         "fields": [
           {
