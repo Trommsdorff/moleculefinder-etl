@@ -1,5 +1,16 @@
 [
  {
+  "slug": "azithromycin",
+  "shipped": [
+   "Azithromycin",
+   "Zithromax"
+  ],
+  "computed": [
+   "Azithromycin",
+   null
+  ]
+ },
+ {
   "slug": "butylated-hydroxyanisole",
   "shipped": [
    "Butylated hydroxyanisole",
@@ -18,6 +29,17 @@
   ],
   "computed": [
    "Cannabidiol",
+   null
+  ]
+ },
+ {
+  "slug": "dextromethorphan",
+  "shipped": [
+   "Dextromethorphan",
+   "DM"
+  ],
+  "computed": [
+   "Dextromethorphan",
    null
   ]
  },

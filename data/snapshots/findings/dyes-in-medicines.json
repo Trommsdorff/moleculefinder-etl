@@ -1148,7 +1148,7 @@
    "class": "prescription",
    "labeler": "Eisai Inc.",
    "setid": "98e451e1-e4d7-4439-a675-c5457ba20975",
-   "version": 33,
+   "version": 34,
    "effective": "20211230",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=98e451e1-e4d7-4439-a675-c5457ba20975",
    "routes": [
@@ -1970,8 +1970,8 @@
    "class": "otc",
    "labeler": "Bayer HealthCare LLC.",
    "setid": "660ac9df-f1b1-4c89-94dd-9fae0a013f3c",
-   "version": 12,
-   "effective": "20251205",
+   "version": 13,
+   "effective": "20261214",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=660ac9df-f1b1-4c89-94dd-9fae0a013f3c",
    "routes": [
     "ORAL"
@@ -2024,8 +2024,8 @@
    "class": "prescription",
    "labeler": "Pharmacia & Upjohn Company LLC",
    "setid": "df9a2a41-b132-4f43-8940-b2d773b1369a",
-   "version": 41,
-   "effective": "20260916",
+   "version": 42,
+   "effective": "20261216",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=df9a2a41-b132-4f43-8940-b2d773b1369a",
    "routes": [
     "ORAL"
@@ -2213,8 +2213,8 @@
    "class": "otc",
    "labeler": "Bayer HealthCare LLC.",
    "setid": "40ad8261-d01d-436b-83b4-1b7c987573db",
-   "version": 10,
-   "effective": "20251205",
+   "version": 11,
+   "effective": "20261208",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=40ad8261-d01d-436b-83b4-1b7c987573db",
    "routes": [
     "ORAL"
@@ -2451,8 +2451,8 @@
    "class": "prescription",
    "labeler": "Pharmacia & Upjohn Company LLC",
    "setid": "cfbb53d4-b868-4a28-8436-f9112eb01c39",
-   "version": 27,
-   "effective": "20261110",
+   "version": 28,
+   "effective": "20261215",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cfbb53d4-b868-4a28-8436-f9112eb01c39",
    "routes": [
     "INTRAMUSCULAR"
@@ -3093,8 +3093,8 @@
    "class": "prescription",
    "labeler": "Novartis Pharmaceuticals Corporation",
    "setid": "211ef2da-2868-4a77-8055-1cb2cd78e24b",
-   "version": 41,
-   "effective": "20260713",
+   "version": 42,
+   "effective": "20261208",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=211ef2da-2868-4a77-8055-1cb2cd78e24b",
    "routes": [
     "ORAL"
@@ -4202,8 +4202,8 @@
    "class": "prescription",
    "labeler": "Eli Lilly and Company",
    "setid": "d2d7da5d-ad07-4228-955f-cf7e355c8cc0",
-   "version": 41,
-   "effective": "20261116",
+   "version": 42,
+   "effective": "20261208",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2d7da5d-ad07-4228-955f-cf7e355c8cc0",
    "routes": [
     "SUBCUTANEOUS"
@@ -5319,8 +5319,8 @@
    "class": "prescription",
    "labeler": "Idorsia Pharmaceuticals Ltd",
    "setid": "3a2d1503-b816-40c9-9fac-7e03c5a3bcef",
-   "version": 13,
-   "effective": "20260226",
+   "version": 14,
+   "effective": "20261209",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3a2d1503-b816-40c9-9fac-7e03c5a3bcef",
    "routes": [
     "ORAL"
@@ -6038,8 +6038,8 @@
    "class": "prescription",
    "labeler": "Gilead Sciences, Inc.",
    "setid": "e5652804-29c4-40d7-aeb2-0142ed2a7b5b",
-   "version": 15,
-   "effective": "20261110",
+   "version": 16,
+   "effective": "20261207",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5652804-29c4-40d7-aeb2-0142ed2a7b5b",
    "routes": [
     "ORAL",
@@ -7518,8 +7518,8 @@
    "class": "prescription",
    "labeler": "Eli Lilly and Company",
    "setid": "487cd7e7-434c-4925-99fa-aa80b1cc776b",
-   "version": 42,
-   "effective": "20261116",
+   "version": 43,
+   "effective": "20261209",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b",
    "routes": [
     "SUBCUTANEOUS"
