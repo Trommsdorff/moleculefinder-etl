@@ -569,12 +569,15 @@ remove_worktree() {   # remove_worktree <repo> <path>
   [ ! -e "$wt" ]
 }
 
+# drop_copy <dir>: delete a copy of the inputs (they are read-only, so rm alone cannot)
+drop_copy() { [ -d "$1" ] || return 0; chmod -R u+w "$1"; rm -rf "$1"; }
+
 tidy() {
   remove_worktree "$ETL_REPO" "$WORK/etl" || say "WARNING: could not remove $WORK/etl; delete it by hand"
   remove_worktree "$WEB_REPO" "$WORK/web" || say "WARNING: could not remove $WORK/web; delete it by hand"
   rm -f "$WORK/.DS_Store"; rmdir "$WORK" 2>/dev/null     # Finder drops a .DS_Store into an emptied folder
   [ -n "$SCRATCH_CACHE" ] && rm -rf "$SCRATCH_CACHE"
-  rm -rf "$MAIN_INPUTS.new"
+  drop_copy "$MAIN_INPUTS.new"; drop_copy "$RUN_DIR/inputs-main.new"
   rm -rf "$RUN_DIR"
   # old logs and summaries; old weeks' state files
   find "$LOG_DIR" -type f \( -name 'weekly-*.log' -o -name 'summary-*.md' \) -mtime +"$LOG_KEEP_DAYS" -delete 2>/dev/null
@@ -809,6 +812,15 @@ read_counts
 say "Wikidata changes held this run: $HELD; product pages held: $PRODUCTS_HELD; LD50 values held: $LD50_HELD"
 say "Drawings this run:"; echo "$DRAWINGS_TEXT"
 
+# ── the copy of the inputs main will name, made and checked BEFORE anything is committed or pushed (PASTED-2, 2026-12-22) ──
+# `mfetl sync-inputs` copies from inputs-main, so it must be exactly what inputs.json records: a write to the cache after
+# the record, or a bad copy, stops the run here, by file name, with the alarm; not days later at a brief. Read-only.
+STEP="the inputs copy, checked against inputs.json"; say "── $STEP"
+STAGED="$MAIN_INPUTS.new"; [ "$DRY" = 1 ] && STAGED="$RUN_DIR/inputs-main.new"
+INPUTS_SAID=$("$PY" -m moleculefinder_etl.inputs stage "$RUN_CACHE" "$STAGED" 2>&1) \
+  || fail "the copy of this run's inputs is not what the run recorded, so nothing was committed or pushed: $(printf '%s\n' "$INPUTS_SAID" | tail -1)"
+say "inputs: $(echo "$INPUTS_SAID" | tilde)"
+
 # ── commit the snapshot to the ETL's main (etl.yml "commit snapshot", with the heartbeat) ──
 STEP="commit the snapshot"; say "── $STEP"
 TODAY=$(date -u +%F)
@@ -836,14 +848,12 @@ else
   [ $? = 0 ] || fail "the push to the ETL's main was refused or timed out (did main move during the run? This run built ${START_SHA:0:7}; the next start rebuilds from the new main, nothing was published)"
   say "pushed ${SNAP_SHA:0:7} to the ETL's main"
   # The inputs main now names, kept as they are (the artifact GitHub used to upload): `mfetl sync-inputs` copies
-  # from here. A copy-on-write clone, so it costs only what later runs change in the working cache.
-  rm -rf "$MAIN_INPUTS.new"
-  if cp -cR "$RUN_CACHE" "$MAIN_INPUTS.new"; then
-    rm -rf "$MAIN_INPUTS" && mv "$MAIN_INPUTS.new" "$MAIN_INPUTS" \
-      && say "inputs: main's inputs ($(jq -r .fingerprint data/seed/inputs.json | cut -c1-16)) kept at $(echo "$MAIN_INPUTS" | tilde)"
-  else
-    say "WARNING: could not keep a copy of main's inputs; sync-inputs will refuse until the next run"
-  fi
+  # from here. A copy-on-write clone, so it costs only what later runs change in the working cache. Checked again where
+  # it lies: if it is not main's, the run fails here with the alarm.
+  STEP="keep main's inputs"; say "── $STEP"
+  INPUTS_SAID=$("$PY" -m moleculefinder_etl.inputs keep "$STAGED" "$MAIN_INPUTS" 2>&1) \
+    || fail "main's inputs were not kept, so sync-inputs (every brief, the publish gate, the fix agent) would refuse: $(printf '%s\n' "$INPUTS_SAID" | tail -1)"
+  say "inputs: main's inputs ($(jq -r .fingerprint data/seed/inputs.json | cut -c1-16)) kept at $(echo "$MAIN_INPUTS" | tilde), checked, read-only"
 fi
 [ "$NO_CHANGE" = 1 ] && say "no data changes: the heartbeat commit keeps this public repo's crons alive"
 

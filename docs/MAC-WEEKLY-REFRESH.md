@@ -101,7 +101,7 @@ as on GitHub.
 | 7 | "Count held Wikidata changes" / "Count held product pages" (`find -newer pyproject.toml`) | Counting last week's committed file as this week's | Same idea: counted only if this run rewrote the file (newer than a marker the job touches at the start). |
 | 8 | "Count drawings" | The Drawings block | Same, from the report file. |
 | 9 | "commit snapshot": `git add data/snapshots data/seed`; no change → the heartbeat (`data/LAST_CHECK`, "etl: no changes DATE [heartbeat]"); else "etl: refresh DATE"; push | Publishing nothing silently; a public repo's crons being switched off after 60 quiet days | Same subjects, committed as Trommsdorff (the repo rule) instead of github-actions[bot]. **Every** commit the job pushes stamps `data/LAST_CHECK`, so the watchdog can find it among the sessions' commits. The push has a time limit. If `main` moved during the run the push is refused and the run fails and alarms (nothing is rebased onto code it was not built from); the next start rebuilds from the new `main`. |
-| 10 | "Name the inputs artifact" + `upload-artifact` (90 days) | Another machine rebuilding a different snapshot from its own drifted cache | **No longer possible** (nothing outside Actions can upload an artifact) **and no longer needed**: the Mac is now the canonical builder and its inputs are on the Mac. `data/seed/inputs.json` records `"built_on": "mac-mini"` and the fingerprint; after each push the job clones its cache to `~/Library/Application Support/MoleculeFinder/inputs-main` (copy-on-write, costs only what changed), and `mfetl sync-inputs` copies from there, checked against the fingerprint as before. What is lost: GitHub's off-machine copy. If the Mac's disk died, the next refresh would fetch every input fresh; the snapshot itself is committed and every guard holds. |
+| 10 | "Name the inputs artifact" + `upload-artifact` (90 days) | Another machine rebuilding a different snapshot from its own drifted cache | **No longer possible** (nothing outside Actions can upload an artifact) **and no longer needed**: the Mac is now the canonical builder and its inputs are on the Mac. `data/seed/inputs.json` records `"built_on": "mac-mini"` and the fingerprint; the job copies its cache to `~/Library/Application Support/MoleculeFinder/inputs-main` (copy-on-write, costs only what changed), and `mfetl sync-inputs` copies from there, checked against the fingerprint as before. **The copy is exact, checked and read-only (PASTED-2, 2026-12-22; section 6a).** What is lost: GitHub's off-machine copy. If the Mac's disk died, the next refresh would fetch every input fresh; the snapshot itself is committed and every guard holds. |
 | 11 | "heartbeat after a failed run" | 60 quiet days switching off this public repo's crons (the watchdog lives here) | Same, once a week at most (retries would otherwise push one per try): from a fresh `origin/main`, only `data/LAST_CHECK`, "etl: run failed DATE [heartbeat]". The watchdog does not count it as a success. |
 | 12 | `actions/cache/save` (always) | Losing what a run fetched | Not needed: the cache is a folder on the Mac and stays. |
 
@@ -221,6 +221,22 @@ cd - && git worktree remove --force "$WT"
   schedule and installs from `uv.lock`, frozen; the web's `ci.yml` runs on every push to `main` too.
 - `.github/workflows/mac-alarm.yml`: the alarm relay (dispatch only, no schedule).
 - `uv.lock`: committed (it had been excluded locally in `.git/info/exclude`, so no build was ever pinned).
+
+## 6a. The inputs copy, `inputs-main` (PASTED-2, 2026-12-22)
+
+On 2026-12-21 at 19:53:57 macOS Finder wrote its `.DS_Store` into `inputs-main`; the copy no longer hashed to main's
+fingerprint and every `sync-inputs` refused (the brief runner BLOCKED at 20:07). Since then (`inputs.py`):
+- **The record is the export's last act** (`pipeline.stage_export`), after the run's last use of the cache.
+- **Before the commit** the job copies its cache to `inputs-main.new` and compares the copy with `inputs.json`
+  (`python -m moleculefinder_etl.inputs stage`). Anything written after the record fails the run by file name, with the
+  alarm, and nothing is committed or pushed. A dry run does this step too, in its own run folder.
+- **After the push** the copy is swapped in as `inputs-main` and checked again where it lies (`inputs keep`). A mismatch
+  fails the run with the alarm (it used to be a WARNING line).
+- **`inputs-main` is read-only**, files and folders: nothing writes into it, Finder included; every reader copies it, and
+  its copy is writable. To delete it by hand: `chmod -R u+w` first. A checkout older than 2026-12-22 cannot sync from it.
+- **Finder's files** (`.DS_Store`, `._*`) are never counted as inputs and never copied.
+- **A refusal names what differs:** "the inputs differ from main's record: pubchem/x.json: extra; ...". An extra file can
+  be removed by hand; if a recorded file is `changed` or `missing`, run `scripts/mac/weekly-refresh.sh --force`.
 
 ## 7. The manual backup: what pressing "Run workflow" on `etl.yml` does (since 2026-11-16)
 

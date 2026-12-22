@@ -268,6 +268,23 @@ def test_main_suite_reads_the_failing_tests_from_pytest(tmp_path, monkeypatch):
     assert "1 failed" in briefs.main_red_words(r) and "tests/test_x.py::test_a" in briefs.main_red_words(r)
 
 
+def test_refused_inputs_name_the_files_in_the_blocked_email(w, monkeypatch):
+    """Brief PASTED-2 line 3: on 2026-12-21 the email's words ran out before saying what differed."""
+    said = ("the inputs differ from main's record: .DS_Store: extra; pubchem/new.json: extra (they hash to 0b2b914577ed2983, "
+            "not main's 92f1b8130b48ba12); read from /x/inputs-main; the cache was left as it was")
+    monkeypatch.setattr(fix, "clone", lambda url, ref, dest, branch, log=None: dest.mkdir(parents=True) or "abc1234")
+    monkeypatch.setattr(fix, "ensure_venv", lambda *a, **k: None)
+    monkeypatch.setattr(publish, "_sh", lambda *a, **k: {"rc": 1, "_out": said, "tail": "INFO mfetl: " + "a log line " * 60 + "\n" + said})
+    (w.tmp / "venv").mkdir(exist_ok=True)
+    h = Hooks(w.tmp)
+    h.suite = briefs.main_suite(w.tmp / "suite", "file:///x", w.tmp / "venv", log=lambda *a: None)
+    assert "a log line" not in h.suite["error"]
+    w.put()
+    w.run(h)
+    assert "BLOCKED (main is red)" in w.sent[0]["subject"]
+    assert ".DS_Store: extra; pubchem/new.json: extra" in w.sent[0]["text"]
+
+
 def test_a_held_branch_is_kept_as_bundles_with_an_accept_file_and_an_action_email(w):
     w.put()
     d = w.run(Hooks(w.tmp, gate="HELD"))

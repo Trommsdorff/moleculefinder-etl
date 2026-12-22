@@ -278,3 +278,97 @@ def test_the_mac_job_can_keep_its_cache_outside_the_checkout(tmp_path):
                          capture_output=True, text=True, check=True,
                          env={**__import__("os").environ, "MFETL_RAW_CACHE": str(tmp_path / "c")})
     assert out.stdout.strip() == str(tmp_path / "c")
+
+
+# ── the kept copy is exact, checked and read-only (brief PASTED-2, 2026-12-22) ─
+def _mac_built(tmp_path: Path, monkeypatch) -> tuple[Path, Path, Path]:
+    """The weekly job's cache, recorded, with the pointer main would commit; and where the kept copy goes."""
+    run, inputs_file, kept = _cache(tmp_path / "run_cache"), tmp_path / "inputs.json", tmp_path / "inputs-main"
+    inputs.record(run, inputs_file, publish=True, built_on="mac-mini")
+    monkeypatch.setattr(inputs, "INPUTS_FILE", inputs_file)
+    monkeypatch.setenv(inputs.MAC_CACHE_ENV, str(kept))
+    return run, inputs_file, kept
+
+
+def test_finders_file_in_the_kept_copy_stops_nothing(tmp_path, monkeypatch):
+    """2026-12-21, 19:53:57: Finder wrote .DS_Store into inputs-main and every sync-inputs refused."""
+    run, inputs_file, kept = _mac_built(tmp_path, monkeypatch)
+    __import__("shutil").copytree(run, kept)
+    (kept / ".DS_Store").write_bytes(b"\x00\x00\x00\x01Bud1")
+    (kept / "pubchem" / "._props-2519.json").write_bytes(b"\x00\x05\x16\x07")
+    local = tmp_path / "raw_cache"
+    fp = inputs.sync(root=local, inputs_file=inputs_file)
+    assert inputs.verify(local, inputs_file) == fp
+    assert not [p for p in local.rglob("*") if p.name.startswith("._") or p.name == ".DS_Store"]    # nor carried on
+
+
+def test_the_kept_copy_is_exact_read_only_and_syncs_writable(tmp_path, monkeypatch):
+    run, inputs_file, kept = _mac_built(tmp_path, monkeypatch)
+    (run / ".DS_Store").write_bytes(b"x")
+    staged = tmp_path / "inputs-main.new"
+    for _ in range(2):                                                   # a second week replaces a read-only copy
+        fp = inputs.stage(run, staged)
+        assert inputs.keep(staged, kept) == fp and not staged.exists()
+    assert not kept.with_name("inputs-main.old").exists() and not (kept / ".DS_Store").exists()
+    assert inputs.fingerprint(inputs.manifest(kept)) == fp
+    with pytest.raises(PermissionError):
+        (kept / ".DS_Store").write_bytes(b"x")                           # what Finder tried
+    with pytest.raises(PermissionError):
+        (kept / "pubchem" / "props-2519.json").write_text("{}")
+    local = tmp_path / "raw_cache"
+    inputs.sync(root=local, inputs_file=inputs_file)
+    cache.write_json(local / "pubchem" / "syn60-5793.json", ["Glucose"])     # a pinned build can add to its copy
+    (local / "pubchem" / "props-2519.json").write_text("{}")
+    inputs.sync(root=local, inputs_file=inputs_file)                         # and be replaced again
+    inputs.unlock(kept)
+
+
+@pytest.mark.parametrize("late, says", [
+    (lambda r: (r / "pubchem" / "syn60-5793.json").write_text("[]"), "pubchem/syn60-5793.json: extra"),
+    (lambda r: (r / "pubchem" / "props-2519.json").write_text("{}"), "pubchem/props-2519.json: changed"),
+    (lambda r: (r / "pubchem" / "syn60-2519.json").unlink(), "pubchem/syn60-2519.json: missing"),
+    (lambda r: (r / "wikidata" / "descriptions.json").write_text(
+        (r / "wikidata" / "descriptions.json").read_text().replace('"entries": {', '"entries": {"5793": {"desc": "sugar"}, ')),
+     "wikidata/descriptions.json entry 5793: extra"),
+])
+def test_a_cache_written_after_the_record_is_caught_at_the_copy_by_name(tmp_path, monkeypatch, late, says):
+    run, _, kept = _mac_built(tmp_path, monkeypatch)
+    late(run)
+    with pytest.raises(inputs.InputsMismatch, match=says):
+        inputs.stage(run, tmp_path / "inputs-main.new")
+    assert not kept.exists()
+
+
+def test_a_staged_copy_that_changed_before_the_swap_leaves_the_kept_one(tmp_path, monkeypatch):
+    run, _, kept = _mac_built(tmp_path, monkeypatch)
+    staged = tmp_path / "inputs-main.new"
+    inputs.stage(run, staged)
+    inputs.keep(staged, kept)
+    inputs.stage(run, staged)
+    inputs.unlock(staged)
+    (staged / "stray.json").write_text("{}")
+    with pytest.raises(inputs.InputsMismatch, match="stray.json: extra"):
+        inputs.keep(staged, kept)
+    assert kept.exists() and not (kept / "stray.json").exists()
+    inputs.unlock(kept)
+
+
+def test_a_refused_sync_names_the_files_first_and_on_one_line(tmp_path, monkeypatch):
+    run, inputs_file, kept = _mac_built(tmp_path, monkeypatch)
+    __import__("shutil").copytree(run, kept)
+    for n in range(7):
+        (kept / "pubchem" / f"new-{n}.json").write_text("{}")
+    local = _cache(tmp_path / "raw_cache")
+    before = inputs.manifest(local)
+    with pytest.raises(SystemExit) as e:
+        inputs.sync(root=local, inputs_file=inputs_file)
+    said = str(e.value)
+    assert said.startswith("the inputs differ from main's record: pubchem/new-0.json: extra; ") and "\n" not in said
+    assert "and 2 more" in said and str(kept) in said and inputs.manifest(local) == before
+
+
+def test_the_record_is_the_exports_last_act():
+    """Anything after it could write to the cache the record has just described."""
+    import inspect
+    lines = [x.strip() for x in inspect.getsource(pipeline.stage_export).splitlines() if x.strip()]
+    assert lines[-2].startswith("inputs.after_export()") and lines[-1] == "return path"

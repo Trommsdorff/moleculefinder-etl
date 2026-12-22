@@ -37,6 +37,12 @@ Actions, so a Mac-built ``inputs.json`` says ``"built_on": "mac-mini"`` and name
 ``sync-inputs`` copies the Mac job's copy of main's inputs (``MAC_CACHE``, refreshed after each push)
 instead of downloading one (same fingerprint check, same swap). A pointer with no ``built_on`` (every one GitHub wrote) still downloads its artifact, so a
 manual run of the GitHub workflow, the backup, stays reproducible too.
+
+THE COPY IS EXACT, AND NOBODY WRITES INTO IT (brief PASTED-2, 2026-12-22). On 2026-12-21 Finder wrote its
+``.DS_Store`` into ``inputs-main`` hours after the weekly run, the copy no longer hashed to main's fingerprint, and
+every ``sync-inputs`` refused. So: Finder's files are never inputs (``finder_file``); the weekly job makes the copy with
+``stage`` (exactly what ``record`` recorded, or the run fails before it pushes anything), swaps it in with ``keep``
+(checked again where it lies) and leaves it read-only (``lock``); and every refusal names the files that differ.
 """
 from __future__ import annotations
 
@@ -46,7 +52,9 @@ import json
 import logging
 import os
 import shutil
+import stat
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
@@ -84,6 +92,11 @@ def pinned() -> bool:
     return mode() == "pinned"
 
 
+def finder_file(path: Path) -> bool:
+    """macOS's own files (Finder's window settings, AppleDouble halves): written by looking at a folder, never inputs."""
+    return path.name == ".DS_Store" or path.name.startswith("._")
+
+
 def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -95,7 +108,7 @@ def manifest(root: Path) -> dict[str, object]:
     out: dict[str, object] = {}
     if not root.is_dir():
         return out
-    for path in sorted(p for p in root.rglob("*") if p.is_file() and p.name not in _SKIP):
+    for path in sorted(p for p in root.rglob("*") if p.is_file() and p.name not in _SKIP and not finder_file(p)):
         data = path.read_bytes()
         rel = path.relative_to(root).as_posix()
         try:
@@ -139,6 +152,34 @@ def differences(want: dict[str, object], have: dict[str, object], limit: int = 5
         if len(out) >= limit:
             break
     return out
+
+
+def exact_differences(want: dict[str, object], have: dict[str, object]) -> list[str]:
+    """Every way ``have`` is not exactly ``want``: changed, missing and (unlike ``differences``) extra."""
+    out = differences(want, have, limit=sys.maxsize)
+    for rel, got in sorted(have.items()):
+        if rel not in want:
+            out.append(f"{rel}: extra")
+        elif isinstance(got, dict) and isinstance(want[rel], dict):
+            known = want[rel].get("entries", {})
+            out += [f"{rel} entry {key}: extra" for key in sorted(got.get("entries", {})) if key not in known][:1]
+    return out
+
+
+def check_exact(root: Path, fp: str) -> dict[str, object]:
+    """``root``'s manifest, once it hashes to ``fp``. Otherwise a refusal, on one line, naming the first files that
+    differ from the record kept inside ``root``."""
+    files = manifest(root)
+    if fingerprint(files) == fp:
+        return files
+    recorded = (_read(root / MANIFEST_NAME) or {}).get("files")
+    if isinstance(recorded, dict) and fingerprint(recorded) == fp:
+        found = exact_differences(recorded, files)
+        what = "; ".join(found[:5]) + (f"; and {len(found) - 5} more" if len(found) > 5 else "")
+    else:
+        what = "the record inside them is not main's either, so the files cannot be named"
+    raise InputsMismatch(f"the inputs differ from main's record: {what} (they hash to {fingerprint(files)[:16]}, not "
+                         f"main's {fp[:16]})")
 
 
 def verify(root: Path | None = None, inputs_file: Path | None = None) -> str:
@@ -242,10 +283,68 @@ def download(name: str) -> bytes:
     return _gh("api", f"repos/{REPO}/actions/artifacts/{newest['id']}/zip")
 
 
+def _clone(src: Path, dest: Path) -> None:
+    """Copy a cache folder: writable, and without Finder's files. A copy-on-write clone where the disk allows it
+    (APFS), so the copy costs no space until a file in it changes."""
+    if subprocess.run(["cp", "-cR", str(src), str(dest)], capture_output=True, check=False).returncode != 0:
+        remove(dest)
+        shutil.copytree(src, dest)
+    unlock(dest)
+    for p in [p for p in dest.rglob("*") if p.is_file() and finder_file(p)]:
+        p.unlink()
+
+
+def _chmod(root: Path, change) -> None:
+    for p in [root, *root.rglob("*")]:
+        if not p.is_symlink():
+            p.chmod(change(stat.S_IMODE(p.stat().st_mode)))
+
+
+def lock(root: Path) -> None:
+    """Read-only, files and folders: Finder (or a stray job) cannot write into it. ``rm -rf`` needs ``unlock`` first."""
+    _chmod(root, lambda m: m & ~0o222)
+
+
+def unlock(root: Path) -> None:
+    _chmod(root, lambda m: m | stat.S_IWUSR)
+
+
+def remove(root: Path) -> None:
+    if root.is_dir():
+        unlock(root)
+        shutil.rmtree(root)
+
+
+def stage(src: Path, staged: Path, inputs_file: Path | None = None) -> str:
+    """The weekly job, before it pushes: copy the run's cache to ``staged`` and prove the copy is exactly what
+    ``record`` recorded. Something that wrote to the cache after the record is caught here, by name."""
+    fp = (_read(inputs_file or INPUTS_FILE) or {}).get("fingerprint")
+    if not fp:
+        raise InputsMismatch("inputs.json names no inputs, so there is nothing to keep")
+    remove(staged)
+    _clone(src, staged)
+    check_exact(staged, fp)
+    lock(staged)
+    return fp
+
+
+def keep(staged: Path, dest: Path, inputs_file: Path | None = None) -> str:
+    """The weekly job, after the push: swap the staged copy in as the inputs main names, and check it where it lies."""
+    fp = (_read(inputs_file or INPUTS_FILE) or {}).get("fingerprint") or ""
+    check_exact(staged, fp)
+    old = dest.with_name(dest.name + ".old")
+    remove(old)
+    if dest.exists():
+        dest.rename(old)
+    staged.rename(dest)
+    remove(old)
+    check_exact(dest, fp)
+    return fp
+
+
 def _copy_mac_cache(fp: str, incoming: Path) -> None:
-    """A Mac-built pointer: copy the Mac weekly job's cache, once it is the one ``fp`` names. A
-    copy-on-write clone where the disk allows it (APFS), so the copy costs no space until a file in
-    it changes. The fingerprint is checked again on the copy by the caller."""
+    """A Mac-built pointer: copy the Mac weekly job's cache, once it is the one ``fp`` names. The
+    fingerprint is checked again on the copy by the caller."""
     src = mac_cache()
     have = _read(src / MANIFEST_NAME)
     if not have or have.get("fingerprint") != fp:
@@ -253,10 +352,7 @@ def _copy_mac_cache(fp: str, incoming: Path) -> None:
             f"main's inputs ({fp[:16]}) were built by the Mac mini's weekly job, and its cache at {src} "
             f"holds {(have or {}).get('fingerprint', 'nothing')[:16]}. Check out the commit that job built "
             f"last (normally origin/main), or wait for a running job to finish; the cache was left as it was.")
-    if subprocess.run(["cp", "-cR", str(src), str(incoming)], capture_output=True, check=False).returncode != 0:
-        shutil.rmtree(incoming, ignore_errors=True)
-        shutil.copytree(src, incoming)
-    log.info("sync-inputs: copied the Mac weekly job's inputs from %s", src)
+    _clone(src, incoming)
 
 
 def sync(zip_bytes: bytes | None = None, root: Path | None = None, inputs_file: Path | None = None) -> str:
@@ -284,10 +380,11 @@ def sync(zip_bytes: bytes | None = None, root: Path | None = None, inputs_file: 
                     if not str(target).startswith(str(incoming.resolve())):
                         raise SystemExit(f"refusing an artifact path outside the cache: {info.filename}")
                 z.extractall(incoming)
-        files = manifest(incoming)
-        if fingerprint(files) != fp:
-            raise SystemExit(f"the downloaded inputs hash to {fingerprint(files)[:16]}, not main's "
-                             f"{fp[:16]}; the cache was left as it was")
+        try:
+            files = check_exact(incoming, fp)
+        except InputsMismatch as e:
+            raise InputsMismatch(f"{e}; read from {mac_cache() if from_mac else 'the artifact'}; the cache was left as "
+                                 "it was") from None
         (incoming / MANIFEST_NAME).write_text(json.dumps({"fingerprint": fp, "files": files}, sort_keys=True))
         gitkeep = root / ".gitkeep"
         keep = gitkeep.read_bytes() if gitkeep.exists() else None
@@ -297,6 +394,23 @@ def sync(zip_bytes: bytes | None = None, root: Path | None = None, inputs_file: 
             (root / ".gitkeep").write_bytes(keep)
     finally:
         shutil.rmtree(incoming, ignore_errors=True)
-    log.info("sync-inputs: data/raw_cache is now the cache main was built from (%s, %d files)",
-             fp[:16], len(files))
+    log.info("sync-inputs: data/raw_cache is now the cache main was built from (%s, %d files%s)",
+             fp[:16], len(files), f", from {mac_cache()}" if from_mac else "")
     return fp
+
+
+def main(argv: list[str]) -> int:
+    """The weekly job's own steps (scripts/mac/weekly-refresh.sh): ``stage SRC STAGED``, ``keep STAGED DEST``;
+    and by hand ``lock DIR``."""
+    if len(argv) == 3 and argv[0] in ("stage", "keep"):
+        fp = {"stage": stage, "keep": keep}[argv[0]](Path(argv[1]), Path(argv[2]))
+        print(f"{argv[0]}: {argv[2]} is exactly what main's inputs.json names ({fp[:16]})")
+        return 0
+    if len(argv) == 2 and argv[0] == "lock":
+        lock(Path(argv[1]))
+        return 0
+    raise SystemExit("usage: python -m moleculefinder_etl.inputs stage SRC STAGED | keep STAGED DEST | lock DIR")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

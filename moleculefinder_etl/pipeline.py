@@ -814,7 +814,6 @@ def stage_export(settings: Settings) -> Path:
                                   today=inputs.refreshed_date(SNAPSHOTS / snapshot_export.META),
                                   products=staged, product_pairs=pairs, published=published,
                                   doors=door_data, compare_drawings=compare, findings=found)
-    inputs.after_export()
     non_empty = {k: len(v["entries"]) for k, v in boards.items() if v["entries"]}
     log.info("stage 4: export — %d molecules + %d leaderboards -> %s", len(molecules), len(non_empty), path)
     log.info("  boards: %s", non_empty)
@@ -827,6 +826,7 @@ def stage_export(settings: Settings) -> Path:
         in_findings = {lb.get("slug") for lb in ((found or {}).get(findings.DYES_FINDING) or {}).get("labels") or []
                        if isinstance(lb, dict)}
         _report_labels_ending(staged, in_findings)
+    inputs.after_export()                       # last: the record is taken after the run's last read or write of the cache
     return path
 
 

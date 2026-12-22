@@ -372,3 +372,40 @@ def test_the_failed_check_writes_the_stop_and_the_start_checks_it_before_buildin
     alarm = code.split("alarm() {", 1)[1].split("failed_heartbeat() {", 1)[0]
     assert "**Kind:** ${KIND_TEXT}" in alarm and "**Failing test:**" in alarm
     assert "a FAILED CHECK" in alarm and "a TRANSIENT FAULT" in alarm
+
+
+# ── the inputs copy (brief PASTED-2, 2026-12-22) ─────────────────────────────────────────────
+def test_the_inputs_copy_is_checked_before_the_commit_and_again_after_the_push_and_a_bad_one_fails_the_run():
+    code = _code(SCRIPT.read_text())
+    stage, commit = code.index('inputs stage "$RUN_CACHE" "$STAGED"'), code.index('git commit --quiet -m "$MSG"')
+    push, keep = code.index("git push --quiet origin HEAD:main & wait"), code.index('inputs keep "$STAGED" "$MAIN_INPUTS"')
+    assert stage < commit < push < keep < code.index('STEP="copy the snapshot into the web"')
+    for at in (stage, keep):
+        assert code[at:].splitlines()[1].strip().startswith('|| fail "')        # the alarm, never a WARNING
+    assert "WARNING: could not keep a copy" not in code and 'cp -cR "$RUN_CACHE"' not in code
+
+
+def test_a_failed_copy_reaches_the_alarm_with_the_files_name(tmp_path):
+    """The script's own lines, run with a stand-in for Python that refuses as inputs.py does."""
+    text = SCRIPT.read_text()
+    a = text.index('STEP="the inputs copy, checked against inputs.json"')
+    block = text[a:text.index("# ── commit the snapshot", a)]
+    py = tmp_path / "py"
+    py.write_text("#!/bin/bash\necho 'a log line' >&2\necho \"the inputs differ from main's record: pubchem/x.json: extra (y)\" >&2\nexit 1\n")
+    py.chmod(0o755)
+    r = subprocess.run(["/bin/bash", "-c", 'set -uo pipefail; say() { :; }; tilde() { cat; }; fail() { echo "FAIL $*"; exit 1; }\n'
+                        + block + "\necho went on"], capture_output=True, text=True, check=False,
+                       env={"PATH": "/usr/bin:/bin", "PY": str(py), "MAIN_INPUTS": str(tmp_path / "m"), "DRY": "0",
+                            "RUN_DIR": str(tmp_path), "RUN_CACHE": str(tmp_path / "c")})
+    assert r.returncode == 1 and "went on" not in r.stdout
+    assert r.stdout.startswith("FAIL ") and "pubchem/x.json: extra" in r.stdout and "a log line" not in r.stdout
+
+
+def test_the_tidy_can_delete_a_read_only_copy(tmp_path):
+    line = next(x for x in SCRIPT.read_text().splitlines() if x.startswith("drop_copy() {"))
+    d = tmp_path / "inputs-main.new" / "pubchem"
+    d.mkdir(parents=True)
+    (d / "a.json").write_text("{}")
+    subprocess.run(["chmod", "-R", "a-w", str(d.parent)], check=True)
+    subprocess.run(["/bin/bash", "-c", f'{line}\ndrop_copy "$1"; drop_copy "$1"', "x", str(d.parent)], check=True)
+    assert not d.parent.exists()

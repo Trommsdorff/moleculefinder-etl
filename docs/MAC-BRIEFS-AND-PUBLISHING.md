@@ -62,7 +62,8 @@ costs nothing. **The session's changes file cites the brief's line numbers**, so
    "The brief <name> did not start: a Claude Code session was still working at 22:00 (pid ..., ...)". Any other reason
    at 22:00 sends nothing, as before (the heartbeat, and COWORK-TODAY's "The brief runner did not start").
 4. **Main first** (HOUSEKEEPING-1, 2026-12-17): the runner clones GitHub's `main` (`<date>-main-suite/` in the work
-   folder) and runs the whole ETL suite on it, after `sync-inputs`. **Main red, or not checkable: no session starts**, the
+   folder) and runs the whole ETL suite on it, after `sync-inputs` (a copy of the weekly job's read-only `inputs-main`;
+   when it refuses, the email and the heartbeat name the first files that differ: `MAC-WEEKLY-REFRESH.md` section 6a). **Main red, or not checkable: no session starts**, the
    brief stays in the inbox, **today's one start is not used**, the heartbeat says `BLOCKED` with the failing tests, and
    an ACTION email ("brief <name> BLOCKED (main is red)") names them. Main must be fixed first; the brief runs the next
    evening on its own. (2026-12-16: release C's session went green on a main whose date test had expired that day.)

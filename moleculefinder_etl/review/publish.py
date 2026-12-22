@@ -741,6 +741,12 @@ def _sh(cmd: list[str], cwd: Path, timeout: float = 3600, env: dict | None = Non
             "tail": "\n".join(out.strip().splitlines()[-20:]), "_out": out}
 
 
+def last_line(s: dict, n: int) -> str:
+    """A refused command's own words: its last line (``sync-inputs`` names there the files that differ), without the
+    log lines above it, which used to fill the space."""
+    return _short(next((x for x in reversed(s["tail"].splitlines()) if x.strip()), "no output"), n)
+
+
 def _step(steps: list, name: str, s: dict, ok: bool, summary: str = "") -> bool:
     steps.append({"step": name, "ok": ok, "rc": s.get("rc"), "seconds": s.get("seconds"), "summary": summary or
                   ("passed" if ok else _short(s.get("tail"), 400))})
@@ -772,7 +778,7 @@ def etl_checks(etl: Path, base: str, venv: Path, log=print) -> dict:
     log("── sync-inputs (the inputs the merge names)")
     s = _sh([py, "-m", "moleculefinder_etl.cli", "sync-inputs"], etl, 1800)
     if not _step(steps, "sync-inputs", s, s["rc"] == 0):
-        failed.append(f"sync-inputs: {_short(s['tail'], 300)}")
+        failed.append(f"sync-inputs: {last_line(s, 600)}")
         return {"passed": False, "failed": failed, "held": held, "steps": steps}
     log("── the ETL suite (all of it, outside any box)")
     s = _sh([py, "-m", "pytest", "-q", "-p", "no:cacheprovider"], etl, 3600)

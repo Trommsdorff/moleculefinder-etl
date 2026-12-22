@@ -234,7 +234,7 @@ def main_suite(dest: Path, url: str, venv: Path, log=print) -> dict:
         py = str(venv / "bin" / "python3")
         s = publish._sh([py, "-m", "moleculefinder_etl.cli", "sync-inputs"], dest, 1800)
         if s["rc"] != 0:
-            res["error"] = "sync-inputs failed on main: " + _short(s["tail"], 200)
+            res["error"] = "sync-inputs failed on main: " + publish.last_line(s, 600)
             return res
         log("── the ETL suite on GitHub's main, before any session")
         s = publish._sh([py, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE"], dest, 3600)

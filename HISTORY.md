@@ -2,6 +2,15 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief PASTED-2: the inputs copy is exact, checked and read-only (2026-12-22; branch `pasted-2-inputs-copy`)
+Brief `PASTED-2-INPUTS-COPY-PROMPT.md` (Cowork, 2026-12-22), run by hand. Report `../PASTED-2-REPORT.md`.
+- **Cause:** Finder wrote `.DS_Store` into the weekly job's `inputs-main` on 2026-12-21 at 19:53:57; 0 of the 6,768
+  recorded inputs had changed. `manifest()` counted it, so `sync-inputs` refused and the 20:07 brief was BLOCKED.
+- **Fix** (`inputs.py`, `weekly-refresh.sh`, `pipeline.py`): Finder's files are never inputs; the record is the export's
+  last act; the copy is proved against `inputs.json` before the commit (`inputs stage`) and again after the push (`inputs
+  keep`), a mismatch failing the run with the alarm; `inputs-main` is read-only. A refusal names the first files that
+  differ, and the runner and the gate carry that line whole (`publish.last_line`). Docs: MAC-WEEKLY-REFRESH.md 6a.
+
 ## Brief PASTED-1: American addresses, idle sessions, the spelling check, four drawings (2026-12-20; branch `pasted-1-2026-12`)
 Brief `PASTED-1-ADDRESSES-CHECK-DRAWINGS-PROMPT.md` (Cowork, 2026-12-20), run by hand. Report `../PASTED-1-REPORT.md`.
 - **Part A, twelve addresses:** `sources/seeds/slug_renames.yaml` is the one list (nine molecules, the hubs
