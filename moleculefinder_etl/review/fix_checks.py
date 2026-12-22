@@ -248,8 +248,10 @@ if (cmd === "extract") {
   fs.writeFileSync(b, JSON.stringify(res, null, 0));
   console.log(`${n} pages extracted`);
 } else {
-  const { problems, seen } = compare(JSON.parse(fs.readFileSync(a, "utf8")), JSON.parse(fs.readFileSync(b, "utf8")));
+  const { problems, seen, warnings } = compare(JSON.parse(fs.readFileSync(a, "utf8")), JSON.parse(fs.readFileSync(b, "utf8")));
   console.log(`expected differences seen: ${seen.length}`);
+  // an allowance main already carries allows nothing (brief PASTED-3): named, never a failure
+  for (const w of (warnings ?? []).slice(0, 10)) console.log(`WARNING: ${w}`);
   if (problems.length) { console.log(`FAIL, ${problems.length} unexpected:\n  ${problems.slice(0, 40).join("\n  ")}`); process.exit(1); }
   console.log("OK: every frozen string identical to main's build");
 }
@@ -271,9 +273,10 @@ DESCRIPTION_FIELDS = ("description", "og:description", "twitter:description")
 
 def frozen_differences(main: dict, branch: dict) -> list[dict]:
     """The same grouping as the publish gate's ``frozen_diff``: one entry per page and kind (a title with its og:title,
-    a description with its OpenGraph and Twitter copies), pages on both builds only."""
+    a description with its OpenGraph and Twitter copies), pages on both builds only. ``_allowed`` is not a page: it is
+    where an extract keeps the allowances its own tree listed (web scripts/frozen-text.mjs, brief PASTED-3)."""
     seen: dict = {}
-    for page in sorted(set(main) & set(branch)):
+    for page in sorted((set(main) & set(branch)) - {"_allowed"}):
         a, b = main[page] or {}, branch[page] or {}
         for field in sorted(set(a) | set(b)):
             if json.dumps(a.get(field), sort_keys=True) == json.dumps(b.get(field), sort_keys=True):

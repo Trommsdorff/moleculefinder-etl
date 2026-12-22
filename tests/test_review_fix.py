@@ -8,6 +8,8 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -456,6 +458,42 @@ def test_the_frozen_text_check_never_passes_silently():
     assert 'import { extract, compare } from "./scripts/frozen-text.mjs"' in d
     assert "no page extracted" in d and "process.exit(1)" in d
     assert "scripts/frozen-text.mjs\", \"extract\"" not in Path(fix_checks.__file__).read_text()
+
+
+def test_an_allowance_main_already_carries_never_fails_a_later_branch(tmp_path):
+    """Brief PASTED-3 (2026-12-22): PASTED-1's EXPECTED entries, on main and never cleared, failed every later branch's
+    ``checks.sh web``. The box's own driver, on the web's real frozen-text.mjs with that stale entry put back."""
+    from moleculefinder_etl.review import fix_checks
+    real = Path(__file__).resolve().parents[2] / "moleculefinder-web"
+    if not (real / "scripts" / "frozen-text.mjs").exists() or not shutil.which("node"):
+        pytest.skip("the web repo or node is not beside this one")
+    web = tmp_path / "a folder with a space"
+    (web / "lib").mkdir(parents=True)
+    shutil.copytree(real / "scripts", web / "scripts")
+    shutil.copy2(real / "lib" / "renamed-addresses.mjs", web / "lib")
+    f = web / "scripts" / "frozen-text.mjs"
+    src, n = re.subn(r"^export const EXPECTED = \{.*?\};$", 'export const EXPECTED = '
+                     '{ "m/amylose": { brief: "PASTED-1", fields: ["title"] } };', f.read_text(), count=1, flags=re.MULTILINE | re.DOTALL)
+    assert n == 1
+    f.write_text(src)
+    app = web / ".next" / "server" / "app" / "m"
+    app.mkdir(parents=True)
+
+    def extract(title: str, name: str) -> str:
+        (app / "amylose.html").write_text(f"<title>{title}</title>")
+        r = fix_checks.frozen(web, tmp_path / name)
+        assert r["rc"] == 0, r["tail"]
+        return str(tmp_path / name)
+
+    main, later, moved = extract("New", "main.json"), extract("New", "later.json"), extract("Other", "moved.json")
+    ok = fix_checks.frozen_js(web, "compare", main, later)
+    assert ok["rc"] == 0 and "WARNING: m/amylose title (PASTED-1)" in ok["tail"]
+    bad = fix_checks.frozen_js(web, "compare", main, moved)
+    assert bad["rc"] == 1 and "m/amylose: title changed" in bad["tail"]
+    # the brief session's list of differences reads pages only, never the record of allowances
+    a, b = json.loads(Path(main).read_text()), json.loads(Path(moved).read_text())
+    b["_allowed"] = {"EXPECTED": {}}
+    assert [d["page"] for d in fix_checks.frozen_differences(a, b)] == ["/m/amylose"]
 
 
 def test_every_test_the_box_leaves_out_exists_and_the_list_stays_short():

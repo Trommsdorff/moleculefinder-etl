@@ -2,6 +2,14 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief PASTED-3: a stale allow-list and the License line (2026-12-22; branch `pasted-3-2026-12`)
+Brief `PASTED-3-STALE-EXPECTED-PROMPT.md` (Cowork, 2026-12-22), run by hand. Report `../PASTED-3-REPORT.md`.
+- **The source review reads "License"** (the fix agent's 5f36a2b, queue line q7ff79c): 24 medicine pages were reported as
+  missing a line they show. A test ties the review's labels to the ones the web's molecule page prints.
+- **`checks.sh web` no longer fails on an allowance main already carries.** The web's `frozen-text.mjs` now ends an entry
+  once main lists it (web HISTORY.md); `fix_checks.py` prints its warnings and leaves the record `_allowed` out of the
+  brief session's list of differences. The publish gate never read `EXPECTED`, and is unchanged.
+
 ## Brief PASTED-2: the inputs copy is exact, checked and read-only (2026-12-22; branch `pasted-2-inputs-copy`)
 Brief `PASTED-2-INPUTS-COPY-PROMPT.md` (Cowork, 2026-12-22), run by hand. Report `../PASTED-2-REPORT.md`.
 - **Cause:** Finder wrote `.DS_Store` into the weekly job's `inputs-main` on 2026-12-21 at 19:53:57; 0 of the 6,768
