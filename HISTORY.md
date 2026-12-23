@@ -16,6 +16,10 @@ Brief `PASTED-4-RED-MAIN-VALTREX-UBIQUINOL-PROMPT.md` (Cowork, 2026-12-23), run 
 - **C, lines 7 and 8:** ubiquinol moves from CID 6504740 (a CoQ10 impurity, C59H94O4) to 9962735 (C59H92O4, 865.4), with
   its deliberate redraw (`docs/DRAWING-RECIPES.md` section 21). Three PubChem POSTs, all for the new CID; built twice more,
   byte-identical, 0 POSTs.
+- **The publish gate could not compare any web build** (found on the way): it copied only main's `scripts`, and since
+  PASTED-1 `frozen-text.mjs` imports a file in `lib`, so every web publish was BLOCKED as "main's web build failed" (the
+  fix agent's branch, 2026-12-22 14:31). It copies both now (`publish.main_tools`), and a test runs main's real extract
+  from the gate's own copy.
 
 ## Brief PASTED-3: a stale allow-list and the License line (2026-12-22; branch `pasted-3-2026-12`)
 Brief `PASTED-3-STALE-EXPECTED-PROMPT.md` (Cowork, 2026-12-22), run by hand. Report `../PASTED-3-REPORT.md`.

@@ -12,6 +12,7 @@ import datetime as dt
 import fnmatch
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -1010,3 +1011,21 @@ def test_the_resubmit_command_is_in_the_gate_s_cli():
     out = subprocess.run([sys.executable, "-m", "moleculefinder_etl.review.publish", "--help"], cwd=ROOT,
                          capture_output=True, text=True, check=True).stdout
     assert "--resubmit" in out and "--no-push" in out
+
+
+def test_mains_frozen_text_runs_from_the_gates_own_copy(tmp_path):
+    """The gate copies main's extract out of the web repository and runs it there. On 2026-12-22 the copy lacked a file the
+    extract imports, so every web publish was BLOCKED. The real web repo's main, the real copy, the real driver."""
+    web = Path(__file__).resolve().parents[2] / "moleculefinder-web"
+    if not (web / ".git").exists() or not shutil.which("node"):
+        pytest.skip("the web repo or node is not beside this one")
+    publish.main_tools(web, "origin/main", tmp_path)
+    app = tmp_path / "app" / "m"
+    app.mkdir(parents=True)
+    (app / "caffeine.html").write_text("<title>Caffeine</title>")
+    env = {**os.environ, "FT_MOD": (tmp_path / "main" / "scripts" / "frozen-text.mjs").as_uri(), "FT_APP": str(tmp_path / "app"),
+           "FT_OUT": str(tmp_path / "out.json")}
+    r = subprocess.run(["node", "--input-type=module", "-e", publish.FROZEN_DRIVER], cwd=web, env=env, capture_output=True, text=True,
+                       timeout=60, check=False)
+    assert r.returncode == 0, r.stderr[-600:]
+    assert json.loads((tmp_path / "out.json").read_text())["m/caffeine"]["title"] == "Caffeine"

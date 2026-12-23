@@ -652,11 +652,8 @@ class Ops:
         return etl_checks(etl, base, self.state_dir / "gate-venv", self.log)
 
     def web_prepare(self, web: Path, base: str, tools: Path) -> None:
-        """Main's own frozen-text extract (with the files beside it; a branch cannot change what is compared), and the
-        web's packages."""
-        (tools / "main").mkdir(exist_ok=True)
-        arc = subprocess.run(["git", "archive", base, "scripts"], cwd=str(web), capture_output=True, check=True, timeout=300)
-        subprocess.run(["tar", "-x", "-C", str(tools / "main")], input=arc.stdout, check=True, timeout=300)
+        """Main's own frozen-text extract (a branch cannot change what is compared), and the web's packages."""
+        main_tools(web, base, tools)
         node_modules(web, self.log)
 
     def web_main(self, web: Path, tools: Path) -> dict:
@@ -815,6 +812,15 @@ def etl_checks(etl: Path, base: str, venv: Path, log=print) -> dict:
 
 
 # ── the web (rule 1, and the builds rules 3 and 4 read) ──────────────────────────────────────────────────────────────
+def main_tools(web: Path, base: str, tools: Path) -> None:
+    """Main's ``scripts`` and ``lib`` into ``tools/main``: ``frozen-text.mjs`` and what it imports. PASTED-1 made it import
+    ``../lib/renamed-addresses.mjs``; with ``scripts`` alone no extract ran, and every web publish was BLOCKED as "main's
+    web build failed" (2026-12-22)."""
+    (tools / "main").mkdir(exist_ok=True)
+    arc = subprocess.run(["git", "archive", base, "scripts", "lib"], cwd=str(web), capture_output=True, check=True, timeout=300)
+    subprocess.run(["tar", "-x", "-C", str(tools / "main")], input=arc.stdout, check=True, timeout=300)
+
+
 FROZEN_DRIVER = r"""
 import fs from "node:fs";
 const mod = await import(process.env.FT_MOD);
