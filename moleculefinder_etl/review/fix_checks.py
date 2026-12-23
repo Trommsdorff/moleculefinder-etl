@@ -74,7 +74,10 @@ SANDBOX_DESELECT = (
         "test_3_model", "test_4_machinery", "test_5_things_that_work", "test_6_leftovers",
         "test_7_a_break_at_a_declared_soft_hyphen_is_fine_and_any_other_is_a_finding", "test_7_cut_off",
         "test_8_copy_rules_and_names_are_not_claims", "test_no_event_and_no_analytics_request_reaches_the_server",
-        "test_screenshots_and_strip_labels", "test_the_page_text_is_saved_beside_the_strips_at_1280")),
+        "test_screenshots_and_strip_labels", "test_the_page_text_is_saved_beside_the_strips_at_1280",
+        # PASTED-4 (2026-12-22): they start a browser and kill it; the publish gate runs them, outside the box
+        "test_a_stalled_browser_is_replaced_and_costs_one_page_at_most", "test_a_stall_is_said_in_the_report",
+        "test_the_driver_that_would_be_killed_is_found")),
 )
 
 

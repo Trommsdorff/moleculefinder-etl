@@ -838,6 +838,20 @@ hypoxanthine 9-substituted, N1-H; aciclovir and valaciclovir: guanine 9-substitu
 sugar to fix its tautomer; drawn 7H, PubChem's record). The only pair drawing with a nucleobase, fluorouracil vs
 uracil, did not move.
 
+## 21. Ubiquinol, drawn from its right record (brief PASTED-4, 2026-12-22)
+
+A deliberate redraw, approved in the brief (lines 7 and 8). The catalog row named PubChem CID 6504740, which is
+"Ubidecarenone (Coenzyme Q10) Impurity 47", C59H94O4: its ring had two double bonds, not three. The row now names CID
+9962735, Ubiquinol, C59H92O4 (`scope_b_core.csv`; the reason is beside `SCOPE_B_CSV` in `canon.py`). No recipe, palette or
+pattern changed, and no valve was used. The guard matches records by CID, so it lists the change as four lines and nothing
+else: `ubiquinol` structure drawing and structure parts "new, a new molecule", and the same two "removed, the molecule left
+the catalog". Every other drawing, part set, pair and repeat unit is carried.
+
+The new drawing's key is `b04470282f008d7d1d5c00593c1c6caa5ea08152`. It was rendered and read against the record's SMILES: a benzene ring with
+two OH opposite each other, two OCH3, one CH3 and the ten-unit tail; all 63 heavy atoms. The parts changed with it (phenol,
+ether, benzene ring; before, an alcohol). Before and after: `trust-reports/drawings-review/pasted-4/`. A test holds the key and
+the structure (`tests/test_pasted_4.py`). PubChem has no 3D record for this CID, so the page shows none, as before.
+
 ## Seeing a layer
 
 `drawings.compose(record["structure_svg"], part["layer"])` returns the drawing with the part under

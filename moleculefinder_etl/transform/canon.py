@@ -290,6 +290,10 @@ def household_seed() -> list[dict]:
 
 # ── Scope B everyday-core canon (the curated 489, not a demand slice of 119M) ──
 SCOPE_B_CSV = SEEDS_DIR / "scope_b_core.csv"
+# Ubiquinol's row moved from CID 6504740 to CID 9962735 (brief PASTED-4, 2026-12-22; chemistry read q227215). 6504740 is
+# "Ubidecarenone (Coenzyme Q10) Impurity 47", C59H94O4: a cyclohexadiene ring with two hydrogens too many. Read on PubChem
+# that day, 9962735 is ubiquinol: C59H92O4, 865.4 g/mol, InChIKey QNTNKSLOFHEFPK-UPTCCGCDSA-N, UNII M9NL0C577Y, a
+# 1,4-benzenediol, two hydrogens more than coenzyme Q10 (C59H90O4). tests/test_pasted_4.py holds the four values.
 
 # Fluorine's record is the F2 molecule (CID 24524, F-F, 37.997 g/mol), as iodine's is I2, not PubChem's fluorine atom
 # (CID 5360525): TRUST-8B finding 7, held behind FLUORINE_F2_HELD until the freeze release, flipped and deleted in release

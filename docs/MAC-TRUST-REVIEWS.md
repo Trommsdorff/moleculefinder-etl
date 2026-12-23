@@ -464,7 +464,11 @@ mid-word ("Magnesium diglyci.", live until 2026-11-27), and the copy rules on th
   minutes, 1,137 page-widths not read). Since then **a prefetch is answered inside the browser with an empty 204 and
   never sent** (`walk.is_prefetch`; a page the reader opens is still fetched from the server), every page call has a
   30-second limit (`ACTION_TIMEOUT_MS`), a width whose browser stops answering is ended at the read's deadline plus 5
-  minutes and its pages are "not read" (the 07:05 read of 2026-12-03 hung for the whole hour and wrote no report), and
+  minutes and its pages are "not read" (the 07:05 read of 2026-12-03 hung for the whole hour and wrote no report; since
+  PASTED-4, 2026-12-22, that is only the last resort: **a page has 120 seconds, `PAGE_LIMIT_S`**, everything on it
+  included, because Playwright puts no limit of its own on some calls (reading the page, a response's text, a new tab).
+  Past it the browser is killed and replaced and the page read once more; twice on one page is "not read", the walk goes
+  on, and the report's notes name the page), and
   each page's saved text says when it was read (`read_at`, which the chemistry read and the checker check against the
   live deploy). The report's timing line divides by the pages actually walked and counts the prefetches answered.
 

@@ -1,7 +1,7 @@
 {
  "source": "FDA Substance Registration System (UNII_Records_4Aug2026.txt)",
  "how": {"direct": ["cid", "inchikey", "pubchem", "substance"], "by_rule": ["parent", "skeleton", "alias"]},
- "count": 1146,
+ "count": 1147,
  "uniis": {
   "00072J7XWS": {"slug": "germanium", "how": "cid", "name": "GERMANIUM"},
   "008PUV3986": {"slug": "meclizine", "how": "parent", "name": "MECLIZINE MONOHYDROCHLORIDE ANHYDROUS"},
@@ -708,7 +708,7 @@
   "G07GZ97H65": {"slug": "clotrimazole", "how": "cid", "name": "CLOTRIMAZOLE"},
   "G2SH0XKK91": {"slug": "retinol", "how": "cid", "name": "RETINOL"},
   "G3P28OML5I": {"slug": "tamsulosin", "how": "cid", "name": "TAMSULOSIN"},
-  "G447S0T1VC": {"slug": "valacyclovir", "how": "parent", "name": "VALACYCLOVIR HYDROCHLORIDE"},
+  "G447S0T1VC": {"slug": "valacyclovir", "how": "alias", "name": "VALACYCLOVIR HYDROCHLORIDE"},
   "G63QQF2NOX": {"slug": "avobenzone", "how": "cid", "name": "AVOBENZONE"},
   "G7RIW8S0XP": {"slug": "terbinafine", "how": "cid", "name": "TERBINAFINE"},
   "GA49J4310U": {"slug": "sulforaphane", "how": "pubchem", "name": "SULFORAPHANE"},
@@ -829,6 +829,7 @@
   "M439R54A1D": {"slug": "ethanethiol", "how": "cid", "name": "ETHANETHIOL"},
   "M4I0D6VV5M": {"slug": "calcium-chloride", "how": "alias", "name": "CALCIUM CHLORIDE"},
   "M94176HJ2F": {"slug": "inositol", "how": "pubchem", "name": "CHIRO-INOSITOL"},
+  "M9NL0C577Y": {"slug": "ubiquinol", "how": "cid", "name": "UBIQUINOL"},
   "ME8KD9K6LP": {"slug": "methyl-cellulose", "how": "pubchem", "name": "METHYLCELLULOSE (4 MPA.S)"},
   "MHM278SD3E": {"slug": "montelukast", "how": "cid", "name": "MONTELUKAST"},
   "ML30MJ2U7I": {"slug": "magnesium-sulfate", "how": "cid", "name": "MAGNESIUM SULFATE ANHYDROUS"},

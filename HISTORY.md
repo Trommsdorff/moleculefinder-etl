@@ -2,6 +2,21 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief PASTED-4: a browser that stops answering, Valtrex, ubiquinol (2026-12-22; branch `pasted-4-2026-12`)
+Brief `PASTED-4-RED-MAIN-VALTREX-UBIQUINOL-PROMPT.md` (Cowork, 2026-12-23), run by hand. Report `../PASTED-4-REPORT.md`.
+- **A, main was red at 20:07 on 12-22:** the browser tests did run; at 20:10:37 the 1280 px browser stopped answering on
+  one fixture page, the walk waited its 30 minutes, and two pages were "not read" (4 tests). The live walk of 2026-12-10
+  had the same stall. Playwright puts no limit on some calls. A page now has 120 seconds (`walk.PAGE_LIMIT_S`); past it
+  the browser is killed and replaced and the page read once more. Which call hung was not found (it does not reproduce).
+- **A suite run on the Mac without the browser tests is red** (`test_on_the_mac_the_browser_tests_run`).
+- **B, line 5:** an active ingredient's own code is read through `unii_aliases.yaml` before its active moiety
+  (`products._resolve`), and valacyclovir hydrochloride G447S0T1VC is in the list. Of 558 label actives, Valtrex alone moves
+  (acyclovir to valacyclovir). Line 6: both stay prescription, acyclovir on NDA 018604 and Zovirax, valacyclovir on NDA
+  020487 and Valtrex.
+- **C, lines 7 and 8:** ubiquinol moves from CID 6504740 (a CoQ10 impurity, C59H94O4) to 9962735 (C59H92O4, 865.4), with
+  its deliberate redraw (`docs/DRAWING-RECIPES.md` section 21). Three PubChem POSTs, all for the new CID; built twice more,
+  byte-identical, 0 POSTs.
+
 ## Brief PASTED-3: a stale allow-list and the License line (2026-12-22; branch `pasted-3-2026-12`)
 Brief `PASTED-3-STALE-EXPECTED-PROMPT.md` (Cowork, 2026-12-22), run by hand. Report `../PASTED-3-REPORT.md`.
 - **The source review reads "License"** (the fix agent's 5f36a2b, queue line q7ff79c): 24 medicine pages were reported as

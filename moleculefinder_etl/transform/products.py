@@ -25,9 +25,9 @@ INPUTS
   and a Wikidata item (chocolate is the curated hub, the chocolate world and Q195): the page is
   their union, curated first, one entry per molecule.
 
-MATCHING IS DETERMINISTIC. A label ingredient is a molecule when its UNII code (or, failing
-that, its active moiety's UNII) is one of the UNIIs PubChem lists for that molecule's CID. A
-Wikidata part is a molecule when its QID is the molecule's ``wikidata_qid``. No name matching,
+MATCHING IS DETERMINISTIC. A label ingredient is a molecule when its UNII code (directly, or as a form or salt on the
+hand list ``unii_aliases.yaml``; failing that, its active moiety's UNII) is one of the UNIIs PubChem lists for that
+molecule's CID. A Wikidata part is a molecule when its QID is the molecule's ``wikidata_qid``. No name matching,
 no Wikipedia prose, no Open Food Facts (share-alike; blocked in ``sources/registry.py``). A UNII
 two molecules share names neither.
 
@@ -725,6 +725,13 @@ def _resolve(ing: dict, by_unii: dict[str, tuple[str, str]], by_parent: dict[str
     """(slug, how, the code it was decided on) for one label ingredient, or (None, None, None)."""
     if ing.get("unii") and ing["unii"] in by_unii:
         return by_unii[ing["unii"]][0], "unii", ing["unii"]
+    # THE INGREDIENT BEFORE ITS MOIETY (brief PASTED-4, 2026-12-22). A hand ALIAS on the ingredient's own code is a
+    # ruling on exactly that code, a salt or form of a molecule with a page, so it is read before the active moiety:
+    # Valtrex's label holds valacyclovir hydrochloride and names acyclovir only as the part that acts in the body. The
+    # two rules (parent, skeleton) are never applied to an active's own code: the parent of zinc acetate is acetic acid.
+    own = by_parent.get(ing.get("unii") or "")
+    if own is not None and own[1] == "alias":
+        return own[0], own[1], ing["unii"]
     for m in ing.get("moiety") or []:
         if m in by_unii:
             return by_unii[m][0], "moiety", m
@@ -735,12 +742,6 @@ def _resolve(ing: dict, by_unii: dict[str, tuple[str, str]], by_parent: dict[str
     for u in ing.get("moiety") or [ing.get("unii")]:
         if u and u in by_parent:
             return by_parent[u][0], by_parent[u][1], u
-    # A hand ALIAS on the active's own code is a ruling on exactly that code, so it still applies
-    # when the moiety reached nothing (trust run 3: magnesium carbonate hydrate as an active, whose
-    # moiety is the carbonate ion). The two rules are never applied to an active's own code.
-    own = by_parent.get(ing.get("unii") or "")
-    if own is not None and own[1] == "alias":
-        return own[0], own[1], ing["unii"]
     return None, None, None
 
 

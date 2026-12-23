@@ -8,7 +8,7 @@ Pinned here, on fixed inputs:
   list, and to neither when both or none do;
 * ``parent_index``: the FDA's InChIKey skeleton decides a stereo form with no parent at all; a
   hand alias wins over the rules;
-* ``_resolve``: an alias on an active's own code applies after its moiety reached nothing, and
+* ``_resolve``: an alias on an active's own code applies before its moiety (PASTED-4), and
   the two rules never do;
 * ``warm``: the parent of an unclaimed label UNII is asked by the FDA's CID when the table has
   one (cached by CID), else by the synonym (cached by UNII); a fresh table is fetched once;

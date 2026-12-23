@@ -68,11 +68,11 @@ code build. **The build here is checked by running it twice: byte-identical, and
 ```bash
 ./.venv/bin/python3 -m moleculefinder_etl.cli sync-inputs
 ./.venv/bin/python3 -m moleculefinder_etl.cli all       # = mfetl all
-./.venv/bin/python3 -m pytest                           # offline tests must stay green
+./.venv/bin/python3 -m pytest                           # THE suite, as the runner and gate run it; a browser skip fails
 ./.venv/bin/ruff check .
 ./.venv/bin/python3 -m moleculefinder_etl.cli migrate [--apply]
 ```
-Fresh setup: `uv sync --frozen --extra dev` (no pip). After a run, `npm run sync-data` in the web.
+Fresh setup: `uv sync --frozen --extra dev --extra walk` (no pip). After a run, `npm run sync-data` in the web.
 
 ## How it flows (disk-to-disk, resumable)
 - `stage_seed` → `data/seed/canon.parquet` (marquee names→CID + curated CIDs + Wikidata notability, ranked by pageviews).

@@ -4,13 +4,17 @@ Local fixture pages (tests/fixtures/walk/), one per check, each carrying the pro
 page that must give none; served by a local server that counts every request it receives, so the event and analytics
 block is proved against a real network: none of those requests may reach it. The browser tests need Playwright (the
 optional extra `walk`) and a Chromium browser on the machine (walk.BROWSERS); without them they skip, and the text-only
-path ("pixels not checked") is tested on its own.
+path ("pixels not checked") is tested on its own. ON THE MAC A SKIP IS A FAILURE (PASTED-4, 2026-12-22):
+``test_on_the_mac_the_browser_tests_run`` fails a run whose Python has no Playwright or that finds no browser, whoever
+starts it (a session, the brief runner, the publish gate, the fix agent).
 """
 from __future__ import annotations
 
 import datetime as dt
 import http.server
 import json
+import os
+import sys
 import threading
 from collections import Counter
 from pathlib import Path
@@ -36,6 +40,14 @@ BROWSER = _have_browser()
 needs_browser = pytest.mark.skipif(not BROWSER, reason="Playwright or a Chromium browser is not installed here")
 
 
+def test_on_the_mac_the_browser_tests_run():
+    """The one suite command (``./.venv/bin/python3 -m pytest``) runs the browser tests on the Mac, or it is red."""
+    if sys.platform != "darwin" or os.environ.get("GITHUB_ACTIONS"):
+        pytest.skip("not the Mac: the browser tests may skip here")
+    assert BROWSER, ("the reader walk's browser tests would skip, and a skip is not a pass on the Mac. Install Playwright "
+                     "with `uv sync --frozen --extra dev --extra walk`; the browser is the first of " + ", ".join(walk.BROWSERS))
+
+
 class _Handler(http.server.BaseHTTPRequestHandler):
     hits: ClassVar[Counter] = Counter()
 
@@ -45,6 +57,10 @@ class _Handler(http.server.BaseHTTPRequestHandler):
     def _serve(self, body: bool) -> None:
         path = self.path.split("?")[0]
         type(self).hits[(self.command, path)] += 1
+        if path == "/stuck-once" and type(self).hits[(self.command, path)] > 1:
+            path = "/clean"                                          # the browser stalls on the first read only
+        elif path == "/stuck-once":
+            path = "/stuck"
         name = "index.html" if path == "/" else walk.shot_name(path) + (".html" if "." not in path.rsplit("/", 1)[-1] else "")
         f = FIX / name
         if not f.is_file():
@@ -285,6 +301,45 @@ def test_blocked_reason_rules():
 def test_event_name():
     assert walk.event_name('{"name": "share", "meta": {}}') == "share"
     assert walk.event_name("not json") is None and walk.event_name(None) is None
+
+
+# ── a browser that stops answering (PASTED-4, 2026-12-22) ──────────────────────────────────────────────────────────
+@needs_browser
+def test_a_stalled_browser_is_replaced_and_costs_one_page_at_most(server, tmp_path):
+    """2026-12-22 20:10: the 1280 px browser never answered on one page; the walk waited 30 minutes, lost every page after
+    it and turned main red. The stuck fixture's script never yields, so the probe (which has no timeout) never returns."""
+    site, handler = server
+    results, state, before = [], {}, handler.hits.copy()
+    walk.walk_width(1280, ["/clean", "/stuck-once", "/stuck", "/block"], site, walk.find_browser(), None, DAY, results,
+                    threading.Lock(), state, actions={}, expect={}, page_limit_s=4)
+    why = {r["path"]: r.get("why") for r in results}
+    assert [r["path"] for r in results] == ["/clean", "/stuck-once", "/stuck", "/block"]          # each page once
+    assert why["/clean"] is None and why["/stuck-once"] is None and why["/block"] is None
+    assert why["/stuck"] == "not read: the browser stopped answering on this page twice (4 s each)"
+    assert state[1280]["stalled"] == ["/stuck-once", "/stuck", "/stuck"]
+    assert state[1280]["blocked"] and not state[1280]["leaked"]                                     # still the same router
+    assert not [k for k in handler.hits - before if k[0] == "POST"]
+
+
+@needs_browser
+def test_a_stall_is_said_in_the_report(server, tmp_path, monkeypatch):
+    site, handler = server
+    monkeypatch.setattr(walk, "WIDTHS", (1280,))
+    monkeypatch.setattr(walk.walk_width, "__defaults__", (*walk.walk_width.__defaults__[:-1], 4))
+    handler.hits.pop(("GET", "/stuck-once"), None)
+    data = walk.run(out=tmp_path / "out", snap=_snapshot(tmp_path), day=DAY, site=site, larger=False,
+                    sitemap_xml="<urlset/>", pinned={"/stuck-once": "fixture"}, sample_size=0, actions={}, expect={})
+    assert data["not_read"] == [] and data["walked"] == {"1280": 1} and data["pixels"] is True
+    assert data["notes"] == ["the browser at 1280 px stopped answering on /stuck-once and was replaced; the page was read again"]
+
+
+@needs_browser
+def test_the_driver_that_would_be_killed_is_found(server):
+    wk = walk.Walker(1280, server[0], walk.find_browser())
+    try:
+        assert isinstance(wk.driver_pid, int) and wk.driver_pid != os.getpid()
+    finally:
+        wk.close()
 
 
 # ── screenshots ──────────────────────────────────────────────────────────────────────────────────────────────────────

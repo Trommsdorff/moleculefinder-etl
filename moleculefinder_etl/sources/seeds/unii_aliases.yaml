@@ -1,7 +1,8 @@
 # What's in it: hand-ruled UNII codes (run C1 amendment, 2026-10-22; trust run 3, 2026-10-24).
 # HAND-MAINTAINED, and meant to stay short. Matching is by CODE only, never by name.
 #
-# A label ingredient reaches its molecule by code: its own UNII, its active moiety's UNII, then BY
+# A label ingredient reaches its molecule by code: its own UNII (directly, or by an `aliases` line below), its active
+# moiety's UNII, then BY
 # RULE through PubChem's parent compound (the parent CID of a salt or hydrate, or one catalog
 # molecule sharing the parent's or the FDA's InChIKey skeleton; transform/products.py). The
 # molecule side of that join is the FDA's own UNII table (sources/fda_unii.py: the UNIIs whose
@@ -66,6 +67,12 @@ aliases:
   # Active moieties PubChem files under a different compound than the label means:
   207ZZ9QZ49: methylphenidate    # METHYLPHENIDATE (Ritalin, Concerta): PubChem's CID is one enantiomer, whose
                                  # skeleton dexmethylphenidate shares
+  # A salt of an active whose active moiety is ANOTHER catalog molecule (brief PASTED-4, 2026-12-22; chemistry read
+  # q9a23a8). The label names the ingredient it holds and, beside it, the moiety that acts in the body; the product
+  # page names the ingredient. An alias on the active's own code is read before its moiety (transform/products.py
+  # _resolve), so a prodrug's salt reaches the prodrug:
+  G447S0T1VC: valacyclovir       # VALACYCLOVIR HYDROCHLORIDE (Valtrex): valacyclovir is acyclovir's L-valyl ester; the
+                                 # label's active moiety is acyclovir (X4HES1O11F), which has its own page
   K6106LV5Q8: oseltamivir        # OSELTAMIVIR (Tamiflu): PubChem resolves the UNII to oseltamivir carboxylate
   # Hydrates and unspecified forms of inorganic and simple salts (trust run 3). PubChem has no
   # parent compound for these (its parent is the neutral organic component, which an inorganic

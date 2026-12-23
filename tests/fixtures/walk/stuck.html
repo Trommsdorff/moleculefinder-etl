@@ -1,0 +1,2 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fixture</title></head><body><main><h1>Stuck</h1><p>Once loaded, its script never yields: a browser that stops answering.</p>
+<script>addEventListener('load', () => setTimeout(() => { for (;;); }, 50));</script></main></body></html>

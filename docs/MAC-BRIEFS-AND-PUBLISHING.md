@@ -205,6 +205,19 @@ out. Refused: a brief already published (its `GATE.json` or the ledger), one wit
 `--no-push` rehearses it. Run it from a person's command (a session the brief or Garrett asked), never from the runner;
 it waits up to the gate's own limits for quiet, so start it in the background. The ACCEPT file stays the fallback.
 
+**The suite, one command** (PASTED-4, 2026-12-22): in `moleculefinder-etl/`,
+
+    uv sync --frozen --extra dev --extra walk          # once, and after uv.lock moves: the runner's and the gate's extras
+    ./.venv/bin/python3 -m moleculefinder_etl.cli sync-inputs
+    ./.venv/bin/python3 -m pytest
+
+That is what the runner runs on GitHub's `main` (section 3, step 4) and the gate on the merge (rule 1), so a pasted session
+runs the same. **On the Mac a run without the browser tests is red:** `test_on_the_mac_the_browser_tests_run`
+(`tests/test_review_walk.py`) fails when the Python has no Playwright (the `walk` extra) or no browser is found, whoever
+started the run. It is a test and not a wrapper script because every way of starting the suite runs it, and nobody has to
+remember it. The box's `checks.sh etl` leaves out the tests that start a browser by name (`fix_checks.SANDBOX_DESELECT`); the
+gate runs them.
+
 **Moved clocks** (HOUSEKEEPING-1): `MFETL_TEST_CLOCK=tomorrow|+40d|monday-0330|<ISO time> ./.venv/bin/python3 -m pytest`
 runs the suite with the clock moved (`tests/conftest.py`, time-machine; files written during the run carry the moved
 time). `tests/test_moved_clock.py` runs the runner's, gate's and fix agent's tests under all three in every suite run, so

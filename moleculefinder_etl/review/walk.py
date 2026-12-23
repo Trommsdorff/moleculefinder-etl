@@ -104,12 +104,16 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import contextlib
 import datetime as dt
 import hashlib
 import json
+import os
 import random
 import re
 import shutil
+import signal
+import subprocess
 import sys
 import threading
 import time
@@ -151,7 +155,10 @@ MAX_STRIPS = 30
 TEXT_WIDTH = 1280                  # the width whose page text is saved beside the strips (review 7 reads it)
 CHUNK_H = 8000                     # a tall page is shot in pieces this tall (the browser's own limit is near 16,384)
 NAV_TIMEOUT_MS = 45_000
-ACTION_TIMEOUT_MS = 30_000         # every other browser call on a page (a screenshot, a click, a wait): never unbounded
+ACTION_TIMEOUT_MS = 30_000         # Playwright's own limit on a screenshot, a click, a wait. It does NOT cover evaluate,
+                                   # a response's text, a new page or a close: those wait for ever (PAGE_LIMIT_S does)
+PAGE_LIMIT_S = 120                 # one page, everything on it: past this the browser is killed and replaced, and the page
+                                   # read once more (PASTED-4, 2026-12-22). The slowest of 16,774 reads took 19 s
 JOIN_GRACE_S = 5 * 60              # after the read's time is up, a width still busy this long is left (its pages "not read")
 IDLE_TIMEOUT_MS = 8_000
 SETTLE_MS = 500
@@ -505,14 +512,30 @@ def is_prefetch(req) -> bool:
         return False
 
 
+def driver_pid(pw) -> int | None:
+    """The process id of the Playwright driver this thread started (Playwright does not publish it; a test holds that
+    it is found, so an upgrade that moves it fails the suite and not a morning's walk)."""
+    try:
+        return int(pw._impl_obj._connection._transport._proc.pid)
+    except Exception:                              # noqa: BLE001
+        return None
+
+
 class Walker:
     """One browser at one width (its own thread: Playwright's sync API is one instance per thread)."""
 
     def __init__(self, width: int, site: str, executable: str | None = None, shots: Path | None = None,
-                 day: dt.date | None = None):
+                 day: dt.date | None = None, blocker: Blocker | None = None, limit_s: float = PAGE_LIMIT_S):
         from playwright.sync_api import sync_playwright  # the optional extra `walk`
         self.width, self.site, self.shots, self.day = width, site, shots, day or dt.date.today()
+        self.killed = False
         self._pw = sync_playwright().start()
+        self.driver_pid = driver_pid(self._pw)
+        with self.limit(limit_s):
+            self._open(executable, blocker)
+
+    def _open(self, executable: str | None, blocker: Blocker | None) -> None:
+        width, site = self.width, self.site
         try:
             self.browser = self._pw.chromium.launch(executable_path=executable, headless=True,
                                                     args=["--disable-features=Translate", "--no-first-run",
@@ -522,7 +545,7 @@ class Walker:
             raise
         self.version = self.browser.version
         mobile = width < 700
-        self.blocker = Blocker(site)
+        self.blocker = blocker or Blocker(site)    # a replaced browser keeps the first one's counts and its files
         base_ua = None
         try:
             tmp = self.browser.new_context()
@@ -551,6 +574,28 @@ class Walker:
                 f()
             except Exception:                      # noqa: BLE001, S110
                 pass
+
+    @contextlib.contextmanager
+    def limit(self, seconds: float):
+        """THE HARD LIMIT (PASTED-4, 2026-12-22). A Playwright call with no timeout of its own that never returns
+        cannot be interrupted from inside; ending the driver and its browser makes it raise at once."""
+        t = threading.Timer(seconds, self.kill)
+        t.daemon = True
+        t.start()
+        try:
+            yield
+        finally:
+            t.cancel()
+
+    def kill(self) -> None:
+        """End this browser from another thread: Playwright's driver and the browser it started, nothing else."""
+        self.killed = True
+        if self.driver_pid is None:
+            return
+        kids = subprocess.run(["pgrep", "-P", str(self.driver_pid)], check=False, capture_output=True, text=True).stdout.split()
+        for pid in [*map(int, kids), self.driver_pid]:
+            with contextlib.suppress(OSError):
+                os.kill(pid, signal.SIGKILL)
 
     # one page
     def read(self, path: str, actions: tuple[str, ...] = (), expect_status: int = 200) -> dict:
@@ -1533,16 +1578,21 @@ def clear_old_shots(shots: Path, day: dt.date, keep: int = SHOTS_KEEP_DAYS) -> l
 
 def walk_width(width: int, paths: list[str], site: str, executable: str | None, shots: Path | None, day: dt.date,
                results: list, lock: threading.Lock, state: dict, actions: dict | None = None,
-               expect: dict | None = None, deadline: float | None = None) -> None:
+               expect: dict | None = None, deadline: float | None = None, page_limit_s: float = PAGE_LIMIT_S) -> None:
+    """Every page at one width. A page that passes ``page_limit_s`` has a browser that stopped answering: it is killed,
+    a new one started, and the page read once more; twice on one page is "not read" and the walk goes on. Before
+    PASTED-4 one such stall cost every page left at that width and held the whole read to its deadline (2026-12-10, and
+    the brief runner's suite on 2026-12-22: 30 minutes, four red tests)."""
     actions = ACTIONS if actions is None else actions
     expect = EXPECT_STATUS if expect is None else expect
     started = time.monotonic()
     try:
-        wk = Walker(width, site, executable, shots, day)
+        wk = Walker(width, site, executable, shots, day, limit_s=page_limit_s)
     except Exception as e:                          # noqa: BLE001
         state[width] = {"error": f"{type(e).__name__}: {str(e).splitlines()[0][:200]}"}
         return
-    state[width] = {"version": wk.version}
+    state[width] = {"version": wk.version, "stalled": []}
+    blocker = wk.blocker
     try:
         for i, p in enumerate(paths):
             if deadline is not None and time.monotonic() > deadline:
@@ -1550,14 +1600,31 @@ def walk_width(width: int, paths: list[str], site: str, executable: str | None, 
                     results += [{"path": q, "width": width, "why": "not walked: the read's time ran out"} for q in paths[i:]]
                 break
             acts = tuple(a for a, ws in actions.get(p, {}).items() if width in ws)
-            r = wk.read(p, acts, expect.get(p, 200))
+            for again in (True, False):
+                with wk.limit(page_limit_s):
+                    r = wk.read(p, acts, expect.get(p, 200))
+                if not wk.killed:
+                    break
+                state[width]["stalled"].append(p)
+                wk.close()
+                try:
+                    wk = Walker(width, site, executable, shots, day, blocker, page_limit_s)
+                except Exception as e:              # noqa: BLE001
+                    why = f"not read: the browser stopped answering on {p} and a new one would not start ({type(e).__name__})"
+                    with lock:
+                        results += [{"path": q, "width": width, "why": why} for q in paths[i:]]
+                    return
+                if not r.get("why"):               # it was read; the browser stalled only as the page closed
+                    break
+                if not again:
+                    r["why"] = f"not read: the browser stopped answering on this page twice ({page_limit_s:g} s each)"
             with lock:
                 results.append(r)
     finally:
-        state[width].update(blocked=wk.blocker.blocked, leaked=wk.blocker.leaked, seconds=time.monotonic() - started,
+        state[width].update(blocked=blocker.blocked, leaked=blocker.leaked, seconds=time.monotonic() - started,
                             pages=len(paths), walked=sum(1 for r in results if r.get("width") == width and not r.get("why")),
-                            cached_files=len(wk.blocker.cache), cache_hits=wk.blocker.cache_hits,
-                            prefetches=wk.blocker.prefetches)
+                            cached_files=len(blocker.cache), cache_hits=blocker.cache_hits,
+                            prefetches=blocker.prefetches)
         wk.close()
 
 
@@ -1618,6 +1685,10 @@ def run(out: Path = DEFAULT_OUT, snap: Path = SNAP, day: dt.date | None = None, 
                             for w in hung for p in paths if (p, w) not in done]
                 results = list(results)            # the hung thread's later appends land in the old list, not the report
             rv.notes.append(f"the browser at {', '.join(f'{w} px' for w in hung)} stopped answering; its unread pages are listed")
+        for w, s in sorted(state.items()):
+            for p, n in Counter(s.get("stalled") or []).items():
+                rv.notes.append(f"the browser at {w} px stopped answering on {p}{' twice' if n > 1 else ''} and was replaced"
+                                + ("" if n > 1 else "; the page was read again"))
         errs = {w: s["error"] for w, s in state.items() if "error" in s}
         if len(errs) == len(WIDTHS):
             engine = f"the browser would not start: {errs[WIDTHS[0]]}"
