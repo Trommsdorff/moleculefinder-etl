@@ -234,6 +234,9 @@ fingerprint and every `sync-inputs` refused (the brief runner BLOCKED at 20:07).
   fails the run with the alarm (it used to be a WARNING line).
 - **`inputs-main` is read-only**, files and folders: nothing writes into it, Finder included; every reader copies it, and
   its copy is writable. To delete it by hand: `chmod -R u+w` first. A checkout older than 2026-12-22 cannot sync from it.
+- **One exception, by hand** (Garrett's word, 2026-12-24, PASTED-4): ubiquinol's new record (CID 9962735) added five PubChem
+  files and one entry of `wikidata/descriptions.json`, with `inputs.json`'s fingerprint, so the gate's pinned builds need no
+  fetch before Monday. Every other input stayed byte-identical; swapped in with `inputs keep`.
 - **Finder's files** (`.DS_Store`, `._*`) are never counted as inputs and never copied.
 - **A refusal names what differs:** "the inputs differ from main's record: pubchem/x.json: extra; ...". An extra file can
   be removed by hand; if a recorded file is `changed` or `missing`, run `scripts/mac/weekly-refresh.sh --force`.

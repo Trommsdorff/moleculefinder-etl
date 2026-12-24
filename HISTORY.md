@@ -19,7 +19,10 @@ Brief `PASTED-4-RED-MAIN-VALTREX-UBIQUINOL-PROMPT.md` (Cowork, 2026-12-23), run 
 - **The publish gate could not compare any web build** (found on the way): it copied only main's `scripts`, and since
   PASTED-1 `frozen-text.mjs` imports a file in `lib`, so every web publish was BLOCKED as "main's web build failed" (the
   fix agent's branch, 2026-12-22 14:31). It copies both now (`publish.main_tools`), and a test runs main's real extract
-  from the gate's own copy.
+  from the gate's own copy. Pushed on Garrett's word (2026-12-24).
+- **The inputs copy holds ubiquinol's record** (Garrett's word, 2026-12-24): five PubChem files and one Wikidata entry added to
+  `inputs-main` and `data/seed/inputs.json`'s fingerprint, nothing else moved (`docs/MAC-WEEKLY-REFRESH.md` section 6a); without
+  them every gate build would have fetched from PubChem, which the gate refuses, until Monday's refresh.
 
 ## Brief PASTED-3: a stale allow-list and the License line (2026-12-22; branch `pasted-3-2026-12`)
 Brief `PASTED-3-STALE-EXPECTED-PROMPT.md` (Cowork, 2026-12-22), run by hand. Report `../PASTED-3-REPORT.md`.
