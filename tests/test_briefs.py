@@ -346,6 +346,19 @@ def test_a_session_over_its_time_or_spend_cap_is_blocked(w, session, words):
     assert rep.startswith("STATUS: BLOCKED\n") and words in rep and "gate" not in h.calls
 
 
+@pytest.mark.parametrize("limit", [
+    {"subtype": "error_during_execution", "result_text": "Claude AI usage limit reached|1764000000"},
+    {"subtype": "success", "result_text": "You've hit your session limit \u00b7 resets 9pm"},
+])
+def test_a_usage_limit_mid_session_is_blocked_with_the_reason_in_the_report_and_the_email(w, limit):
+    w.put()
+    h = Hooks(w.tmp, report="STATUS: READY\nwritten early\n", session={"started": True, "is_error": True, **limit})
+    w.run(h)
+    rep = (w.b / "done" / "wording-test-REPORT.md").read_text()
+    assert rep.startswith("STATUS: BLOCKED\n") and "usage limit was reached" in rep and "gate" not in h.calls
+    assert w.sent[-1]["subject"].endswith("brief wording-test BLOCKED") and "usage limit was reached" in w.sent[-1]["text"]
+
+
 def test_a_box_that_does_not_hold_starts_no_session(w):
     w.put()
     h = Hooks(w.tmp, holds=False)

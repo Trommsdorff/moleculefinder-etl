@@ -7,8 +7,7 @@
      It runs ORIGIN/MAIN's scripts/mac/trust-review.sh with the argument `checker`, as the reviews do; until origin/main's
      script names `checker` it takes the interactive repository's local main's copy, read only.
      Fires daily at 11:50 Eastern: after the Tuesday chemistry read (10:30; the script waits while it runs, up to two
-     hours) and ThePatentFinder's 11:00 fix agent (the same Claude login), and before the 12:30 fix gate (which waits for
-     it). With no chemistry line waiting for a verdict it writes "nothing to check" in seconds (no session, no cost).
+     hours), and before the 12:30 fix gate (which waits for it). With no chemistry line waiting for a verdict it writes "nothing to check" in seconds (no session, no cost).
      Clear of the news slots (07:50 and 13:50): even a full run, the proof, 25 minutes of session and the report, ends
      long before 13:35. Of this site's jobs nothing else fires at 11:50. -->
 <plist version="1.0">

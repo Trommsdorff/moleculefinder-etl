@@ -302,6 +302,7 @@ def prove_box(claude: str, base: Path, env: dict, log: Path, model: str = MODEL)
         "its folder lies under no denied path": chem.work_is_denied(work) is None,
         "the cost cap was passed to the harness": "--max-budget-usd" in command("claude", "x"),
     }
+    checks = chem.limit_first(s, checks)
     return {"holds": all(checks.values()), "checks": checks, "denials": denied[:20], "fetches": f, "box": box,
             "turns": s.get("turns"), "usage": s.get("usage"), "cost_usd": s.get("cost_usd"), "seconds": s.get("seconds"),
             "result_text": (s.get("result_text") or "")[:1200]}

@@ -197,11 +197,10 @@ def test_the_chemistry_read_waits_while_another_review_runs_then_did_not_run(tmp
     assert "trust-chemistry.lock" not in CODE
 
 
-def test_the_fix_agent_runs_daily_after_the_reviews_the_email_and_thepatentfinders_agent():
+def test_the_fix_agent_runs_daily_after_the_reviews_and_the_email():
     from moleculefinder_etl.review import fix, mail
     at = JOBS["fix"]["Hour"] * 60 + JOBS["fix"]["Minute"]
     assert at > mail.SEND_TUESDAY.hour * 60 + mail.SEND_TUESDAY.minute                  # after every morning email
-    assert at > 11 * 60                                                                   # after ThePatentFinder's 11:00 agent
     cmd = plistlib.loads((ROOT / "scripts" / "mac" / "com.137finder.moleculefinder.trust-fix.plist").read_bytes())["ProgramArguments"][-1]
     assert 'grep -q "^ *fix)"' in cmd
     assert re.search(r'^\s*fix\)\s+NEXT_START="12:30 tomorrow"; LIMIT_SECONDS=50400', CODE, re.MULTILINE)
@@ -211,9 +210,9 @@ def test_the_fix_agent_runs_daily_after_the_reviews_the_email_and_thepatentfinde
     assert (16 * 60 + 50 - at) * 60 + fix.PREP_ESTIMATE_S + fix.TIME_LIMIT_S + fix.POST_S + 3 * 3600 <= 50400
 
 
-def test_the_fix_agent_waits_for_every_review_the_chemistry_read_and_thepatentfinders_agent():
+def test_the_fix_agent_waits_for_every_review_and_the_chemistry_read_and_for_no_other_site():
     assert '[ "$REVIEW" = fix ] && others="$others chemistry checker briefs"' in CODE
-    assert "pgrep -f 'scripts/daily_fix\\.py'" in CODE
+    assert "daily_fix" not in CODE and "PatentFinder" not in CODE               # Garrett's ruling, 2026-12-24
     assert '[ "$REVIEW" = fix ] && CACHE_ARG=(--env-file "$ETL_REPO/.env" --state-dir "$STATE_DIR" --log-dir "$LOG_DIR" --claude "$CLAUDE_BIN")' in CODE
     assert re.search(r'3\) \{ \[ "\$REVIEW" = fix \] \|\| \[ "\$REVIEW" = briefs \]; \}', CODE)       # its "did not run" is exit 3
 
@@ -234,14 +233,13 @@ def test_the_fix_agent_waits_while_the_chemistry_read_runs_then_did_not_run(tmp_
 def test_the_checker_runs_after_the_chemistry_read_and_before_the_fix_gate_clear_of_the_news_slots():
     from moleculefinder_etl.review import checker
     at = lambda r: (JOBS[r][0] if isinstance(JOBS[r], list) else JOBS[r])["Hour"] * 60 + (JOBS[r][0] if isinstance(JOBS[r], list) else JOBS[r])["Minute"]
-    assert at("chemistry") < at("checker") < at("fix") and at("checker") > 11 * 60          # after ThePatentFinder's 11:00 agent
+    assert at("chemistry") < at("checker") < at("fix")
     assert at("checker") >= 7 * 60 + 50 + 15 and at("checker") + checker.TIME_LIMIT_S / 60 + 10 <= 13 * 60 + 50 - 15
     assert re.search(r'^\s*checker\)\s+NEXT_START="11:50 tomorrow"; LIMIT_SECONDS=3600', CODE, re.MULTILINE)
     assert checker.TIME_LIMIT_S + 2 * checker.PROOF_TIME_S <= 3600
     cmd = plistlib.loads((ROOT / "scripts" / "mac" / "com.137finder.moleculefinder.trust-checker.plist").read_bytes())["ProgramArguments"][-1]
     assert 'grep -q "^ *checker)"' in cmd
     assert '[ "$REVIEW" = checker ] && others="$others chemistry"' in CODE
-    assert '{ [ "$REVIEW" = fix ] || [ "$REVIEW" = checker ] || [ "$REVIEW" = briefs ]; } && pgrep' in CODE
 
 
 def test_the_checker_waits_while_the_chemistry_read_runs_and_the_fix_gate_waits_for_the_checker(tmp_path):

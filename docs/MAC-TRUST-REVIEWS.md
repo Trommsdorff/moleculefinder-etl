@@ -669,8 +669,8 @@ the walk's environment, for Playwright): after the walk's larger read (09:00, ab
 its strips and text) and the Tuesday email (09:50). It waits, spending nothing, while the weekly refresh, the news job
 or ANY other review holds its lock, up to two hours; then DID NOT RUN with the reason (exit 3). A read that starts at
 10:30 ends by about 11:30, hours clear of the 13:50 news slot. **It never blocks, stops or changes any other job**: no
-other job reads its lock. Note: ThePatentFinder's daily fix agent (11:00) is also a Claude Code session on Garrett's
-login; on Tuesdays the two can overlap for a while, and both draw on the same usage.
+other job reads its lock. Another site's Claude Code sessions run on the same login and may overlap it; no
+MoleculeFinder job waits for them (Garrett, 2026-12-24). They draw on the same usage allowance.
 
 **What it costs, and the limit.** It spends Garrett's Claude usage (the subscription the Mac's Claude Code is logged in
 to), not an API key. The report states each week's tokens in and out and the API-equivalent dollars Claude Code
@@ -760,9 +760,9 @@ pitched number; a gone source or lapsed authorisation). Only Cowork or a session
 on a branch, and the job reads `origin/main`'s copy, so a change takes effect when it is pushed. A hold that ends with
 its work undone is renewed with a new date, never silently.
 
-**The window.** The job starts at 12:30 Eastern, after every review, the email and ThePatentFinder's 11:00 fix agent
-(the same Claude login: it waits while that one runs, and while the weekly refresh, the news job, any review, the
-chemistry read or the chemistry checker runs). After every run it rewrites `COWORK-TODAY.md` (section 12). A run must end 15 minutes before a news slot and start no sooner than 15 minutes after one; its
+**The window.** The job starts at 12:30 Eastern, after every review and the email (it waits while the weekly refresh, the
+news job, any review, the chemistry read or the chemistry checker runs; never for another site's jobs, Garrett
+2026-12-24). After every run it rewrites `COWORK-TODAY.md` (section 12). A run must end 15 minutes before a news slot and start no sooner than 15 minutes after one; its
 preparing (about 35 minutes), a 2-hour session and its report (10) do not fit between 12:30 and 13:35, **so on a day with
 work it waits, spending nothing, until the 13:50 news job is done (14:05 at the earliest) and ends by about 16:45**. It
 starts nothing after 16:50 (DID NOT RUN, with the reason). On a Monday it does not run until that week's refresh has
@@ -840,7 +840,8 @@ runs `./.venv/bin/python3 -m moleculefinder_etl.review.fix --discard <date> --re
 Garrett's Claude usage (the subscription the Mac's Claude Code is logged in to, never an API key): the proof (about
 $0.25 API-equivalent) and one Opus session of up to 2 hours; the report states its tokens and the API-equivalent dollars.
 The rehearsal of 2026-11-30 is in HISTORY.md. A usage limit reached ends the session; the job reports what finished and
-never retries.
+never retries, and its verdict (so the morning email too) says the limit was reached. A limit reached during the box
+proof is named first among the failed checks.
 
 **To turn it off:** `launchctl bootout gui/$(id -u)/com.137finder.moleculefinder.trust-fix` and remove
 `~/Library/LaunchAgents/com.137finder.moleculefinder.trust-fix.plist` (the morning email then says DID NOT RUN). For a
@@ -866,8 +867,7 @@ rollback on 2026-12-29). Brief: `../TRUST-11A-AUTOMATION-PROMPT.md`.
   lines' folder and starts nothing, `--prove` the box's proof alone, `--cap`, `--time-limit`, `--out`, `--date`). The Mac
   job: `scripts/mac/trust-review.sh checker` (`--dry-run`, `--prove`).
 - **When:** `com.137finder.moleculefinder.trust-checker`, **daily 11:50 Eastern**: after the Tuesday chemistry read
-  (10:30; the script waits while it runs, up to two hours) and ThePatentFinder's 11:00 fix agent (the same Claude login),
-  before the 12:30 fix gate (which waits for the checker). Nothing else of this site's fires at 11:50, and a full run
+  (10:30; the script waits while it runs, up to two hours), before the 12:30 fix gate (which waits for the checker). Nothing else of this site's fires at 11:50, and a full run
   ends long before the 13:50 news slot. **With no chemistry line waiting for a verdict it writes "nothing to check" in
   seconds: no session, no cost.** So it works on Tuesdays (after each read) and on any day a line has no verdict yet.
 - **Independent.** For each unticked chemistry line with no verdict (no `APPROVED` mark, no checker comment) it is given

@@ -185,6 +185,7 @@ say "MoleculeFinder trust review: $REVIEW, host $(hostname -s), pid $$"
 for v in $(compgen -e); do case "$v" in MFETL_*|SUPABASE_*|GITHUB_*) unset "$v" ;; esac; done
 
 # ── wait for the weekly refresh and the news job (never alongside either; up to an hour) ──
+# Another site's jobs are never waited for: Claude Code sessions on one login run side by side (Garrett, 2026-12-24).
 # The morning email never waits: it reads text files, so it runs now and reports a job still running as still running.
 waited=0
 while [ "$REVIEW" != mail ]; do
@@ -199,9 +200,6 @@ while [ "$REVIEW" != mail ]; do
     for other in $others; do
       opid=$(cat "$STATE_DIR/trust-$other.lock/pid" 2>/dev/null || true); alive "$opid" && busy="${busy:+$busy and }the $other review (pid $opid)"
     done
-  fi
-  if { [ "$REVIEW" = fix ] || [ "$REVIEW" = checker ] || [ "$REVIEW" = briefs ]; } && pgrep -f 'scripts/daily_fix\.py' >/dev/null 2>&1; then   # ThePatentFinder's fix agent: the same Claude login
-    busy="${busy:+$busy and }ThePatentFinder's fix agent"
   fi
   [ -z "$busy" ] && break
   if [ "$waited" -ge "$WAIT_SECONDS" ]; then

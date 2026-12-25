@@ -49,8 +49,8 @@ costs nothing. **The session's changes file cites the brief's line numbers**, so
 ## 3. The runner, step by step
 
 1. **20:07 Eastern** (after the 19:50 news slot's quiet), through `scripts/mac/trust-review.sh briefs` (the shared Mac
-   script: it waits while the weekly refresh, the news job, any review, the checker, the fix agent or ThePatentFinder's
-   agent runs). An empty inbox ends there (seconds, no cost). `briefs/STOP` ends there.
+   script: it waits while the weekly refresh, the news job, any review, the checker or the fix agent runs; never for
+   another site's jobs, which run beside it on the same Claude login, Garrett 2026-12-24). An empty inbox ends there (seconds, no cost). `briefs/STOP` ends there.
 2. **One a day:** if a brief already started today (Eastern), the next waits for tomorrow. **The oldest file first.**
 3. **Quiet** (the gate's rule 6, section 4): it waits, spending nothing, until 22:00 (`LAST_START`); still not quiet:
    DID NOT START, the brief stays in the inbox, the heartbeat `trust-reports/briefs-last-run.json` says why. A Claude
@@ -80,7 +80,9 @@ costs nothing. **The session's changes file cites the brief's line numbers**, so
    deny list, `--restricted`, `--safe-mode`, the macOS sandbox: no network but localhost, nothing written outside its
    folder, no key in its environment), the header's model and effort, `--max-budget-usd` the header's cap, **3 hours**
    (`TIME_LIMIT_S`). The files it may not change are the gate's protected list (section 5). Its instructions:
-   `prompts/brief-session.md`. **Over the time or the spend cap: BLOCKED, whatever it wrote.**
+   `prompts/brief-session.md`. **Over the time or the spend cap: BLOCKED, whatever it wrote.** So is a session the
+   Claude usage limit stops (every job and site shares one allowance): the report and the email say so, in the box
+   proof too.
 9. **It must write** `REPORT.md` (first line `STATUS: READY`, `STATUS: NEEDS A RULING` or `STATUS: BLOCKED`; then
    `Changed:` and `Look at:` lines) and `CHANGES.md` (one line per frozen-string difference, `- <page> <kind> (brief line
    N): before -> after`, then every other change in plain words). The runner copies both into `done/`.

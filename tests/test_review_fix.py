@@ -216,10 +216,7 @@ def test_on_a_monday_it_does_not_run_until_the_week_s_refresh_has_succeeded(tmp_
     assert fix.weekly_pending(tmp_path, at(12, 30, dt.date(2026, 12, 1))) is None
 
 
-def test_the_wait_gives_up_at_its_last_start(tmp_path, monkeypatch):
-    # nothing else running: the process list stands in too (ThePatentFinder's fix agent, running on this Mac, made the
-    # wait loop for it and the test fail; found by brief PASTED-1, 2026-12-20)
-    monkeypatch.setattr(fix.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 1, "", ""))
+def test_the_wait_gives_up_at_its_last_start(tmp_path):
     clock = iter([at(16, 49)])
     ok, why = fix.wait_for_window(tmp_path, 60, now_fn=lambda: next(clock), sleep=lambda _: None,
                                   log=lambda *_: None)

@@ -7,8 +7,8 @@
      It runs ORIGIN/MAIN's scripts/mac/trust-review.sh (shared by the trust reviews) with the argument `fix`, from the job's
      own clone of the public repository, as the reviews do; until origin/main's script names `fix` (before Garrett's push
      of the branch that added it) it takes the interactive repository's local main's copy, read only.
-     Fires daily at 12:30 Eastern: after every review and the morning email, after ThePatentFinder's 11:00 fix agent (the
-     same Claude login; it waits while that one runs). The gate takes seconds and, with nothing to fix, that is all (no
+     Fires daily at 12:30 Eastern: after every review and the morning email. It waits for this site's jobs only, never
+     another's (Garrett, 2026-12-24). The gate takes seconds and, with nothing to fix, that is all (no
      session, no cost). With work it waits, spending nothing, for a window that ends 15 minutes before a news slot: its
      preparing, a 2-hour session and its report do not fit between 12:30 and 13:35, so it starts after the 13:50 news
      job (14:05 at the earliest) and ends by about 16:45; it starts nothing after 16:50. A ready branch then goes to the

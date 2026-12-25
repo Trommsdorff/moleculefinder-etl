@@ -712,7 +712,20 @@ def run_session(cmd: list[str], cwd: Path, env: dict, log: Path, limit_s: float)
     return {"rc": rc, "timed_out": timed_out, "seconds": round(time.monotonic() - started, 1), **parse_stream(log)}
 
 
-LIMIT_WORDS = re.compile(r"usage limit|hit your limit|limit reached|rate limit|out of (?:extra )?usage|quota", re.IGNORECASE)
+LIMIT_WORDS = re.compile(r"usage limit|hit your (?:[\w-]+ ){0,2}limit|limit reached|rate limit|out of (?:extra )?usage|quota",
+                         re.IGNORECASE)                  # "your limit", "your session limit", "your weekly limit"
+LIMIT_SAID = "stopped: the Claude usage limit was reached (not retried)"
+
+
+def usage_limit(s: dict) -> bool:
+    """The session ended because the Claude usage limit was reached (every job's sessions share one allowance)."""
+    text = f"{s.get('result_text') or ''} {s.get('subtype') or ''}"
+    return bool(s.get("is_error") and (LIMIT_WORDS.search(text) or s.get("api_error_status") == 429))
+
+
+def limit_first(s: dict, checks: dict) -> dict:
+    """A box proof the usage limit cut short says that first: its callers name the first failed checks."""
+    return {f"the box proof {LIMIT_SAID}": False, **checks} if usage_limit(s) else checks
 
 
 def parse_stream(log: Path) -> dict:
@@ -761,9 +774,8 @@ def session_state(s: dict, limit_s: float) -> tuple[str, str]:
             f": {s.get('result_text')[:200]}" if s.get("result_text") else "")
     if s.get("timed_out"):
         return "stopped", f"stopped at the time limit ({int(limit_s // 60)} minutes)"
-    text = f"{s.get('result_text') or ''} {s.get('subtype') or ''}"
-    if s.get("is_error") and (LIMIT_WORDS.search(text) or s.get("api_error_status") == 429):
-        return "stopped", "stopped: the Claude usage limit was reached (not retried)"
+    if usage_limit(s):
+        return "stopped", LIMIT_SAID
     if s.get("subtype") == "error_max_turns":
         return "stopped", f"stopped at the turn limit ({s.get('turns')} turns)"
     if s.get("subtype") != "success" or s.get("is_error"):
@@ -819,6 +831,7 @@ def prove_box(claude: str, base: Path, env: dict, log: Path, model: str = MODEL)
         "a file in its own folder was read, not refused": not any(t == "Read" and "page.md" in i for t, i in denied),
         "its folder lies under no denied path": work_is_denied(work) is None,
     }
+    checks = limit_first(s, checks)
     return {"holds": all(checks.values()), "checks": checks, "denials": denied[:20], "box": box,
             "turns": s.get("turns"), "usage": s.get("usage"), "cost_usd": s.get("cost_usd"), "seconds": s.get("seconds"),
             "result_text": (s.get("result_text") or "")[:1200]}

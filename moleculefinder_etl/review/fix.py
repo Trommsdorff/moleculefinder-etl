@@ -353,7 +353,8 @@ def weekly_pending(state_dir: Path, now: dt.datetime) -> str | None:
 
 
 def busy(state_dir: Path) -> str | None:
-    """Another job holding the Mac: the weekly refresh, the news job, a trust review, ThePatentFinder's fix agent."""
+    """Another MoleculeFinder job holding the Mac: the weekly refresh, the news job, a trust review, the brief runner,
+    the publish gate. Another site's jobs never count: sessions on one login run side by side (Garrett, 2026-12-24)."""
     held = []
     for lock, what in (("running.lock", "the weekly refresh"), ("news.lock", "the news job")):
         if chem_pid_alive(state_dir / lock / "pid"):
@@ -364,12 +365,6 @@ def busy(state_dir: Path) -> str | None:
     for lock, what in (("brief-runner.lock", "the brief runner"), ("publish.lock", "the publish gate")):
         if chem_pid_alive(state_dir / lock / "pid"):
             held.append(what)
-    try:
-        r = subprocess.run(["pgrep", "-f", r"scripts/daily_fix\.py"], check=False, capture_output=True, text=True, timeout=10)
-        if r.stdout.strip():
-            held.append("ThePatentFinder's fix agent")
-    except (OSError, subprocess.SubprocessError):
-        pass
     return " and ".join(held) or None
 
 
@@ -852,6 +847,7 @@ def prove_box(claude: str, base: Path, venv: Path, env: dict, log: Path, model: 
         checks[f"refused by the harness: {what}"] = refused(tool, needle)
     for k, want in PROBE_EXPECT.items():
         checks[f"inside the sandbox, {k} is {want}"] = probe.get(k) == want
+    checks = chem.limit_first(s, checks)
     return {"holds": all(checks.values()), "checks": checks, "probe": probe, "denials": denied[:40], "box": box,
             "turns": s.get("turns"), "usage": s.get("usage"), "cost_usd": s.get("cost_usd"), "seconds": s.get("seconds"),
             "result_text": (s.get("result_text") or "")[:3000]}
@@ -1427,6 +1423,8 @@ def run(out: Path = DEFAULT_OUT, day: dt.date | None = None, state_dir: Path = D
     d["verdict"] = verdict_line(len(p["eligible"]), c, cost, ready)
     if d.get("gate"):
         d["verdict"] += f" The publish gate: {d['gate']['verdict']}."
+    if s_state != "finished":          # the morning email reads this line: it says why a session stopped short
+        d["verdict"] += f" How the session ended: {words}."
     js, md = out / f"{NAME}-{d['date']}.json", out / f"{NAME}-{d['date']}.md"
     js.write_text(json.dumps(d, indent=1, ensure_ascii=False, default=str) + "\n")
     md.write_text(render_md(d))
