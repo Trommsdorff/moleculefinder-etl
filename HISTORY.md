@@ -2,18 +2,6 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
-## Brief PASTED-6: the news script's own timer stopped it (2026-12-26; branch `pasted-6-news-timer`)
-Brief `PASTED-6-NEWS-TEST-RESUBMIT-PROMPT.md` (Cowork, 2026-12-27), run by hand. Report `../PASTED-6-REPORT.md`.
-- **The cause was a race in `scripts/mac/news.sh`, not a real lock, the clock or the real news state.** `stop_watchdog`
-  ends the ten-minute timer's `sleep`, then its shell; a shell that woke in between took the ended sleep for the limit
-  and sent the run SIGTERM (exit -15, `news.lock` left behind). 24 at a time: the old script 117 of 3,000 runs, the
-  fixed one 0 of 3,000. One at a time, 0 of 60. It BLOCKED `queue-text-b-2026-12` at the gate on 2026-12-26.
-- **The fix:** only a sleep that ran its whole time is a timeout (`wait $! || exit 0`). A test holds the second step back a
-  second, so the old script fails it every time; another proves a run that hangs is still stopped and alarmed.
-- **The Mac tests' environment** (`mac_env`, `tests/conftest.py`): built from nothing, own home, state, log and report
-  folders; every test that starts a real Mac script uses its own environment. The news and weekly tests joined the
-  moved-clock guard. `weekly-refresh.sh` (ends the timer's shell directly) and `trust-review.sh` (no timer) do not have the race.
-
 ## Brief PASTED-4: a browser that stops answering, Valtrex, ubiquinol (2026-12-22; branch `pasted-4-2026-12`)
 Brief `PASTED-4-RED-MAIN-VALTREX-UBIQUINOL-PROMPT.md` (Cowork, 2026-12-23), run by hand. Report `../PASTED-4-REPORT.md`.
 - **A, main was red at 20:07 on 12-22:** the browser tests did run; at 20:10:37 the 1280 px browser stopped answering on
@@ -35,6 +23,18 @@ Brief `PASTED-4-RED-MAIN-VALTREX-UBIQUINOL-PROMPT.md` (Cowork, 2026-12-23), run 
 - **The inputs copy holds ubiquinol's record** (Garrett's word, 2026-12-24): five PubChem files and one Wikidata entry added to
   `inputs-main` and `data/seed/inputs.json`'s fingerprint, nothing else moved (`docs/MAC-WEEKLY-REFRESH.md` section 6a); without
   them every gate build would have fetched from PubChem, which the gate refuses, until Monday's refresh.
+
+## Brief PASTED-6: the news script's own timer stopped it (2026-12-26; branch `pasted-6-news-timer`)
+Brief `PASTED-6-NEWS-TEST-RESUBMIT-PROMPT.md` (Cowork, 2026-12-27), run by hand. Report `../PASTED-6-REPORT.md`.
+- **The cause was a race in `scripts/mac/news.sh`, not a real lock, the clock or the real news state.** `stop_watchdog`
+  ends the ten-minute timer's `sleep`, then its shell; a shell that woke in between took the ended sleep for the limit
+  and sent the run SIGTERM (exit -15, `news.lock` left behind). 24 at a time: the old script 117 of 3,000 runs, the
+  fixed one 0 of 3,000. One at a time, 0 of 60. It BLOCKED `queue-text-b-2026-12` at the gate on 2026-12-26.
+- **The fix:** only a sleep that ran its whole time is a timeout (`wait $! || exit 0`). A test holds the second step back a
+  second, so the old script fails it every time; another proves a run that hangs is still stopped and alarmed.
+- **The Mac tests' environment** (`mac_env`, `tests/conftest.py`): built from nothing, own home, state, log and report
+  folders; every test that starts a real Mac script uses its own environment. The news and weekly tests joined the
+  moved-clock guard. `weekly-refresh.sh` (ends the timer's shell directly) and `trust-review.sh` (no timer) do not have the race.
 
 ## Brief PASTED-3: a stale allow-list and the License line (2026-12-22; branch `pasted-3-2026-12`)
 Brief `PASTED-3-STALE-EXPECTED-PROMPT.md` (Cowork, 2026-12-22), run by hand. Report `../PASTED-3-REPORT.md`.
