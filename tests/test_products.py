@@ -608,11 +608,12 @@ def test_warm_asks_pubchem_for_the_parent_of_each_unclaimed_label_unii_once(tmp_
         asked.append(u)
         return [12345]
     stats = products.warm(seed, [11177], lambda cids: {11177: ["UNII-70097M6I30"]}, props.extend, parents,
-                          fetch_table=lambda: None)
+                          fetch_table=lambda: None, fetch_routes=lambda setid: [], fetch_marketing=lambda setid: [])
     assert sorted(asked) == ["QUC7NX6WMB", "UTI8907Y6X"]         # the moiety too; never a claimed UNII
     assert props == [12345]
     assert stats["items"] == 1                                   # a combined row's Wikidata item is fetched
-    products.warm(seed, [11177], lambda cids: {11177: ["UNII-70097M6I30"]}, props.extend, parents, fetch_table=lambda: None)
+    products.warm(seed, [11177], lambda cids: {11177: ["UNII-70097M6I30"]}, props.extend, parents,
+                  fetch_table=lambda: None, fetch_routes=lambda setid: [], fetch_marketing=lambda setid: [])
     assert sorted(asked) == ["QUC7NX6WMB", "UTI8907Y6X"]         # cached: not asked again
 
 

@@ -610,6 +610,8 @@ def stage_transform(settings: Settings) -> list[dict]:
     # descriptions (which never read the line), before the title's parenthetical (which does).
     log.info("  names: %d one-element line(s) narrowed to Wikidata's names", assemble.apply_one_element_names(kept))
     log.info("  names: %d element symbol origin(s)", assemble.attach_symbol_origins(kept))
+    # Brief queue-text-b-2026-12 item 2: the nine amino acids the body cannot make say so.
+    log.info("  essential amino acids: %s", ", ".join(assemble.attach_essential_amino_acids(kept)) or "none")
     # The chemistry findings (2026-11-30): four "Also called" lines chosen by hand from the record's own names.
     log.info("  names: other names chosen by hand for %s", ", ".join(assemble.attach_other_names(kept)) or "none")
     # The title's parenthetical: the Wikidata label where it differs from the title, else a

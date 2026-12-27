@@ -12,11 +12,10 @@ from pathlib import Path
 from urllib.parse import quote
 
 import requests
-from tenacity import retry, wait_exponential, stop_after_attempt, retry_if_exception, before_sleep_log
 
-from ..config import (PUBCHEM_REST, PUBCHEM_VIEW, PUBCHEM_BATCH, PUBCHEM_MAX_RPS, USER_AGENT,
+from ..config import (PUBCHEM_REST, PUBCHEM_VIEW, PUBCHEM_BATCH, PUBCHEM_MAX_RPS,
                       RAW_CACHE, PUGVIEW_CACHE_TTL_DAYS)
-from . import cache
+from . import cache, upstream
 
 log = logging.getLogger("mfetl.pubchem")
 
@@ -29,8 +28,6 @@ PROPERTIES = (
     "Volume3D"
 )
 
-_session = requests.Session()
-_session.headers["User-Agent"] = USER_AGENT
 _min_interval = 1.0 / PUBCHEM_MAX_RPS
 _last_call = 0.0
 
@@ -48,21 +45,22 @@ def _chunks(seq, n):
         yield seq[i:i + n]
 
 
-def _is_transient(exc: BaseException) -> bool:
-    """Retry connection blips and PubChem's busy/5xx responses; never retry a 4xx."""
-    if isinstance(exc, (requests.exceptions.ConnectionError, requests.exceptions.Timeout)):
-        return True
-    resp = getattr(exc, "response", None)
-    return resp is not None and resp.status_code in (429, 500, 502, 503, 504)
+def _get(what: str, url: str, *, params: dict | None = None, timeout: float = 30, missing: tuple[int, ...] = (404,)):
+    """One throttled GET through the shared retry (``upstream.fetch``): the answer's JSON, or None for a ``missing``
+    status. ``_throttle`` is looked up at every try, so the pacing holds between retries too."""
+    return upstream.fetch(f"pubchem {what}", url, params=params, timeout=timeout, missing=missing,
+                          before=lambda: _throttle())
 
 
-# before_sleep logs every retry (2026-09-23): the Sep 21 cold run could not show from its log
-# whether any request had been repeated, because nothing said so.
-_pubchem_retry = retry(wait=wait_exponential(multiplier=2, min=2, max=120),
-                        stop=stop_after_attempt(8),
-                        retry=retry_if_exception(_is_transient),
-                        before_sleep=before_sleep_log(log, logging.WARNING),
-                        reraise=True)
+def _post(kind: str, url: str, chunk: list[int], missing: tuple[int, ...] = ()):
+    """One throttled batched POST through the shared retry: its JSON, or None for a ``missing`` status. PUG-REST wants
+    ONE comma-separated cid parameter; repeated ``cid=`` params silently return only the first CID. Every POST sent
+    leaves its own line in the log (``_log_post``), a retried one two (2026-09-23)."""
+    return upstream.fetch(f"pubchem {kind}, {len(chunk)} CIDs from {chunk[0]}", url, method="POST",
+                          data="cid=" + ",".join(str(c) for c in chunk),
+                          headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=60, missing=missing,
+                          before=lambda: _throttle(),
+                          answered=lambda r, started: _log_post(kind, chunk, r, started))
 
 
 # Every batched POST this process sent: (kind, first CID, HTTP status, X-Throttling-Control).
@@ -123,23 +121,12 @@ def _log_post(kind: str, chunk: list[int], r: requests.Response, started: float)
              header or "(absent)")
 
 
-@_pubchem_retry
 def properties(cids: list[int]) -> list[dict]:
     """Batched property fetch. Returns one dict per CID."""
     out: list[dict] = []
+    url = f"{PUBCHEM_REST}/compound/cid/property/{PROPERTIES}/JSON"
     for chunk in _chunks(cids, PUBCHEM_BATCH):
-        _throttle()
-        # PUG-REST wants ONE comma-separated cid parameter; repeated `cid=`
-        # params silently return only the first CID.
-        body = "cid=" + ",".join(str(c) for c in chunk)
-        url = f"{PUBCHEM_REST}/compound/cid/property/{PROPERTIES}/JSON"
-        started = time.monotonic()
-        r = _session.post(url, data=body,
-                          headers={"Content-Type": "application/x-www-form-urlencoded"},
-                          timeout=60)
-        _log_post("properties", chunk, r, started)
-        r.raise_for_status()
-        out.extend(r.json()["PropertyTable"]["Properties"])
+        out.extend(_post("properties", url, chunk)["PropertyTable"]["Properties"])
     return out
 
 
@@ -149,7 +136,6 @@ def _cache_dir() -> Path:
     return d
 
 
-@_pubchem_retry
 def name_to_cid(name: str) -> int | None:
     """Resolve a common/chemical name to its primary PubChem CID (cached).
 
@@ -160,20 +146,16 @@ def name_to_cid(name: str) -> int | None:
     cache = _cache_dir() / f"name-{re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')}.json"
     if cache.exists():
         return json.loads(cache.read_text())
-    _throttle()
-    url = f"{PUBCHEM_REST}/compound/name/{quote(name)}/cids/JSON"
-    r = _session.get(url, timeout=30)
-    if r.status_code == 404:
+    body = _get(f"name {name}", f"{PUBCHEM_REST}/compound/name/{quote(name)}/cids/JSON")
+    if body is None:
         cache.write_text("null")
         return None
-    r.raise_for_status()
-    cids = r.json().get("IdentifierList", {}).get("CID", [])
+    cids = body.get("IdentifierList", {}).get("CID", [])
     cid = int(cids[0]) if cids else None
     cache.write_text(json.dumps(cid))
     return cid
 
 
-@_pubchem_retry
 def synonyms(cids: list[int], limit: int = 60) -> dict[int, list[str]]:
     """Batched synonym fetch. Returns {cid: [name, ...]} (at most `limit` each).
 
@@ -186,18 +168,8 @@ def synonyms(cids: list[int], limit: int = 60) -> dict[int, list[str]]:
     """
     out: dict[int, list[str]] = {}
     for chunk in _chunks(cids, PUBCHEM_BATCH):
-        _throttle()
-        body = "cid=" + ",".join(str(c) for c in chunk)     # comma-separated, not repeated params
-        url = f"{PUBCHEM_REST}/compound/cid/synonyms/JSON"
-        started = time.monotonic()
-        r = _session.post(url, data=body,
-                          headers={"Content-Type": "application/x-www-form-urlencoded"},
-                          timeout=60)
-        _log_post("synonyms", chunk, r, started)
-        if r.status_code == 404:
-            continue
-        r.raise_for_status()
-        for info in r.json().get("InformationList", {}).get("Information", []):
+        body = _post("synonyms", f"{PUBCHEM_REST}/compound/cid/synonyms/JSON", chunk, missing=(404,))
+        for info in (body or {}).get("InformationList", {}).get("Information", []):
             out[int(info["CID"])] = (info.get("Synonym") or [])[:limit]
     return out
 
@@ -205,7 +177,6 @@ def synonyms(cids: list[int], limit: int = 60) -> dict[int, list[str]]:
 _UNII = re.compile(r"^(UNII-)?([0-9A-Z]{10})$")
 
 
-@_pubchem_retry
 def uniis(cids: list[int]) -> dict[int, list[str]]:
     """Batched UNII lookup (growth plan run C1). Returns {cid: [code, ...]}: every entry of each
     CID's FULL PubChem synonym list shaped like a UNII, in PubChem's order, kept as PubChem
@@ -226,18 +197,8 @@ def uniis(cids: list[int]) -> dict[int, list[str]]:
     """
     out: dict[int, list[str]] = {}
     for chunk in _chunks(cids, PUBCHEM_BATCH):
-        _throttle()
-        body = "cid=" + ",".join(str(c) for c in chunk)
-        url = f"{PUBCHEM_REST}/compound/cid/synonyms/JSON"
-        started = time.monotonic()
-        r = _session.post(url, data=body,
-                          headers={"Content-Type": "application/x-www-form-urlencoded"},
-                          timeout=60)
-        _log_post("uniis", chunk, r, started)
-        if r.status_code == 404:
-            continue
-        r.raise_for_status()
-        for info in r.json().get("InformationList", {}).get("Information", []):
+        body = _post("uniis", f"{PUBCHEM_REST}/compound/cid/synonyms/JSON", chunk, missing=(404,))
+        for info in (body or {}).get("InformationList", {}).get("Information", []):
             codes = [s for s in info.get("Synonym") or [] if _UNII.match(s)]
             out[int(info["CID"])] = list(dict.fromkeys(codes))
     return out
@@ -251,7 +212,6 @@ def split_unii(code: str) -> tuple[str, bool]:
     return m.group(2), m.group(1) is None
 
 
-@_pubchem_retry
 def cid_parents(cid: int) -> list[int]:
     """The PubChem PARENT compound(s) of a CID (trust run 3): the neutral, single-component
     compound of a salt or hydrate, or the compound itself when it already is one. An empty list
@@ -261,16 +221,11 @@ def cid_parents(cid: int) -> list[int]:
     whenever PubChem files the code bare or not at all (102 label UNIIs on 2026-10-24). With the
     FDA's table giving a label UNII its PubChem CID, the question is asked by CID instead.
     """
-    _throttle()
     url = f"{PUBCHEM_REST}/compound/cid/{int(cid)}/cids/JSON?cids_type=parent"
-    r = _session.get(url, timeout=30)
-    if r.status_code in (400, 404):
-        return []
-    r.raise_for_status()
-    return [int(c) for c in r.json().get("IdentifierList", {}).get("CID", [])]
+    body = _get(f"parents of CID {int(cid)}", url, missing=(400, 404))
+    return [int(c) for c in (body or {}).get("IdentifierList", {}).get("CID", [])]
 
 
-@_pubchem_retry
 def unii_parents(unii: str) -> list[int]:
     """The PubChem PARENT compound(s) of the substance an FDA UNII names (run C1 amendment).
 
@@ -281,16 +236,12 @@ def unii_parents(unii: str) -> list[int]:
     (the name namespace takes one name a request). An empty list when PubChem has no parent
     (titanium dioxide, a polymer, a mixture) or does not know the UNII at all.
     """
-    _throttle()
     url = f"{PUBCHEM_REST}/compound/name/{quote('UNII-' + unii)}/cids/JSON?cids_type=parent"
-    r = _session.get(url, timeout=30)
-    if r.status_code in (400, 404):            # 400: a name PubChem cannot parse is not a UNII it holds
-        return []
-    r.raise_for_status()
-    return [int(c) for c in r.json().get("IdentifierList", {}).get("CID", [])]
+    # 400: a name PubChem cannot parse is not a UNII it holds.
+    body = _get(f"parents of UNII {unii}", url, missing=(400, 404))
+    return [int(c) for c in (body or {}).get("IdentifierList", {}).get("CID", [])]
 
 
-@_pubchem_retry
 def pug_view_dated(cid: int, heading: str, max_age_days: float | None = None) -> "cache.Entry":
     """Fetch a PUG-View annotation heading, and say how old the answer is.
 
@@ -313,13 +264,9 @@ def pug_view_dated(cid: int, heading: str, max_age_days: float | None = None) ->
     hit = cache.read_json(path, PUGVIEW_CACHE_TTL_DAYS if max_age_days is None else max_age_days)
     if hit is not None:
         return hit
-    _throttle()
-    url = f"{PUBCHEM_VIEW}/data/compound/{cid}/JSON"
-    r = _session.get(url, params={"heading": heading}, timeout=60)
-    if r.status_code == 404:
-        return cache.write_json(path, None)
-    r.raise_for_status()
-    return cache.write_json(path, r.json())
+    # None (a 404) is cached too: this compound has no such annotation today.
+    return cache.write_json(path, _get(f"{heading} of CID {cid}", f"{PUBCHEM_VIEW}/data/compound/{cid}/JSON",
+                                       params={"heading": heading}, timeout=60))
 
 
 def pug_view(cid: int, heading: str) -> dict | None:

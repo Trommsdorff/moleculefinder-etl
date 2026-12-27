@@ -5,8 +5,8 @@ article prose (CC BY-SA).
 """
 from __future__ import annotations
 import json
-import requests
-from ..config import WDQS_ENDPOINT, USER_AGENT
+from ..config import WDQS_ENDPOINT
+from . import upstream
 
 # Notable = a chemical compound with an English Wikipedia article and a PubChem CID.
 NOTABLE_COMPOUNDS_SPARQL = """
@@ -38,24 +38,15 @@ def sparql(query: str, timeout: int = 120, method: str = "GET") -> list[dict]:
     and 613 CIDs (about 4,757 characters of query). Any caller whose query grows with the
     catalog must POST, or it works until the catalog crosses a line and then stops.
     """
-    headers = {"User-Agent": USER_AGENT, "Accept": "application/sparql-results+json"}
+    headers = {"Accept": "application/sparql-results+json"}
+    form = {"query": query, "format": "json"}
     if method.upper() == "POST":
-        r = requests.post(
-            WDQS_ENDPOINT,
-            data={"query": query, "format": "json"},
-            headers={**headers, "Content-Type": "application/x-www-form-urlencoded"},
-            timeout=timeout,
-        )
+        body = upstream.fetch("wikidata query service", WDQS_ENDPOINT, method="POST", data=form, timeout=timeout,
+                              headers={**headers, "Content-Type": "application/x-www-form-urlencoded"})
     else:
-        r = requests.get(
-            WDQS_ENDPOINT,
-            params={"query": query, "format": "json"},
-            headers=headers,
-            timeout=timeout,
-        )
-    r.raise_for_status()
+        body = upstream.fetch("wikidata query service", WDQS_ENDPOINT, params=form, headers=headers, timeout=timeout)
     rows = []
-    for b in r.json()["results"]["bindings"]:
+    for b in body["results"]["bindings"]:
         rows.append({k: v["value"] for k, v in b.items()})
     return rows
 
@@ -127,25 +118,29 @@ WIKIDATA_API = "https://www.wikidata.org/w/api.php"
 NAMES_BATCH = 50                        # wbgetentities accepts at most 50 ids per request
 
 
+def _api(what: str, params: dict, module: str = "wbgetentities") -> dict:
+    """One Wikidata API read through the shared retry (``upstream.fetch``). The API answers 200 with an ``error`` in
+    the body when it refuses a request; that fails the run."""
+    body = upstream.fetch(f"wikidata {what}", WIKIDATA_API, params={**params, "format": "json"}, timeout=60)
+    if "error" in body:
+        err = body["error"]
+        raise RuntimeError(f"{module} {err.get('code')}: {err.get('info')}")
+    return body
+
+
+def _entities(what: str, ids: list[str], **params) -> dict:
+    """``wbgetentities`` for at most NAMES_BATCH ids: {id: entity}, as Wikidata returns them."""
+    return _api(f"{what}, {len(ids)} items from {ids[0]}",
+                {"action": "wbgetentities", "ids": "|".join(ids), **params}).get("entities") or {}
+
+
 def names_for_qids(qids: list[str]) -> dict[str, dict]:
     """Return {qid: {"label": <English label|None>, "aliases": [<English aliases>]}}, aliases
     in the item's own order. An id Wikidata reports missing is left out."""
     ids = sorted({q for q in qids if q}, key=lambda q: (_qid_sort_key(q), q))
     out: dict[str, dict] = {}
     for i in range(0, len(ids), NAMES_BATCH):
-        r = requests.get(
-            WIKIDATA_API,
-            params={"action": "wbgetentities", "ids": "|".join(ids[i:i + NAMES_BATCH]),
-                    "props": "labels|aliases", "languages": "en", "format": "json"},
-            headers={"User-Agent": USER_AGENT},
-            timeout=60,
-        )
-        r.raise_for_status()
-        body = r.json()
-        if "error" in body:
-            err = body["error"]
-            raise RuntimeError(f"wbgetentities {err.get('code')}: {err.get('info')}")
-        for qid, entity in (body.get("entities") or {}).items():
+        for qid, entity in _entities("names", ids[i:i + NAMES_BATCH], props="labels|aliases", languages="en").items():
             if "missing" in entity:
                 continue
             label = ((entity.get("labels") or {}).get("en") or {}).get("value")
@@ -160,19 +155,7 @@ def descriptions_for_qids(qids: list[str]) -> dict[str, str | None]:
     ids = sorted({q for q in qids if q}, key=lambda q: (_qid_sort_key(q), q))
     out: dict[str, str | None] = {}
     for i in range(0, len(ids), NAMES_BATCH):
-        r = requests.get(
-            WIKIDATA_API,
-            params={"action": "wbgetentities", "ids": "|".join(ids[i:i + NAMES_BATCH]),
-                    "props": "descriptions", "languages": "en", "format": "json"},
-            headers={"User-Agent": USER_AGENT},
-            timeout=60,
-        )
-        r.raise_for_status()
-        body = r.json()
-        if "error" in body:
-            err = body["error"]
-            raise RuntimeError(f"wbgetentities {err.get('code')}: {err.get('info')}")
-        for qid, entity in (body.get("entities") or {}).items():
+        for qid, entity in _entities("descriptions", ids[i:i + NAMES_BATCH], props="descriptions", languages="en").items():
             if "missing" not in entity:
                 out[qid] = ((entity.get("descriptions") or {}).get("en") or {}).get("value")
     return out
@@ -191,19 +174,7 @@ def parts_for_qids(qids: list[str]) -> dict[str, dict]:
     ids = sorted({q for q in qids if q}, key=lambda q: (_qid_sort_key(q), q))
     out: dict[str, dict] = {}
     for i in range(0, len(ids), NAMES_BATCH):
-        r = requests.get(
-            WIKIDATA_API,
-            params={"action": "wbgetentities", "ids": "|".join(ids[i:i + NAMES_BATCH]),
-                    "props": "claims", "format": "json"},
-            headers={"User-Agent": USER_AGENT},
-            timeout=60,
-        )
-        r.raise_for_status()
-        body = r.json()
-        if "error" in body:
-            err = body["error"]
-            raise RuntimeError(f"wbgetentities {err.get('code')}: {err.get('info')}")
-        for qid, entity in (body.get("entities") or {}).items():
+        for qid, entity in _entities("parts", ids[i:i + NAMES_BATCH], props="claims").items():
             if "missing" in entity:
                 continue
             claims = entity.get("claims") or {}
@@ -234,19 +205,7 @@ def entity_info(qids: list[str]) -> dict[str, dict]:
     ids = sorted({q for q in qids if q}, key=lambda q: (_qid_sort_key(q), q))
     out: dict[str, dict] = {}
     for i in range(0, len(ids), NAMES_BATCH):
-        r = requests.get(
-            WIKIDATA_API,
-            params={"action": "wbgetentities", "ids": "|".join(ids[i:i + NAMES_BATCH]),
-                    "props": "info", "format": "json"},
-            headers={"User-Agent": USER_AGENT},
-            timeout=60,
-        )
-        r.raise_for_status()
-        body = r.json()
-        if "error" in body:
-            err = body["error"]
-            raise RuntimeError(f"wbgetentities {err.get('code')}: {err.get('info')}")
-        for qid, entity in (body.get("entities") or {}).items():
+        for qid, entity in _entities("edit ages", ids[i:i + NAMES_BATCH], props="info").items():
             if "missing" in entity:
                 continue
             # A redirected id comes back under its target, carrying {"from": <asked>, "to": ...}.
@@ -269,19 +228,10 @@ def entity_as_of(qid: str, when: str) -> dict | None:
     "aliases", "p662"}, read from the newest revision at or before that instant. ``p662`` is the
     item's PubChem CIDs then (non-deprecated), so a CID that moved to another item can be aged too.
     None when the item has no revision that old (created since) or does not exist."""
-    r = requests.get(
-        WIKIDATA_API,
-        params={"action": "query", "prop": "revisions", "titles": qid, "rvlimit": 1,
-                "rvstart": when, "rvdir": "older", "rvprop": "ids|timestamp|content",
-                "rvslots": "main", "format": "json", "formatversion": 2},
-        headers={"User-Agent": USER_AGENT},
-        timeout=60,
-    )
-    r.raise_for_status()
-    body = r.json()
-    if "error" in body:
-        err = body["error"]
-        raise RuntimeError(f"revisions {err.get('code')}: {err.get('info')}")
+    body = _api(f"{qid} as of {when}",
+                {"action": "query", "prop": "revisions", "titles": qid, "rvlimit": 1,
+                 "rvstart": when, "rvdir": "older", "rvprop": "ids|timestamp|content",
+                 "rvslots": "main", "formatversion": 2}, module="revisions")
     pages = (body.get("query") or {}).get("pages") or []
     revs = (pages[0].get("revisions") if pages and not pages[0].get("missing") else None) or []
     if not revs:

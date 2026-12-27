@@ -1,0 +1,20 @@
+# The essential amino acids (brief queue-text-b-2026-12 item 2, 2026-12-26; the line and the nine checked by Cowork).
+#
+# Every molecule in the "Made by your body" category prints "Your own body makes this one." These nine are in that
+# category because they are part of the body's own proteins, but the body does not make them. Each page named here prints
+# `line` in its place (assemble.attach_essential_amino_acids -> the record's `body_line`; web lib/group-lines.ts). An
+# amino acid the body does make (glycine, alanine, ...) is not listed and keeps its line.
+line: "Your body cannot make this one: it is an essential amino acid that has to come from food, mainly the protein you eat."
+reason: >-
+  Human cells have no pathway that builds these nine amino acids in the amounts the body needs, so they are essential: they
+  have to be eaten. The other amino acids of protein can be made in the body.
+molecules:
+  - histidine
+  - isoleucine
+  - leucine
+  - lysine
+  - methionine
+  - phenylalanine
+  - threonine
+  - tryptophan
+  - valine

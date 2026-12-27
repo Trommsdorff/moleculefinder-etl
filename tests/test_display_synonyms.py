@@ -12,6 +12,7 @@ import json
 import pytest
 
 from moleculefinder_etl.transform.assemble import display_synonyms
+from tests import fake_upstream
 
 
 # ── The rules ───────────────────────────────────────────────────────────────
@@ -338,28 +339,18 @@ def test_a_hand_modeled_record_has_an_empty_line():
 
 
 # ── Where the names come from ───────────────────────────────────────────────
-class _Resp:
-    def __init__(self, body):
-        self._body = body
-
-    def raise_for_status(self):
-        return None
-
-    def json(self):
-        return self._body
-
-
 def test_names_come_from_wbgetentities_in_each_items_own_order(monkeypatch):
     from moleculefinder_etl.sources import wikidata
     seen: list[dict] = []
 
     def get(url, params=None, headers=None, timeout=None):
         seen.append({"url": url, **(params or {})})
-        return _Resp({"entities": {q: {"labels": {"en": {"value": f"label {q}"}},
-                                       "aliases": {"en": [{"value": "zeta"}, {"value": "alpha"}]}}
-                                   for q in params["ids"].split("|")}})
+        return fake_upstream.answer(
+            {"entities": {q: {"labels": {"en": {"value": f"label {q}"}},
+                              "aliases": {"en": [{"value": "zeta"}, {"value": "alpha"}]}}
+                          for q in params["ids"].split("|")}})
 
-    monkeypatch.setattr(wikidata.requests, "get", get)
+    fake_upstream.install(monkeypatch, get=get)
     out = wikidata.names_for_qids([f"Q{i}" for i in range(1, 121)] + ["Q7", None])
     assert len(seen) == 3                                    # 120 distinct ids, 50 per request
     assert all(p["url"] == wikidata.WIKIDATA_API and p["action"] == "wbgetentities" for p in seen)
@@ -370,11 +361,11 @@ def test_names_come_from_wbgetentities_in_each_items_own_order(monkeypatch):
 
 def test_a_missing_item_is_left_out_and_an_api_error_fails(monkeypatch):
     from moleculefinder_etl.sources import wikidata
-    monkeypatch.setattr(wikidata.requests, "get",
-                        lambda *a, **k: _Resp({"entities": {"Q1": {"id": "Q1", "missing": ""}}}))
+    fake_upstream.install(monkeypatch, get=lambda *a, **k: fake_upstream.answer(
+        {"entities": {"Q1": {"id": "Q1", "missing": ""}}}))
     assert wikidata.names_for_qids(["Q1"]) == {}
-    monkeypatch.setattr(wikidata.requests, "get",
-                        lambda *a, **k: _Resp({"error": {"code": "maxlag", "info": "lagged"}}))
+    fake_upstream.install(monkeypatch, get=lambda *a, **k: fake_upstream.answer(
+        {"error": {"code": "maxlag", "info": "lagged"}}))
     with pytest.raises(RuntimeError, match="maxlag"):
         wikidata.names_for_qids(["Q1"])
     assert wikidata.names_for_qids([]) == {}

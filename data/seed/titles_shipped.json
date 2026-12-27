@@ -780,7 +780,7 @@
   "title_synonym": null
  },
  "cefalexin": {
-  "title": "Cefalexin",
+  "title": "Cephalexin",
   "title_synonym": null
  },
  "cefdinir": {
@@ -940,7 +940,7 @@
   "title_synonym": "Clobex"
  },
  "clomifene": {
-  "title": "Clomifene",
+  "title": "Clomiphene",
   "title_synonym": null
  },
  "clomipramine": {
@@ -1160,8 +1160,8 @@
   "title_synonym": null
  },
  "dicycloverine": {
-  "title": "Dicycloverine",
-  "title_synonym": "dicyclomine"
+  "title": "Dicyclomine",
+  "title_synonym": "dicycloverine"
  },
  "digoxin": {
   "title": "Digoxin",
@@ -1772,7 +1772,7 @@
   "title_synonym": null
  },
  "indometacin": {
-  "title": "Indometacin",
+  "title": "Indomethacin",
   "title_synonym": null
  },
  "inositol": {
@@ -2948,7 +2948,7 @@
   "title_synonym": "D-ribopyranose"
  },
  "rifampicin": {
-  "title": "Rifampicin",
+  "title": "Rifampin",
   "title_synonym": null
  },
  "rifaximin": {

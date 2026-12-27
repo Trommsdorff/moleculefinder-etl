@@ -383,15 +383,16 @@ def write_seed(records: dict, missing: list[str], path: Path = LICENCES_YAML) ->
 
 
 def download(cache: Path = CACHE_DIR) -> tuple[Path, Path]:
-    import requests
+    from .sources import upstream
     cache.mkdir(parents=True, exist_ok=True)
     out = []
-    for url, name in ((FDA_ZIP_URL, "drugsatfda.zip"), (EMA_JSON_URL, "ema-medicines.json")):
+    for what, url, name, read in (
+            ("Drugs@FDA data files", FDA_ZIP_URL, "drugsatfda.zip", upstream.as_zip_bytes),
+            ("the EMA medicines file", EMA_JSON_URL, "ema-medicines.json", upstream.as_json_bytes)):
         # fda.gov answers 401 to some browser-like user agents and 200 to a plain client.
-        r = requests.get(url, timeout=120, headers={"User-Agent": "curl/8.7.1"})
-        r.raise_for_status()
-        (cache / name).write_bytes(r.content)
-        log.info("licences: read %s (%d bytes)", url, len(r.content))
+        body = upstream.fetch(what, url, read=read, timeout=120, headers={"User-Agent": "curl/8.7.1"})
+        (cache / name).write_bytes(body)
+        log.info("licences: read %s (%d bytes)", url, len(body))
         out.append(cache / name)
     return out[0], out[1]
 

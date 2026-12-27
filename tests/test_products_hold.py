@@ -18,6 +18,7 @@ from moleculefinder_etl import pipeline
 from moleculefinder_etl.load import snapshot_export
 from moleculefinder_etl.sources import dailymed
 from moleculefinder_etl.transform import products, products_hold
+from tests import fake_upstream
 from tests.test_products import RECORDS, SETID, SPL, _compile, _p
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "etl.yml"
@@ -228,9 +229,7 @@ def test_the_workflow_counts_held_pages_into_the_all_clear_and_alarm_summaries()
 
 
 def test_a_label_dailymed_answers_404_for_is_named_in_the_log(monkeypatch, caplog):
-    class R:
-        status_code = 404
-    monkeypatch.setattr(dailymed._session, "get", lambda url, timeout: R())
+    fake_upstream.install(monkeypatch, get=lambda *a, **k: fake_upstream.answer(None, 404))
     monkeypatch.setattr(dailymed, "_MIN_INTERVAL", 0)
     with caplog.at_level(logging.WARNING, logger="mfetl"):
         assert dailymed.fetch(SETID) is None

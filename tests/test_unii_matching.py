@@ -224,7 +224,8 @@ def test_warm_asks_parents_by_the_fda_cid_when_it_has_one_and_by_synonym_otherwi
         return TABLE
     stats = products.warm(SEED, [2519], lambda cids: {2519: ["UNII-3G6A5W338E"]}, lambda c: None,
                           fetch_parents=lambda u: by_name.append(u) or [],
-                          fetch_table=table, fetch_cid_parents=lambda c: by_cid.append(c) or [612])
+                          fetch_table=table, fetch_cid_parents=lambda c: by_cid.append(c) or [612],
+                          fetch_routes=lambda setid: [], fetch_marketing=lambda setid: [])
     assert by_cid == [107689] and by_name == ["33X04XA5AT"]                 # claimed codes are never asked
     assert tables == [1] and stats["fda_uniis"] == len(TABLE) and stats["parents_fetched"] == 2
     assert json.loads((tmp_path / "pubchem" / "parent-107689.json").read_text())["value"] == [612]
@@ -233,7 +234,8 @@ def test_warm_asks_parents_by_the_fda_cid_when_it_has_one_and_by_synonym_otherwi
         "Q5K8X2M1V7": [612], "33X04XA5AT": []}
     products.warm(SEED, [2519], lambda cids: {2519: ["UNII-3G6A5W338E"]}, lambda c: None,
                   fetch_parents=lambda u: pytest.fail("asked again"), fetch_table=table,
-                  fetch_cid_parents=lambda c: pytest.fail("asked again"))
+                  fetch_cid_parents=lambda c: pytest.fail("asked again"),
+                  fetch_routes=lambda setid: [], fetch_marketing=lambda setid: [])
 
 
 def test_write_unii_index_is_one_line_per_code_and_valid_json(tmp_path):

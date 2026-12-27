@@ -2,6 +2,24 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief queue-text-b-2026-12: the retry layer, essential amino acids, five US medicine names (2026-12-26; branch `brief-queue-text-b-2026-12`)
+An unattended brief session. The brief, `CHANGES.md` and `REPORT.md` are in the brief's folder.
+- **Item 1, one place for every upstream read** (`sources/upstream.py`): Wikidata, PubChem, DailyMed, Drugs@FDA, the EMA
+  file, the FDA UNII table and the page views. A cut-off answer, a reset, a timeout, a 429 or a 5xx is tried again at most 3
+  times (5, 20, 60 s, or the server's Retry-After up to 5 minutes), each logged by the read's name; anything else, and a
+  fourth failure, raises. PubChem's own 8 tries and DailyMed's 3 are gone. The old catalog path in `canon.py` no longer
+  writes a failed page-view read down as 0. `tests/test_upstream.py` runs it against a real server that cuts, resets and
+  stalls, and fails a module that reads an upstream any other way.
+- **Item 2:** `seeds/essential_amino_acids.yaml` puts `body_line` on nine records; the page prints it in place of "Your own
+  body makes this one."
+- **Item 5:** a polymer with a group ruling whose repeat unit gives its hubs is marked `from: repeat_unit`; the ruling must
+  name the same structure or the build stops. Chitosan is the one.
+- **Item 7:** twelve names of the 2026-12-15 chemistry read in the ledger. **Item 3:** copper(II) sulfate's line.
+- **Item 8:** Indomethacin, Cephalexin, Clomiphene, Dicyclomine, Rifampin (curated overlay, `title_changes.yaml`,
+  `other_names.yaml`, ledger). Their addresses keep the international names until a later brief.
+- **Item 9:** `transform/fda_names.py` compares medicine titles with the FDA's names through `unii_index.json`; the twelve
+  that differ are in `tests/fixtures/fda-title-differences-2026-12.json`, waiting for Cowork.
+
 ## Brief PASTED-4: a browser that stops answering, Valtrex, ubiquinol (2026-12-22; branch `pasted-4-2026-12`)
 Brief `PASTED-4-RED-MAIN-VALTREX-UBIQUINOL-PROMPT.md` (Cowork, 2026-12-23), run by hand. Report `../PASTED-4-REPORT.md`.
 - **A, main was red at 20:07 on 12-22:** the browser tests did run; at 20:10:37 the 1280 px browser stopped answering on

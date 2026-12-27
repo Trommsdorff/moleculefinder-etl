@@ -26,6 +26,7 @@ from moleculefinder_etl import freshness
 from moleculefinder_etl.load import snapshot_export, snapshot_guard
 from moleculefinder_etl.load.snapshot_guard import SnapshotRegression
 from moleculefinder_etl.sources import cache
+from tests import fake_upstream
 from tests.fixtures import sourced
 
 DAY = 86400
@@ -365,19 +366,11 @@ def test_pug_view_expires_and_reports_liveness(tmp_path, monkeypatch):
     monkeypatch.setattr(pubchem, "_throttle", lambda: None)
     hits = {"n": 0}
 
-    class Resp:
-        status_code = 200
+    def get(url, params=None, headers=None, timeout=None):
+        hits["n"] += 1
+        return fake_upstream.answer({"Record": {"Section": []}})
 
-        @staticmethod
-        def raise_for_status():
-            return None
-
-        @staticmethod
-        def json():
-            hits["n"] += 1
-            return {"Record": {"Section": []}}
-
-    monkeypatch.setattr(pubchem._session, "get", lambda *a, **k: Resp())
+    fake_upstream.install(monkeypatch, get=get)
 
     first = pubchem.pug_view_dated(4594, "Toxicity")
     assert first.live is True and hits["n"] == 1
@@ -512,27 +505,15 @@ def _capture_request(monkeypatch):
     from moleculefinder_etl.sources import wikidata
     seen: dict = {}
 
-    class Resp:
-        status_code = 200
-
-        @staticmethod
-        def raise_for_status():
-            return None
-
-        @staticmethod
-        def json():
-            return {"results": {"bindings": []}}
-
     def post(url, data=None, headers=None, timeout=None, **kw):
         seen.update(method="POST", url=url, body=data, headers=headers or {})
-        return Resp()
+        return fake_upstream.answer({"results": {"bindings": []}})
 
     def get(url, params=None, headers=None, timeout=None, **kw):
         seen.update(method="GET", url=url, params=params or {}, headers=headers or {})
-        return Resp()
+        return fake_upstream.answer({"results": {"bindings": []}})
 
-    monkeypatch.setattr(wikidata.requests, "post", post)
-    monkeypatch.setattr(wikidata.requests, "get", get)
+    fake_upstream.install(monkeypatch, get=get, post=post)
     return wikidata, seen
 
 

@@ -281,6 +281,7 @@ anandamide:
   arachidonoyl ethanolamide: kept, 2026-11-30 audit
   Arachidonylethanolamide: kept, 2026-11-30 audit
 androstenedione:
+  Androtex: kept, 2026-12-15 chemistry read
   Fecundin:
     dropped: 2026-11-30 audit
     why: 'brand or product (CHECK): Fecundin was a veterinary immunisation product made from an androstenedione-protein conjugate, not the steroid itself.'
@@ -339,6 +340,8 @@ ascorbic-acid:
   Cetane-Caps TC: kept, 2026-11-30 audit
   Cetane: kept, 2026-11-30 audit
   Cebione: kept, 2026-11-30 audit
+  L-ascorbic acid: kept, 2026-12-15 chemistry read
+  ascorbic acid: kept, 2026-12-15 chemistry read
 asparagine:
   Asn: kept, 2026-11-30 audit
   Aspartamic acid: kept, 2026-11-30 audit
@@ -611,6 +614,10 @@ butane:
   methylethylmethane: kept, 2026-11-30 audit
 butylated-hydroxyanisole:
   BHA: kept, 2026-11-30 audit
+  Butylhydroxyanisole CRS:
+    dropped: 2026-12-15 chemistry read
+    why: 'a European Pharmacopoeia reference standard product, not a name of the substance'
+    search: keep
 butylated-hydroxytoluene:
   BHT: kept, 2026-11-30 audit
   Butylhydroxytoluene: kept, 2026-11-30 audit
@@ -665,6 +672,7 @@ calcitriol:
     search: keep
   Rocaltrol: kept, 2026-11-30 audit
   Soltriol: kept, 2026-11-30 audit
+  Calcijex: kept, 2026-12-15 chemistry read
 calcium-acetate:
   Eliphos: kept, 2026-11-30 audit
   Phoslo: kept, 2026-11-30 audit
@@ -788,6 +796,7 @@ catechin:
   cianidol: kept, 2026-11-30 audit
   cianidanol: kept, 2026-11-30 audit
 cefalexin:
+  Cefalexin: kept, by hand (brief queue-text-b-2026-12 item 8, the international name of the medicine)
   CEX: kept, 2026-11-30 audit
   Ceporexin: kept, 2026-11-30 audit
   Cepastar: kept, 2026-11-30 audit
@@ -956,6 +965,7 @@ clobetasol-propionate:
   Clobex: kept, 2026-11-30 audit
   clobetasol propanoate: kept, 2026-11-30 audit
 clomifene:
+  Clomifene: kept, by hand (brief queue-text-b-2026-12 item 8, the international name of the medicine)
   Chlomaphene: kept, 2026-11-30 audit
   Chloramifene: kept, 2026-11-30 audit
   Clomiphene B:
@@ -1188,6 +1198,7 @@ diclofenac:
   Allvoran: kept, 2026-11-30 audit
   Zorvolex: kept, 2026-11-30 audit
 dicycloverine:
+  Dicycloverine: kept, by hand (brief queue-text-b-2026-12 item 8, the international name of the medicine)
   dicyclomine: kept, 2026-11-30 audit
 digoxin:
   Lanoxicaps: kept, 2026-11-30 audit
@@ -1813,7 +1824,12 @@ indole:
   Benzopyrrole: kept, 2026-11-30 audit
   Ketole: kept, 2026-11-30 audit
 indometacin:
+  Indometacin: kept, by hand (brief queue-text-b-2026-12 item 8, the international name of the medicine)
   Aconip: kept, 2026-11-30 audit
+  Artracin: kept, 2026-12-15 chemistry read
+  Idomethine: kept, 2026-12-15 chemistry read
+  Imbrilon: kept, 2026-12-15 chemistry read
+  Indocid: kept, 2026-12-15 chemistry read
 insulin:
   Afrezza: kept, 2026-11-30 audit
   Exubera: kept, 2026-11-30 audit
@@ -3027,6 +3043,7 @@ riboflavin:
 ribose:
   D-ribopyranose: kept, 2026-11-30 audit
 rifampicin:
+  Rifampicin: kept, by hand (brief queue-text-b-2026-12 item 8, the international name of the medicine)
   RFP: kept, 2026-11-30 audit
 rifaximin:
   Xifaxan: kept, 2026-11-30 audit
@@ -3569,6 +3586,12 @@ tretinoin:
   trans-Retinoate: kept, 2026-11-30 audit
   Retinoate: kept, 2026-11-30 audit
   trans-Retinoic acid: kept, 2026-11-30 audit
+  beta-retinoic acid: kept, 2026-12-15 chemistry read
+  all-trans-retinoic acid: kept, 2026-12-15 chemistry read
+  retionic acid:
+    dropped: 2026-12-15 chemistry read
+    why: 'a misspelling of retinoic acid'
+    search: keep
 triamcinolone-acetonide:
   Nasacort: kept, 2026-11-30 audit
   Aristogel: kept, 2026-11-30 audit

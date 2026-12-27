@@ -3,7 +3,7 @@
 The Sep 21 cold run fetched every synonym list and property row from PubChem, green, and its
 log could not say what PubChem's throttle read or whether any POST had been sent twice. Each
 batched POST now logs its X-Throttling-Control header, and every retry logs a warning, so the next
-cold run answers both from the log. Driven through the real retry decorator with real
+cold run answers both from the log. Driven through the real shared retry (sources/upstream.py) with real
 `requests.Response` objects; only the network and the back-off sleep are replaced.
 """
 from __future__ import annotations
@@ -16,6 +16,7 @@ import requests
 
 from moleculefinder_etl.config import PUBCHEM_BATCH
 from moleculefinder_etl.sources import pubchem
+from tests import fake_upstream
 
 GREEN = ("Request Count status: Green (0%), Request Time status: Green (0%), "
          "Service status: Green (20%)")
@@ -51,11 +52,9 @@ def posts(monkeypatch):
         make = queue.pop(0)
         return make(cids)
 
-    monkeypatch.setattr(pubchem._session, "post", fake_post)
+    fake_upstream.install(monkeypatch, post=fake_post)
     monkeypatch.setattr(pubchem, "_throttle", lambda: None)
     monkeypatch.setattr(pubchem, "posts", [])
-    for fn in (pubchem.synonyms, pubchem.properties):
-        monkeypatch.setattr(fn.retry, "sleep", lambda seconds: None)
     return sent, queue
 
 
@@ -92,7 +91,7 @@ def test_a_retried_post_shows_twice_with_the_retry_between(posts, caplog):
     sent, queue = posts
     queue.append(lambda c: _response(503, throttle="Request Count status: Yellow (60%)"))
     queue.append(lambda c: _response(200, _synonyms_payload(c)))
-    with caplog.at_level(logging.INFO, logger="mfetl.pubchem"):
+    with caplog.at_level(logging.INFO, logger="mfetl"):
         pubchem.synonyms([2519])
     lines = _post_lines(caplog)
     assert len(lines) == 2 == len(sent)

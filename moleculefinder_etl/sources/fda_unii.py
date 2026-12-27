@@ -37,17 +37,8 @@ import re
 import zipfile
 from dataclasses import dataclass
 
-import requests
-from tenacity import (
-    before_sleep_log,
-    retry,
-    retry_if_exception,
-    stop_after_attempt,
-    wait_exponential,
-)
-
-from ..config import FDA_UNII_CACHE_TTL_DAYS, FDA_UNII_URL, RAW_CACHE, USER_AGENT
-from . import cache
+from ..config import FDA_UNII_CACHE_TTL_DAYS, FDA_UNII_URL, RAW_CACHE
+from . import cache, upstream
 from .registry import assert_not_blocked
 
 log = logging.getLogger("mfetl.fda_unii")
@@ -64,9 +55,6 @@ INCHIKEY_RE = re.compile(r"^[A-Z]{14}-[A-Z]{10}-[A-Z]$")
 # carminic acid, CORN SYRUP -> a glucose), but that is a reference, not an identity: such a code
 # reaches a molecule only through the hand list, never through the table's link or a rule.
 SOURCE_DEFINED_KINDS = frozenset({"structurallydiverse"})
-
-_session = requests.Session()
-_session.headers["User-Agent"] = USER_AGENT
 
 
 class FdaUniiFormatError(RuntimeError):
@@ -132,13 +120,6 @@ class Table:
         return row.name if row else None
 
 
-def _is_transient(exc: BaseException) -> bool:
-    if isinstance(exc, (requests.exceptions.ConnectionError, requests.exceptions.Timeout)):
-        return True
-    resp = getattr(exc, "response", None)
-    return resp is not None and resp.status_code in (429, 500, 502, 503, 504)
-
-
 def parse(zip_bytes: bytes) -> dict:
     """The compact table from the zip: ``{"file": <records member>, "rows": [[UNII, DISPLAY_NAME,
     PUBCHEM or None, INCHIKEY or None, SUBSTANCE_TYPE], ...]}`` in the FDA's row order. Columns
@@ -180,13 +161,8 @@ def parse(zip_bytes: bytes) -> dict:
     return {"file": members[0].rsplit("/", 1)[-1], "rows": rows}
 
 
-@retry(wait=wait_exponential(multiplier=2, min=2, max=120), stop=stop_after_attempt(5),
-       retry=retry_if_exception(_is_transient), before_sleep=before_sleep_log(log, logging.WARNING),
-       reraise=True)
 def download(url: str = FDA_UNII_URL) -> bytes:
-    r = _session.get(url, timeout=300)
-    r.raise_for_status()
-    return r.content
+    return upstream.fetch("the FDA UNII table", url, read=upstream.as_zip_bytes, timeout=300)
 
 
 def cached(max_age_days: float = FDA_UNII_CACHE_TTL_DAYS) -> Table | None:
