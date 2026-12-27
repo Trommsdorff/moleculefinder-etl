@@ -235,7 +235,9 @@ case "$(readlink /etc/localtime 2>/dev/null)" in
 esac
 
 # ── the time limit: a run that hangs is stopped, and alarmed as a timeout (news.yml: timeout-minutes 10) ──
-( trap - TERM; sleep "$LIMIT_SECONDS" & wait $!; touch "$LOCK/timed-out"; kill -TERM $$ ) 2>/dev/null &
+# Only a sleep that ran its whole time is a timeout. stop_watchdog ends the sleep and then this shell; until PASTED-6
+# (2026-12-26) a shell that woke between the two took the ended sleep for the limit and stopped the run it was watching.
+( trap - TERM; sleep "$LIMIT_SECONDS" & wait $! || exit 0; touch "$LOCK/timed-out"; kill -TERM $$ ) 2>/dev/null &
 WATCHDOG=$!
 disown "$WATCHDOG" 2>/dev/null                             # no "Terminated" line in the log when it is stopped
 caffeinate -is -w $$ & disown

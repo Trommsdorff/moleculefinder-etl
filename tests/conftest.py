@@ -23,6 +23,8 @@ import os
 import re
 from zoneinfo import ZoneInfo
 
+import pytest
+
 ENV = "MFETL_TEST_CLOCK"
 ET = ZoneInfo("America/New_York")
 
@@ -105,3 +107,17 @@ def pytest_report_header(config):
         return (f"THE MOVED CLOCK ({ENV}={MOVED['spec']}): {MOVED['moved'].astimezone(ET):%Y-%m-%d %H:%M %Z} "
                 f"(really {MOVED['real'].astimezone(ET):%Y-%m-%d %H:%M %Z})")
     return None
+
+
+@pytest.fixture
+def mac_env(tmp_path):
+    """The environment for a test that starts a script of ``scripts/mac/`` (PASTED-6, 2026-12-26): nothing of the real Mac
+    reaches it. Built from nothing, so no ``MF_*`` or key of the shell leaks in; the home folder and each script's one state
+    override (its locks, heartbeats and week files), log and report folders are the test's own."""
+    state, logs = str(tmp_path / "state"), str(tmp_path / "logs")
+    home = tmp_path / "home"
+    home.mkdir()
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(home), "MF_NEWS_GH": "/usr/bin/false", "MF_TRUST_OUT": str(tmp_path / "out")}
+    for job in ("NEWS", "TRUST", "WEEKLY"):
+        env[f"MF_{job}_STATE_DIR"], env[f"MF_{job}_LOG_DIR"] = state, logs
+    return env

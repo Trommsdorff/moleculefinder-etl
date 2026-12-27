@@ -136,7 +136,7 @@ needs_bash = pytest.mark.skipif(not (shutil.which("bash") and sys.platform == "d
 def _check(when: datetime, state: Path) -> str:
     epoch = str(int(when.timestamp()))
     out = subprocess.run(["/bin/bash", str(SCRIPT), "--schedule-check", epoch, str(state)],
-                         capture_output=True, text=True, check=True)
+                         capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "HOME": str(state.parent)}, check=True)
     return out.stdout.strip()
 
 
@@ -331,7 +331,7 @@ def test_anything_else_is_a_transient_fault_and_is_retried(tmp_path, conclusion,
 
 def _stop(state: Path, key: str) -> str:
     out = subprocess.run(["/bin/bash", str(SCRIPT), "--stop-check", str(state), key],
-                         capture_output=True, text=True, check=True)
+                         capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "HOME": str(state.parent)}, check=True)
     return out.stdout.strip()
 
 

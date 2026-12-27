@@ -80,11 +80,11 @@ def test_the_review_runs_as_a_module_the_weekly_build_check_never_matches():
     assert "mfetl" not in CODE and "moleculefinder_etl.cli" not in CODE
 
 
-def test_it_names_only_the_known_reviews():
+def test_it_names_only_the_known_reviews(mac_env):
     for review in JOBS:
         assert re.search(rf"^\s*{review}\)", CODE, re.MULTILINE), review
     r = subprocess.run(["/bin/bash", str(SCRIPT), "everything"], capture_output=True, text=True, timeout=30,
-                       check=False)
+                       env=mac_env, check=False)
     assert r.returncode == 2 and "usage" in r.stderr
 
 
@@ -104,11 +104,11 @@ def test_it_reads_only():
 
 
 @pytest.mark.parametrize("review", sorted(JOBS))
-def test_a_job_that_holds_the_mac_past_the_wait_means_did_not_run(tmp_path, review):
+def test_a_job_that_holds_the_mac_past_the_wait_means_did_not_run(tmp_path, mac_env, review):
     state, out, logs = tmp_path / "state", tmp_path / "out", tmp_path / "logs"
     (state / "running.lock").mkdir(parents=True)
     (state / "running.lock" / "pid").write_text(str(os.getpid()))       # a live pid: the weekly refresh "runs"
-    env = {**os.environ, "MF_TRUST_STATE_DIR": str(state), "MF_TRUST_OUT": str(out), "MF_TRUST_LOG_DIR": str(logs),
+    env = {**mac_env, "MF_TRUST_STATE_DIR": str(state), "MF_TRUST_OUT": str(out), "MF_TRUST_LOG_DIR": str(logs),
            "MF_TRUST_WAIT_SECONDS": "0", "MF_TRUST_POLL_SECONDS": "1"}
     r = subprocess.run(["/bin/bash", str(SCRIPT), review], env=env, capture_output=True, text=True, timeout=60,
                        check=False)
@@ -180,11 +180,11 @@ def test_the_chemistry_read_waits_two_hours_and_for_every_other_review_too():
     assert 'if [ "$REVIEW" = walk ] || [ "$REVIEW" = chemistry ] || [ "$REVIEW" = checker ]; then' in CODE   # the walk's Python (Playwright)
 
 
-def test_the_chemistry_read_waits_while_another_review_runs_then_did_not_run(tmp_path):
+def test_the_chemistry_read_waits_while_another_review_runs_then_did_not_run(tmp_path, mac_env):
     state, out, logs = tmp_path / "state", tmp_path / "out", tmp_path / "logs"
     (state / "trust-walk.lock").mkdir(parents=True)
     (state / "trust-walk.lock" / "pid").write_text(str(os.getpid()))    # the walk "runs"
-    env = {**os.environ, "MF_TRUST_STATE_DIR": str(state), "MF_TRUST_OUT": str(out), "MF_TRUST_LOG_DIR": str(logs),
+    env = {**mac_env, "MF_TRUST_STATE_DIR": str(state), "MF_TRUST_OUT": str(out), "MF_TRUST_LOG_DIR": str(logs),
            "MF_TRUST_WAIT_SECONDS": "0", "MF_TRUST_POLL_SECONDS": "1"}
     r = subprocess.run(["/bin/bash", str(SCRIPT), "chemistry"], env=env, capture_output=True, text=True, timeout=60, check=False)
     assert r.returncode == 3
@@ -217,11 +217,11 @@ def test_the_fix_agent_waits_for_every_review_and_the_chemistry_read_and_for_no_
     assert re.search(r'3\) \{ \[ "\$REVIEW" = fix \] \|\| \[ "\$REVIEW" = briefs \]; \}', CODE)       # its "did not run" is exit 3
 
 
-def test_the_fix_agent_waits_while_the_chemistry_read_runs_then_did_not_run(tmp_path):
+def test_the_fix_agent_waits_while_the_chemistry_read_runs_then_did_not_run(tmp_path, mac_env):
     state, out, logs = tmp_path / "state", tmp_path / "out", tmp_path / "logs"
     (state / "trust-chemistry.lock").mkdir(parents=True)
     (state / "trust-chemistry.lock" / "pid").write_text(str(os.getpid()))
-    env = {**os.environ, "MF_TRUST_STATE_DIR": str(state), "MF_TRUST_OUT": str(out), "MF_TRUST_LOG_DIR": str(logs),
+    env = {**mac_env, "MF_TRUST_STATE_DIR": str(state), "MF_TRUST_OUT": str(out), "MF_TRUST_LOG_DIR": str(logs),
            "MF_TRUST_WAIT_SECONDS": "0", "MF_TRUST_POLL_SECONDS": "1"}
     r = subprocess.run(["/bin/bash", str(SCRIPT), "fix"], env=env, capture_output=True, text=True, timeout=60, check=False)
     assert r.returncode == 3
@@ -242,12 +242,12 @@ def test_the_checker_runs_after_the_chemistry_read_and_before_the_fix_gate_clear
     assert '[ "$REVIEW" = checker ] && others="$others chemistry"' in CODE
 
 
-def test_the_checker_waits_while_the_chemistry_read_runs_and_the_fix_gate_waits_for_the_checker(tmp_path):
+def test_the_checker_waits_while_the_chemistry_read_runs_and_the_fix_gate_waits_for_the_checker(tmp_path, mac_env):
     for review, lock, words in (("checker", "trust-chemistry.lock", "the chemistry review"), ("fix", "trust-checker.lock", "the checker review")):
         state, out, logs = tmp_path / review / "state", tmp_path / review / "out", tmp_path / review / "logs"
         (state / lock).mkdir(parents=True)
         (state / lock / "pid").write_text(str(os.getpid()))
-        env = {**os.environ, "MF_TRUST_STATE_DIR": str(state), "MF_TRUST_OUT": str(out), "MF_TRUST_LOG_DIR": str(logs),
+        env = {**mac_env, "MF_TRUST_STATE_DIR": str(state), "MF_TRUST_OUT": str(out), "MF_TRUST_LOG_DIR": str(logs),
                "MF_TRUST_WAIT_SECONDS": "0", "MF_TRUST_POLL_SECONDS": "1"}
         r = subprocess.run(["/bin/bash", str(SCRIPT), review], env=env, capture_output=True, text=True, timeout=60, check=False)
         assert r.returncode == 3

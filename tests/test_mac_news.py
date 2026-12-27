@@ -163,22 +163,28 @@ needs_mac = pytest.mark.skipif(not (shutil.which("bash") and sys.platform == "da
                                reason="the script runs on the Mac mini")
 
 
-def _start(tmp_path: Path, *args: str, **env: str) -> tuple[subprocess.CompletedProcess, str]:
-    state, logs = tmp_path / "state", tmp_path / "logs"
-    state.mkdir(exist_ok=True)
-    e = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(tmp_path), "MF_NEWS_STATE_DIR": str(state),
-         "MF_NEWS_LOG_DIR": str(logs), "MF_NEWS_GH": "/usr/bin/false", **env}
-    out = subprocess.run(["/bin/bash", str(SCRIPT), *args], capture_output=True, text=True, timeout=60, env=e, check=False)
+def _start(env: dict[str, str], *args: str, before: str = "") -> tuple[subprocess.CompletedProcess, str]:
+    """The real script in the test's own folders (``mac_env``). ``before``: bash run first (a stand-in it exports)."""
+    logs = Path(env["MF_NEWS_LOG_DIR"])
+    out = subprocess.run(["/bin/bash", "-c", before + '\nexec /bin/bash "$0" "$@"', str(SCRIPT), *args],
+                         capture_output=True, text=True, timeout=60, env=env, check=False)
     text = "".join(p.read_text() for p in sorted(logs.glob("*.log"))) if logs.exists() else ""
     return out, text
 
 
+def _good_run_ten_minutes_ago(state: Path) -> None:
+    """By the clock the script itself reads (``date``), whatever clock pytest is on."""
+    now = int(subprocess.run(["/bin/date", "-u", "+%s"], capture_output=True, text=True, check=True).stdout)
+    state.mkdir(parents=True, exist_ok=True)
+    (state / "news-last-ok").write_text(str(now - 600))
+
+
 @needs_mac
-def test_a_news_start_during_the_weekly_refresh_steps_aside_with_no_alarm(tmp_path):
+def test_a_news_start_during_the_weekly_refresh_steps_aside_with_no_alarm(tmp_path, mac_env):
     lock = tmp_path / "state" / "running.lock"
     lock.mkdir(parents=True)
     (lock / "pid").write_text(str(os.getpid()))                  # a live process holds the weekly lock
-    out, log = _start(tmp_path, "--dry-run")
+    out, log = _start(mac_env, "--dry-run")
     assert out.returncode == 0
     assert f"stepping aside: the weekly refresh is running (pid {os.getpid()})" in log
     assert "ALARM" not in log and "DONE: stepped aside" in log
@@ -187,34 +193,91 @@ def test_a_news_start_during_the_weekly_refresh_steps_aside_with_no_alarm(tmp_pa
 
 
 @needs_mac
-def test_a_second_news_start_exits_at_once(tmp_path):
+def test_a_second_news_start_exits_at_once(tmp_path, mac_env):
     lock = tmp_path / "state" / "news.lock"
     lock.mkdir(parents=True)
     (lock / "pid").write_text(str(os.getpid()))
     t = time.monotonic()
-    out, log = _start(tmp_path, "--dry-run")
+    out, log = _start(mac_env, "--dry-run")
     assert out.returncode == 0 and time.monotonic() - t < 5
     assert "another news run is going" in log
     assert lock.exists()
 
 
 @needs_mac
-def test_a_start_inside_two_hours_of_a_good_run_steps_aside(tmp_path):
-    (tmp_path / "state").mkdir()
-    (tmp_path / "state" / "news-last-ok").write_text(str(int(time.time()) - 600))
-    out, log = _start(tmp_path)
-    assert out.returncode == 0 and "inside the two-hour spacing" in log and "ALARM" not in log
+def test_a_start_inside_two_hours_of_a_good_run_steps_aside(tmp_path, mac_env):
+    _good_run_ten_minutes_ago(tmp_path / "state")
+    out, log = _start(mac_env)
+    assert out.returncode == 0, (out.returncode, out.stderr, log)
+    assert "inside the two-hour spacing" in log and "ALARM" not in log
 
 
 @needs_mac
-def test_a_stale_lock_from_a_dead_run_is_taken_over(tmp_path):
+def test_the_timer_never_stops_the_run_that_is_stopping_it(tmp_path, mac_env):
+    """PASTED-6 (2026-12-26): stopping the timer ends its ``sleep``, then its shell. A shell that woke in between took the
+    ended sleep for ten minutes gone by and sent the run SIGTERM (exit -15): about 1 run in 200 on a busy Mac, which
+    BLOCKED the publish gate on 2026-12-26. Here the second step is held back a second, so the old script fails every time."""
+    _good_run_ten_minutes_ago(tmp_path / "state")
+    slow = 'kill() { case "$1" in -*) ;; *) sleep 1 ;; esac; builtin kill "$@"; }; export -f kill'
+    out, log = _start(mac_env, before=slow)
+    assert out.returncode == 0, (out.returncode, log)
+    assert "DONE: stepped aside" in log and not (tmp_path / "state" / "news.lock").exists()
+
+
+@needs_mac
+def test_the_time_limit_still_stops_a_run_that_hangs_and_alarms(tmp_path, mac_env):
+    """The other side: a sleep that ran its whole time is a timeout. ``curl`` (the network check) hangs."""
+    before = "curl() { sleep 4; }; export -f curl"
+    out, log = _start({**mac_env, "MF_NEWS_LIMIT_SECONDS": "2"}, "--dry-run", before=before)
+    assert out.returncode == 124, (out.returncode, log)
+    assert "TIMED OUT after 2 s, during: waiting for the network" in log and "ALARM (dry run: not filed)" in log
+    assert not (tmp_path / "state" / "news.lock").exists()
+
+
+@needs_mac
+def test_the_real_macs_locks_and_state_never_reach_a_test(tmp_path, mac_env):
+    """The weekly refresh runs for real (the publish gate's own dry run holds its lock) while this suite does: a live lock,
+    a live news run and a fresh good run in the usual place under the home folder change nothing."""
+    usual = Path(mac_env["HOME"]) / "Library" / "Application Support" / "MoleculeFinder"
+    for lock in ("running.lock", "news.lock"):
+        (usual / lock).mkdir(parents=True)
+        (usual / lock / "pid").write_text(str(os.getpid()))
+    _good_run_ten_minutes_ago(tmp_path / "state")
+    before = sorted(str(p) for p in usual.rglob("*"))
+    out, log = _start(mac_env)
+    assert out.returncode == 0, (out.returncode, out.stderr, log)
+    assert "inside the two-hour spacing" in log and "weekly refresh is running" not in log
+    assert sorted(str(p) for p in usual.rglob("*")) == before
+    # and without the override the same lock is seen: the check above is not passing for another reason
+    env = {k: v for k, v in mac_env.items() if k != "MF_NEWS_STATE_DIR"}
+    (usual / "news.lock" / "pid").write_text("999999")
+    _, log = _start(env, "--dry-run")
+    assert f"the weekly refresh is running (pid {os.getpid()})" in log
+
+
+def test_every_lock_and_state_file_of_the_news_job_is_under_its_one_override():
+    assert 'STATE_DIR="${MF_NEWS_STATE_DIR:-$HOME/Library/Application Support/MoleculeFinder}"' in CODE
+    assert CODE.count("Application Support") == 1
+    for name in ("running.lock", "news.lock", "news-last-ok", "news-checkout", "news-run-$STAMP", "venv\""):
+        uses = [line for line in CODE.splitlines() if f"/{name}" in line]
+        assert uses and all(f"$STATE_DIR/{name}" in line for line in uses), name
+
+
+def test_every_test_that_starts_a_mac_script_gives_it_the_tests_own_environment():
+    for f in sorted((ROOT / "tests").glob("test_mac_*.py")):
+        for call in re.findall(r"subprocess\.run\(\[\"/bin/bash\"[^\]]*str\(SCRIPT\).*?check=\w+", f.read_text(), re.DOTALL):
+            assert "env=" in call and "os.environ" not in call, f"{f.name}: {call[:120]}"
+
+
+@needs_mac
+def test_a_stale_lock_from_a_dead_run_is_taken_over(tmp_path, mac_env):
     lock = tmp_path / "state" / "news.lock"
     lock.mkdir(parents=True)
     (lock / "pid").write_text("999999")
     wlock = tmp_path / "state" / "running.lock"                   # step aside right after, so nothing else runs
     wlock.mkdir()
     (wlock / "pid").write_text(str(os.getpid()))
-    out, log = _start(tmp_path, "--dry-run")
+    out, log = _start(mac_env, "--dry-run")
     assert out.returncode == 0 and "stepping aside: the weekly refresh" in log
 
 
