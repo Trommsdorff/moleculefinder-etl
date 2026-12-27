@@ -37,8 +37,8 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
 2. **Label everything.** Every stored value gets a confidence via `transform/confidence.py` — `from_source` /
    `computed` / `inferred`. No exceptions.
 3. **Descriptions are CC0 only.** Wikidata `schema:description`, never Wikipedia prose.
-4. **Respect PubChem limits.** ≤5 req/s, ≤400/min. Use `sources/pubchem.py` (it throttles + caches). Raw responses
-   are cached (resumable runs).
+4. **Respect PubChem limits.** ≤5 req/s, ≤400/min. Use `sources/pubchem.py` (it caches). Every upstream read
+   goes via `sources/upstream.py`.
 5. **Idempotent loads.** Upsert by natural key (`ON CONFLICT`); one `ingest_run`
    row per stage.
 6. **THE SOURCE-LICENCE RULE (2026-10-23).** Every source has a licence class in
