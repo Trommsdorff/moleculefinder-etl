@@ -25,9 +25,9 @@ import re
 import time
 import xml.etree.ElementTree as ET
 
-import requests
+from requests import RequestException
 
-from ..config import USER_AGENT
+from . import upstream
 
 log = logging.getLogger("mfetl")
 
@@ -47,8 +47,6 @@ _INACTIVE = {"IACT", "INGR", "COLR"}
 
 _MIN_INTERVAL = 0.25                # seconds between requests: about 4 a second
 _last = [0.0]
-_session = requests.Session()
-_session.headers.update({"User-Agent": USER_AGENT})
 
 
 class DailyMedError(RuntimeError):
@@ -399,36 +397,29 @@ def parse_marketing(xml: bytes) -> list[dict]:
 
 
 # ── network ───────────────────────────────────────────────────────────────────
+def _pace() -> None:
+    """Before every request: no more than one each ``_MIN_INTERVAL`` seconds."""
+    wait = _MIN_INTERVAL - (time.monotonic() - _last[0])
+    if wait > 0:
+        time.sleep(wait)
+    _last[0] = time.monotonic()
+
+
 def _get_xml(setid: str) -> bytes | None:
     """One label's SPL bytes. None when DailyMed has no such set id (404: the label was withdrawn
-    or archived). A transient failure is retried three times and then raises, so a weekly run
-    fails loudly instead of dropping pages."""
+    or archived). A failure that passes by itself is retried (``upstream.fetch``) and then raises, so a
+    weekly run fails loudly instead of dropping pages."""
     if not SETID_RE.match(setid):
         raise ValueError(f"not a DailyMed set id: {setid!r}")
-    url = SPL_URL.format(setid=setid)
-    err: Exception | None = None
-    for attempt in range(3):
-        wait = _MIN_INTERVAL - (time.monotonic() - _last[0])
-        if wait > 0:
-            time.sleep(wait)
-        _last[0] = time.monotonic()
-        try:
-            r = _session.get(url, timeout=60)
-        except requests.RequestException as exc:
-            err = exc
-        else:
-            if r.status_code == 404:
-                # Named in the log: on 2026-11-09 two live labels went this way with no line saying so.
-                log.warning("dailymed %s: 404, the label is withdrawn, archived or moved to another set id", setid)
-                return None
-            if r.status_code == 200:
-                return r.content
-            err = DailyMedError(f"HTTP {r.status_code}")
-            if r.status_code not in (429, 500, 502, 503, 504):
-                break
-        log.warning("dailymed %s: %s; retrying", setid, err)
-        time.sleep(5 * (attempt + 1))
-    raise DailyMedError(f"dailymed label {setid}: {type(err).__name__}: {err}")
+    try:
+        xml = upstream.fetch(f"dailymed label {setid}", SPL_URL.format(setid=setid), read=upstream.as_xml_bytes,
+                             timeout=60, missing=(404,), before=_pace)
+    except RequestException as exc:
+        raise DailyMedError(f"dailymed label {setid}: {type(exc).__name__}: {exc}") from exc
+    if xml is None:
+        # Named in the log: on 2026-11-09 two live labels went this way with no line saying so.
+        log.warning("dailymed %s: 404, the label is withdrawn, archived or moved to another set id", setid)
+    return xml
 
 
 def fetch(setid: str) -> dict | None:

@@ -19,6 +19,7 @@ from moleculefinder_etl import freshness, pipeline
 from moleculefinder_etl.load import snapshot_guard
 from moleculefinder_etl.sources import cache, pubchem
 from moleculefinder_etl.transform import ld50_hold, toxicity
+from tests import fake_upstream
 
 CID = 13109
 
@@ -64,27 +65,16 @@ def test_the_shipped_rows_came_from_hsdb_3595_and_todays_answer_has_none():
 
 
 # ── the liveness fix ────────────────────────────────────────────────────────
-class _Resp:
-    def __init__(self, body):
-        self.status_code, self._body = 200, body
-
-    def json(self):
-        return self._body
-
-    def raise_for_status(self):
-        return None
-
-
 def _fake_pubchem(monkeypatch, tmp_path, body):
     calls: list[tuple] = []
 
-    def get(url, params=None, timeout=None):
+    def get(url, params=None, headers=None, timeout=None):
         calls.append((url, (params or {}).get("heading")))
-        return _Resp(body if (params or {}).get("heading") == "Toxicity" else None)
+        return fake_upstream.answer(body if (params or {}).get("heading") == "Toxicity" else None)
 
     monkeypatch.setattr(pubchem, "RAW_CACHE", tmp_path)
     monkeypatch.setattr(pubchem, "_throttle", lambda: None)
-    monkeypatch.setattr(pubchem._session, "get", get)
+    fake_upstream.install(monkeypatch, get=get)
     monkeypatch.setattr(freshness, "PATH", tmp_path / "freshness.json")
     monkeypatch.setattr(ld50_hold, "HELD_FILE", tmp_path / "ld50_held.json")
     monkeypatch.delenv("MFETL_INPUTS", raising=False)

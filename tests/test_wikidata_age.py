@@ -14,6 +14,7 @@ import pytest
 from moleculefinder_etl import pipeline
 from moleculefinder_etl.sources import wikidata
 from moleculefinder_etl.transform import assemble, canon, wikidata_age
+from tests import fake_upstream
 from tests.fixtures import canon_row, fetched
 
 CID, QID = 6334, "Q131189"
@@ -265,17 +266,6 @@ def test_an_alias_line_says_only_what_moved():
 
 
 # ── the two reads, on Wikidata's own response shapes ────────────────────────
-class _Resp:
-    def __init__(self, body):
-        self.body = body
-
-    def raise_for_status(self):
-        pass
-
-    def json(self):
-        return self.body
-
-
 def test_entity_as_of_reads_the_revision_content(monkeypatch):
     content = {"labels": {"en": {"language": "en", "value": "propane"}},
                "descriptions": {"en": {"language": "en", "value": SHIPPED["desc"]}},
@@ -286,10 +276,10 @@ def test_entity_as_of_reads_the_revision_content(monkeypatch):
 
     def get(url, params, headers, timeout):
         seen.update(params)
-        return _Resp({"query": {"pages": [{"title": QID, "revisions": [
+        return fake_upstream.answer({"query": {"pages": [{"title": QID, "revisions": [
             {"revid": 2558488008, "timestamp": "2026-10-18T18:46:35Z",
              "slots": {"main": {"content": json.dumps(content)}}}]}]}})
-    monkeypatch.setattr(wikidata.requests, "get", get)
+    fake_upstream.install(monkeypatch, get=get)
     got = wikidata.entity_as_of(QID, "2026-10-19T12:00:00Z")
     assert got == _item(SHIPPED)
     assert (seen["rvstart"], seen["rvdir"], seen["rvlimit"]) == ("2026-10-19T12:00:00Z", "older", 1)
@@ -303,7 +293,7 @@ def test_entity_as_of_handles_empty_maps_and_no_old_revision(monkeypatch):
         {"query": {"pages": [{"title": QID}]}},                     # created after the cutoff
         {"query": {"pages": [{"title": "Q0", "missing": True}]}},
     ])
-    monkeypatch.setattr(wikidata.requests, "get", lambda *a, **k: _Resp(next(bodies)))
+    fake_upstream.install(monkeypatch, get=lambda *a, **k: fake_upstream.answer(next(bodies)))
     assert wikidata.entity_as_of(QID, NOW) == {"revid": 1, "timestamp": "t", "desc": None,
                                                "label": None, "aliases": [], "p662": []}
     assert wikidata.entity_as_of(QID, NOW) is None
@@ -319,7 +309,7 @@ def test_entity_info_batches_fifty_and_follows_redirects(monkeypatch):
         ents = {q: {"modified": "m", "lastrevid": 1} for q in ids if q != "Q7"}
         if "Q7" in ids:
             ents["Q9999"] = {"modified": "r", "lastrevid": 2, "redirects": {"from": "Q7", "to": "Q9999"}}
-        return _Resp({"entities": ents})
-    monkeypatch.setattr(wikidata.requests, "get", get)
+        return fake_upstream.answer({"entities": ents})
+    fake_upstream.install(monkeypatch, get=get)
     out = wikidata.entity_info([f"Q{i}" for i in range(1, 61)])
     assert seen == [50, 10] and out["Q7"] == {"modified": "r", "lastrevid": 2} and len(out) == 60

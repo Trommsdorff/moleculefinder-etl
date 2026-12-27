@@ -111,10 +111,9 @@ def _pageviews_cached(title: str) -> int:
     path = _cache(RAW_CACHE / "pageviews" / f"{slug}.json")
     if path.exists():
         return json.loads(path.read_text())
-    try:
-        v = pageviews.monthly_average(title)
-    except Exception:
-        v = 0
+    # A failed read fails the run (brief queue-text-b-2026-12 item 1): it used to be written down as 0 views, for good.
+    # A title Wikimedia does not know is an answer, 0 (pageviews.monthly_average).
+    v = pageviews.monthly_average(title)
     path.write_text(json.dumps(v))
     return v
 
@@ -375,10 +374,7 @@ def build_canon(target: int = CANON_TARGET) -> "list[dict]":
 
     # 1. Marquee via name→CID (filter-2): guarantees the famous molecules.
     for name in MARQUEE_SEED_TITLES:
-        try:
-            cid = pubchem.name_to_cid(name)
-        except Exception:
-            cid = None
+        cid = pubchem.name_to_cid(name)      # None for a name PubChem does not know; a failed read fails the run
         if cid and cid not in rows:
             rows[cid] = {"cid": cid, "enwiki_title": name, "wikidata_qid": None,
                          "has_common_name": True, "tier": "marquee", "summary": None}
