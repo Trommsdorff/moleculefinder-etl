@@ -206,9 +206,10 @@ def test_line_10_chitosan_takes_its_groups_from_its_glucosamine_unit():
     r = rec("chitosan")
     fgs = [c for c in r["categories"] if c.get("kind") == "functional_group"]
     assert {c["slug"] for c in fgs} == {"alcohols", "amines"}
-    assert all(c.get("from") == "group_ruling" for c in fgs)
     # Brief PASTED-1 (2026-12-20): the drawing is now the glucosamine repeat unit (the ruling's own SMILES), which has no
-    # carbamate; PubChem's nine-unit record with its methyl carbamate end is no longer drawn. The groups stay as ruled.
+    # carbamate; PubChem's nine-unit record with its methyl carbamate end is no longer drawn. The groups stay as ruled,
+    # and since brief queue-text-b-2026-12 item 5 they are marked as every other polymer's are: matched on that unit.
+    assert all(c.get("from") == "repeat_unit" for c in fgs)
     from rdkit import Chem
     unit = r["structure_repeat_unit"]
     assert unit and not r.get("structure_svg") and not r.get("isomeric_smiles")

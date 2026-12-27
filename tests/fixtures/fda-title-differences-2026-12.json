@@ -1,0 +1,27 @@
+{
+ "table": "UNII_Records_4Aug2026.txt",
+ "differs": {
+  "camphor": ["Camphor", ["CAMPHOR (NATURAL)", "CAMPHOR (SYNTHETIC)"]],
+  "cortisol": ["Cortisol", ["HYDROCORTISONE"]],
+  "epinephrine": ["Adrenaline", ["EPINEPHRINE"]],
+  "ethanol": ["Ethanol", ["ALCOHOL", "ALCOHOL 95%"]],
+  "glycerol": ["Glycerol", ["GLYCERIN"]],
+  "hyoscine-butylbromide": ["Hyoscine butylbromide", ["BUTYLSCOPOLAMINE BROMIDE"]],
+  "l-dopa": ["L-DOPA", ["LEVODOPA"]],
+  "levomethamphetamine": ["Levomethamphetamine", ["LEVMETAMFETAMINE"]],
+  "menthol": ["Menthol", ["LEVOMENTHOL", "RACEMENTHOL"]],
+  "norethisterone": ["Norethisterone", ["NORETHINDRONE"]],
+  "ursodeoxycholic-acid": ["Ursodeoxycholic acid", ["URSODIOL"]],
+  "valproate": ["Valproate", ["VALPROIC ACID"]]
+ },
+ "no_row_read_by_hand": {
+  "clindamycin": "CLINDAMYCIN",
+  "ketoconazole": "KETOCONAZOLE",
+  "lumateperone": "LUMATEPERONE",
+  "nystatin": "NYSTATIN",
+  "rifampicin": "RIFAMPIN",
+  "scopolamine": "SCOPOLAMINE",
+  "simeticone": null,
+  "varenicline": "VARENICLINE"
+ }
+}

@@ -56,6 +56,23 @@ cyclosporine:
 meperidine:
   names: [pethidine, Demerol]
   why: brief spelling-us-2026-12 line 6; the title is now Meperidine, so meperidine leaves the line
+# Brief queue-text-b-2026-12 item 8 (Garrett, 2026-12-15 and 12-19: drug names by the US name): the same rule for five more.
+# Their addresses keep the international name for now.
+indometacin:
+  names: [Indometacin, Artracin, Idomethine, Imbrilon, Indocid]
+  why: brief queue-text-b-2026-12 item 8; the title is now Indomethacin
+cefalexin:
+  names: [Cefalexin, CEX, Ceporexin, Cepastar]
+  why: brief queue-text-b-2026-12 item 8; the title is now Cephalexin (Cepexin is not among the names its record carries)
+clomifene:
+  names: [Clomifene, Chlomaphene, Chloramifene]
+  why: brief queue-text-b-2026-12 item 8; the title is now Clomiphene
+dicycloverine:
+  names: [dicycloverine]
+  why: brief queue-text-b-2026-12 item 8; the title is now Dicyclomine, so dicyclomine leaves the line
+rifampicin:
+  names: [Rifampicin, RFP]
+  why: brief queue-text-b-2026-12 item 8; the title is now Rifampin
 calcitonin:
   names: [human calcitonin, CT]
   why: >-

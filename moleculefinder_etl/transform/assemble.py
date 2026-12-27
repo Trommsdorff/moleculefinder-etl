@@ -324,6 +324,37 @@ def synonym_do_not_use() -> frozenset:
     return frozenset(names)
 
 
+ESSENTIAL_AMINO_ACIDS = SEEDS_DIR / "essential_amino_acids.yaml"
+
+
+def attach_essential_amino_acids(records: list[dict]) -> list[str]:
+    """``rec['body_line']`` ({text, confidence, source}) on the nine essential amino acids
+    (seeds/essential_amino_acids.yaml, brief queue-text-b-2026-12 item 2): the line the page prints in place of "Your own
+    body makes this one.", which is not true of them. The seed's ``line``, ``reason`` and names are needed, and each name
+    must be one of the body's own amino acids in the catalog; anything else stops the build. Returns the slugs."""
+    seed = yaml.safe_load(ESSENTIAL_AMINO_ACIDS.read_text()) or {}
+    text = " ".join(str(seed.get("line") or "").split())
+    names = [str(s) for s in seed.get("molecules") or []]
+    by_slug = {r["slug"]: r for r in records}
+    problems = []
+    if not text or not str(seed.get("reason") or "").strip() or not names:
+        problems.append("needs line, reason and molecules")
+    if any(d in text for d in ("\u2014", "\u2013")):
+        problems.append("a dash in the line")
+    done = []
+    for slug in names:
+        rec = by_slug.get(slug)
+        if rec is None:
+            continue                     # a molecule not in this build (a smoke canon); the full build has them all
+        if (rec.get("scope_bucket"), rec.get("scope_family")) != ("body-endogenous", "amino-acid"):
+            problems.append(f"{slug}: is not among the body's own amino acids")
+        rec["body_line"] = {"text": text, "confidence": "from_source", "source": _src("curated")}
+        done.append(slug)
+    if problems:
+        raise SystemExit(f"{ESSENTIAL_AMINO_ACIDS.name}: " + "; ".join(problems))
+    return done
+
+
 OTHER_NAMES = SEEDS_DIR / "other_names.yaml"
 
 
@@ -1455,6 +1486,18 @@ def unit_hub_categories(slug: str) -> list[dict]:
     return out
 
 
+def _check_ruling_is_the_unit(slug: str, ruled: str) -> None:
+    """A record with both a group ruling and a repeat unit that gives its hubs is grouped by the unit, so the two must be
+    one structure (compared canonically); two different ones stop the build until a person says which is right."""
+    from rdkit import Chem
+
+    from .drawings import load_repeat_seed
+    unit = (load_repeat_seed().get(slug) or {}).get("smiles") or ""
+    if Chem.CanonSmiles(unit) != Chem.CanonSmiles(ruled):
+        raise SystemExit(f"group_rulings.yaml: {slug}: the ruled structure ({ruled}) is not the repeat unit the record's "
+                         f"groups are matched on (repeat_units.yaml: {unit})")
+
+
 def _check_unit_monomers(slug: str, iso: str | None) -> None:
     """The drawing-findings pass (2026-11-27): a separate-units repeat unit (acrylonitrile butadiene styrene) names in
     `monomers` the record's own SMILES, its three monomers, and each of its drawn units must be one of them opened into
@@ -1864,16 +1907,22 @@ def assemble_record(row: dict, fetched: dict, taken: set, prior: dict | None = N
 
     _apply_primary_ld50(rec)
 
-    # Functional-group categories (RDKit SMARTS → computed membership). A record with a group ruling
-    # (seeds/group_rulings.yaml, release D line 10: chitosan) is matched on the ruled structure instead.
-    ruled = group_ruling_smiles(slug)
-    mark = {"from": "group_ruling"} if ruled else {}
-    for fg in categories.functional_groups(ruled or iso or ""):
-        rec["categories"].append({"slug": fg, "name": _titleize(fg), "kind": "functional_group",
-                                  "confidence": label_for("functional_group"), "source": _src("rdkit"), **mark})
     # The deploy of the drawing findings (Garrett's ruling 1, 2026-11-27): a polymer whose repeat unit replaces its
     # PubChem record takes its functional-group and element hubs from that unit (repeat_units.yaml `hubs`).
-    rec["categories"].extend(unit_hub_categories(slug))
+    unit_hubs = unit_hub_categories(slug)
+    rec["categories"].extend(unit_hubs)
+    # Functional-group categories (RDKit SMARTS → computed membership). A record with a group ruling
+    # (seeds/group_rulings.yaml) is matched on the ruled structure instead of its own. Brief queue-text-b-2026-12 item 5:
+    # a ruled record whose repeat unit already gave its hubs is grouped by that unit and marked so, like every other
+    # polymer (chitosan); the ruling must then name the very same structure.
+    ruled = group_ruling_smiles(slug)
+    if ruled and unit_hubs:
+        _check_ruling_is_the_unit(slug, ruled)
+    if not unit_hubs:
+        mark = {"from": "group_ruling"} if ruled else {}
+        for fg in categories.functional_groups(ruled or iso or ""):
+            rec["categories"].append({"slug": fg, "name": _titleize(fg), "kind": "functional_group",
+                                      "confidence": label_for("functional_group"), "source": _src("rdkit"), **mark})
 
     # Scope B bucket (the primary color/roam dimension): from the canon row when the core
     # list supplies it. No-op for rows without one; the hand-model path stamps its own.

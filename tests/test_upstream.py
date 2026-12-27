@@ -22,7 +22,14 @@ import pytest
 import requests
 
 from moleculefinder_etl import licences
-from moleculefinder_etl.sources import dailymed, fda_unii, pageviews, pubchem, upstream, wikidata
+from moleculefinder_etl.sources import (
+    dailymed,
+    fda_unii,
+    pageviews,
+    pubchem,
+    upstream,
+    wikidata,
+)
 
 PACKAGE = Path(upstream.__file__).resolve().parents[1]
 WHOLE = {"name": "caffeine", "names": ["guaranine", "theine"]}
@@ -55,7 +62,7 @@ class Server:
         self.httpd.daemon_threads = True
         self.httpd.handle_error = lambda *a: None            # a connection the test broke on purpose
         self.url = f"http://127.0.0.1:{self.httpd.server_port}/read"
-        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        threading.Thread(target=self.httpd.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
 
     def close(self):
         self.quiet.set()

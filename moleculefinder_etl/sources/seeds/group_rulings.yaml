@@ -4,6 +4,10 @@
 # are marked `from: group_ruling` and the molecule page's notes say so. This changes no drawing: the record's own
 # structure, drawing, formula, weight, identifiers and element hubs stay PubChem's.
 #
+# A record that is ALSO drawn as a repeat unit in place of its PubChem record (repeat_units.yaml `replaces` and `hubs`) is
+# grouped by that unit and marked `from: repeat_unit`, like every other polymer (brief queue-text-b-2026-12 item 5); the
+# structure named here must then be that same unit, or the build stops. Chitosan is one since brief PASTED-1.
+#
 #   smiles:  the structure the groups are matched on (`*` marks where a chain carries on; a `*` is no element and
 #            matches no group).
 #   reason:  why the record's own structure is not the one to read.
