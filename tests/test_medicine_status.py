@@ -144,10 +144,15 @@ def test_the_four_stops_settled_from_the_primary_source():
     ("triamcinolone-acetonide", "Nasacort Allergy 24HR", "NDA 012041"),
 ])
 def test_the_twelve_said_one_side_and_the_record_holds_both(slug, otc, rx):
+    # The rule: both sides stand on a basis the record holds. A basis named by its application is our seed's and must be
+    # there; one named by a product is that label's, and a weekly read may end it (a label withdrawn, a new edition), so
+    # then any other basis on that side will do (PASTED-10, 2026-12-28).
     r = rec(slug)
     assert r["medicine_status"]["status"] == "both", slug
-    assert otc in _apps(slug, "otc") + _labels(slug, "otc")
-    assert rx in _apps(slug, "prescription") + _labels(slug, "prescription")
+    for side, named in (("otc", otc), ("prescription", rx)):
+        assert _apps(slug, side) + _labels(slug, side), (slug, side)
+        if named.startswith(("NDA ", "ANDA ")):
+            assert named in _apps(slug, side), (slug, side)
     assert r["is_otc"] is True
 
 

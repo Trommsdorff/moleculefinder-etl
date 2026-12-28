@@ -21,7 +21,9 @@ def test_calcitonin_is_the_hormone_with_its_disulfide_and_keeps_its_wikidata_ite
     m = json.loads((SNAP / "molecules" / "calcitonin.json").read_text())
     assert m["cid"] == 45055432 and m["molecular_formula"] == "C151H226N40O45S3" and m["molecular_weight"] == 3417.9
     assert m["wikidata_qid"] == "Q315860" and m["summary"]
-    assert m["also_called"] == ["human calcitonin", "CT"]
+    hand = yaml.safe_load((SEEDS_DIR / "other_names.yaml").read_text())["calcitonin"]["names"]
+    assert hand == ["human calcitonin", "CT"] and m["other_names"] == hand         # the line chosen by hand (our seed)
+    assert m["also_called"] == m["other_names"]                                    # is the line the page prints
     assert not any("miacalcic" in s.casefold() or "fortical" in s.casefold() for s in m["synonyms"] + m["also_called"])
     assert "S" in m["isomeric_smiles"] and "SS" in m["isomeric_smiles"].replace("[", "").replace("]", "")
     assert canon.wikidata_pins() == {45055432: "Q315860"}

@@ -2,6 +2,17 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief PASTED-10, part A: no test demands a list a weekly read moves (2026-12-28; branch `refresh-fix-2026-12`)
+Brief `PASTED-10-REFRESH-FIX-PROMPT.md` (Cowork), run by hand. Report `../PASTED-10-REPORT.md` (every changed test, by line).
+- **The refresh of 2026-12-28 stopped on tests, not on data.** PubChem took "Carplex" from silicon dioxide and gave simeticone
+  "Aligest Plus"; two tests here and two in the web repository compared those name lists whole. No wrong name was printed.
+- **Each test now states its rule.** `tests/fixtures.py::built_names` runs the build's own steps and the names ledger on the
+  names a source gave when the rule was written, so the exact answer is still demanded; the committed snapshot is held to
+  what must never be on a line. One medicine-status and one LD50 test stopped demanding a label or a figure by name.
+- **Guard:** `tests/test_moving_names.py` fails a test that compares `synonyms`, `display_synonyms`, `wikidata_names` or
+  `also_called` of a real record with a fixed list, or demands a fixed name on one, and says what to write instead.
+- **Proved** on snapshots where every record lost a name and gained a made-up one, and where the other weekly fields moved.
+
 ## Brief PASTED-7: a test that expired on the sixth day (2026-12-27; branch `pasted-7-2026-12`)
 Brief `PASTED-7-RED-MAIN-LABELS-TEST-PROMPT.md` (Cowork), run by hand. Report `../PASTED-7-REPORT.md`.
 - **Main was red at 20:07 on 12-27 and nothing was wrong with the data.** The failing test

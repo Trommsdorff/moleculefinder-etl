@@ -28,6 +28,7 @@ from rdkit.Chem.rdMolDescriptors import CalcMolFormula
 
 from moleculefinder_etl.transform import assemble, claims, drawings, structures
 from moleculefinder_etl.transform import drawing_guard as DG
+from tests.fixtures import built_names
 from tests.test_drawings import _glucosyl_units
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -547,10 +548,15 @@ def test_ruling_5_abs_units_sit_in_one_tighter_row():
 
 
 def test_ruling_6_magnesium_glycinates_truncated_name_is_off_its_line():
-    r = _rec("magnesium-glycinate")
-    assert r["display_synonyms"] == ["magnesium bisglycinate"]
-    assert "magnesium diglyci" in assemble.synonym_do_not_use()
+    # PASTED-10 (2026-12-28): PubChem's names of 2026-11-27 are this test's own input; the live list moves weekly
+    live = _rec("magnesium-glycinate")
+    r = built_names("Magnesium glycinate", pubchem=["magnesium bisglycinate", "Magnesium diglyci", "Magnesium diglycinate"],
+                    props={"SMILES": live["isomeric_smiles"], "MolecularFormula": live["molecular_formula"]})
+    assert r["display_synonyms"] == r["also_called"] == ["magnesium bisglycinate"]
     assert "Magnesium diglyci" in r["synonyms"]                        # search keeps it
+    assert "magnesium diglyci" in assemble.synonym_do_not_use()
+    for key in ("display_synonyms", "wikidata_names", "also_called"):
+        assert "magnesium diglyci" not in {n.casefold() for n in live[key]}, key
 
 
 # ── the drawing guard's list ─────────────────────────────────────────────────────────────────────────────────────
