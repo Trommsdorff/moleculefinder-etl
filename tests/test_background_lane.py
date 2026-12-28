@@ -860,3 +860,14 @@ def test_the_instructions_name_the_declared_files_the_red_main_and_the_migration
     for words in ("MANIFEST.md lists the protected files this brief's header declares", "MAIN-SUITE.txt", "never run a migration",
                   "the site must work without it"):
         assert words in said, words
+
+
+def test_an_expired_branch_is_named_in_cowork_today(tmp_path):
+    out, day = tmp_path / "out", dt.datetime.now(ET).date()
+    out.mkdir()
+    (out / "QUEUE.md").write_text("# queue\n")
+    old = (day - dt.timedelta(days=4)).isoformat()
+    _waiting(out, old, ["q1"])
+    fix.expire_branch(out, day)
+    keys = [x["key"] for x in cowork.collect(out, day, dt.datetime.now(ET), holds=[])]
+    assert keys.count(f"branch-expired:{old}") == 1 and not [k for k in keys if k.startswith("branch-waiting")]

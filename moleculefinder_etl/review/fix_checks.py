@@ -295,9 +295,10 @@ def check_etl() -> dict:
     steps.append({"step": "the drawing guard against main (nothing may be listed)", "listed": bad})
     held = []
     if bad and CFG.get("mode") == "brief":
-        held = [f"the publish gate will HOLD this branch, unless the header carries an approval of the kind drawing that "
-                f"names each molecule: {len(bad)} drawing entries change: {', '.join(bad[:5])}"]
-        print(held[0])
+        said = ("the publish gate will HOLD this branch, unless the header carries an approval of the kind drawing that "
+                f"names each molecule: {len(bad)} drawing entries change: {', '.join(bad[:5])}")
+        held = [said]
+        print(said)
     elif bad:
         failed.append(f"{len(bad)} drawing entries changed: {', '.join(bad[:5])}")
     return {"what": "etl", "tips": tips(), "passed": not failed, "failed": failed, "held": held, "steps": steps}

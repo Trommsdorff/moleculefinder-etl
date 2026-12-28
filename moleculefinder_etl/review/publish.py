@@ -92,7 +92,13 @@ from pathlib import Path
 
 from . import fix, launchd
 from . import spelling as spelling_check
-from .fix_checks import drawing_changes, new_renames, pytest_summary, rekey_renamed, tree_hash
+from .fix_checks import (
+    drawing_changes,
+    new_renames,
+    pytest_summary,
+    rekey_renamed,
+    tree_hash,
+)
 
 NAME = "publish"
 ET = fix.ET
@@ -1495,8 +1501,9 @@ def migration_notes(res: dict) -> list[str]:
     """Said wherever the verdict is read: the gate never runs a migration."""
     files = [f["path"] for f in ((res.get("repos") or {}).get("etl") or {}).get("files") or []
              if f["path"].startswith("supabase/migrations/") and not f["status"].startswith("D")]
-    return [f"A MIGRATION IS STILL TO RUN ({', '.join(files)}): the gate never runs one. A session runs "
-            "`mfetl migrate`, then `mfetl migrate --apply`, from this Mac"] if files else []
+    said = (f"A MIGRATION IS STILL TO RUN ({', '.join(files)}): the gate never runs one. A session runs "
+            "`mfetl migrate`, then `mfetl migrate --apply`, from this Mac")
+    return [said] if files else []
 
 
 def reload_jobs(res: dict, repos: dict, ops: Ops, no_push: bool, say) -> None:
