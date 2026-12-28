@@ -1,21 +1,5 @@
 [
  {
-  "slug": "budesonide",
-  "cid": 5281004,
-  "qid": "Q422212",
-  "field": "aliases",
-  "shipped": [
-   "(11beta,16alpha)-16,17-[butylidenebis(oxy)]-11,21-dihydroxypregna-1,4-diene-3,20-dione"
-  ],
-  "held": [
-   "(11beta,16alpha)-16,17-[butylidenebis(oxy)]-11,21-dihydroxypregna-1,4-diene-3,20-dione",
-   "Budecort",
-   "Rhinocort",
-   "Entocort"
-  ],
-  "modified": "2026-12-21T18:37:46Z"
- },
- {
   "slug": "chlorpheniramine",
   "cid": 2725,
   "qid": "Q420133",
@@ -137,7 +121,7 @@
    "(5alpha,17beta)-N-[2,5-bis(trifluoromethyl)phenyl]-3-oxo-4-azaandrost-1-ene-17-carboxamide",
    "Avodart"
   ],
-  "modified": "2026-12-21T22:39:35Z"
+  "modified": "2026-12-28T18:44:51Z"
  },
  {
   "slug": "eszopiclone",
@@ -182,7 +166,7 @@
    "CCI-18781"
   ],
   "held": [],
-  "modified": "2026-12-27T01:00:07Z"
+  "modified": "2026-12-28T09:18:36Z"
  },
  {
   "slug": "glucagon",
@@ -215,15 +199,6 @@
   "modified": "2026-12-28T07:14:34Z"
  },
  {
-  "slug": "hydroxocobalamin",
-  "cid": 163191904,
-  "qid": "Q73972",
-  "field": "description",
-  "shipped": "pharmaceutical drug",
-  "held": "manufactured (synthetic) form of vitamin B12",
-  "modified": "2026-12-21T16:30:35Z"
- },
- {
   "slug": "lemborexant",
   "cid": 56944144,
   "qid": "Q20707990",
@@ -231,18 +206,6 @@
   "shipped": "chemical compound",
   "held": "dual orexin receptor antagonist used to treat insomnia",
   "modified": "2026-12-22T00:24:48Z"
- },
- {
-  "slug": "meprobamate",
-  "cid": 4064,
-  "qid": "Q418351",
-  "field": "aliases",
-  "shipped": [],
-  "held": [
-   "Miltown",
-   "Equanil"
-  ],
-  "modified": "2026-12-21T09:02:21Z"
  },
  {
   "slug": "prochlorperazine",
@@ -267,7 +230,7 @@
    "Compazine",
    "Stemetil"
   ],
-  "modified": "2026-12-27T06:48:29Z"
+  "modified": "2026-12-28T18:51:59Z"
  },
  {
   "slug": "sirolimus",
