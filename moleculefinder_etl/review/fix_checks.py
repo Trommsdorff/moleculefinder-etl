@@ -407,7 +407,7 @@ def check_web() -> dict:
             if s["rc"] == 0:
                 tip_pages = json.loads(branch_json.read_text())
                 main_pages, _moved = rekey_renamed(json.loads((work() / "baseline" / "frozen-main.json").read_text()), tip_pages,
-                                                   new_renames(etl, CFG["etl_base"]))
+                                                   new_renames(etl, CFG["etl_base"]) if CFG.get("etl_base") else {})
                 diffs = frozen_differences(main_pages, tip_pages)
             md = work() / "checks" / "frozen-diff.md"
             md.write_text("\n".join(f"- {d['page']} {d['kind']} (brief line ?): {json.dumps(d['before'])[:160]} -> "

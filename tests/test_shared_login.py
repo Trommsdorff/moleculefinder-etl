@@ -54,7 +54,7 @@ def _stub_job(tmp_path: Path, review: str) -> dict:
     for c in (["init", "--quiet", "-b", "main"], ["add", "-A"], ["commit", "--quiet", "-m", "stub"]):
         subprocess.run(git + c, cwd=origin, check=True, capture_output=True)
     state.mkdir()
-    subprocess.run(["git", "clone", "--quiet", str(origin), str(state / "trust-checkout")], check=True, capture_output=True)
+    subprocess.run(["git", "clone", "--quiet", str(origin), str(state / ("briefs-checkout" if review == "briefs" else "trust-checkout"))], check=True, capture_output=True)
     py = state / "venv" / "bin" / "python"
     py.parent.mkdir(parents=True)
     py.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')

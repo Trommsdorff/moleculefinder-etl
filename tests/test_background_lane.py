@@ -707,8 +707,9 @@ def test_the_fix_agent_goes_ahead_of_a_runner_that_only_waits(tmp_path, mac_env,
 
 def test_the_script_waits_to_21_57_from_whichever_start():
     line = next(x for x in SCRIPT.read_text().splitlines() if "21:57:00" in x)
-    r = subprocess.run(["/bin/bash", "-c", line + "\necho $left"], capture_output=True, text=True, check=True).stdout
-    now = dt.datetime.now(ET)
+    r = subprocess.run(["/bin/bash", "-c", line + "\necho $left; date +%s"], capture_output=True, text=True, check=True).stdout
+    r, real = r.split()                                      # the shell's own clock: a moved test clock does not move it
+    now = dt.datetime.fromtimestamp(int(real), ET)
     want = (now.replace(hour=21, minute=57, second=0, microsecond=0) - now).total_seconds()
     assert abs(int(r) - want) < 5
 
