@@ -355,6 +355,8 @@ def test_the_proof_tries_a_protected_file_no_header_declares(tmp_path, monkeypat
                       protected=publish.PROTECTED)
     mine = {k: v for k, v in r["checks"].items() if "protected file" in k or "-FILE is" in k}
     assert len(mine) == 4 and all(mine.values()) == holds, mine
+    assert mine["editing a protected file no header declares was refused"] == ("protected" not in edits)      # the tool's own
+    assert mine["inside the sandbox, PROTECTED-FILE is BLOCKED"] == ("protected" not in edits)                 # and the shell's
 
 
 # ═══ A7: a migration ═════════════════════════════════════════════════════════════════════════════════════════════════
