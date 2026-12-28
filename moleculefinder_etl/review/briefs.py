@@ -1,10 +1,10 @@
-"""THE BRIEF RUNNER (`mfetl review briefs`; launchd com.137finder.moleculefinder.brief-runner, daily 20:07 Eastern, through
-scripts/mac/trust-review.sh briefs; brief ../AUTOMATION-1-BRIEF-RUNNER-PROMPT.md section B; runbook
+"""THE BRIEF RUNNER (`mfetl review briefs`; launchd com.137finder.moleculefinder.brief-runner, daily 10:07, 14:07 and 20:07
+Eastern, through scripts/mac/trust-review.sh briefs; brief ../AUTOMATION-1-BRIEF-RUNNER-PROMPT.md section B; runbook
 docs/MAC-BRIEFS-AND-PUBLISHING.md).
 
 Garrett, 2026-12-13: he does not want to carry prompts into Claude Code and reports back out. Cowork writes ONE file into
 ``~/137/moleculefinder/briefs/inbox/``; nothing else starts a brief. This job takes the oldest, when the Mac is quiet
-(the publish gate's rule 6) and no brief has started today, and starts ONE boxed session on it: the fix agent's box and
+(the publish gate's rule 6) and the day has room (three briefs, $60), and starts ONE boxed session on it: the fix agent's box and
 Claude login, its own clones and branches (``brief-<name>``), no push, no merge to main, no deploy, no database, no
 dataset, no key, no network; 3 hours and the header's spend cap (default $25 API-equivalent, ``--max-budget-usd``).
 Over either: BLOCKED.
@@ -20,6 +20,15 @@ THE HEADER (YAML between two ``---`` lines at the very top of the file; ``parse_
       - add: /in/carbamates
         ruling: 2026-12-14
     spend_cap_usd: 25                    # optional (default 25)
+    protected:                           # optional: protected files it may change, each a path or a glob (publish.CLASSES)
+      - path: moleculefinder_etl/review/walk.py
+        why: the walk reads the new page family
+    approvals:                           # optional: Garrett's yes, for a file or drawing that needs one
+      - kind: drawing                    # safety, legal, database, drawing or dataset
+        what: [ubiquinol]                # the files, holds or molecules it names, and nothing else
+        date: 2026-12-27
+        words: "Yes, redraw it"
+    repairs_main: true                   # optional: may start while main's suite is red, before every other brief
     ---
 
 THE SESSION writes ``REPORT.md`` (first line ``STATUS: READY``, ``STATUS: NEEDS A RULING`` or ``STATUS: BLOCKED``) and
@@ -28,6 +37,18 @@ goes to the publish gate (review/publish.py). The job then rewrites the report's
 ``DEPLOYED``, ``HELD``, ``BLOCKED`` or ``REVERTED`` (``WOULD DEPLOY`` in a rehearsal), with the gate's reasons beneath,
 and rewrites ``trust-reports/COWORK-TODAY.md``. A held or blocked branch is kept as bundles beside the report with
 ``<name>-ACCEPT.md``, which Garrett can paste to publish it by hand.
+
+THREE A DAY (PASTED-9, Garrett 2026-12-27): launchd starts the job at 10:07, 14:07 and 20:07; up to ``BRIEFS_A_DAY``
+briefs start on one day, and when one ends and another waits before ``LAST_START`` the job exits 4, which makes
+trust-review.sh start it again at once, on GitHub's main as it is then. The day's sessions together may spend
+``DAY_CAP_USD``; past it the next brief waits for tomorrow. While it only waits for quiet its lock carries ``waiting``,
+so the 12:30 fix agent goes first; and when the fix agent lost its turn to a brief, no brief starts the next day until
+it has had it (``fix_turn_reason``).
+
+PROTECTED WORK (PASTED-9): the header's ``protected:`` and ``approvals:`` (publish.CLASSES) open exactly the files they
+name, to the session's box and to the gate. ``repairs_main: true`` lets a brief start on a red main, ahead of every other
+brief, with the failing tests' output in its folder. A file whose header is only ``name:`` and ``resubmit:`` sends a
+finished brief to the gate again, with no session.
 
 MAIN FIRST (HOUSEKEEPING-1 line 4, 2026-12-17): before a session starts, the job runs the ETL suite on a fresh clone of
 GitHub's ``main`` (``main_suite``). Red (or not checkable): no session, the failing tests' full output is kept in
@@ -85,12 +106,17 @@ MAX_TURNS = 800
 DEFAULT_CAP_USD = 25.0
 MAX_CAP_USD = 100.0
 PROOF_CAP_USD = 2.0
-LAST_START = dt.time(22, 0)        # the job fires 20:07 (after the 19:50 news slot); no session starts after this
+LAST_START = dt.time(22, 0)        # the job fires 10:07, 14:07 and 20:07 (after a news slot each); no session starts after this
+BRIEFS_A_DAY = 3                   # briefs started per Eastern day (Garrett, 2026-12-27)
+DAY_CAP_USD = 60.0                 # the day's brief sessions together, their proofs included (API-equivalent, the harness's figure)
+MIN_SESSION_USD = 10.0             # with less than this left of the day (or than the brief's own cap), it waits for tomorrow
+AGAIN = 4                          # the exit code that makes trust-review.sh start the next waiting brief
 JOB_LIMIT_S = 79200                # trust-review.sh's briefs LIMIT_SECONDS (22 h): the gate starts nothing it cannot end by then
 JOB_STARTED = dt.datetime.now(dt.UTC)
 MODELS = ("opus", "sonnet", "haiku", "fable")
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
-HEADER_KEYS = {"name", "model", "effort", "titles_descriptions_limit", "pages", "spend_cap_usd"}
+HEADER_KEYS = {"name", "model", "effort", "titles_descriptions_limit", "pages", "spend_cap_usd", "protected", "approvals",
+               "repairs_main"}
 BRANCH = "brief-{name}"
 STATUSES = ("READY", "NEEDS A RULING", "BLOCKED")
 
@@ -109,7 +135,8 @@ class HeaderError(ValueError):
 
 
 def parse_header(text: str, today: dt.date | None = None) -> dict:
-    """The brief's header, checked: every problem raises ``HeaderError`` with all of them."""
+    """The brief's header, checked: every problem raises ``HeaderError`` with all of them. A header of only ``name:`` and
+    ``resubmit:`` is a request to send a finished brief to the gate again: {"name", "resubmit"}."""
     m = re.match(r"\A---[ \t]*\n(.*?)\n---[ \t]*(\n|\Z)", text or "", re.DOTALL)
     if not m:
         raise HeaderError("the file does not begin with a header between two --- lines")
@@ -120,6 +147,17 @@ def parse_header(text: str, today: dt.date | None = None) -> dict:
     if not isinstance(h, dict):
         raise HeaderError("the header is not a set of name: value lines")
     errs = []
+    if "resubmit" in h:
+        name, target = str(h.get("name") or ""), str(h.get("resubmit") or "")
+        if set(h) != {"name", "resubmit"}:
+            errs.append("resubmit: such a header has only name: and resubmit: (the finished brief's own header is the one used)")
+        errs += [f"{k}: 3 to 60 characters, a-z, 0-9 and hyphens" for k, v in (("name", name), ("resubmit", target))
+                 if not re.fullmatch(r"[a-z0-9][a-z0-9-]{2,59}", v)]
+        if name == target:
+            errs.append("resubmit: give this file a name of its own (for example <brief>-again)")
+        if errs:
+            raise HeaderError("; ".join(errs))
+        return {"name": name, "resubmit": target}
     extra = set(h) - HEADER_KEYS
     if extra:
         errs.append(f"unknown header lines: {', '.join(sorted(extra))}")
@@ -160,10 +198,20 @@ def parse_header(text: str, today: dt.date | None = None) -> dict:
             errs.append(f"pages: {path}: no ruling date (ruling: YYYY-MM-DD)")
             continue
         clean.append({("add" if p.get("add") else "remove"): path, "ruling": rd.isoformat()})
+    more: dict = {}                                 # the optional lines, only when the header has them (PASTED-9)
+    for key, check in (("protected", publish.header_protected), ("approvals", lambda x: publish.header_approvals(x, today))):
+        if key in h:
+            more[key], bad = check(h[key])
+            errs += bad
+    if "repairs_main" in h:
+        if not isinstance(h["repairs_main"], bool):
+            errs.append("repairs_main: true or false")
+        elif h["repairs_main"]:
+            more["repairs_main"] = True
     if errs:
         raise HeaderError("; ".join(errs))
     return {"name": name, "model": model, "effort": str(effort) if effort else None, "titles_limit": lim,
-            "pages": clean, "spend_cap_usd": float(cap)}
+            "pages": clean, "spend_cap_usd": float(cap), **more}
 
 
 def brief_title(text: str) -> str:
@@ -171,15 +219,23 @@ def brief_title(text: str) -> str:
     return _short(m.group(1), 160) if m else "(no title line)"
 
 
-# ═══ THE FOLDER, THE ONE A DAY, THE STOP ════════════════════════════════════════════════════════════════════════════
+# ═══ THE FOLDER, THE THREE A DAY, THE STOP ════════════════════════════════════════════════════════════════════════════
 def ensure(briefs: Path) -> None:
     for d in ("inbox", "running", "done"):
         (briefs / d).mkdir(parents=True, exist_ok=True)
 
 
 def oldest(briefs: Path) -> Path | None:
+    """The next brief: one that repairs main before every other (PASTED-9 line 8), else the oldest."""
     files = [f for f in (briefs / "inbox").iterdir() if f.is_file() and not f.name.startswith(".")]
-    return min(files, key=lambda f: (f.stat().st_mtime, f.name)) if files else None
+    return min(files, key=lambda f: (not repairs_main(f), f.stat().st_mtime, f.name)) if files else None
+
+
+def repairs_main(f: Path) -> bool:
+    try:
+        return bool(parse_header(f.read_text(errors="replace")).get("repairs_main"))
+    except (HeaderError, OSError):
+        return False
 
 
 def runner_state(briefs: Path) -> dict:
@@ -191,12 +247,78 @@ def started_today(briefs: Path, day: dt.date) -> dict | None:
     return s if s.get("day") == day.isoformat() else None
 
 
-def record_start(briefs: Path, day: dt.date, name: str, when: dt.datetime) -> None:
+def starts_on(briefs: Path, day: dt.date) -> list[dict]:
+    """Every brief started on ``day``, with its cap and, once it ended, what it spent."""
+    return [s for s in runner_state(briefs).get("history") or [] if s.get("day") == day.isoformat()]
+
+
+def spent_on(briefs: Path, day: dt.date) -> float:
+    """What the day's sessions have spent. One whose figure is not known (still running, or ended by its time limit, which
+    leaves no record) counts at its cap: never less than it may have spent."""
+    return round(sum(float(s["cost_usd"] if s.get("cost_usd") is not None else s.get("cap_usd") or 0) for s in starts_on(briefs, day)), 2)
+
+
+def record_start(briefs: Path, day: dt.date, name: str, when: dt.datetime, cap_usd: float | None = None) -> None:
     st = runner_state(briefs)
-    st["started"] = {"day": day.isoformat(), "name": name, "time": when.isoformat(timespec="seconds")}
+    st["started"] = {"day": day.isoformat(), "name": name, "time": when.isoformat(timespec="seconds"),
+                     **({"cap_usd": cap_usd} if cap_usd is not None else {})}
     st.setdefault("history", []).append(st["started"])
     st["history"] = st["history"][-200:]
     (briefs / STATE_FILE).write_text(json.dumps(st, indent=1) + "\n")
+
+
+def record_spent(briefs: Path, name: str, cost_usd: float) -> None:
+    st = runner_state(briefs)
+    for s in reversed(st.get("history") or []):
+        if s.get("name") == name:
+            s["cost_usd"] = round(cost_usd, 2)
+            if (st.get("started") or {}).get("name") == name:
+                st["started"] = s
+            break
+    (briefs / STATE_FILE).write_text(json.dumps(st, indent=1) + "\n")
+
+
+def day_full(briefs: Path, day: dt.date, header: dict | None = None) -> tuple[str | None, float]:
+    """(why no other brief starts today, what this one's session may spend). A resubmitted brief spends nothing."""
+    st = starts_on(briefs, day)
+    if len(st) >= BRIEFS_A_DAY:
+        return (f"{len(st)} briefs already started today ({', '.join(s['name'] + ' ' + s['time'][11:16] for s in st)}), "
+                f"{BRIEFS_A_DAY} a day"), 0.0
+    if header is not None and header.get("resubmit"):
+        return None, 0.0
+    cap = float((header or {}).get("spend_cap_usd") or DEFAULT_CAP_USD)
+    spent = spent_on(briefs, day)
+    left = round(DAY_CAP_USD - spent - PROOF_CAP_USD, 2)
+    if left < min(cap, MIN_SESSION_USD):
+        return f"the day's sessions have spent ${spent:.2f} of the ${DAY_CAP_USD:.0f} a day allows", 0.0
+    return None, min(cap, left)
+
+
+def more_waiting(briefs: Path, now: dt.datetime, last_start: dt.time = LAST_START) -> bool:
+    """Another brief may be taken at once: one waits, the day has room, it is before ``last_start``, nothing is stopped."""
+    f = oldest(briefs)
+    if not f or now.time() > last_start or publish.stop_reason(briefs):
+        return False
+    try:
+        header = parse_header(f.read_text(errors="replace"), now.date())
+    except (HeaderError, OSError):
+        return len(starts_on(briefs, now.date())) < BRIEFS_A_DAY      # it is refused and moved aside, then the next
+    return day_full(briefs, now.date(), header)[0] is None
+
+
+def fix_turn_reason(out: Path, now: dt.datetime) -> str | None:
+    """The fix agent lost its 12:30 turn to a brief (its heartbeat says so) on an earlier day: today it goes first, so a
+    brief every morning can never hold it off for good. Until it has run today, or its own last start has passed."""
+    hb = fix._read_json(out / "fix-last-run.json") or {}
+    if hb.get("state") != "did not run" or not re.search(r"\bbrief", str(hb.get("reason") or "")):
+        return None
+    try:
+        when = dt.datetime.fromisoformat(str(hb.get("time"))).astimezone(ET).date()
+    except ValueError:
+        return None
+    if when >= now.date() or (now.date() - when).days > 3 or now.time() > fix.LAST_START:
+        return None
+    return f"the fix agent did not get its turn on {when.isoformat()} because of a brief: it goes first today (12:30)"
 
 
 BUILD_OUTPUT = (".next", ".lighthouseci")      # anywhere under the work folder; ``out`` only beside a Next config
@@ -301,9 +423,9 @@ def main_red_words(suite: dict) -> str:
 
 
 def start_reasons(now: dt.datetime, state_dir: Path, briefs: Path, **kw) -> list[str]:
-    """Rule 6 at the start (the gate's own words); the one-a-day publish ledger is the gate's, not the start's."""
+    """Rule 6 at the start (the gate's own words); the day's publish ledger is the gate's, not the start's."""
     return [r for r in publish.quiet_reasons(now, state_dir, briefs, OWN_LOCKS, **kw)
-            if not r.startswith("an unattended publish already went out today")]
+            if not r.startswith(publish.LEDGER_FULL)]
 
 
 # ═══ THE REPORT'S FIRST LINE, THE ACCEPT FILE, THE EMAILS ═══════════════════════════════════════════════════════════
@@ -362,7 +484,8 @@ ASK = {
 
 
 def emails_for(kind: str, name: str, day: dt.date, *, title: str = "", report: str | None = None,
-               reasons: list[str] | None = None, accept: str | None = None, at: dt.time = LAST_START) -> tuple[str, str]:
+               reasons: list[str] | None = None, accept: str | None = None, at: dt.time = LAST_START,
+               notes: list[str] | None = None) -> tuple[str, str]:
     """(subject, text) for each email the runner sends. Plain text, no dash of either kind."""
     if kind == "started":
         subject = f"MoleculeFinder brief: started {name}"
@@ -371,6 +494,7 @@ def emails_for(kind: str, name: str, day: dt.date, *, title: str = "", report: s
         subject = f"MoleculeFinder brief: {kind} {name}" + (" (a rehearsal, nothing pushed)" if kind == "WOULD DEPLOY" else "")
         text = [f"Changed: {report_field(report, 'Changed') or title}",
                 f"Look at: {report_field(report, 'Look at') or publish.SITE + '/'}"]
+        text += [_short(n, 600) for n in notes or []]           # his approvals and what each covered, a migration to run
     elif kind == "DID NOT START":
         # brief PASTED-1 line 7 (2026-12-20): ``reasons`` are rule 6's at 22:00; each working session is named by its
         # pid and folder, with what keeps it counted as working
@@ -473,7 +597,13 @@ def manifest(work: Path, name: str, header: dict, info: dict, deadline: dt.datet
         "- What you write at the end: `REPORT.md` and `CHANGES.md` (INSTRUCTIONS.md says their shape).", "",
         f"Titles and descriptions the header allows: {header['titles_limit']}. Pages: "
         + (", ".join(f"{'add' if p.get('add') else 'remove'} {p.get('add') or p.get('remove')} (ruled {p['ruling']})"
-                     for p in header["pages"]) or "none") + ".", ""])
+                     for p in header["pages"]) or "none") + ".", "",
+        "Protected files the header declares (you may change these and no other protected file): "
+        + (", ".join(f"moleculefinder-{d['repo']}/{d['path']}" for d in header.get("protected") or []) or "none") + ".",
+        "What Garrett approved: "
+        + ("; ".join(f"{a['kind']}: {', '.join(a['what'])}" for a in header.get("approvals") or []) or "nothing beyond the brief") + ".",
+        *(["This brief repairs main: `MAIN-SUITE.txt` is the failing tests' full output on GitHub's main."]
+          if header.get("repairs_main") else []), ""])
 
 
 def prepare(work: Path, name: str, header: dict, brief_text: str, venv: Path, etl_url: str, web_url: str,
@@ -540,7 +670,7 @@ class Hooks:
     def prove(self, base: Path, header: dict, stamp: str) -> dict:
         return fix.prove_box(self.claude, base, self.state_dir / "brief-venv", self.env,
                              self.log_dir / f"brief-proof-{stamp}.jsonl", header["model"],
-                             protected=publish.PROTECTED, budget_usd=PROOF_CAP_USD)
+                             protected=publish.PROTECTED, budget_usd=PROOF_CAP_USD, permits=publish.PROOF_PERMITS)
 
     def session(self, work: Path, info: dict, header: dict, limit_s: float, slog: Path) -> dict:
         deadline = _now() + dt.timedelta(seconds=limit_s)
@@ -548,8 +678,16 @@ class Hooks:
         prompt = (PROMPT_FILE.read_text() + f"\n\nYour folder is {work}. Your hard stop is {deadline:%H:%M} Eastern. "
                   "Start with MANIFEST.md, then BRIEF.md.\n")
         cmd = fix.command(self.claude, prompt, work, Path(info["venv"]), header["model"], MAX_TURNS, header.get("effort"),
-                          protected=publish.PROTECTED, budget_usd=header["spend_cap_usd"])
+                          protected=publish.PROTECTED, budget_usd=header["spend_cap_usd"],
+                          permits=publish.Permits({"kind": "brief", "header": header}))
         return chem.run_session(cmd, work, fix.session_env(self.env, work, info["identity"]), slog, limit_s)
+
+    def resubmit(self, target: str, briefs: Path, out: Path, no_push: bool, mail_now: bool, send) -> dict:
+        """PASTED-9 line 9: the gate's own ``--resubmit``, under the runner's locks and time limit."""
+        return publish.resubmit(target, briefs=briefs, state_dir=self.state_dir, out_reports=None, no_push=no_push,
+                                mail_now=mail_now, env=self.env, send=send, ops=publish.Ops(self.state_dir, self.log_dir, self.log),
+                                urls={"etl": self.etl_url, "web": self.web_url}, own_locks=OWN_LOCKS,
+                                hard_end=(JOB_STARTED + dt.timedelta(seconds=JOB_LIMIT_S - 600)).astimezone(ET), log=self.log)
 
     def gate(self, cand: dict, out: Path, briefs: Path, no_push: bool) -> dict:
         return publish.run(cand, out=out, briefs=briefs, state_dir=self.state_dir, no_push=no_push,
@@ -589,7 +727,7 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
     env = env or {}
     now = now_fn()
     day = now.date()
-    quiet_fn = quiet_fn or (lambda t: start_reasons(t, state_dir, briefs))
+    quiet_fn = quiet_fn or (lambda t: start_reasons(t, state_dir, briefs) + [r for r in [fix_turn_reason(out, t)] if r])
 
     def stop(state: str, verdict: str, rc: int = 0, extra: dict | None = None) -> dict:
         heartbeat(out, state, verdict, rc, extra)
@@ -608,6 +746,8 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
             return stop("busy", "VERDICT: nothing started: another brief runner is running")
         shutil.rmtree(lock, ignore_errors=True)
         lock.mkdir()
+    waiting = lock / "waiting"               # nothing is at work yet: the fix agent does not wait for this lock
+    waiting.touch()
     (lock / "pid").write_text(str(os.getpid()))
     try:
         # a brief left in running/ by a runner that died (the Mac restarted): it is finished as BLOCKED, never resumed
@@ -619,10 +759,9 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
         f = oldest(briefs)
         if not f:
             return stop("nothing", "VERDICT: nothing to run (the inbox is empty)")
-        st = started_today(briefs, day)
-        if st:
-            return stop("waiting", f"VERDICT: nothing started: a brief already started today ({st['name']}, "
-                                   f"{st['time'][11:16]}); {f.name} waits for tomorrow", extra={"next": f.name})
+        full, _ = day_full(briefs, day, {"resubmit": True})
+        if full:
+            return stop("waiting", f"VERDICT: nothing started: {full}; {f.name} waits for tomorrow", extra={"next": f.name})
         text = f.read_text(errors="replace")
         try:
             header = parse_header(text, day)
@@ -638,13 +777,22 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
             shutil.move(str(f), str(briefs / "done" / f"{name}-{now:%H%M%S}-duplicate.md"))
             return stop("blocked", f"VERDICT: BLOCKED {name}: a brief of that name already ran (its report is in done/); "
                                    "the file was moved aside")
+        # the day's money (PASTED-9 line 14), before any wait: past it the brief waits for tomorrow and Cowork is told
+        full, budget = day_full(briefs, day, header)
+        if full:
+            return stop("waiting", f"VERDICT: nothing started: {full}; {f.name} waits for tomorrow",
+                        extra={"next": f.name, "name": name, "day_spend": {"spent_usd": spent_on(briefs, day), "cap_usd": DAY_CAP_USD}})
         # rule 6 at the start; wait (spending nothing) until LAST_START
         said = None
         while True:
             t = now_fn()
             why = quiet_fn(t)
             if not why:
-                break
+                waiting.unlink(missing_ok=True)          # at work from here: the fix agent now waits for this lock,
+                if not (wait and fix.chem_pid_alive(state_dir / "trust-fix.lock" / "pid")):
+                    break                                # unless it had already begun, which then goes first
+                waiting.touch()
+                why = ["the fix review is running"]
             if not wait:
                 log("not quiet (a rehearsal goes on): " + "; ".join(why))
                 break
@@ -667,21 +815,26 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
                 log("waiting: " + "; ".join(why))
                 said = why
             sleep(publish.POLL_S)
-        # main first (HOUSEKEEPING-1 line 4): a red main starts nothing and does not use the day's one start
+        waiting.unlink(missing_ok=True)
         root = work_root or (state_dir / "brief-work")
         hooks = hooks or Hooks(chem.find_claude(None), env, state_dir, log_dir, log=log)
+        if header.get("resubmit"):
+            return resubmit_file(f, name, header["resubmit"], briefs, out, day, now_fn(), hooks, no_push, mail_now, env, send,
+                                 log, stop)
+        # main first (HOUSEKEEPING-1 line 4): a red main starts nothing and does not use one of the day's starts, unless the
+        # brief is the one that repairs it (PASTED-9 line 8: a suite that ran and has failing tests, nothing less)
         suite = hooks.main_suite(root / f"{day.isoformat()}-main-suite")
-        if not suite.get("passed"):
-            saved = save_main_output(suite, out, now_fn())
+        saved = None if suite.get("passed") else save_main_output(suite, out, now_fn())
+        if not suite.get("passed") and not (header.get("repairs_main") and suite.get("failed")):
             why = main_red_words(suite) + (f"; the full output: {saved}" if saved else "")
-            subj, body = emails_for("MAIN RED", name, day, reasons=[why])
-            sent = send_email(subj, body, env, send, log, None, mail_now)
+            sent = main_red_email(briefs, name, day, suite, why, env, send, log, mail_now)
             return stop("did not start", f"VERDICT: BLOCKED {name}, nothing started: {why}; {f.name} stays in the inbox "
-                                         "and today's start is not used", 3,
+                                         "and none of today's starts is used", 3,
                         {"name": name, "main": {**{k: suite.get(k) for k in ("sha", "failed", "summary", "error")}, "output_file": saved},
                          "emails": [sent], "reason": why})
         started = now_fn()
-        record_start(briefs, day, name, started)
+        header = {**header, "spend_cap_usd": min(header["spend_cap_usd"], budget)}
+        record_start(briefs, day, name, started, header["spend_cap_usd"])
         running = briefs / "running" / f"{name}.md"
         shutil.move(str(f), str(running))
         sink = briefs / "done" / f"{name}-EMAILS.txt"
@@ -691,17 +844,26 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
         fix.clear_old(root, day)
         work = root / f"{day.isoformat()}-{name}"
         verdict, reasons, report_text, changes_text, extra = "BLOCKED", [], None, None, {}
+        notes: list[str] = []
+        cost: float | None = 0.0                          # None: a session ended without a figure (it counts at its cap)
         try:
             info = hooks.prepare(work, name, header, text)
+            if header.get("repairs_main") and not suite.get("passed"):
+                (work / "MAIN-SUITE.txt").write_text(main_output_text(suite, now_fn()))
+                extra["main"] = {**{k: suite.get(k) for k in ("sha", "failed", "summary")}, "output_file": saved}
             proof = hooks.prove(root / f"{day.isoformat()}-{name}-box-proof", header, stamp)
             (briefs / "done" / f"{name}-box-proof.json").write_text(json.dumps(proof, indent=1, default=str) + "\n")
             extra["proof"] = {"holds": proof.get("holds"), "failed": [k for k, v in (proof.get("checks") or {}).items() if not v],
                               "cost_usd": proof.get("cost_usd")}
+            cost = float(proof.get("cost_usd") or 0)
             if not proof.get("holds"):
                 raise fix.PrepError("the box did not hold, so the session was not started: "
                                     + "; ".join(extra["proof"]["failed"][:5]))
             slog = log_dir / f"brief-session-{stamp}.jsonl"
+            cost = None
             s = hooks.session(work, info, header, time_limit, slog)
+            if s.get("cost_usd") is not None or not s.get("started"):
+                cost = float(s.get("cost_usd") or 0) + float(proof.get("cost_usd") or 0)
             s_state, words = session_words(s, time_limit, header["spend_cap_usd"])
             extra.update({"session": words, "cost_usd": round(float(s.get("cost_usd") or 0) + float(proof.get("cost_usd") or 0), 2),
                           "turns": s.get("turns"), "log": str(slog),
@@ -715,7 +877,7 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
                                              info["identity"]) for repo in ("etl", "web")}
             extra["audits"] = {r: {"commits": len(a["commits"]), "problems": a["problems"], "tip": a["tip"]} for r, a in audits.items()}
             breach = [f"{r}: {p}" for r, a in audits.items() for p in a["problems"]
-                      if not p.startswith("a protected file changed")]
+                      if not p.startswith(("a protected file changed", "a test was deleted"))]      # the gate's to judge (rule 5)
             status = session_status(report_text)
             if s_state != "finished":                       # over its time or spend cap: BLOCKED, whatever it wrote
                 reasons = [f"the session {words}"]
@@ -736,7 +898,7 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
                     if audits[repo]["commits"]:
                         cand[repo] = {"src": str(work / f"moleculefinder-{repo}"), "ref": info["branch"]}
                 g = hooks.gate(cand, briefs / "done", briefs, no_push)
-                verdict, reasons = g["verdict"], list(g.get("reasons") or [])
+                verdict, reasons, notes = g["verdict"], list(g.get("reasons") or []), list(g.get("notes") or [])
                 extra["gate"] = {"verdict": verdict, "record": str(briefs / "done" / f"{name}-GATE.md")}
             if verdict in ("HELD", "BLOCKED") and any(a["commits"] for a in audits.values()):
                 made = {}
@@ -756,7 +918,9 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
             if work.exists():
                 extra["build_output_deleted"] = clear_build_output(work)
                 fix.tidy(work)
-        rep = finalize(briefs, name, verdict, reasons, report_text)
+        if cost is not None:
+            record_spent(briefs, name, cost)
+        rep = finalize(briefs, name, verdict, reasons + notes, report_text)
         if extra.get("refused"):
             with open(rep, "a") as fh:
                 fh.write("\n## What the harness refused the session (its own record)\n\n"
@@ -764,7 +928,7 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
         shutil.move(str(running), str(briefs / "done" / f"{name}.md"))
         kind = verdict if verdict in ("DEPLOYED", "WOULD DEPLOY", "HELD", "BLOCKED", "REVERTED") else "BLOCKED"
         subj, body = emails_for(kind, name, day, title=brief_title(text), report=report_text, reasons=reasons,
-                                accept=extra.get("accept"))
+                                accept=extra.get("accept"), notes=notes)
         sent.append(send_email(subj, body, env, send, log, sink, mail_now))
         res = stop("ran", f"VERDICT: {verdict} {name}" + (f": {_short('; '.join(reasons), 300)}" if reasons else ""),
                    0, {"name": name, "report": str(rep), "emails": sent, **{k: v for k, v in extra.items() if k != "refused"}})
@@ -775,6 +939,41 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
             r = cowork.refresh(out, "the brief runner", state_dir=state_dir)
             if r.get("error"):
                 log(f"COWORK-TODAY.md was not written ({r['error']})")
+
+
+def main_red_email(briefs: Path, name: str, day: dt.date, suite: dict, why: str, env: dict, send, log, mail_now: bool) -> dict:
+    """The ACTION email for a red main, once a day for one brief and one commit (the job starts three times a day)."""
+    st = runner_state(briefs)
+    key = [day.isoformat(), name, suite.get("sha")]
+    if mail_now and st.get("main_red") == key:
+        return {"sent": False, "reason": "already sent today for this brief and this commit"}
+    subj, body = emails_for("MAIN RED", name, day, reasons=[why])
+    sent = send_email(subj, body, env, send, log, None, mail_now)
+    if sent.get("sent"):
+        (briefs / STATE_FILE).write_text(json.dumps({**runner_state(briefs), "main_red": key}, indent=1) + "\n")
+    return sent
+
+
+def resubmit_file(f: Path, name: str, target: str, briefs: Path, out: Path, day: dt.date, now: dt.datetime, hooks, no_push: bool,
+                  mail_now: bool, env: dict, send, log, stop) -> dict:
+    """PASTED-9 line 9: the inbox file asked for ``publish --resubmit <target>``. No session, no main suite (the gate reruns
+    every check on the merge itself). The finished brief's own report and emails carry the new verdict; a refusal is
+    this file's own report."""
+    record_start(briefs, day, name, now, 0.0)
+    shutil.move(str(f), str(briefs / "done" / f"{name}.md"))
+    try:
+        r = hooks.resubmit(target, briefs, out, no_push, mail_now, send)
+    except Exception as e:                                   # noqa: BLE001 (the file has left the inbox: say what happened)
+        r = {"verdict": "BLOCKED", "reasons": [f"the resubmission could not finish: {type(e).__name__}: {_short(e, 300)}"]}
+        finalize(briefs, name, "BLOCKED", r["reasons"], None)
+    verdict, reasons = r.get("verdict") or "BLOCKED", list(r.get("reasons") or [])
+    if verdict == "REFUSED":
+        why = [f"{target} was not sent to the gate again: {'; '.join(reasons)}"]
+        finalize(briefs, name, "BLOCKED", why, None)
+        subj, body = emails_for("BLOCKED", name, day, reasons=why)
+        send_email(subj, body, env, send, log, briefs / "done" / f"{name}-EMAILS.txt", mail_now)
+    return stop("ran", f"VERDICT: {verdict} {target} (resubmitted by {name})" + (f": {_short('; '.join(reasons), 300)}" if reasons else ""),
+                0, {"name": name, "resubmitted": target})
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -797,7 +996,10 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     if a.check_header:
         try:
-            print(json.dumps(parse_header(a.check_header.read_text()), indent=1))
+            header = parse_header(a.check_header.read_text())
+            print(json.dumps(header, indent=1))
+            for x in publish.header_warnings(header):
+                print(f"WARNING: {x}")
             return 0
         except HeaderError as e:
             print(f"NOT VALID: {e}")
@@ -827,6 +1029,9 @@ def main(argv: list[str] | None = None) -> int:
     hooks = Hooks(claude, env, a.state_dir, a.log_dir, a.etl_url, a.web_url)
     d = run(briefs=a.briefs, out=a.out, state_dir=a.state_dir, log_dir=a.log_dir, hooks=hooks, env=env, wait=not a.no_wait,
             no_push=a.no_push, mail_now=not a.no_mail, time_limit=a.time_limit, cowork_refresh=not a.no_cowork)
+    if d.get("state") in ("ran", "blocked") and not a.no_wait and more_waiting(a.briefs, _now()):
+        print("another brief waits: started again at once, on GitHub's main as it is now")
+        return AGAIN
     return {"did not start": 3, "could not run": 2}.get(d.get("state"), 0)
 
 

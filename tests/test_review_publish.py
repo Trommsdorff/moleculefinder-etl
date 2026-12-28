@@ -538,23 +538,30 @@ def test_the_protected_list_covers_every_thing_the_brief_names():
     assert not any(fnmatch.fnmatch("moleculefinder_etl/review/fix_holds.yaml", gl) for gl in publish.PROTECTED["etl"])
 
 
-# ═══ rule 6 and 7: quiet, one a day, STOP ═══════════════════════════════════════════════════════════════════════════
-def test_a_second_publish_the_same_day_waits_for_tomorrow(g):
+# ═══ rule 6 and 7: quiet, three a day, STOP ═════════════════════════════════════════════════════════════════════════
+def _published(g, *names, state="deployed"):
+    for n in names:
+        publish.ledger_write(g.tmp / "briefs", {"id": n, "day": T0.date().isoformat(), "time": T0.isoformat(),
+                                                "kind": "fix", "name": n, "state": state})
+
+
+def test_a_fourth_publish_the_same_day_waits_for_tomorrow(g):
+    """One a day until PASTED-9 (Garrett, 2026-12-27: up to three)."""
+    _published(g, "one", "two")
     first = g.gate(g.cand(web=WORDING))
-    assert first["verdict"] == "DEPLOYED"
+    assert first["verdict"] == "DEPLOYED"                                          # the third goes out
     tip = g.main("web")
     w2 = g.tmp / "second"
     w2.mkdir()
     cand = candidate(w2, {k: str(v) for k, v in g.urls.items()}, web={"app/page.tsx": "hello, again\n"}, name="second")
     r = g.gate(cand, max_wait_s=1800)
-    assert r["verdict"] == "HELD" and any("one a day, the next waits for tomorrow" in x for x in r["reasons"])
-    assert g.main("web") == tip                                                    # the second was never pushed
+    assert r["verdict"] == "HELD" and any("3 a day; the next waits for tomorrow" in x for x in r["reasons"])
+    assert g.main("web") == tip                                                    # the fourth was never pushed
     assert g.ops.t >= T0 + dt.timedelta(seconds=1800)                              # it waited, then said HELD
 
 
-def test_the_second_of_the_day_publishes_after_midnight_when_its_wait_reaches_tomorrow(g):
-    publish.ledger_write(g.tmp / "briefs", {"id": "earlier", "day": T0.date().isoformat(), "time": T0.isoformat(),
-                                            "kind": "fix", "name": "fix-2026-12-15", "state": "deployed"})
+def test_the_fourth_of_the_day_publishes_after_midnight_when_its_wait_reaches_tomorrow(g):
+    _published(g, "one", "two", "fix-2026-12-15")
     g.ops.t = dt.datetime(2026, 12, 15, 23, 30, tzinfo=ET)
     r = g.gate(g.cand(web=WORDING), max_wait_s=3 * 3600)
     assert r["verdict"] == "DEPLOYED"

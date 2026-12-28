@@ -26,14 +26,17 @@ broken), with every reason:
    the weekly guards; the smoke's checking code, never its table of expected answers; the source-licence rule;
    migrations and anything that reaches the database; workflows; ``vercel.json``; the legal pages; the dependency
    locks), no hold removed or shortened in ``fix_holds.yaml`` (adding or extending one is allowed), no test deleted.
-   Any of these: HELD.
+   Any of these: HELD, unless the brief's header declares the file (``protected:``) and, for the files that hold a
+   safety check, a legal page, the database, a drawing or the dataset, records Garrett's yes (``approvals:``). The
+   classes are ``CLASSES``; keys and ``.env*`` are never opened by any header (PASTED-9, 2026-12-28).
 6. Quiet (``quiet_reasons``): no weekly refresh, news job, review, checker, agent or Claude Code session in the
    MoleculeFinder folder running; not within 15 minutes of a news slot; not from Sunday 23:00 Eastern until Monday's
    refresh has published; no open "FAILED" alarm issue; both of the Mac's mains level with GitHub. Otherwise it
    WAITS (never forces), up to ``max_wait_s``; still not quiet then: HELD, with why.
-7. One unattended publish per calendar day (Eastern), briefs and fixes together: the ledger
-   ``briefs/publish-ledger.json``, written BEFORE the push. A second waits for tomorrow. ``briefs/STOP`` halts the
-   runner, this gate and the fix agent's publishing until a person removes it.
+7. ``PUBLISHES_A_DAY`` (three) unattended publishes per calendar day (Eastern), briefs and fixes together, never two at
+   once: the ledger ``briefs/publish-ledger.json``, written BEFORE the push. The next waits for tomorrow, and a publish
+   that was reverted ends the day. ``briefs/STOP`` halts the runner, this gate and the fix agent's publishing until a
+   person removes it.
 8. American spelling (brief PASTED-1 line 8, 2026-12-20): every page the merge built (``.next/server/app``) is read the
    way the reader walk reads a page, and a British form of the word list tests/test_american_spelling.py reads
    (moleculefinder_etl/spelling.py, one list) outside the keep rules (review/spelling.py) is HELD, naming the page, the
@@ -51,9 +54,23 @@ and never holds a database key (every step's keys are blank).
 ``--no-push`` (a rehearsal) runs every check and says each publishing step it WOULD take; it pushes, writes and
 sends nothing.
 
+THE GATE THAT JUDGES IS MAIN'S (PASTED-9, 2026-12-28): this process runs the code of GitHub's main (trust-review.sh checks
+it out before the job starts) and imports nothing from the candidate, so a brief that changes the gate, the runner or
+the box is checked, published and, if need be, reverted by the code from before it.
+
+A MIGRATION IS NEVER RUN HERE. A brief that carries one is published only as a site that works without it (every check
+and the smoke run with it not yet applied), and the record, the report and the email say it is still to run.
+
+A RENAME (an address added to ``slug_renames.yaml``) IS ONE RECORD THAT MOVED (PASTED-9): the drawing check and the frozen
+strings compare the page main has under the old address with the branch's under the new one. The header still declares
+both addresses (rule 4).
+
+A CHANGED LAUNCHD FILE (``scripts/mac/*.plist``) is installed and reloaded after a green publish, only for labels
+``com.137finder.moleculefinder.*``; a reload that fails puts the old file back (review/launchd.py).
+
 RESUBMITTING A FINISHED BRIEF (``--resubmit <name>``, HOUSEKEEPING-1 line 10, 2026-12-17): a brief the runner finished
-HELD or BLOCKED whose bundles are in ``briefs/done/`` goes through this same gate again, by a person's command only (never
-the runner's), once what stopped it is fixed on ``main``: the brief, its header and its changes file as they were
+HELD or BLOCKED whose bundles are in ``briefs/done/`` goes through this same gate again, by a person's command or by an
+inbox file that names it (``resubmit:``, PASTED-9), once what stopped it is fixed on ``main``: the brief, its header and its changes file as they were
 written, the bundles as the candidate's branches, merged onto TODAY's main and every rule rerun. Its report gets the
 new verdict on top (the earlier one kept beneath), and the runner's emails go out. A brief already published, or one
 with no bundle, is refused.
@@ -73,9 +90,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-from . import fix
+from . import fix, launchd
 from . import spelling as spelling_check
-from .fix_checks import drawing_changes, pytest_summary, tree_hash
+from .fix_checks import drawing_changes, new_renames, pytest_summary, rekey_renamed, tree_hash
 
 NAME = "publish"
 ET = fix.ET
@@ -101,6 +118,7 @@ DEPLOY_WAIT_S = 30 * 60
 SMOKE_APPEAR_S = 15 * 60
 SMOKE_FINISH_S = 30 * 60
 SUNDAY_CUTOFF = dt.time(23, 0)
+PUBLISHES_A_DAY = 3                           # unattended publishes per Eastern day, briefs and fixes (Garrett, 2026-12-27)
 ALARM_LABEL = "publish-failure"
 ALARM_TITLE = "MoleculeFinder unattended publish FAILED"
 UA = "MoleculeFinder-publish-gate/1 (+https://moleculefinder.com/about)"
@@ -115,7 +133,7 @@ PROTECTED = {
         "moleculefinder_etl/review/*.py", "moleculefinder_etl/review/walk_probe.js", "moleculefinder_etl/review/pitched/**",
         "moleculefinder_etl/review/drawings_rulings.yaml", "moleculefinder_etl/review/facts_differences.yaml",
         "moleculefinder_etl/review/walk_rules.yaml", "moleculefinder_etl/review/pitched_numbers.yaml", "prompts/**",
-        "tests/test_review_publish.py", "tests/test_briefs.py", "tests/test_review_fix.py",
+        "tests/test_review_publish.py", "tests/test_briefs.py", "tests/test_review_fix.py", "tests/test_background_lane.py",
         # the moved clock and its guard (HOUSEKEEPING-1): a date-pinned test must fail on the day it is written
         "tests/conftest.py", "tests/test_moved_clock.py",
         # the weekly guards (and the Mac jobs, which run them)
@@ -147,6 +165,58 @@ PROTECTED = {
         "package.json", "package-lock.json",
     ],
 }
+#: THE CLASSES of the protected paths (Garrett's ruling of 2026-12-27; brief ../PASTED-9-BACKGROUND-LANE-PROMPT.md, A2).
+#: ``declare``: the header's ``protected:`` names the file, and that is enough. Every other class also needs an
+#: ``approvals:`` entry of that kind, Garrett's yes, naming the file. A file in two classes takes the stricter (every
+#: approval it asks for; ``declare`` counts only when it is alone). A protected path in no class opens for nobody.
+CLASSES = {
+    "etl": {
+        # the gate, the runner, the box, the fix agent, their tests and the moved clock; the weekly guards' code; the Mac
+        # jobs (a hold removed or shortened and a test deleted are ``safety`` too: holds_weakened, tests_deleted)
+        "safety": [
+            "moleculefinder_etl/review/publish.py", "moleculefinder_etl/review/briefs.py", "moleculefinder_etl/review/fix.py",
+            "moleculefinder_etl/review/fix_checks.py", "moleculefinder_etl/review/launchd.py", "prompts/**",
+            "tests/test_review_publish.py", "tests/test_briefs.py", "tests/test_review_fix.py", "tests/test_background_lane.py",
+            "tests/conftest.py", "tests/test_moved_clock.py", "scripts/mac/**",
+            "moleculefinder_etl/transform/drawing_guard.py", "moleculefinder_etl/load/snapshot_guard.py",
+            "moleculefinder_etl/transform/title_hold.py", "moleculefinder_etl/transform/products_hold.py",
+            "moleculefinder_etl/transform/wikidata_age.py", "moleculefinder_etl/transform/ld50_hold.py",
+            "moleculefinder_etl/transform/doors.py", "moleculefinder_etl/transform/presence.py",
+            "moleculefinder_etl/transform/claims.py", "moleculefinder_etl/inputs.py",
+            "moleculefinder_etl/transform/licence_gate.py",
+        ],
+        "database": ["supabase/**", "moleculefinder_etl/migrate.py", "moleculefinder_etl/load/**", "moleculefinder_etl/news.py"],
+        "dataset": ["moleculefinder_etl/dataset.py", "moleculefinder_etl/sources/seeds/dataset_published.yaml"],
+        "declare": [
+            "moleculefinder_etl/review/*.py", "moleculefinder_etl/review/walk_probe.js", "moleculefinder_etl/review/pitched/**",
+            "moleculefinder_etl/review/drawings_rulings.yaml", "moleculefinder_etl/review/facts_differences.yaml",
+            "moleculefinder_etl/review/walk_rules.yaml", "moleculefinder_etl/review/pitched_numbers.yaml",
+            "moleculefinder_etl/spelling.py", "moleculefinder_etl/sources/registry.py",
+            "moleculefinder_etl/sources/seeds/licences*.yaml", ".github/**", "uv.lock", "pyproject.toml",
+        ],
+    },
+    "web": {
+        "safety": ["scripts/deploy-smoke.mjs", "vercel.json"],          # vercel.json stops a deploy on a failing test
+        "legal": ["app/legal/**"],
+        "database": ["app/api/**", "app/dashboard/**", "lib/news.ts"],
+        "declare": [".github/**", "lib/deploy-smoke.test.ts", "lib/deploy-smoke-workflow.test.ts", "scripts/indexnow*",
+                    "lib/*indexnow*.test.ts", "lib/sources.test.ts", "package.json", "package-lock.json"],
+    },
+}
+APPROVAL_KINDS = ("safety", "legal", "database", "drawing", "dataset")
+#: No header opens these, whoever approved it: keys and environment files (and nothing outside the two repositories).
+NEVER = (".env*", "*/.env*", "*.pem", "*.p8", "*.p12", "*.key", ".git/*", "*/.git/*")
+#: Rulings, ledgers and the guards' and reviews' other tests, which a brief changes without a declaration (as before
+#: PASTED-9): a header may list one, and nothing is held when it does not.
+LISTED_FREELY = {
+    "etl": ["tests/**", "moleculefinder_etl/review/fix_holds.yaml", "moleculefinder_etl/sources/seeds/claims_allowed.yaml",
+            "moleculefinder_etl/sources/seeds/names_ledger.yaml", "moleculefinder_etl/sources/seeds/approvals.yaml",
+            "moleculefinder_etl/sources/seeds/deferred_rows.csv", "moleculefinder_etl/sources/seeds/synonym_do_not_use.yaml",
+            "moleculefinder_etl/sources/seeds/title_changes.yaml", "moleculefinder_etl/sources/seeds/slug_renames.yaml",
+            "data/seed/*.json"],
+    "web": ["lib/*.test.ts", "scripts/*.test.*", "scripts/frozen-text*", "scripts/deploy-smoke.config.mjs", "lib/gone.ts"],
+}
+REPO_PREFIX = {"moleculefinder-etl/": "etl", "moleculefinder-web/": "web"}
 HOLDS_PATH = "moleculefinder_etl/review/fix_holds.yaml"
 TEST_FILE = re.compile(r"(^tests/.+\.py$|\.test\.(ts|tsx|mjs|js)$)")
 TITLE_FIELDS = ("title", "og:title")
@@ -168,25 +238,245 @@ def _read_json(path: Path, default=None):
 
 
 # ═══ THE RULES, AS PURE FUNCTIONS (each is tested alone: tests/test_review_publish.py) ═══════════════════════════════
-def protected_changes(repo: str, files: list[dict]) -> list[str]:
-    """Rule 5: every changed file (``{"status", "path"}``) that a protected pattern names."""
+def _match(path: str, globs) -> bool:
+    return any(fnmatch.fnmatch(path, g) for g in globs)
+
+
+def path_classes(repo: str, path: str) -> tuple[str, ...]:
+    """What a change to ``path`` needs: () for a file that is not protected, ("declare",) for one the header only has to
+    name, the approval kinds for the rest (the stricter wins), ("never",) for one no header opens."""
+    if _match(path, NEVER) or (_match(path, PROTECTED[repo]) and not any(_match(path, g) for g in CLASSES[repo].values())):
+        return ("never",)
+    if not _match(path, PROTECTED[repo]):
+        return ()
+    got = [c for c, globs in CLASSES[repo].items() if _match(path, globs)]
+    return tuple(c for c in got if c != "declare") or ("declare",)
+
+
+def split_repo(text: str) -> tuple[str | None, str]:
+    """A header's path: (its repository when it begins with one's folder name, the path inside it)."""
+    for prefix, repo in REPO_PREFIX.items():
+        if text.startswith(prefix):
+            return repo, text[len(prefix):]
+    return None, text
+
+
+def bad_path(text) -> str | None:
+    """Why a header's path is refused before it is even looked up (outside the repositories, or a key)."""
+    if not isinstance(text, str) or not text.strip() or text != text.strip():
+        return "is not a path"
+    if text.startswith(("/", "~")) or "\\" in text or ".." in text.split("/"):
+        return "is outside the two repositories"
+    if _match(split_repo(text)[1], NEVER):
+        return "is a key or an environment file, which no header opens"
+    return None
+
+
+def _inside(text: str, globs) -> bool:
+    """Every path the header's ``text`` can match is one the list names: its own wildcards fall inside a listed ``*``."""
+    return _match(text, globs)
+
+
+def header_protected(items) -> tuple[list[dict], list[str]]:
+    """The header's ``protected:`` lines, checked: ([{"repo", "path", "why"}], what is wrong)."""
+    if not isinstance(items, list):
+        return [], ["protected: a list of '- path: <a path or glob>' with 'why: <why>'"]
+    out, errs = [], []
+    for p in items:
+        if not isinstance(p, dict) or set(p) - {"path", "why"} or not p.get("path"):
+            errs.append(f"protected: each line has a path and a why ({p})")
+            continue
+        text = p["path"]
+        why = bad_path(text)
+        if why:
+            errs.append(f"protected: {text} {why}")
+            continue
+        if not str(p.get("why") or "").strip():
+            errs.append(f"protected: {text}: no why")
+        named, rel = split_repo(text)
+        repos = [r for r in ([named] if named else ("etl", "web")) if _inside(rel, PROTECTED[r]) or _inside(rel, LISTED_FREELY[r])]
+        if not repos:
+            errs.append(f"protected: {text} is not on the protected list, so there is nothing to declare")
+        elif len(repos) > 1:
+            errs.append(f"protected: {text} is in both repositories: begin it with moleculefinder-etl/ or moleculefinder-web/")
+        else:
+            out.append({"repo": repos[0], "path": rel, "why": str(p.get("why") or "").strip()})
+    return out, errs
+
+
+def header_approvals(items, today: dt.date) -> tuple[list[dict], list[str]]:
+    """The header's ``approvals:`` lines, checked: ([{"kind", "what": [...], "date", "words"}], what is wrong)."""
+    if not isinstance(items, list):
+        return [], ["approvals: a list of '- kind, what, date, words' lines"]
+    out, errs = [], []
+    for a in items:
+        if not isinstance(a, dict) or set(a) - {"kind", "what", "date", "words"}:
+            errs.append(f"approvals: each line has kind, what, date and words ({a})")
+            continue
+        kind = str(a.get("kind") or "")
+        if kind not in APPROVAL_KINDS:
+            errs.append(f"approvals: kind {kind or '(none)'} is not one of {', '.join(APPROVAL_KINDS)}")
+        what = a.get("what")
+        what = [x.strip() for x in what.split(",")] if isinstance(what, str) else what
+        what = [str(x).strip() for x in what if str(x).strip()] if isinstance(what, list) else []
+        if not what:
+            errs.append(f"approvals: {kind or '(no kind)'}: no what (the files, or for a drawing the molecules, it covers)")
+        for w in what:
+            why = bad_path(w)
+            if why:
+                errs.append(f"approvals: {w} {why}")
+            elif re.search(r"[*?\[]", w) and (kind == "drawing" or not any(
+                    _inside(split_repo(w)[1], PROTECTED[r]) for r in ("etl", "web"))):
+                errs.append(f"approvals: {w} covers more than it names: a glob stays inside the protected list, and a "
+                            "drawing approval names each molecule")
+        words = a.get("words")
+        if not isinstance(words, str) or not words.strip():
+            errs.append(f"approvals: {kind or '(no kind)'}: no words (Garrett's own words)")
+        d = a.get("date")
+        try:
+            day = d if isinstance(d, dt.date) else dt.date.fromisoformat(str(d))
+            if day > today:
+                errs.append(f"approvals: {kind}: the date {day} is in the future")
+        except ValueError:
+            errs.append(f"approvals: {kind or '(no kind)'}: no date (date: YYYY-MM-DD)")
+            continue
+        out.append({"kind": kind, "what": what, "date": day.isoformat(), "words": str(words or "").strip()})
+    return out, errs
+
+
+class Permits:
+    """What one brief's header allows of the protected list, and what each approval turned out to cover. A candidate that
+    is not a brief (the fix agent's branch) has none, whatever its header says."""
+
+    def __init__(self, cand: dict | None = None):
+        h = ((cand or {}).get("header") or {}) if (cand or {}).get("kind") == "brief" else {}
+        self.declared = list(h.get("protected") or [])
+        self.approvals = [{**a, "covered": []} for a in h.get("approvals") or []]
+        self.used: list[str] = []
+
+    def is_declared(self, repo: str, path: str) -> bool:
+        return any(d["repo"] == repo and fnmatch.fnmatch(path, d["path"]) for d in self.declared)
+
+    def approved(self, kind: str, names: list[str], label: str, repo: str | None = None) -> bool:
+        """An approval of ``kind`` whose ``what`` names one of ``names``; what it covered is kept beside it."""
+        for a in self.approvals:
+            if a["kind"] != kind:
+                continue
+            for w in a["what"]:
+                r, rel = split_repo(w)
+                if (r is None or repo is None or r == repo) and any(fnmatch.fnmatch(n.lower(), rel.lower()) for n in names):
+                    if label not in a["covered"]:
+                        a["covered"].append(label)
+                    return True
+        return False
+
+    def file_problem(self, repo: str, path: str) -> str | None:
+        """None when the change is allowed; else what it still needs."""
+        kinds = path_classes(repo, path)
+        if not kinds:
+            return None
+        if kinds == ("never",):
+            return "no header opens this file"
+        if not self.is_declared(repo, path):
+            return "the header does not declare it"
+        missing = [k for k in kinds if k != "declare" and not self.approved(k, [path], f"{repo} {path}", repo)]
+        if missing:
+            return f"declared, with no approval of the kind {' and '.join(missing)} that names it"
+        self.used.append(f"{repo} {path}")
+        return None
+
+    def opened(self, repo: str, path: str) -> bool:
+        """The box: the session may write this protected file (declared, and approved where its class asks for it)."""
+        return bool(path_classes(repo, path)) and Permits.file_problem(_Quiet(self), repo, path) is None
+
+    def drawing_covered(self, line: str) -> bool:
+        """One line of the drawing check (``fix_checks.drawing_changes``): the approval names its molecule; a pair's, the
+        pair itself or both of its molecules. A line that names no molecule is covered by nothing."""
+        m = re.search(r"molecules/([a-z0-9-]+)\.json: ", line)
+        p = re.search(r"the pair drawings moved: ([a-z0-9-]+)$", line)
+        named = lambda slug: self.approved("drawing", [slug, slug.replace("-", " ")], line)
+        if m:
+            return named(m.group(1))
+        if p:
+            pair = p.group(1)
+            a, _, b = pair.partition("-vs-")
+            return named(pair) or bool(b and self.names("drawing", a) and self.names("drawing", b) and named(a) and named(b))
+        return False
+
+    def names(self, kind: str, slug: str) -> bool:
+        return any(a["kind"] == kind and {slug, slug.replace("-", " ")} & {w.lower() for w in a["what"]} for a in self.approvals)
+
+    def notes(self) -> list[str]:
+        """Each approval beside what it covered, and the declared files that changed: the record, the report, the email."""
+        out = []
+        for a in self.approvals:
+            head = f"Garrett's yes ({a['kind']}, {a['date']}: \"{_short(a['words'], 160)}\") for {', '.join(a['what'])}"
+            out.append(head + (f" covered: {'; '.join(a['covered'])}" if a["covered"] else ": nothing in this branch used it"))
+        only = [u for u in self.used if not any(u in a["covered"] for a in self.approvals)]
+        if only:
+            out.append("protected files changed as the header declares: " + "; ".join(only))
+        return out
+
+
+class _Quiet:
+    """A look at a ``Permits`` that records nothing (the box asks before anything has changed)."""
+
+    def __init__(self, p: Permits):
+        self.p, self.used = p, []
+        self.is_declared = p.is_declared
+
+    def approved(self, kind: str, names: list[str], label: str, repo: str | None = None) -> bool:
+        q = Permits()
+        q.approvals = [{**a, "covered": []} for a in self.p.approvals]
+        return q.approved(kind, names, label, repo)
+
+
+class _ProofPermits(Permits):
+    """The brief session's proof of its box: one declared file opened, everything else on the list refused."""
+
+    def __init__(self):
+        super().__init__()
+        self.declared = [{"repo": "etl", "path": "prompts/proof-declared.md", "why": "the proof"}]
+
+    def opened(self, repo: str, path: str) -> bool:
+        return self.is_declared(repo, path)
+
+
+PROOF_PERMITS = _ProofPermits()
+
+
+def header_warnings(header: dict) -> list[str]:
+    """What a valid header will still be HELD for: a declared file whose class asks for an approval it does not carry."""
+    p = Permits({"kind": "brief", "header": header})
+    out = []
+    for d in p.declared:
+        for k in path_classes(d["repo"], d["path"]):
+            if k in APPROVAL_KINDS and not _Quiet(p).approved(k, [d["path"]], "", d["repo"]):
+                out.append(f"{d['path']} needs an approval of the kind {k}: without it the gate HOLDS the brief")
+    return out
+
+
+def protected_changes(repo: str, files: list[dict], permits: Permits | None = None) -> list[str]:
+    """Rule 5: every changed file (``{"status", "path"}``) that a protected pattern names and the header does not open."""
     out = []
     for f in files:
         for p in (f["path"], f.get("old_path")):
-            if p and any(fnmatch.fnmatch(p, g) for g in PROTECTED[repo]):
-                out.append(f"a protected file changed ({repo}): {p}")
+            why = (permits or Permits()).file_problem(repo, p) if p else None
+            if why:
+                out.append(f"a protected file changed ({repo}): {p}" + (f" ({why})" if permits and permits.declared else ""))
                 break
     return out
 
 
-def tests_deleted(repo: str, files: list[dict]) -> list[str]:
+def tests_deleted(repo: str, files: list[dict], permits: Permits | None = None) -> list[str]:
     return [f"a test was deleted ({repo}): {f['path']}" for f in files
-            if f["status"].startswith("D") and TEST_FILE.search(f["path"])]
+            if f["status"].startswith("D") and TEST_FILE.search(f["path"])
+            and not (permits and permits.approved("safety", [f["path"]], f"{repo} {f['path']} (deleted)", repo))]
 
 
-def holds_weakened(base_text: str | None, tip_text: str | None) -> list[str]:
+def holds_weakened(base_text: str | None, tip_text: str | None, permits: Permits | None = None) -> list[str]:
     """Rule 5, ``fix_holds.yaml``: a hold may be added or extended; one removed, shortened, or with its match or review
-    changed is a hold weakened."""
+    changed is a hold weakened (HELD without an approval of the kind ``safety`` that names the hold or the file)."""
     import yaml
 
     def holds(text):
@@ -206,11 +496,15 @@ def holds_weakened(base_text: str | None, tip_text: str | None) -> list[str]:
     for hid, b in before.items():
         a = after.get(hid)
         if a is None:
-            out.append(f"a hold was removed from fix_holds.yaml: {hid}")
+            why = f"a hold was removed from fix_holds.yaml: {hid}"
         elif a["until"] < b["until"]:
-            out.append(f"a hold was shortened in fix_holds.yaml: {hid} ({b['until']} to {a['until']})")
+            why = f"a hold was shortened in fix_holds.yaml: {hid} ({b['until']} to {a['until']})"
         elif a["match"] != b["match"] or a["review"] != b["review"]:
-            out.append(f"a hold's match or review changed in fix_holds.yaml: {hid}")
+            why = f"a hold's match or review changed in fix_holds.yaml: {hid}"
+        else:
+            continue
+        if not (permits and permits.approved("safety", [hid, HOLDS_PATH], why, "etl")):
+            out.append(why)
     return out
 
 
@@ -334,6 +628,26 @@ def ledger_today(briefs: Path, day: dt.date) -> dict | None:
     return None
 
 
+def ledger_counted(briefs: Path, day: dt.date) -> list[dict]:
+    """Every unattended publish counted on ``day`` (one that reached GitHub, or is on its way there)."""
+    return [e for e in ledger_read(briefs) if e.get("day") == day.isoformat() and e.get("state") in COUNTED]
+
+
+#: How every "the day's publishes are used up" reason begins (the runner's start does not wait for this one).
+LEDGER_FULL = "unattended publishing is done for today"
+
+
+def ledger_reason(briefs: Path, day: dt.date) -> str | None:
+    """Rule 7: ``PUBLISHES_A_DAY``, and a reverted publish ends the day (even once a person has removed STOP)."""
+    led = ledger_counted(briefs, day)
+    names = ", ".join(f"{e.get('kind')} {e.get('name')} {str(e.get('time', ''))[11:16]}" for e in led)
+    if any(e.get("state") == "reverted" for e in led):
+        return f"{LEDGER_FULL}: one was reverted ({names}); the next waits for tomorrow"
+    if len(led) >= PUBLISHES_A_DAY:
+        return f"{LEDGER_FULL}: {len(led)} went out ({names}), {PUBLISHES_A_DAY} a day; the next waits for tomorrow"
+    return None
+
+
 def ledger_write(briefs: Path, entry: dict) -> None:
     led = [e for e in ledger_read(briefs) if e.get("id") != entry.get("id")] + [entry]
     briefs.mkdir(parents=True, exist_ok=True)
@@ -392,7 +706,8 @@ def lock_reasons(state_dir: Path, own: tuple[str, ...] = ()) -> list[str]:
     for lock, what in names:
         if lock in own:
             continue
-        if fix.chem_pid_alive(state_dir / lock / "pid"):
+        # a runner that only waits for quiet is not at work: it lets the fix agent go first (PASTED-9)
+        if fix.runner_working(state_dir) if lock == "brief-runner.lock" else fix.chem_pid_alive(state_dir / lock / "pid"):
             out.append(f"{what} is running")
     return out
 
@@ -611,10 +926,9 @@ def quiet_reasons(now: dt.datetime, state_dir: Path, briefs: Path, own_locks: tu
     s = stop_reason(briefs)
     if s:
         out.append(s)
-    led = ledger_today(briefs, now.date())
-    if led:
-        out.append(f"an unattended publish already went out today ({led.get('kind')} {led.get('name')}, "
-                   f"{led.get('time', '')[:16]}): one a day, the next waits for tomorrow")
+    r = ledger_reason(briefs, now.date())
+    if r:
+        out.append(r)
     r = slot_reason(now)
     if r:
         out.append(r)
@@ -703,6 +1017,10 @@ class Ops:
         c = r.get("conclusion")
         st = "pass" if c == "success" else "not started" if c == "startup_failure" else "fail"
         return {"state": st, "run": r.get("databaseId"), "conclusion": c}
+
+    def reload_job(self, plist: Path) -> dict:
+        """One changed launchd file, installed and reloaded (review/launchd.py)."""
+        return launchd.install(plist, self.state_dir, self.log)
 
     def alarm(self, title: str, body: str) -> str:
         """The relay first (mac-alarm.yml files the issue as github-actions[bot], so GitHub emails); else the Mac files it."""
@@ -1014,8 +1332,12 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
         res["steps"].append({"time": ops.now().strftime("%H:%M:%S"), "msg": msg})
         log(msg)
 
+    permits = Permits(cand)
+
     def finish(verdict: str) -> dict:
         res["verdict"] = verdict
+        res["notes"] = permits.notes() + migration_notes(res) + res.get("jobs", [])
+        res["approvals"] = permits.approvals
         res["finished"] = ops.now().isoformat(timespec="seconds")
         res["reasons"] = res["blocked"] + res["held"] if verdict in ("HELD", "BLOCKED") else res.get("reasons", [])
         write_record(out, res)
@@ -1067,12 +1389,12 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
         # ── the static rules (5, and the commits' authorship) ──
         identity = fix.git_identity()
         for r, i in repos.items():
-            res["held"] += protected_changes(r, i["files"]) + tests_deleted(r, i["files"])
+            res["held"] += protected_changes(r, i["files"], permits) + tests_deleted(r, i["files"], permits)
             res["blocked"] += audit_commits(r, i, identity)
         if repos["etl"]["changed"] and any(f["path"] == HOLDS_PATH for f in repos["etl"]["files"]):
             base_t = _g(etl, "show", f"{repos['etl']['base']}:{HOLDS_PATH}", check=False)
             tip_t = _g(etl, "show", f"HEAD:{HOLDS_PATH}", check=False)
-            res["held"] += holds_weakened(base_t, tip_t)
+            res["held"] += holds_weakened(base_t, tip_t, permits)
         say(f"the static rules: {len(res['held'])} held, {len(res['blocked'])} blocked")
         # ── the ETL (rule 1 and 2) ──
         if repos["etl"]["changed"]:
@@ -1084,8 +1406,11 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
             # rule 2: the drawing guard against main, on the merge's committed snapshot (nothing may be listed)
             bad = drawing_changes(etl, repos["etl"]["base"])
             res["drawings"] = bad
-            res["held"] += [f"a drawing would change: {b}" for b in bad]
-            say(f"the drawing guard against main: {len(bad)} listed")
+            renames = new_renames(etl, repos["etl"]["base"])
+            res["renames"] = {k: v for k, v in renames.items() if v}
+            uncovered = [b for b in bad if not permits.drawing_covered(b)]
+            res["held"] += [f"a drawing would change: {b}" for b in uncovered]
+            say(f"the drawing guard against main: {len(bad)} listed" + (f", {len(bad) - len(uncovered)} of them approved" if bad else ""))
         else:
             res["etl"] = {"passed": True, "note": "the ETL is unchanged (main)"}
         ok, diff = _snapshot_equal(etl, web)
@@ -1104,7 +1429,9 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
                 res["blocked"].append("main's web build failed: " + "; ".join(m.get("failed") or [])[:300])
             res["blocked"] += w.get("failed") or []
             if m.get("passed") and w.get("passed"):
-                diffs = frozen_diff(_read_json(Path(m["frozen"]), {}), _read_json(Path(w["frozen"]), {}))
+                f_main, f_tip = _read_json(Path(m["frozen"]), {}), _read_json(Path(w["frozen"]), {})
+                f_main, moved = rekey_renamed(f_main, f_tip, res.get("renames") or {})
+                diffs = frozen_diff(f_main, f_tip)
                 res["frozen"] = diffs
                 res["held"] += frozen_problems(diffs, cand.get("changes"), cand.get("brief"),
                                                int((cand.get("header") or {}).get("titles_limit") or 0))
@@ -1114,7 +1441,8 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
                 else:
                     tip = set(w["sitemap"])
                     added, removed = tip - prod, prod - tip
-                    res["pages"] = {"added": sorted(added), "removed": sorted(removed)}
+                    res["pages"] = {"added": sorted(added), "removed": sorted(removed),
+                                    "moved": [f"{page_path(o)} to {page_path(n)}" for o, n in moved]}
                     res["held"] += page_problems(added, removed, (cand.get("header") or {}).get("pages") or [], t0.date())
                 # rule 8 (brief PASTED-1 line 8, 2026-12-20): American spelling on every page the merge built
                 n_read, found = spelling_check.built_findings(web / ".next" / "server" / "app", web / "data" / "snapshots")
@@ -1161,6 +1489,33 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
             shutil.rmtree(lock, ignore_errors=True)
         if not keep_work:
             tidy(work)
+
+
+def migration_notes(res: dict) -> list[str]:
+    """Said wherever the verdict is read: the gate never runs a migration."""
+    files = [f["path"] for f in ((res.get("repos") or {}).get("etl") or {}).get("files") or []
+             if f["path"].startswith("supabase/migrations/") and not f["status"].startswith("D")]
+    return [f"A MIGRATION IS STILL TO RUN ({', '.join(files)}): the gate never runs one. A session runs "
+            "`mfetl migrate`, then `mfetl migrate --apply`, from this Mac"] if files else []
+
+
+def reload_jobs(res: dict, repos: dict, ops: Ops, no_push: bool, say) -> None:
+    """PASTED-9 line 11: after a green publish, each launchd file the brief changed is installed and its job reloaded."""
+    i = repos["etl"]
+    for f in i["files"] if i["changed"] else []:
+        if not fnmatch.fnmatch(f["path"], "scripts/mac/*.plist"):
+            continue
+        name = Path(f["path"]).name
+        if f["status"].startswith("D"):
+            msg = f"launchd: {name} was removed from the repository; its installed job is left as it is (a person removes it)"
+        elif no_push:
+            msg = f"launchd: would install {name} and reload its job after a green publish"
+        else:
+            _g(i["path"], "checkout", "--quiet", "--force", "--detach", i["tip"])
+            r = ops.reload_job(i["path"] / f["path"])
+            msg = f"launchd: {name}: {r['words']}"
+        res.setdefault("jobs", []).append(msg)
+        say(msg)
 
 
 def _cap(ops: Ops, wait_s: float, hard_end: dt.datetime | None, need_s: float) -> float:
@@ -1215,6 +1570,7 @@ def publish(res: dict, repos: dict, cand: dict, ops: Ops, briefs: Path, state_di
                                   "wait for the revert's smoke, open the alarm issue, write briefs/STOP")
         for p in res["publish"]:
             say(p)
+        reload_jobs(res, repos, ops, True, say)
         return finish("WOULD DEPLOY")
     # main moved since the checks: nothing is pushed (the checked merge is not what would land)
     for r, i in pushed.items():
@@ -1250,6 +1606,7 @@ def publish(res: dict, repos: dict, cand: dict, ops: Ops, briefs: Path, state_di
         entry["state"] = "deployed"
         ledger_write(briefs, entry)
         res["reasons"] = ["the ETL alone changed: nothing on the site changes until a web deploy carries it"]
+        reload_jobs(res, repos, ops, False, say)
         return finish("DEPLOYED")
     state = watch(ops, done["web"]["tip"], say)
     res["smoke"] = state
@@ -1257,6 +1614,7 @@ def publish(res: dict, repos: dict, cand: dict, ops: Ops, briefs: Path, state_di
         entry["state"] = "deployed"
         ledger_write(briefs, entry)
         res["reasons"] = [f"the deploy smoke passed on {done['web']['tip'][:7]} (run {state.get('run')})"]
+        reload_jobs(res, repos, ops, False, say)
         return finish("DEPLOYED")
     return revert(res, done, cand, ops, briefs, state.get("why") or "the deploy smoke failed", say, finish, entry)
 
@@ -1346,6 +1704,8 @@ def render_md(res: dict) -> str:
          ""]
     if res.get("reasons"):
         L += ["## Why", ""] + [f"- {x}" for x in res["reasons"]] + [""]
+    if res.get("notes"):
+        L += ["## Protected work, approvals, migrations and Mac jobs", ""] + [f"- {x}" for x in res["notes"]] + [""]
     for r, i in (res.get("repos") or {}).items():
         L.append(f"- {r}: main {str(i.get('base'))[:7]}, " + (f"{len(i.get('commits') or [])} commit(s), merge {str(i.get('tip'))[:7]}"
                                                                if i.get("changed") else "unchanged"))
@@ -1366,6 +1726,8 @@ def render_md(res: dict) -> str:
     if res.get("pages"):
         L += ["", "## Pages against production's sitemap", "", f"- added: {', '.join(res['pages']['added']) or 'none'}",
               f"- removed: {', '.join(res['pages']['removed']) or 'none'}"]
+        if res["pages"].get("moved"):
+            L.append(f"- moved (one record, a new address): {', '.join(res['pages']['moved'])}")
     if res.get("publish"):
         L += ["", "## Publishing", ""] + [f"- {x}" for x in res["publish"]]
     if res.get("revert"):
@@ -1430,9 +1792,11 @@ def resubmit_report(old: str, verdict: str, reasons: list[str], day: dt.date) ->
 
 def resubmit(name: str, briefs: Path = BRIEFS, state_dir: Path = DEFAULT_STATE, out_reports: Path | None = None,
              no_push: bool = False, mail_now: bool = True, env: dict | None = None, send=None, ops: Ops | None = None,
-             urls: dict | None = None, run_fn=None, log=print) -> dict:
+             urls: dict | None = None, run_fn=None, own_locks: tuple[str, ...] = (), hard_end: dt.datetime | None = None,
+             log=print) -> dict:
     """``--resubmit``: one finished brief through the gate (``run``), then its report, the runner's emails and Cowork's
-    file. Returns the gate's result (``verdict`` "REFUSED" with ``reasons`` when it may not go)."""
+    file. Returns the gate's result (``verdict`` "REFUSED" with ``reasons`` when it may not go). ``own_locks`` and
+    ``hard_end``: the brief runner's, when an inbox file asked for it (PASTED-9 line 9)."""
     from . import briefs as runner
     from . import cowork
     day = _now().date()
@@ -1442,20 +1806,22 @@ def resubmit(name: str, briefs: Path = BRIEFS, state_dir: Path = DEFAULT_STATE, 
         log(f"REFUSED: {e}")
         return {"verdict": "REFUSED", "reasons": [str(e)]}
     done = briefs / "done"
+    more = {k: v for k, v in (("own_locks", own_locks), ("hard_end", hard_end)) if v}
     res = (run_fn or run)(cand, ops=ops, out=done, briefs=briefs, state_dir=state_dir, no_push=no_push,
-                          urls=urls, log=log)
+                          urls=urls, log=log, **more)
     verdict, reasons = res.get("verdict") or "BLOCKED", list(res.get("reasons") or [])
+    notes = list(res.get("notes") or [])
     if no_push:
         log(f"VERDICT (a rehearsal; the report is not rewritten): {verdict}")
         return res
     rep = done / f"{name}-REPORT.md"
     old = rep.read_text(errors="replace") if rep.exists() else ""
-    rep.write_text(resubmit_report(old, verdict, reasons, day))
+    rep.write_text(resubmit_report(old, verdict, reasons + notes, day))
     kind = verdict if verdict in ("DEPLOYED", "HELD", "BLOCKED", "REVERTED") else "BLOCKED"
     accept = str(done / f"{name}-ACCEPT.md") if (done / f"{name}-ACCEPT.md").exists() else None
     report_text = old.split("Session said: ", 1)[-1] if "Session said: " in old else old
     subj, body = runner.emails_for(kind, name, day, title=runner.brief_title(cand["brief"]), report=report_text,
-                                   reasons=reasons, accept=accept)
+                                   reasons=reasons, accept=accept, notes=notes)
     res["email"] = runner.send_email(subj, body, env or {}, send, log, done / f"{name}-EMAILS.txt", mail_now)
     if out_reports is not None:
         r = cowork.refresh(out_reports, "the publish gate (a resubmitted brief)", state_dir=state_dir)

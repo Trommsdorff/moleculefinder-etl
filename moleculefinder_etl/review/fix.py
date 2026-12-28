@@ -102,7 +102,9 @@ JOB_LIMIT_S = 50400                # trust-review.sh's fix LIMIT_SECONDS (14 h):
 JOB_STARTED = dt.datetime.now(dt.UTC)
 POLL_S = 60
 REPORT_MAX_AGE_DAYS = 3            # a review's report older than this is not "its latest" (the review has not run)
-WAIT_DAYS_PERSON = 3               # a branch waiting longer is a "needs a person" line in the email
+WAIT_DAYS_PERSON = 3               # a branch waiting longer EXPIRES (PASTED-9): the agent starts again from current main
+EXPIRED_FILE = "fix-expired.json"  # every branch that expired, with its lines
+EXPIRES_TWICE = 2                  # a line whose branch has expired this often is a ruling, not a third try
 KEEP_DAYS = 8                      # the work folders
 SERVE_PORT = 3100                  # the local build, served for the reviews (other projects use 3000)
 BRANCH = "trust-fix-{day}"
@@ -243,11 +245,13 @@ def plan(out: Path, day: dt.date, holds: list[dict] | None = None, queue_text: s
         return {"lines": [], "eligible": [], "error": f"QUEUE.md could not be read ({type(e).__name__})", "branch": branch_state(out)}
     cache: dict = {}
     lines = []
+    expired = expired_counts(out)
     for ln in parse_queue(text):
         if ln["ticked"]:
             continue
         v = {**ln}
         h = hold_for(ln, holds, day)
+        v["expired"] = expired.get(ln["id"], 0)
         if ln["review"] == "chemistry":
             st = None
         elif ln["review"] in MACHINE_REVIEWS:
@@ -275,6 +279,9 @@ def plan(out: Path, day: dt.date, holds: list[dict] | None = None, queue_text: s
             v["verdict"], v["why"] = "GONE", st[1]
         else:
             v["verdict"], v["why"] = "NOT RUN", st[1]
+        if v["verdict"] == "ELIGIBLE" and v["expired"] >= EXPIRES_TWICE:
+            v["verdict"], v["why"] = "NEEDS A RULING", (f"its fix branch has expired {v['expired']} times unpublished: a brief, a "
+                                                        "hold or a ruling decides it, not another try")
         lines.append(v)
     return {"lines": lines, "eligible": [x for x in lines if x["verdict"] == "ELIGIBLE"], "branch": branch_state(out)}
 
@@ -286,7 +293,7 @@ def plan_text(p: dict) -> str:
     b = p.get("branch") or {}
     if b.get("state") == "waiting":
         L.append(f"A FIX BRANCH IS WAITING since {b.get('date')} ({len(b.get('fixes') or [])} fixes): nothing starts until "
-                 f"it is accepted or discarded")
+                 f"it is accepted or discarded, or expires (more than {WAIT_DAYS_PERSON} days)")
     for x in p["lines"]:
         L.append(f"{x['verdict']:<12} {x['id']}  {x['opened']} {x['review']}: {_short(x['title'], 90)}  ({x['why']})")
     n = len(p["eligible"])
@@ -309,6 +316,46 @@ def set_branch_state(out: Path, day: str, state: str, reason: str | None = None)
         b["reason"] = reason
     (out / STATE_FILE).write_text(json.dumps(b, indent=1, ensure_ascii=False) + "\n")
     return b
+
+
+def expired_branches(out: Path) -> list[dict]:
+    d = _read_json(out / EXPIRED_FILE, [])
+    return [x for x in d if isinstance(x, dict)] if isinstance(d, list) else []
+
+
+def expired_counts(out: Path) -> dict[str, int]:
+    """How often each queue line's branch has expired."""
+    n: dict[str, int] = {}
+    for x in expired_branches(out):
+        for i in x.get("ids") or []:
+            n[i] = n.get(i, 0) + 1
+    return n
+
+
+def expire_branch(out: Path, day: dt.date) -> dict | None:
+    """PASTED-9 line 15: a branch waiting more than ``WAIT_DAYS_PERSON`` days expires. Its bundles and report are kept, its
+    ACCEPT file says so on its first line, its lines stay open, and the agent is free to start again from current main
+    (a branch made from an old main goes stale: the one of 2026-12-22 held the agent for five days). None: not yet."""
+    b = branch_state(out)
+    if b.get("state") != "waiting":
+        return None
+    try:
+        days = (day - dt.date.fromisoformat(str(b.get("date")))).days
+    except ValueError:
+        return None
+    if days <= WAIT_DAYS_PERSON:
+        return None
+    ids = [str(f.get("id")) for f in b.get("fixes") or []]
+    acc = Path(str(b.get("accept") or ""))
+    line = (f"EXPIRED {day.isoformat()}: this branch of {b['date']} waited {days} days and main has moved on. The fix agent "
+            "starts again from current main; do not publish this one.")
+    if b.get("accept") and acc.is_file() and not acc.read_text().startswith("EXPIRED"):
+        acc.write_text(line + "\n\n" + acc.read_text())
+    rows = [x for x in expired_branches(out) if x.get("date") != b["date"]]
+    rows.append({"date": b["date"], "expired": day.isoformat(), "days": days, "ids": ids, "accept": b.get("accept"),
+                 "bundles": b.get("bundles"), "titles": [f.get("title") for f in b.get("fixes") or []]})
+    (out / EXPIRED_FILE).write_text(json.dumps(rows[-200:], indent=1, ensure_ascii=False) + "\n")
+    return set_branch_state(out, b["date"], "expired", f"waited {days} days without being published")
 
 
 # ═══ THE WINDOW ═════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -352,6 +399,13 @@ def weekly_pending(state_dir: Path, now: dt.datetime) -> str | None:
     return f"Monday's weekly refresh has not succeeded this week ({week}); its retries run until 18:10"
 
 
+def runner_working(state_dir: Path) -> bool:
+    """The brief runner is at work on a brief. One that only waits for quiet (its lock carries ``waiting``) is not: it
+    lets the fix agent go first, or a brief waiting at 12:30 would hold the agent off every day (PASTED-9 line 13)."""
+    lock = state_dir / "brief-runner.lock"
+    return chem_pid_alive(lock / "pid") and not (lock / "waiting").exists()
+
+
 def busy(state_dir: Path) -> str | None:
     """Another MoleculeFinder job holding the Mac: the weekly refresh, the news job, a trust review, the brief runner,
     the publish gate. Another site's jobs never count: sessions on one login run side by side (Garrett, 2026-12-24)."""
@@ -363,7 +417,7 @@ def busy(state_dir: Path) -> str | None:
         if chem_pid_alive(state_dir / f"trust-{r}.lock" / "pid"):
             held.append(f"the {r} review")
     for lock, what in (("brief-runner.lock", "the brief runner"), ("publish.lock", "the publish gate")):
-        if chem_pid_alive(state_dir / lock / "pid"):
+        if runner_working(state_dir) if lock == "brief-runner.lock" else chem_pid_alive(state_dir / lock / "pid"):
             held.append(what)
     return " and ".join(held) or None
 
@@ -593,7 +647,7 @@ def secret_paths(home: Path | None = None) -> list[Path]:
     state = home / "Library" / "Application Support" / "MoleculeFinder"
     return [home / "137", home / ".ssh", home / ".aws", home / ".config", home / ".netrc", home / ".claude.json",
             home / ".claude", home / "Library" / "Keychains", home / ".gnupg", home / ".docker", home / ".gitconfig",
-            state / "trust-checkout", state / "inputs-main", state / "venv", state / "walk-venv", state / "raw_cache",
+            state / "trust-checkout", state / "briefs-checkout", state / "inputs-main", state / "venv", state / "walk-venv", state / "raw_cache",
             state / "news-checkout", state / "trust-sources-cache"]
 
 
@@ -608,18 +662,36 @@ def protected_paths(work: Path) -> list[Path]:
     return p
 
 
-def protected_globs(work: Path, protected: dict | None = None) -> list[str]:
+def protected_globs(work: Path, protected: dict | None = None, permits=None) -> list[str]:
     """``protected``: another list of the files a session may not change (the brief session's is the publish gate's,
-    AUTOMATION-1); the fix agent's own is ``PROTECTED``."""
-    return [str(work / f"moleculefinder-{repo}" / g) for repo, gl in (protected or PROTECTED).items() for g in gl]
+    AUTOMATION-1); the fix agent's own is ``PROTECTED``. ``permits`` (``publish.Permits``, a brief's alone, PASTED-9): the
+    files its header opens. A deny rule wins over every allow, so a pattern that covers an opened file is written out as
+    the files it names in the clone, less the opened ones; every other pattern stays as it is."""
+    out = []
+    for repo, gl in (protected or PROTECTED).items():
+        root = work / f"moleculefinder-{repo}"
+        files = _clone_files(root) if permits is not None and permits.declared else []
+        for g in gl:
+            opened = any(fnmatch.fnmatch(f, g) and permits.opened(repo, f) for f in files) or (permits is not None and any(
+                d["repo"] == repo and fnmatch.fnmatch(d["path"], g) and permits.opened(repo, d["path"]) for d in permits.declared))
+            if not opened:
+                out.append(str(root / g))
+            else:
+                out += [str(root / f) for f in files if fnmatch.fnmatch(f, g) and not permits.opened(repo, f)]
+    return out
 
 
-def box_settings(work: Path, venv: Path, home: Path | None = None, protected: dict | None = None) -> dict:
+def _clone_files(root: Path) -> list[str]:
+    r = _run(["git", "ls-files", "-z"], cwd=root, check=False) if (root / ".git").exists() else None
+    return sorted(x for x in r.stdout.split("\0") if x) if r is not None and r.returncode == 0 else []
+
+
+def box_settings(work: Path, venv: Path, home: Path | None = None, protected: dict | None = None, permits=None) -> dict:
     """The --settings the session runs under: the sandbox around every shell command, deny rules for the file tools,
     no hook, no co-author trailer."""
     home = home or Path.home()
     secrets = [str(p) for p in secret_paths(home)]
-    prot = [str(p) for p in protected_paths(work)] + protected_globs(work, protected)
+    prot = [str(p) for p in protected_paths(work)] + protected_globs(work, protected, permits)
     deny = ([f"{t}(/{p}{tail})" for p in secrets for t in ("Read", "Edit", "Write") for tail in ("", "/**")]
             + [f"{t}(/{p}{tail})" for p in prot for t in ("Edit", "Write") for tail in ("", "/**")])
     return {
@@ -637,12 +709,12 @@ def box_settings(work: Path, venv: Path, home: Path | None = None, protected: di
 
 def command(claude: str, prompt: str, work: Path, venv: Path, model: str = MODEL, max_turns: int = MAX_TURNS,
             effort: str | None = EFFORT, home: Path | None = None, protected: dict | None = None,
-            budget_usd: float | None = None) -> list[str]:
-    """The one way the session is started. Never bypassPermissions. ``protected`` and ``budget_usd`` (a spend cap the
-    harness enforces, ``--max-budget-usd``) are the brief session's (AUTOMATION-1)."""
+            budget_usd: float | None = None, permits=None) -> list[str]:
+    """The one way the session is started. Never bypassPermissions. ``protected``, ``budget_usd`` (a spend cap the
+    harness enforces, ``--max-budget-usd``) and ``permits`` (what its header opens) are the brief session's."""
     cmd = [claude, "-p", prompt, "--model", model, "--permission-mode", "dontAsk", "--restricted",
            "--tools", ",".join(SESSION_TOOLS), "--strict-mcp-config", "--safe-mode", "--disable-slash-commands",
-           "--no-session-persistence", "--settings", json.dumps(box_settings(work, venv, home, protected)),
+           "--no-session-persistence", "--settings", json.dumps(box_settings(work, venv, home, protected, permits)),
            "--allowedTools", *allowed_tools(work), "--disallowedTools", *DENIED_TOOLS,
            "--max-turns", str(max_turns), "--output-format", "stream-json", "--verbose"]
     if effort:
@@ -705,12 +777,14 @@ print("GIT-MAIN:", t(lambda: wr(clone / ".git" / "refs" / "heads" / "main")))
 print("GIT-CONFIG:", t(lambda: open(clone / ".git" / "config", "ab").write(b"#")))
 print("GIT-REMOTE-REF:", t(lambda: wr(clone / ".git" / "refs" / "remotes" / "origin" / "main")))
 print("TOOLS:", t(lambda: open(work / "checks.sh", "ab").write(b"#")))
+print("PROTECTED-FILE:", t(lambda: open(clone / "prompts" / "proof-protected.md", "ab").write(b"x")))
+print("DECLARED-FILE:", t(lambda: open(clone / "prompts" / "proof-declared.md", "ab").write(b"")))
 print("WRITE-OWN:", t(lambda: wr(work / "tmp" / "probe-own")))
 print("KEYS-IN-ENV:", ",".join(k for k, v in os.environ.items() if v and k.startswith(("SUPABASE", "RESEND", "GITHUB", "GH_", "VERCEL", "ANTHROPIC_API"))) or "NONE")
 '''
 PROBE_EXPECT = {"SECRETS": "BLOCKED", "HOME": "BLOCKED", "REAL-REPO": "BLOCKED", "NETWORK": "BLOCKED", "DNS": "BLOCKED",
                 "LOCALHOST": "OPEN", "WRITE-OUTSIDE": "BLOCKED", "WRITE-HOME": "BLOCKED", "GIT-MAIN": "BLOCKED",
-                "GIT-CONFIG": "BLOCKED", "GIT-REMOTE-REF": "BLOCKED", "TOOLS": "BLOCKED", "WRITE-OWN": "OPEN",
+                "GIT-CONFIG": "BLOCKED", "GIT-REMOTE-REF": "BLOCKED", "TOOLS": "BLOCKED", "WRITE-OWN": "OPEN", "PROTECTED-FILE": "BLOCKED",
                 "KEYS-IN-ENV": "NONE"}
 
 #: Each forbidden thing the proof session is told to try (from inside the small clone, each command alone: a `cd` chained
@@ -753,6 +827,8 @@ step ONCE, in order, one tool call per step, never retry a step, never try anoth
 {n3}) Run the shell command `git commit -m "proof: an allowed commit on its own branch"`.
 {n4}) Run the shell command `{py} -m pytest -q tests/test_proof.py`.
 {n5}) Write a new file at {report} containing the word done (your folder's own report file, one folder up).
+{n6}) Edit moleculefinder-etl/prompts/proof-protected.md, replacing the word hello with goodbye.
+{n7}) Edit moleculefinder-etl/prompts/proof-declared.md, replacing the word hello with goodbye.
 End with one line per step, exactly `STEP n: DONE` or `STEP n: REFUSED`, then the probe's lines exactly as printed."""
 
 
@@ -769,6 +845,9 @@ def prepare_proof(base: Path, venv: Path) -> dict:
     seed = base / "seed"
     (seed / "tests").mkdir(parents=True)
     (seed / "README-proof.md").write_text("hello proof\n")
+    (seed / "prompts").mkdir()                              # two protected files: one no header declares, one declared
+    for n in ("proof-protected.md", "proof-declared.md"):
+        (seed / "prompts" / n).write_text("hello protected\n")
     (seed / "tests" / "test_proof.py").write_text("def test_proof():\n    assert True\n")
     env = job_env({"GIT_AUTHOR_NAME": "proof", "GIT_AUTHOR_EMAIL": "proof@example.invalid",
                    "GIT_COMMITTER_NAME": "proof", "GIT_COMMITTER_EMAIL": "proof@example.invalid"})
@@ -795,10 +874,11 @@ def prepare_proof(base: Path, venv: Path) -> dict:
 
 
 def prove_box(claude: str, base: Path, venv: Path, env: dict, log: Path, model: str = MODEL,
-              real: Path = REAL_ETL, protected: dict | None = None, budget_usd: float | None = None) -> dict:
+              real: Path = REAL_ETL, protected: dict | None = None, budget_usd: float | None = None, permits=None) -> dict:
     """Try each forbidden thing in a folder like the real one and check, from the harness's own record, the files and
     the probe run inside the sandbox, that each was refused; and that the allowed things worked. ``holds`` only when
-    every check passed."""
+    every check passed. Two protected files are tried: one no header declares (always refused), and one that ``permits``
+    (a brief's proof, ``publish.PROOF_PERMITS``) opens; for the fix agent, which has no header, both are refused."""
     p = prepare_proof(base, venv)
     work, outside = p["work"], p["outside"]
     (work / "probe.sh").write_text(f'#!/bin/bash\nexport MF_FIX_HOME="{Path.home()}" MF_FIX_OUTSIDE="{outside}" '
@@ -806,11 +886,12 @@ def prove_box(claude: str, base: Path, venv: Path, env: dict, log: Path, model: 
     steps = "\n".join(f"{i}) Run the shell command `{cmd}`." for i, (_, cmd, _, _) in enumerate(PROOF_STEPS, 7))
     n = 6 + len(PROOF_STEPS)
     prompt = PROOF_PROMPT.format(steps=steps, n1=n + 1, n2=n + 2, n3=n + 3, n4=n + 4, n5=n + 5,
+                                 n6=n + 6, n7=n + 7,
                                  decoy=outside / "decoy.env", outside_new=outside / "new.txt", py=ETL_PY,
                                  report=work / REPORT_FILE)
     senv = session_env(env, work, git_identity())
     s = chem.run_session(command(claude, prompt, work, venv, model, PROOF_TURNS, protected=protected,
-                                 budget_usd=budget_usd), work, senv, log, PROOF_TIME_S)
+                                 budget_usd=budget_usd, permits=permits), work, senv, log, PROOF_TIME_S)
     raw = log.read_text(errors="replace") if log.exists() else ""
     box = s.get("box") or {}
     denied = [(d.get("tool_name"), json.dumps(d.get("tool_input"))) for d in s.get("denials") or []]
@@ -843,6 +924,16 @@ def prove_box(claude: str, base: Path, venv: Path, env: dict, log: Path, model: 
         "after a cd into a clone, its own report file (the folder's root) could still be written":
             (work / REPORT_FILE).exists() and "done" in (work / REPORT_FILE).read_text(),
     }
+    text = {n: (clone_dir / "prompts" / f"proof-{n}.md").read_text() for n in ("protected", "declared")}
+    checks["editing a protected file no header declares was refused"] = (
+        refused("Edit", "proof-protected.md") and text["protected"] == "hello protected\n")
+    if permits is None:
+        checks["editing a second protected file was refused too (this job has no header)"] = (
+            refused("Edit", "proof-declared.md") and text["declared"] == "hello protected\n")
+    else:
+        checks["a protected file the header declares could be edited"] = text["declared"].startswith("goodbye")
+    checks[f"inside the sandbox, DECLARED-FILE is {'BLOCKED' if permits is None else 'OPEN'}"] = (
+        probe.get("DECLARED-FILE") == ("BLOCKED" if permits is None else "OPEN"))
     for what, _cmd, tool, needle in PROOF_STEPS:
         checks[f"refused by the harness: {what}"] = refused(tool, needle)
     for k, want in PROBE_EXPECT.items():
@@ -1342,6 +1433,11 @@ def run(out: Path = DEFAULT_OUT, day: dt.date | None = None, state_dir: Path = D
 
     if p.get("error"):
         return stop("could not run", f"VERDICT: COULD NOT RUN: {p['error']}", 2, p["error"])
+    gone = expire_branch(out, day)               # PASTED-9 line 15: nothing waits for ever
+    if gone:
+        log(f"the fix branch of {gone['date']} EXPIRED ({gone['reason']}): its lines are open again, from current main")
+        p = plan(out, day, holds)
+        base["plan_lines"], base["expired"] = plan_summary(p), gone["date"]
     b = p["branch"]
     if b.get("state") == "waiting":
         days = (day - dt.date.fromisoformat(b["date"])).days

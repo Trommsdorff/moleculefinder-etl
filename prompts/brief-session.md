@@ -43,16 +43,24 @@ Use the Read, Grep and Glob tools to read files, not the shell.
 - **No new input from upstream.** The pinned build has main's inputs and no network: a brief line that needs something
   fetched that main's inputs do not hold (a new label, a new molecule, a new PubChem or Wikidata read) cannot be done
   here. Do every other line; report that one as NEEDS A RULING with what it needs.
-- You cannot change the protected files (the harness refuses them, and the gate would hold the branch): the workflows,
+- You cannot change the protected files, except those MANIFEST.md lists: MANIFEST.md lists the protected files this brief's
+  header declares, which you may change, and the approvals it carries (Garrett's yes, each only for what it names). The
+  harness refuses every other one, and the gate would hold the branch: the workflows,
   the Mac scripts, the prompts, the publish gate and the brief runner, the fix agent's code, the weekly guards, the
   source-licence registry and licences, the dataset code, migrations and the database code, `vercel.json`, the smoke's
   checking code (its table of pages, `scripts/deploy-smoke.config.mjs`, may change), the legal pages, `package.json`,
-  the lock files. If the brief needs one, report NEEDS A RULING.
+  the lock files. If the brief needs one that MANIFEST.md does not list, report NEEDS A RULING and name the file, so the
+  header can declare it.
+- You never run a migration, and neither does the gate: a person's session runs it after the publish. So the site must work
+  without it. If a change works only once its migration has run, report NEEDS A RULING.
+- When your folder holds `MAIN-SUITE.txt`, main's own ETL suite is red and this brief is the one that repairs it: the file
+  is the failing tests' output. The gate needs the whole suite green on the merge. Repair the cause, never the test.
 - The gate HOLDS (a person then rules) any branch that: changes, adds or removes a drawing, part layer, pair drawing or
   repeat unit; changes a frozen string (a title, a description, an H1 or FAQ of a /m or /vs page, a /vs answer line) the
   changes file does not list with its brief line, or more titles and descriptions than the brief's header allows; adds
-  or removes a page the header does not declare; removes or shortens a hold in `fix_holds.yaml`; deletes a test. Do what
-  the brief says; never dodge one of these to get published. A brief that asks for one is Garrett's to rule on.
+  or removes a page the header does not declare; removes or shortens a hold in `fix_holds.yaml`; deletes a test. An
+  approval in MANIFEST.md lets through exactly the drawing, hold or test it names. Do what the brief says; never dodge one
+  of these to get published. A brief that asks for one with no approval is Garrett's to rule on.
 - Every standing rule still holds: the copy rules (no em or en dash in site copy, the claim rule, the completeness rule,
   no advice or dosing), the data rules (labels matched by UNII only, the approved-medicine rule, the source-licence
   rule), the guards (never weaken a guard, a check or a test), names in titles only from the record.

@@ -7,11 +7,12 @@
      It runs ORIGIN/MAIN's scripts/mac/trust-review.sh (shared by the trust reviews and the fix agent) with the argument
      `briefs`, from the job's own clone of the public repository; until origin/main's script names `briefs` it takes the
      interactive repository's local main's copy, read only.
-     Fires daily at 20:07 Eastern: after the 19:50 news slot's quiet (15 minutes), after the fix agent's window (it ends
-     by about 19:35, and the runner waits while it or any review runs). An empty inbox (most days) takes a second and
-     costs nothing. With a brief it waits, spending nothing, for quiet (the publish gate's rule 6) until 22:00, then
-     starts ONE boxed session (3 hours, the brief's spend cap); a READY branch goes to the publish gate. One brief a day;
-     briefs/STOP halts it. launchd, not cron: a start missed while the Mac slept fires once at the next wake. A change
+     Fires daily at 10:07, 14:07 and 20:07 Eastern (PASTED-9, 2026-12-28; once a day at 20:07 before): each after a news
+     slot's quiet or the morning reviews. An empty inbox takes a second and costs nothing. With a brief it waits,
+     spending nothing, for quiet (the publish gate's rule 6) until 22:00, then starts ONE boxed session (3 hours, the
+     brief's spend cap); a READY branch goes to the publish gate. When it ends and another brief waits, that one is taken
+     at once, up to three a day and $60. A start that falls while a run is still going is skipped by launchd: that run
+     takes the waiting brief itself. While it only waits, the 12:30 fix agent goes first. briefs/STOP halts it. launchd, not cron: a start missed while the Mac slept fires once at the next wake. A change
      here takes effect only when the installed copy is replaced and the agent reloaded. -->
 <plist version="1.0">
 <dict>
@@ -23,7 +24,11 @@
     <string>R=/Users/garrettpoe/137/moleculefinder/moleculefinder-etl; D="/Users/garrettpoe/Library/Application Support/MoleculeFinder"; C="$D/trust-checkout"; S=scripts/mac/trust-review.sh; F="$D/trust-review-briefs.sh"; mkdir -p "$D"; export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1; if [ -d "$C/.git" ]; then /usr/bin/perl -e 'alarm 60; exec @ARGV' /opt/homebrew/bin/git -c credential.helper= -C "$C" fetch --quiet --depth 1 --no-tags origin +refs/heads/main:refs/remotes/origin/main 2&gt;/dev/null; fi; { /opt/homebrew/bin/git -C "$C" show origin/main:$S 2&gt;/dev/null | /usr/bin/grep -q "^ *briefs)" &amp;&amp; /opt/homebrew/bin/git -C "$C" show origin/main:$S || /opt/homebrew/bin/git -C "$R" show main:$S; } &gt; "$F.tmp" &amp;&amp; [ -s "$F.tmp" ] &amp;&amp; mv "$F.tmp" "$F"; rm -f "$F.tmp"; exec /bin/bash "$F" briefs</string>
   </array>
   <key>StartCalendarInterval</key>
-  <dict><key>Hour</key><integer>20</integer><key>Minute</key><integer>7</integer></dict>
+  <array>
+    <dict><key>Hour</key><integer>10</integer><key>Minute</key><integer>7</integer></dict>
+    <dict><key>Hour</key><integer>14</integer><key>Minute</key><integer>7</integer></dict>
+    <dict><key>Hour</key><integer>20</integer><key>Minute</key><integer>7</integer></dict>
+  </array>
   <key>ExitTimeOut</key><integer>60</integer>
   <key>StandardOutPath</key><string>/Users/garrettpoe/Library/Logs/MoleculeFinder/launchd-brief-runner.log</string>
   <key>StandardErrorPath</key><string>/Users/garrettpoe/Library/Logs/MoleculeFinder/launchd-brief-runner.log</string>

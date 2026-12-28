@@ -142,18 +142,84 @@ def write(what: str, data: dict) -> Path:
 
 
 # ── the ETL ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+RENAME_PREFIX = {"molecules": "m/", "hubs": "in/", "pairs": "vs/"}
+
+
+def _show(repo: Path, rev: str, rel: str) -> str | None:
+    r = subprocess.run(["git", "show", f"{rev}:{rel}"], cwd=repo, check=False, capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def new_renames(etl: Path, base: str) -> dict[str, dict[str, str]]:
+    """The addresses this branch moves, {kind: {old: new}}: in the branch's ``renames.json`` (what the build writes from
+    ``slug_renames.yaml``) and not in main's (PASTED-9 line 10). An address main already moved is not new."""
+    def load(rev: str) -> dict:
+        try:
+            d = json.loads(_show(etl, rev, "data/snapshots/renames.json") or "{}")
+        except ValueError:
+            d = {}
+        return {k: dict(d.get(k) or {}) for k in RENAME_PREFIX}
+    a, b = load(base), load("HEAD")
+    return {k: {o: n for o, n in b[k].items() if a[k].get(o) != n} for k in RENAME_PREFIX}
+
+
+def rekey_renamed(main: dict, branch: dict, renames: dict) -> tuple[dict, list[tuple[str, str]]]:
+    """Main's frozen pages with each moved page under its new address, so it is compared with itself: only a page main has
+    and the branch does not, whose new address the branch has and main does not. (the pages, [(old, new)])"""
+    out, moved = dict(main), []
+    for kind, prefix in RENAME_PREFIX.items():
+        for old, new in ((renames or {}).get(kind) or {}).items():
+            o, n = prefix + old, prefix + new
+            if o in main and o not in branch and n in branch and n not in main:
+                out[n] = out.pop(o)
+                moved.append((o, n))
+    return out, moved
+
+
+def _pair_changes(name: str, old: str, new: str, renames: dict) -> list[str]:
+    """Each pair whose drawings differ, by its address; a moved pair (its own address and its molecules' are new, so its
+    key is) is compared with itself."""
+    try:
+        a, b = json.loads(old), json.loads(new)
+        pa, pb = dict(a.get("pairs") or {}), dict(b.get("pairs") or {})
+    except (ValueError, AttributeError):
+        return [f"{name}: the pair drawings moved"]
+    mol = renames.get("molecules") or {}
+    for o, n in (renames.get("pairs") or {}).items():
+        if o in pa and n not in pa and o not in pb and n in pb:
+            e = dict(pa.pop(o))
+            for side in ("a", "b"):
+                e[side] = mol.get(e.get(side), e.get(side))
+            pa[n] = {**e, "key": pb[n].get("key")}
+    out = [f"{name}: the pair drawings moved: {s}" for s in sorted(set(pa) | set(pb)) if pa.get(s) != pb.get(s)]
+    if {k: v for k, v in a.items() if k != "pairs"} != {k: v for k, v in b.items() if k != "pairs"}:
+        out.append(f"{name}: the pair drawings moved (their recipe)")
+    return out
+
+
 def drawing_changes(etl: Path, base: str) -> list[str]:
-    """Every drawing, part layer, pair drawing and repeat unit in the committed snapshot against main's: none may move."""
+    """Every drawing, part layer, pair drawing and repeat unit in the committed snapshot against main's: none may move.
+    A molecule whose address this branch moves (``new_renames``) is compared with itself under its old address."""
     snap = "data/snapshots"
+    renames = new_renames(etl, base)
+    was, gone = {}, set()
+    for o, n in renames["molecules"].items():
+        old_f, new_f = f"{snap}/molecules/{o}.json", f"{snap}/molecules/{n}.json"
+        if (_show(etl, base, old_f) is not None and _show(etl, "HEAD", old_f) is None
+                and _show(etl, base, new_f) is None and _show(etl, "HEAD", new_f) is not None):
+            was[new_f] = old_f
+            gone.add(old_f)
     names = subprocess.run(["git", "diff", "--name-only", f"{base}..HEAD", "--", snap], cwd=etl, check=False, capture_output=True,
                            text=True).stdout.split()
     bad = []
     for n in names:
-        old = subprocess.run(["git", "show", f"{base}:{n}"], cwd=etl, check=False, capture_output=True, text=True)
+        if n in gone:
+            continue
+        old = subprocess.run(["git", "show", f"{base}:{was.get(n, n)}"], cwd=etl, check=False, capture_output=True, text=True)
         new = subprocess.run(["git", "show", f"HEAD:{n}"], cwd=etl, check=False, capture_output=True, text=True)
         if n.endswith("compare_drawings.json"):
             if old.stdout != new.stdout:
-                bad.append(f"{n}: the pair drawings moved")
+                bad += _pair_changes(n, old.stdout, new.stdout, renames)
             continue
         if not n.endswith(".json") or old.returncode != 0 or new.returncode != 0:
             if old.returncode != 0 and new.returncode == 0 and "/molecules/" in n:
@@ -229,7 +295,8 @@ def check_etl() -> dict:
     steps.append({"step": "the drawing guard against main (nothing may be listed)", "listed": bad})
     held = []
     if bad and CFG.get("mode") == "brief":
-        held = [f"the publish gate will HOLD this branch: {len(bad)} drawing entries change: {', '.join(bad[:5])}"]
+        held = [f"the publish gate will HOLD this branch, unless the header carries an approval of the kind drawing that "
+                f"names each molecule: {len(bad)} drawing entries change: {', '.join(bad[:5])}"]
         print(held[0])
     elif bad:
         failed.append(f"{len(bad)} drawing entries changed: {', '.join(bad[:5])}")
@@ -335,8 +402,12 @@ def check_web() -> dict:
         s = frozen(web, branch_json)
         steps.append({"step": "frozen text: extract from the branch's build", **s})
         if CFG.get("mode") == "brief":
-            diffs = frozen_differences(json.loads((work() / "baseline" / "frozen-main.json").read_text()),
-                                       json.loads(branch_json.read_text())) if s["rc"] == 0 else []
+            diffs = []
+            if s["rc"] == 0:
+                tip_pages = json.loads(branch_json.read_text())
+                main_pages, _moved = rekey_renamed(json.loads((work() / "baseline" / "frozen-main.json").read_text()), tip_pages,
+                                                   new_renames(etl, CFG["etl_base"]))
+                diffs = frozen_differences(main_pages, tip_pages)
             md = work() / "checks" / "frozen-diff.md"
             md.write_text("\n".join(f"- {d['page']} {d['kind']} (brief line ?): {json.dumps(d['before'])[:160]} -> "
                                      f"{json.dumps(d['after'])[:160]}" for d in diffs) + "\n")

@@ -431,7 +431,10 @@ def test_a_bad_header_is_blocked_without_a_session(w):
     assert w.sent[-1]["subject"] == "MoleculeFinder ACTION 2026-12-15: brief bad BLOCKED"
 
 
-def test_one_brief_a_day_the_oldest_first(w):
+def test_three_briefs_a_day_the_oldest_first(w):
+    """One a day until PASTED-9 (Garrett, 2026-12-27: up to three)."""
+    for n in ("earlier-one", "earlier-two"):
+        briefs.record_start(w.b, T0.date(), n, T0, 5.0)
     w.put("b-second.md", HEADER.replace("wording-test", "second-brief"))
     os.utime(w.b / "inbox" / "b-second.md", (2_000_000_000, 2_000_000_000))
     w.put("a-first.md", HEADER.replace("wording-test", "first-brief"))
@@ -440,7 +443,7 @@ def test_one_brief_a_day_the_oldest_first(w):
     w.run(h)
     assert (w.b / "done" / "first-brief-REPORT.md").exists()
     d = w.run(Hooks(w.tmp / "x" if (w.tmp / "x").mkdir() is None else None))
-    assert d["state"] == "waiting" and "already started today (first-brief" in d["verdict"]
+    assert d["state"] == "waiting" and "3 briefs already started today" in d["verdict"] and "first-brief" in d["verdict"]
     assert (w.b / "inbox" / "b-second.md").exists()
     d = w.run(Hooks(w.tmp / "y" if (w.tmp / "y").mkdir() is None else None), now_fn=lambda: T0 + dt.timedelta(days=1))
     assert (w.b / "done" / "second-brief-REPORT.md").exists()
@@ -594,17 +597,18 @@ def test_the_brief_session_runs_in_the_fix_agent_s_box_with_its_spend_cap_and_th
     assert settings["sandbox"]["network"]["allowedDomains"] == []                  # and the box has no network to push to
 
 
-def test_the_job_runs_daily_at_20_07_through_the_shared_script_and_its_limit_is_the_code_s():
+def test_the_job_runs_at_10_07_14_07_and_20_07_through_the_shared_script_and_its_limit_is_the_code_s():
     p = plistlib.loads((ROOT / "scripts" / "mac" / "com.137finder.moleculefinder.brief-runner.plist").read_bytes())
     assert p["Label"] == "com.137finder.moleculefinder.brief-runner"
-    assert p["StartCalendarInterval"] == {"Hour": 20, "Minute": 7}
+    starts = [t["Hour"] * 60 + t["Minute"] for t in p["StartCalendarInterval"]]
+    assert starts == [10 * 60 + 7, 14 * 60 + 7, 20 * 60 + 7]                       # PASTED-9 line 13 (20:07 alone before)
     cmd = p["ProgramArguments"][-1]
     assert 'grep -q "^ *briefs)"' in cmd and cmd.rstrip().endswith('exec /bin/bash "$F" briefs')
     assert 'F="$D/trust-review-briefs.sh"' in cmd and "MF_TRUST_REF" not in cmd
     script = (ROOT / "scripts" / "mac" / "trust-review.sh").read_text()
-    assert re.search(rf'^\s*briefs\)\s+NEXT_START="20:07 tomorrow"; LIMIT_SECONDS={briefs.JOB_LIMIT_S} ', script, re.MULTILINE)
-    # 20:07 is clear of the 19:50 slot's quiet, and the last start leaves the session and the gate's checks room
-    assert 20 * 60 + 7 >= 19 * 60 + 50 + 15
+    assert re.search(rf'^\s*briefs\)\s+NEXT_START="the next of 10:07, 14:07 and 20:07"; LIMIT_SECONDS={briefs.JOB_LIMIT_S} ', script, re.MULTILINE)
+    # each start is clear of a news slot's quiet, and the last start leaves the session and the gate's checks room
+    assert all(abs(s - (h * 60 + m)) >= 15 for s in starts for h, m in fix.NEWS_SLOTS)
     assert briefs.LAST_START <= dt.time(22, 0) and briefs.TIME_LIMIT_S == 3 * 3600
 
 

@@ -310,6 +310,41 @@ def branch_items(out: Path, day: dt.date) -> list[dict]:
     return []
 
 
+def expired_items(out: Path, day: dt.date, queue_text: str | None) -> list[dict]:
+    """PASTED-9 line 15: a fix branch that waited too long and expired, said once; and a line whose branch has expired
+    twice, which is a ruling now (the fix agent does not try a third time)."""
+    from . import fix
+    res = []
+    for x in fix.expired_branches(out):
+        try:
+            ago = (day - dt.date.fromisoformat(str(x.get("expired")))).days
+        except ValueError:
+            continue
+        if 0 <= ago < BRIEF_DAYS:
+            res.append(item(f"branch-expired:{x.get('date')}", f"The fix branch of {x.get('date')} expired after {x.get('days')} "
+                            f"days unpublished ({', '.join(x.get('ids') or [])}); its lines are open and the fix agent starts "
+                            "again from current main", f"fix-{x.get('date')}.md",
+                            "nothing, unless one of its lines needs a brief instead"))
+    twice = {i for i, n in fix.expired_counts(out).items() if n >= fix.EXPIRES_TWICE}
+    for ln in fix.parse_queue(queue_text or "") if twice else []:
+        if ln["id"] in twice and not ln["ticked"]:
+            res.append(item(f"ruling:{ln['id']}", f"NEEDS A RULING: {_short(ln['title'], 160)}: its fix branch has expired twice "
+                            "unpublished", "QUEUE.md", "a brief that fixes it, a hold, or dropping the line"))
+    return res
+
+
+def launchd_items(out: Path, day: dt.date) -> list[dict]:
+    """A changed launchd file that did not load after its publish (review/launchd.py)."""
+    from .launchd import RESULT
+    last = {}
+    for r in _read_json(out / RESULT, []) or []:
+        if isinstance(r, dict):
+            last[r.get("label")] = r
+    return [item(f"launchd:{label}:{_day(r.get('time'))}", f"The Mac job {label} was not reloaded after its publish: "
+                 f"{_short(r.get('words'), 200)}", RESULT, "what is wrong with the file (the old one is back in place)")
+            for label, r in last.items() if not r.get("ok") and _day(r.get("time")) and (day - _day(r.get("time"))).days < BRIEF_DAYS]
+
+
 def fix_items(out: Path, day: dt.date, now: dt.datetime) -> list[dict]:
     hb = _read_json(out / "fix-last-run.json") or {}
     hb_day = _day(hb.get("time"))
@@ -370,9 +405,14 @@ def brief_items(briefs: Path, day: dt.date, now: dt.datetime, out: Path | None =
                 age = (day - dt.datetime.fromtimestamp(f.stat().st_mtime, ET).date()).days
                 if age > BRIEF_WAIT_DAYS:
                     res.append(item(f"brief-waiting:{f.name}", f"The brief {f.name} has waited {age} days in the inbox",
-                                    "trust-reports/briefs-last-run.json", "why the runner has not taken it (quiet, STOP, one a day)"))
+                                    "trust-reports/briefs-last-run.json", "why the runner has not taken it (quiet, STOP, three a day, the day's $60)"))
     hb = _read_json((out or briefs) / "briefs-last-run.json") or {}
     recent = _day(hb.get("time")) and (day - _day(hb.get("time"))).days <= 1
+    if hb.get("day_spend") and _day(hb.get("time")) == day:
+        m = hb["day_spend"]
+        res.append(item(f"briefs-day-spend:{day}", f"The brief {hb.get('name')} waits for tomorrow: today's brief sessions have "
+                        f"spent ${float(m.get('spent_usd') or 0):.2f} of the ${float(m.get('cap_usd') or 0):.0f} a day allows",
+                        "trust-reports/briefs-last-run.json", "nothing: it starts tomorrow by itself"))
     if hb.get("state") == "did not start" and hb.get("sessions") and recent:
         # brief PASTED-1 line 7 (2026-12-20): a Claude Code session still working at 22:00 kept the brief from starting
         s = [x for x in hb["sessions"] if isinstance(x, dict)]
@@ -458,7 +498,7 @@ def collect(out: Path, day: dt.date, now: dt.datetime, state_dir: Path | None = 
         res += mail_items(out, day, now)
     res += chemistry_items(out, day, now) + checker_items(out, day, now, qtext, holds) + class_items(out, day, holds)
     res += waiting_items(out, day) + smoke_items(smoke)
-    res += hold_items(day, holds, qtext) + branch_items(out, day)
+    res += hold_items(day, holds, qtext) + branch_items(out, day) + expired_items(out, day, qtext) + launchd_items(out, day)
     if "fix" not in skip:
         res += fix_items(out, day, now)
     res += issue_items(gh_issues() if issues is None else issues) + repo_items(repos) + names_items(names)

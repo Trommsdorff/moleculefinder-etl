@@ -36,12 +36,13 @@
 #             Claude Code session (model opus, 2 hours, a turn limit) that fixes on its own branch. The session never
 #             pushes, merges or deploys: a ready branch goes to the publish gate (review/publish.py, AUTOMATION-1), and
 #             to Garrett as bundles and an ACCEPT brief only when the gate holds it (docs section 11)
-#   briefs    the brief runner (2026-12-15; brief ../AUTOMATION-1-BRIEF-RUNNER-PROMPT.md), daily 20:07 Eastern (after the
-#             19:50 news slot): the oldest brief Cowork wrote into ~/137/moleculefinder/briefs/inbox/, ONE a day, when the
-#             Mac is quiet; ONE boxed headless Claude Code session (the fix agent's box, 3 hours, the brief's spend cap)
+#   briefs    the brief runner (2026-12-15; brief ../AUTOMATION-1-BRIEF-RUNNER-PROMPT.md), daily 10:07, 14:07 and 20:07
+#             Eastern (each after a news slot; PASTED-9): the oldest brief Cowork wrote into
+#             ~/137/moleculefinder/briefs/inbox/, up to three a day, one after another, when the Mac is quiet; ONE boxed headless Claude Code session (the fix agent's box, 3 hours, the brief's spend cap)
 #             builds it on its own branches; a READY branch goes to the publish gate (review/publish.py), which reruns every
-#             check itself and publishes (one a day, briefs and fixes together), or holds it for Garrett. briefs/STOP halts
-#             it. Runbook docs/MAC-BRIEFS-AND-PUBLISHING.md
+#             check itself and publishes (three a day, briefs and fixes together), or holds it for Garrett. briefs/STOP
+#             halts it. It runs from its own clone (briefs-checkout), which no other job replaces while it works; when a
+#             brief ends and another waits, it exits 4 and this script starts again, on main as it is then. Runbook docs/MAC-BRIEFS-AND-PUBLISHING.md
 #   checker   the chemistry checker (2026-12-06; brief ../TRUST-11A-AUTOMATION-PROMPT.md), daily 11:50 Eastern, after the
 #             chemistry read and before the fix gate: on a day the queue holds a chemistry line with no verdict, ONE boxed
 #             headless Claude Code session (model opus, tools Read, Edit and WebFetch to the allowed sources only, 25
@@ -104,7 +105,7 @@ case "$REVIEW" in
   mail)     NEXT_START="08:45 tomorrow"; LIMIT_SECONDS=5400 ;;   # seconds to build and send; up to an hour more only to wait for a review still running
   chemistry) NEXT_START="next Tuesday 10:30"; LIMIT_SECONDS=5400 ;;  # the session's own limit is 45 min; preparing, the proof and the sources besides
   fix)      NEXT_START="12:30 tomorrow"; LIMIT_SECONDS=50400 ;;  # the gate takes seconds; with work: the wait for its window, preparing, 2 h of session, the report, the publish gate (fix.JOB_LIMIT_S)
-  briefs)   NEXT_START="20:07 tomorrow"; LIMIT_SECONDS=79200 ;;  # seconds with an empty inbox; else preparing, 3 h of session, the publish gate's checks, waits and deploy (briefs.JOB_LIMIT_S)
+  briefs)   NEXT_START="the next of 10:07, 14:07 and 20:07"; LIMIT_SECONDS=79200 ;;  # seconds with an empty inbox; else preparing, 3 h of session, the publish gate's checks, waits and deploy (briefs.JOB_LIMIT_S)
   checker)  NEXT_START="11:50 tomorrow"; LIMIT_SECONDS=3600 ;;   # seconds with nothing to check; else the proof, 25 min of session, the report
   *) echo "usage: trust-review.sh drawings|facts|findings|sources|walk|mail|chemistry|checker|fix|briefs [options]" >&2; exit 2 ;;
 esac
@@ -115,7 +116,11 @@ WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-3600}"              # how long it waits f
 [ "$REVIEW" = chemistry ] && WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-7200}"   # two hours: it then still ends before the 13:50 news slot
 [ "$REVIEW" = checker ] && WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-7200}"     # two hours: the Tuesday chemistry read can run to about 12:15
 [ "$REVIEW" = fix ] && WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-10800}"        # three hours; its own code then waits for a window clear of the news slots
-[ "$REVIEW" = briefs ] && WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-6600}"      # to 21:57; its own code then waits for quiet to 22:00 (briefs.LAST_START)
+if [ "$REVIEW" = briefs ]; then                            # to 21:57 from whichever start; its own code then waits for quiet to 22:00 (briefs.LAST_START)
+  left=$(( $(TZ=America/New_York date -j -f '%F %T' "$(TZ=America/New_York date +%F) 21:57:00" +%s) - $(date +%s) ))
+  WAIT_SECONDS="${MF_TRUST_WAIT_SECONDS:-$(( left > 0 ? left : 0 ))}"
+  CHECKOUT="$STATE_DIR/briefs-checkout"                    # its own: a job of hours, and the fix agent may start while it only waits
+fi
 CLAUDE_BIN="${MF_CLAUDE_BIN:-$HOME/.local/bin/claude}"     # the chemistry read's one session (Garrett's Claude Code login)
 POLL_SECONDS="${MF_TRUST_POLL_SECONDS:-60}"
 NET_SECONDS=120
@@ -198,7 +203,10 @@ while [ "$REVIEW" != mail ]; do
     [ "$REVIEW" = fix ] && others="$others chemistry checker briefs"
     [ "$REVIEW" = briefs ] && others="$others chemistry checker fix"
     for other in $others; do
-      opid=$(cat "$STATE_DIR/trust-$other.lock/pid" 2>/dev/null || true); alive "$opid" && busy="${busy:+$busy and }the $other review (pid $opid)"
+      held="$STATE_DIR/trust-$other.lock"
+      # the brief runner counts only while it works on a brief: one that waits for quiet (or for this job) lets it go first
+      if [ "$REVIEW" = fix ] && [ "$other" = briefs ]; then held="$STATE_DIR/brief-runner.lock"; [ -e "$held/waiting" ] && continue; fi
+      opid=$(cat "$held/pid" 2>/dev/null || true); alive "$opid" && busy="${busy:+$busy and }the $other review (pid $opid)"
     done
   fi
   [ -z "$busy" ] && break
@@ -279,6 +287,12 @@ case "$rc" in
   2) RAN=1; say "the review could not run (its heartbeat says why)"; exit 2 ;;
   3) { [ "$REVIEW" = fix ] || [ "$REVIEW" = briefs ]; } || fail "the review stopped with exit 3"
      RAN=1; say "the $REVIEW step did not run (its heartbeat says why)"; exit 3 ;;
+  4) [ "$REVIEW" = briefs ] || fail "the review stopped with exit 4"
+     RAN=1; say "the briefs step: $(grep -m1 '"verdict"' "$OUT/$REVIEW-last-run.json" 2>/dev/null | cut -c1-200)"
+     say "another brief waits: this job starts again now, on origin/main as it is"
+     trap - EXIT TERM INT HUP
+     rm -rf "$LOCK"
+     exec /bin/bash "$0" briefs ${LIVE[@]+"${LIVE[@]}"} --out "$OUT" ;;
   *) fail "the review stopped with exit $rc$([ "$rc" = 142 ] && echo " (over $LIMIT_SECONDS s)")" ;;
 esac
 exit 0
