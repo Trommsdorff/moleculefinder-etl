@@ -30,8 +30,9 @@ and rewrites ``trust-reports/COWORK-TODAY.md``. A held or blocked branch is kept
 ``<name>-ACCEPT.md``, which Garrett can paste to publish it by hand.
 
 MAIN FIRST (HOUSEKEEPING-1 line 4, 2026-12-17): before a session starts, the job runs the ETL suite on a fresh clone of
-GitHub's ``main`` (``main_suite``). Red (or not checkable): no session; the brief stays in the inbox, the day's one start is
-NOT used, and the ACTION email names the failing tests (the first folder brief, 2026-12-16, ran three hours on a red
+GitHub's ``main`` (``main_suite``). Red (or not checkable): no session, the failing tests' full output is kept in
+trust-reports/main-suite-<date>.txt, which the heartbeat, the email and COWORK-TODAY.md name (PASTED-7); the brief stays
+in the inbox, the day's one start is NOT used, and the ACTION email names the failing tests (the first folder brief, 2026-12-16, ran three hours on a red
 ``main`` and could only end BLOCKED). When a brief ends, the work folder's build output (``.next``, ``out``,
 ``.lighthouseci``, wherever a build left them) is deleted: the boxed session may not delete anything (the disk rule).
 
@@ -221,9 +222,10 @@ def clear_build_output(work: Path) -> list[str]:
 
 def main_suite(dest: Path, url: str, venv: Path, log=print) -> dict:
     """The ETL suite on a fresh clone of GitHub's ``main`` (outside the box, keys blank): {"passed", "sha", "failed":
-    [test ids], "summary", "error"}. ``passed`` False with ``error`` set means it could not be checked."""
+    [test ids], "summary", "error", "output"}. ``passed`` False with ``error`` set means it could not be checked;
+    ``output`` is everything the failing step printed (``save_main_output`` keeps it)."""
     from .fix_checks import pytest_summary
-    res = {"passed": False, "sha": None, "failed": [], "summary": "", "error": None}
+    res = {"passed": False, "sha": None, "failed": [], "summary": "", "error": None, "output": ""}
     try:
         if dest.exists():
             shutil.rmtree(dest)
@@ -235,10 +237,11 @@ def main_suite(dest: Path, url: str, venv: Path, log=print) -> dict:
         s = publish._sh([py, "-m", "moleculefinder_etl.cli", "sync-inputs"], dest, 1800)
         if s["rc"] != 0:
             res["error"] = "sync-inputs failed on main: " + publish.last_line(s, 600)
+            res["output"] = s["_out"]
             return res
         log("── the ETL suite on GitHub's main, before any session")
         s = publish._sh([py, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE"], dest, 3600)
-        out = s["_out"]
+        out = res["output"] = s["_out"]
         res["failed"] = sorted({m for m in re.findall(r"^(?:FAILED|ERROR) (\S+)", out, re.MULTILINE)})
         res["summary"] = pytest_summary(out)
         res["passed"] = s["rc"] == 0 and " passed" in out and not res["failed"]
@@ -251,12 +254,50 @@ def main_suite(dest: Path, url: str, venv: Path, log=print) -> dict:
     return res
 
 
+MAIN_OUTPUT_LINES = 200               # the end of the output, always kept
+MAIN_FAILURES_LINES = 3000            # the failing tests' own sections, before it
+
+
+def main_output_text(suite: dict, now: dt.datetime) -> str:
+    """What Cowork reads to find out why main is red: which commit, which tests, pytest's ERRORS and FAILURES sections
+    (every assertion message, whole) and the last 200 lines of the run."""
+    lines = (suite.get("output") or "").splitlines()
+    head = [f"GitHub's main, checked by the brief runner {now:%Y-%m-%d %H:%M} Eastern: "
+            + ("RED" if suite.get("failed") else "COULD NOT BE CHECKED"),
+            f"Commit: {suite.get('sha') or '(not read)'}", f"Summary: {suite.get('summary') or '(none)'}",
+            f"Error: {suite.get('error') or '(none)'}", "Failing tests:"]
+    head += [f"  {t}" for t in suite.get("failed") or []] or ["  (none named)"]
+    marks = [i for i, ln in enumerate(lines) if re.fullmatch(r"=+ (ERRORS|FAILURES) =+", ln)]
+    if marks:
+        end = next((i for i, ln in enumerate(lines) if i > marks[0] and re.match(r"=+ short test summary info =+", ln)),
+                   len(lines))
+        body = lines[marks[0]:end]
+        if len(body) > MAIN_FAILURES_LINES:
+            body = body[:MAIN_FAILURES_LINES] + [f"... {len(body) - MAIN_FAILURES_LINES} more lines not kept ..."]
+        head += ["", "──── the failing tests, in full ────", *body]
+    tail = lines[-MAIN_OUTPUT_LINES:] or ["(the step printed nothing)"]
+    return "\n".join([*head, "", f"──── the last {len(tail)} lines of the output ────", *tail]) + "\n"
+
+
+def save_main_output(suite: dict, out: Path, now: dt.datetime) -> str | None:
+    """``trust-reports/main-suite-<date>.txt`` (brief PASTED-7, 2026-12-27: the heartbeat cut each failure to one line, so
+    Cowork could not see why main was red). Returns the name to show, or None when it could not be written: a full disk
+    must not stop the BLOCKED email."""
+    f = out / f"main-suite-{now.date().isoformat()}.txt"
+    try:
+        out.mkdir(parents=True, exist_ok=True)
+        f.write_text(main_output_text(suite, now), errors="replace")
+    except OSError:
+        return None
+    return f"trust-reports/{f.name}"
+
+
 def main_red_words(suite: dict) -> str:
     if suite.get("error") and not suite.get("failed"):
         return f"GitHub's main could not be checked before the session ({suite['error']})"
     names = ", ".join(suite.get("failed") or []) or "(see the summary)"
     return (f"GitHub's main is red: the ETL suite fails there ({_short(suite.get('summary'), 120)}); "
-            f"the failing tests: {_short(names, 900)}")
+            f"the failing tests: {_short(names, 800)}")       # the email keeps 1,200 characters, the file's name last
 
 
 def start_reasons(now: dt.datetime, state_dir: Path, briefs: Path, **kw) -> list[str]:
@@ -631,12 +672,13 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
         hooks = hooks or Hooks(chem.find_claude(None), env, state_dir, log_dir, log=log)
         suite = hooks.main_suite(root / f"{day.isoformat()}-main-suite")
         if not suite.get("passed"):
-            why = main_red_words(suite)
+            saved = save_main_output(suite, out, now_fn())
+            why = main_red_words(suite) + (f"; the full output: {saved}" if saved else "")
             subj, body = emails_for("MAIN RED", name, day, reasons=[why])
             sent = send_email(subj, body, env, send, log, None, mail_now)
             return stop("did not start", f"VERDICT: BLOCKED {name}, nothing started: {why}; {f.name} stays in the inbox "
                                          "and today's start is not used", 3,
-                        {"name": name, "main": {k: suite.get(k) for k in ("sha", "failed", "summary", "error")},
+                        {"name": name, "main": {**{k: suite.get(k) for k in ("sha", "failed", "summary", "error")}, "output_file": saved},
                          "emails": [sent], "reason": why})
         started = now_fn()
         record_start(briefs, day, name, started)

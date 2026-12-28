@@ -2,6 +2,19 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief PASTED-7: a test that expired on the sixth day (2026-12-27; branch `pasted-7-2026-12`)
+Brief `PASTED-7-RED-MAIN-LABELS-TEST-PROMPT.md` (Cowork), run by hand. Report `../PASTED-7-REPORT.md`.
+- **Main was red at 20:07 on 12-27 and nothing was wrong with the data.** The failing test
+  (`tests/test_pasted_4.py`, every label active against its own page) failed on `actives > 500` with 0: it read the cached
+  labels with their ordinary 6-day expiry. They were fetched on Monday 12-21 at 06:27 to 06:30 Eastern, so they read as absent
+  from Sunday 06:30. It would have been red every Sunday. Pinned, it reads 558 actives and finds only the three read by hand.
+- **Fix:** the test takes `pinned_inputs` (tests/conftest.py): exactly the inputs main was built from, whatever their age.
+- **Guard:** a test that reads the real `data/raw_cache` through an expiry fails on the day it is written, and
+  test_pasted_4.py joins the moved clocks. `MFETL_INPUTS` is put back after every
+  test: `test_inputs.py` left it set, so a cache read depended on which tests had run before. (Not covered: the two Wikidata maps, which are checked entry by entry.)
+- **A red main now keeps its output:** `trust-reports/main-suite-<date>.txt` (the commit, every assertion message, the last
+  200 lines), named by the heartbeat (`main.output_file`), the ACTION email and COWORK-TODAY.md.
+
 ## Brief queue-text-b-2026-12: the retry layer, essential amino acids, five US medicine names (2026-12-26; branch `brief-queue-text-b-2026-12`)
 An unattended brief session. The brief, `CHANGES.md` and `REPORT.md` are in the brief's folder.
 - **Item 1, one place for every upstream read** (`sources/upstream.py`): Wikidata, PubChem, DailyMed, Drugs@FDA, the EMA

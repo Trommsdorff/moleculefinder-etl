@@ -109,6 +109,54 @@ def pytest_report_header(config):
     return None
 
 
+# ── THE PINNED INPUTS (brief PASTED-7, 2026-12-27) ───────────────────────────────────────────────────────────────────
+# A cache entry expires on the real clock (labels and the FDA table after 6 days, ``config.*_TTL_DAYS``) unless the run is
+# pinned. A test that reads this machine's real ``data/raw_cache`` with that expiry passes while the week's inputs are
+# young and finds NOTHING from the sixth day after the Monday refresh: tests/test_pasted_4.py passed on Saturday
+# 2026-12-26 and turned main red on Sunday 2026-12-27, with no code or data changed.
+AGELESS_DAYS = 3650                   # a read that allows ten years or more does not depend on today's date
+
+
+@pytest.fixture
+def pinned_inputs(monkeypatch):
+    """For a test that reads the real input cache: the inputs main was built from, whatever their age (as `mfetl all`)."""
+    monkeypatch.setenv("MFETL_INPUTS", "pinned")
+
+
+@pytest.fixture(autouse=True)
+def _no_test_reads_the_real_inputs_by_their_age(monkeypatch):
+    """Fails, on the day it is written, a test that reads the real input cache through an expiry (``cache.read_json``).
+    The fix is in the test: take ``pinned_inputs``, or point the module at a folder of its own.
+
+    It also puts ``MFETL_INPUTS`` back after every test: ``cli.main`` sets it for its whole process, and a test that calls
+    it left every later test pinned (or refreshing), so what a cache read returned depended on the order of the files."""
+    before = os.environ.get("MFETL_INPUTS")
+    yield from _guarded_reads(monkeypatch)
+    if before is None:
+        os.environ.pop("MFETL_INPUTS", None)
+    else:
+        os.environ["MFETL_INPUTS"] = before
+
+
+def _guarded_reads(monkeypatch):
+    try:
+        from moleculefinder_etl.config import RAW_CACHE
+        from moleculefinder_etl.sources import cache
+    except ImportError:               # migrations.yml runs one test with pytest and nothing else installed
+        yield
+        return
+    real, root = cache.read_json, os.path.abspath(RAW_CACHE)
+
+    def read_json(path, max_age_days, at=None):
+        if (os.environ.get("MFETL_INPUTS") != "pinned" and at is None and max_age_days < AGELESS_DAYS
+                and os.path.abspath(path).startswith(root + os.sep)):
+            pytest.fail(f"this test reads the real input cache ({os.path.relpath(path, root)}) with a {max_age_days:g}-day "
+                        "expiry, so its result depends on today's date: use the pinned_inputs fixture (tests/conftest.py)")
+        return real(path, max_age_days, at)
+    monkeypatch.setattr(cache, "read_json", read_json)
+    yield
+
+
 @pytest.fixture
 def mac_env(tmp_path):
     """The environment for a test that starts a script of ``scripts/mac/`` (PASTED-6, 2026-12-26): nothing of the real Mac

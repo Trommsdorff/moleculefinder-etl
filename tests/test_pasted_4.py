@@ -53,7 +53,8 @@ READ_BY_HAND = {
 
 
 @pytest.mark.skipif(not (RAW_CACHE / "dailymed").is_dir(), reason="the label cache is not here (mfetl sync-inputs)")
-def test_no_other_label_lists_an_active_under_its_moiety_when_the_ingredient_has_a_page():
+def test_no_other_label_lists_an_active_under_its_moiety_when_the_ingredient_has_a_page(pinned_inputs):
+    # pinned_inputs (PASTED-7): on the ordinary expiry every label read as absent from the sixth day after the refresh
     records = [json.loads(f.read_text()) for f in sorted((SNAP / "molecules").glob("*.json"))]
     table, seed = fda_unii.cached(), products.load_seed()
     direct = products.unii_index(records, products.read_uniis([int(r["cid"]) for r in records if int(r["cid"]) > 0]),

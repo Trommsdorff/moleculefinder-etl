@@ -22,9 +22,10 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
   chemistry line; `APPROVED by checker <date>` (docs 12). **8 `fix`** 12:30: a gate on QUEUE.md (`review/fix_holds.yaml`),
   then one boxed session on `trust-fix-<date>`, then the publish gate (the paste `fix-<date>-ACCEPT.md` is the fallback;
   docs 11). **Cowork reads only `trust-reports/COWORK-TODAY.md`** (docs 12).
-- **AUTOMATION-1 (2026-12-15):** `review/briefs.py` (20:07 ET) runs one brief a day from
-  `../briefs/inbox/` in the fix agent's box, then the publish gate (below). Runbook `docs/MAC-BRIEFS-AND-PUBLISHING.md`.
-  Main's suite first (red: no start); `--resubmit`; `tests/test_moved_clock.py`: a test sets the time it asserts.
+- **AUTOMATION-1:** `review/briefs.py` (20:07 ET) runs one brief a day from
+  `../briefs/inbox/` in the fix agent's box, then the publish gate. Runbook `docs/MAC-BRIEFS-AND-PUBLISHING.md`.
+  Main's suite first (red: `main-suite-<date>.txt`); `--resubmit`;
+  a test on real inputs: `pinned_inputs`; `test_moved_clock.py`: set the time asserted.
 - **Names ledger:** `seeds/names_ledger.yaml`. Group patterns `transform/categories.py`; conventional formulas from ONE
   seed (`seeds/conventional_formulas.yaml`). **Deferred:** monthly tranches; the ~10k bulk canon (`/dashboard`).
 - **American spelling:** copy is American; British names stay as names ("Also called"). ONE word list,

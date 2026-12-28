@@ -65,7 +65,9 @@ costs nothing. **The session's changes file cites the brief's line numbers**, so
    folder) and runs the whole ETL suite on it, after `sync-inputs` (a copy of the weekly job's read-only `inputs-main`;
    when it refuses, the email and the heartbeat name the first files that differ: `MAC-WEEKLY-REFRESH.md` section 6a). **Main red, or not checkable: no session starts**, the
    brief stays in the inbox, **today's one start is not used**, the heartbeat says `BLOCKED` with the failing tests, and
-   an ACTION email ("brief <name> BLOCKED (main is red)") names them. Main must be fixed first; the brief runs the next
+   an ACTION email ("brief <name> BLOCKED (main is red)") names them. **The failing tests' full output** (the commit, every assertion message, the last 200
+   lines) is kept in `trust-reports/main-suite-<date>.txt`; the heartbeat (`main.output_file`), the email and
+   COWORK-TODAY name it (PASTED-7, 2026-12-27). Main must be fixed first; the brief runs the next
    evening on its own. (2026-12-16: release C's session went green on a main whose date test had expired that day.)
 5. **The start email:** "MoleculeFinder brief: started <name>" (two lines: the brief's title, where the report will be).
 6. **Preparing** (outside the box, `~/Library/Application Support/MoleculeFinder/brief-work/<date>-<name>/`): fresh

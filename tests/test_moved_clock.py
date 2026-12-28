@@ -21,7 +21,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 GUARDED = ("tests/test_briefs.py", "tests/test_review_publish.py", "tests/test_review_fix.py", "tests/test_mac_trust.py",
-           "tests/test_mac_news.py", "tests/test_mac_weekly.py", "tests/test_moved_clock.py")
+           "tests/test_mac_news.py", "tests/test_mac_weekly.py", "tests/test_moved_clock.py",
+           "tests/test_pasted_4.py", "tests/test_pasted_7.py")          # they read the real input cache (PASTED-7)
 CLOCKS = ("tomorrow", "+40d", "monday-0330")
 
 

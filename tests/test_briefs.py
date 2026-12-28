@@ -13,11 +13,12 @@ import os
 import plistlib
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
-from moleculefinder_etl.review import briefs, fix, publish
+from moleculefinder_etl.review import briefs, cowork, fix, publish
 
 ROOT = Path(__file__).resolve().parents[1]
 ET = briefs.ET
@@ -266,6 +267,52 @@ def test_main_suite_reads_the_failing_tests_from_pytest(tmp_path, monkeypatch):
     assert calls == ["moleculefinder_etl.cli", "pytest"]                     # the inputs first, then the suite
     assert not r["passed"] and r["failed"] == ["tests/test_x.py::test_a", "tests/test_y.py::test_b"] and r["error"] is None
     assert "1 failed" in briefs.main_red_words(r) and "tests/test_x.py::test_a" in briefs.main_red_words(r)
+
+
+def test_a_red_main_keeps_the_failing_tests_full_output_and_every_message_names_the_file(w, monkeypatch):
+    """Brief PASTED-7: on 2026-12-27 the heartbeat said which test failed and not that it had found 0 labels. A real pytest
+    run goes through the real ``main_suite``; the assertion messages must be in the file, whole."""
+    (w.tmp / "t").mkdir()
+    (w.tmp / "t" / "test_red.py").write_text(
+        "def test_labels():\n    actives = 0\n    assert actives > 500, 'no label was read: ' + 'x' * 3000 + ' THE END'\n\n"
+        "def test_noisy():\n    print('\\n'.join(f'line {i}' for i in range(400)))\n    assert {'a': 1} == {'a': 2}\n\n"
+        "def test_fine():\n    pass\n")
+    real = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE", "--rootdir", str(w.tmp / "t"),
+                           f"--basetemp={w.tmp / 'inner'}", str(w.tmp / "t")], check=False, capture_output=True, text=True,
+                          cwd=w.tmp / "t")
+    monkeypatch.setattr(fix, "clone", lambda url, ref, dest, branch, log=None: dest.mkdir(parents=True) or "abc1234")
+    monkeypatch.setattr(fix, "ensure_venv", lambda *a, **k: None)
+    monkeypatch.setattr(publish, "_sh", lambda cmd, *a, **k: {"rc": 1, "_out": real.stdout, "tail": "x"} if "pytest" in cmd
+                        else {"rc": 0, "_out": "ok", "tail": "ok"})
+    (w.tmp / "venv").mkdir(exist_ok=True)
+    h = Hooks(w.tmp)
+    h.suite = briefs.main_suite(w.tmp / "suite", "file:///x", w.tmp / "venv", log=lambda *a: None)
+    w.put()
+    w.run(h)
+    name = f"trust-reports/main-suite-{T0.date()}.txt"
+    text = (w.out / f"main-suite-{T0.date()}.txt").read_text()
+    assert "RED" in text.splitlines()[0] and "Commit: abc1234" in text and "2 failed, 1 passed" in text
+    assert "THE END" in text and "assert {'a': 1} == {'a': 2}" in text                   # both messages, not cut
+    assert text.index("line 0\n") < text.index("──── the last 200 lines")                 # more than the last 200 lines
+    hb = json.loads((w.out / "briefs-last-run.json").read_text())
+    assert hb["main"]["output_file"] == name and name in hb["reason"] and name in hb["verdict"]
+    assert "output" not in hb["main"]                                                    # the heartbeat stays small
+    assert name in w.sent[0]["text"]
+    items = cowork.brief_items(w.b, T0.date(), T0, w.out)
+    assert [name in str(i) for i in items if "did not start" in str(i)] == [True]         # COWORK-TODAY.md points there
+
+
+def test_the_kept_output_is_the_last_200_lines_when_there_is_no_failures_section_and_never_stops_the_email(w):
+    now = T0
+    text = briefs.main_output_text({"sha": None, "failed": [], "error": "main could not be checked: no network", "output": ""}, now)
+    assert "COULD NOT BE CHECKED" in text.splitlines()[0] and "no network" in text and "printed nothing" in text
+    text = briefs.main_output_text({"error": "the suite did not finish", "output": "\n".join(f"l{i}" for i in range(1000))}, now)
+    assert text.splitlines()[-200:] == [f"l{i}" for i in range(800, 1000)] and "l799" not in text
+    long = "=== FAILURES ===\n" + "\n".join(f"f{i}" for i in range(9000)) + "\n=== short test summary info ===\nFAILED a::b\n"
+    text = briefs.main_output_text({"failed": ["a::b"], "output": long}, now)
+    assert "more lines not kept" in text and "f0\n" in text and len(text.splitlines()) < 3300
+    (w.tmp / "a-file").write_text("x")                                                   # a folder that cannot be made
+    assert briefs.save_main_output({"failed": ["a::b"], "output": "x"}, w.tmp / "a-file" / "out", now) is None
 
 
 def test_refused_inputs_name_the_files_in_the_blocked_email(w, monkeypatch):

@@ -384,7 +384,9 @@ def brief_items(briefs: Path, day: dt.date, now: dt.datetime, out: Path | None =
                         "quiet evening on its own (the ACTION email asked him the same)"))
     elif hb.get("state") in ("could not run", "did not start") and recent:
         res.append(item(f"briefs-not-run:{_day(hb.get('time'))}", f"The brief runner {hb.get('state')}: "
-                        f"{_short(hb.get('reason') or hb.get('verdict'), 200)}", "trust-reports/briefs-last-run.json",
+                        f"{_short(hb.get('reason') or hb.get('verdict'), 200)}",
+                        # main red: the failing tests' full output (brief PASTED-7), so Cowork can find the cause alone
+                        (hb.get("main") or {}).get("output_file") or "trust-reports/briefs-last-run.json",
                         "why, and whether it needs a fix or Garrett's hands"))
     return res
 
