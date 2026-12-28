@@ -22,8 +22,8 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
   chemistry line; `APPROVED by checker <date>` (docs 12). **8 `fix`** 12:30: a gate on QUEUE.md (`review/fix_holds.yaml`),
   then one boxed session on `trust-fix-<date>`, then the publish gate (the paste `fix-<date>-ACCEPT.md` is the fallback;
   docs 11). **Cowork reads only `trust-reports/COWORK-TODAY.md`** (docs 12).
-- **AUTOMATION-1:** `review/briefs.py` (20:07 ET) runs one brief a day from
-  `../briefs/inbox/` in the fix agent's box, then the publish gate. Runbook `docs/MAC-BRIEFS-AND-PUBLISHING.md`.
+- **AUTOMATION-1:** `review/briefs.py` (10:07, 14:07, 20:07 ET) runs up to three briefs a day from
+  `../briefs/inbox/` in the fix agent's box, then the gate. Runbook `docs/MAC-BRIEFS-AND-PUBLISHING.md`.
   Main's suite first (red: `main-suite-<date>.txt`); `--resubmit`;
   a test on real inputs: `pinned_inputs`; `test_moved_clock.py`: set the time asserted.
 - **Names ledger:** `seeds/names_ledger.yaml`. Group patterns `transform/categories.py`; conventional formulas from ONE
@@ -87,9 +87,9 @@ Fresh setup: `uv sync --frozen --extra dev --extra walk` (no pip). After a run, 
 
 ## Deploying and the weekly loop
 - **The publish gate publishes** (`review/publish.py`, Garrett 2026-12-13): briefs from `../briefs/inbox/` and fix branches;
-  it reruns every check; no session pushes unless Garrett or its brief says so. **One unattended publish a day**;
-  `../briefs/STOP` halts it. **HELD:** a drawing change, an unexplained title or description, an undeclared page, a
-  protected file (guards, smoke, box, licences, database, workflows, legal), a hold weakened, a red check, no quiet.
+  it reruns every check; no session pushes unless Garrett or its brief says so. **Three a day**;
+  `../briefs/STOP` halts it. **HELD:** an unexplained title or description, an undeclared page, a red check, no quiet; and,
+  unless its header declares it (Garrett's yes where asked): a drawing, a protected file, a weakened hold.
   Commit as Trommsdorff / `291580674+Trommsdorff@users.noreply.github.com` (no local override, no `Co-Authored-By`).
   **ETL `main` first, then web `main`**, clear of the news slots (:50 past 01, 07, 13, 19 ET) and the Monday job.
   Before any publish by hand, name every finished branch waiting to merge and ask whether it goes too.

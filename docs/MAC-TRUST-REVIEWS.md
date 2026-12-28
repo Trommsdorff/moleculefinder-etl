@@ -108,7 +108,7 @@ classify it there (group a, b, c or d, with the survey's `why`), with Cowork rea
 | `chemistry` | `com.137finder.moleculefinder.trust-chemistry` | Tuesday 10:30 Eastern | `trust-chemistry.lock` | `chemistry-last-run.json` | 90 min (the session's own limit 45; it waits up to two hours for the other jobs and reviews: section 10) |
 | `checker` | `com.137finder.moleculefinder.trust-checker` | daily 11:50 Eastern | `trust-checker.lock` | `checker-last-run.json` | 60 min (seconds with nothing to check; else the proof, a 25-minute session and the report: section 12) |
 | `fix` | `com.137finder.moleculefinder.trust-fix` | daily 12:30 Eastern | `trust-fix.lock` | `fix-last-run.json` | 14 h (the gate takes seconds; with work it waits for a window, then about 35 min of preparing, a 2-hour session, the publish gate to 19:30 and the report: section 11) |
-| `briefs` | `com.137finder.moleculefinder.brief-runner` | daily 20:07 Eastern | `trust-briefs.lock`, `brief-runner.lock` | `briefs-last-run.json` | 22 h (seconds with an empty inbox; else preparing, a session of up to 3 hours and the publish gate: `MAC-BRIEFS-AND-PUBLISHING.md`) |
+| `briefs` | `com.137finder.moleculefinder.brief-runner` | daily 10:07, 14:07, 20:07 Eastern | `trust-briefs.lock`, `brief-runner.lock` | `briefs-last-run.json` | 22 h (seconds with an empty inbox; else preparing, a session of up to 3 hours and the publish gate: `MAC-BRIEFS-AND-PUBLISHING.md`) |
 
 - **When:** after Monday's 03:10 refresh, clear of the 07:50 news slot, on no other job's minute (the LaunchAgents
   were read 2026-11-27 and again 2026-11-28: nothing else at 06:30, 06:45 or 06:55). The findings review at 06:55
@@ -737,7 +737,11 @@ approved, the holds.
 Every other unticked line is reported with why: HELD (the hold's reason and date), DRAWING, NOT APPROVED, GONE (no longer
 in its review's latest report), NOT RUN (its review has no recent report), WAITING (below). **One branch at a time:** while a branch waits
 for Garrett (`trust-reports/fix-branch.json`, state `waiting`) the gate says "a branch is waiting since <date>" and starts
-nothing. No eligible line: the heartbeat says `nothing to fix` and that is all (no clone, no session, no cost).
+nothing. **After more than 3 days it expires** (PASTED-9 line 15, 2026-12-28; `WAIT_DAYS_PERSON`): the state becomes
+`expired`, the bundles and the report are kept, the ACCEPT file's first line says EXPIRED, COWORK-TODAY names it once, the
+lines stay open and the agent starts again that day from current `main` (the branch of 2026-12-22 had held it for five
+days). `trust-reports/fix-expired.json` keeps the list; **a line whose branch has expired twice is NEEDS A RULING**, not a
+third try. No eligible line: the heartbeat says `nothing to fix` and that is all (no clone, no session, no cost).
 
 **How a chemistry line is approved.** The chemistry checker (section 12) appends ` APPROVED by checker <date>.` when its
 rule is met; Cowork can still approve by hand, appending to the end of that line in `trust-reports/QUEUE.md`, after the
@@ -920,7 +924,7 @@ read's CHECK and UNCLEAR findings (one item a week) and its agent failures; a ch
 with both views (the reader's "what is wrong" and the checker's fact), or one no verdict has reached in a day; a machine
 class the fix agent may not fix (a drawing) that no hold covers, and the two alarm classes (a pitched number moved, a
 source gone or an authorisation lapsed); a hold in `fix_holds.yaml` ending within 3 days, or ended, with queue lines
-still under it; a fix branch discarded, or waiting more than 3 days; a fix-agent line that needs a ruling; an alarm issue
+still under it; a fix branch discarded or expired, or waiting more than 3 days; a fix-agent line that needs a ruling; an alarm issue
 open on GitHub (a "FAILED" issue by github-actions); code (not records) on the Mac's main not on GitHub for over a day;
 names the chemistry read judged, waiting for Cowork's check. **Not items:** a held finding, a finding the fix agent will
 take, a records-only commit, and anything listed on an earlier day with the same words (`cowork-state.json`: each item's
