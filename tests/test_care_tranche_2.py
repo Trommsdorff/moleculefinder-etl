@@ -12,6 +12,7 @@ import yaml
 
 from moleculefinder_etl.config import SEEDS_DIR
 from moleculefinder_etl.transform import assemble, relationships
+from tests.fixtures import built_names
 
 SNAP = Path(__file__).resolve().parents[1] / "data" / "snapshots"
 NEW = ["titanium-dioxide", "octinoxate", "oxybenzone"]
@@ -60,7 +61,9 @@ def test_no_name_that_is_not_the_molecule_reaches_a_name_line():
         r = _rec(slug)
         shown = [r.get("title_synonym") or ""] + (r.get("display_synonyms") or []) + (r.get("wikidata_names") or [])
         assert not {n.lower() for n in shown} & banned, (slug, shown)
-    assert "Parsol MCX" in _rec("octinoxate")["display_synonyms"]      # the filter's own trade name stays
+    # the filter's own trade name stays (PASTED-10: PubChem's names of the day, not the live list, which moves weekly)
+    built = built_names("Octinoxate", pubchem=["Parsol", "Parsol MCX", "Octyl methoxycinnamate"])
+    assert built["display_synonyms"] == built["also_called"] == ["Octyl methoxycinnamate", "Parsol MCX"]
 
 
 # ── titanium dioxide ─────────────────────────────────────────────────────────────────────────────

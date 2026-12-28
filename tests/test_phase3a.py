@@ -87,10 +87,23 @@ def test_a_one_element_line_is_wikidata_names_plus_a_name_its_text_uses():
             assert n in wd or any(assemble._uses_name(t, n) for t in texts if t), (m["slug"], n)
     # "Chrome" stays (the names ledger keeps it); "Cr" follows Wikidata's aliases, which dropped it in the 2026-12-14
     # refresh after the 7-day age hold, so it is no longer pinned here (the loop above holds every name to its rule)
-    assert "Chrome" in _mol("chromium")["display_synonyms"]
-    assert _mol("chromium")["title_synonym"] == "Chrome"          # the title does not move
-    assert _mol("bismuth")["display_synonyms"] == []                # "Colitis" gone
-    assert _mol("polonium")["display_synonyms"] == []               # "Mens external delayed" gone
+    assert _mol("chromium")["title_synonym"] == "Chrome"          # the title does not move (transform/title_hold.py)
+    assert "Chrome" in _mol("chromium")["display_synonyms"]        # held: the title's name is always on its line
+    # PASTED-10 (2026-12-28): the two names gone, not "an empty line": a new Wikidata alias may join either any week
+    for slug, gone in [("bismuth", "colitis"), ("polonium", "mens external delayed")]:
+        m = _mol(slug)
+        assert gone not in {n.casefold() for n in m["display_synonyms"] + m["also_called"]}, slug
+
+
+def test_an_elements_line_drops_a_pubchem_name_its_text_does_not_use():
+    def line(wikidata, text):
+        r = {"slug": "x", "title": "Bismuth", "molecular_formula": "Bi", "wikidata_names": wikidata,
+             "display_synonyms": [*wikidata, "Colitis"], "description": text, "why_it_matters": None}
+        assemble.apply_one_element_names([r])
+        return r["display_synonyms"]
+    assert line([], "A heavy metal.") == []
+    assert line(["Wismut"], "A heavy metal.") == ["Wismut"]                    # Wikidata's own name stays
+    assert line([], "Colitis is what the text calls it.") == ["Colitis"]       # and one the page's text uses
 
 
 def test_the_eleven_symbol_origins():
@@ -112,8 +125,8 @@ def test_the_swept_names_are_off_every_line():
     for m in _all():
         for n in (m.get("display_synonyms") or []) + (m.get("wikidata_names") or []):
             assert n.casefold() not in swept, (m["slug"], n)
-    # A medicine's brand stays (Garrett's 2026-09-12 ruling).
-    assert "Actigall" in _mol("ursodeoxycholic-acid")["display_synonyms"]
+    # A medicine's brand stays (Garrett's 2026-09-12 ruling). PASTED-10: the names are the test's own, not the live list.
+    assert "Actigall" in assemble.display_synonyms("Ursodeoxycholic acid", ["ursodiol", "UDCA"], ["Actigall", "Deursil"])
 
 
 # ── 4. the sugars as rings ───────────────────────────────────────────────────────────────────

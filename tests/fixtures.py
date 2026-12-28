@@ -84,3 +84,17 @@ def sourced(rec: dict) -> dict:
                             "value_num": rec["ld50_mg_per_kg"], "unit": "mg/kg",
                             "confidence": "from_source", "sources": ["hsdb"]}]
     return rec
+
+
+def built_names(title: str, wikidata=(), pubchem=(), props: dict | None = None) -> dict:
+    """The record the build makes when Wikidata and PubChem give these names: ``synonyms`` (search), ``display_synonyms``,
+    ``wikidata_names`` and ``also_called`` (the line the page prints, through the real names ledger).
+
+    For a test of a name rule (brief PASTED-10, 2026-12-28). The names a source gave on the day a rule was written are the
+    test's own input, so its answer is exact and stays exact; the committed snapshot's lists move with every weekly read
+    and no test may demand one whole (tests/test_moving_names.py)."""
+    from moleculefinder_etl.transform import assemble, names_ledger
+    row = {**canon_row(1, title), "wikidata_label": None, "wikidata_aliases": list(wikidata)}
+    rec = assemble.assemble_record(row, fetched(props or {"SMILES": "C", "MolecularFormula": "CH4"}, synonyms=list(pubchem)), set())
+    rec["also_called"] = names_ledger.judge(rec, names_ledger.load())["shown"]
+    return rec

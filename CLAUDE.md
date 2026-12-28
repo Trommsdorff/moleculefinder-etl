@@ -25,7 +25,8 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
 - **AUTOMATION-1:** `review/briefs.py` (20:07 ET) runs one brief a day from
   `../briefs/inbox/` in the fix agent's box, then the publish gate. Runbook `docs/MAC-BRIEFS-AND-PUBLISHING.md`.
   Main's suite first (red: `main-suite-<date>.txt`); `--resubmit`;
-  a test on real inputs: `pinned_inputs`; `test_moved_clock.py`: set the time asserted.
+  a test on real inputs: `pinned_inputs`; `test_moved_clock.py`: set the time asserted. Name lists move
+  weekly: no test demands one whole (`built_names`; `test_moving_names.py`).
 - **Names ledger:** `seeds/names_ledger.yaml`. Group patterns `transform/categories.py`; conventional formulas from ONE
   seed (`seeds/conventional_formulas.yaml`). **Deferred:** monthly tranches; the ~10k bulk canon (`/dashboard`).
 - **American spelling:** copy is American; British names stay as names ("Also called"). ONE word list,
@@ -212,6 +213,6 @@ Fresh setup: `uv sync --frozen --extra dev --extra walk` (no pip). After a run, 
 - `supabase/migrations/`; `tests/`; `.github/workflows/` (`etl.yml`, `mac-alarm.yml`, `news.yml`, `migrations.yml`, `watchdog.yml`).
 
 ## More
-- `HISTORY.md`: every run record, newest first (the CLAUDE.md before 2026-11-14 at its foot).
+- `HISTORY.md`: every run record, newest first.
 - `../CLAUDE.md` (standing rules for both repos), `../HISTORY.md`, `../BUILD-PLAN-everyday-chemistry-2026-11.md`.
-- GitHub `Trommsdorff/moleculefinder-etl` (public).
+

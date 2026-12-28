@@ -103,9 +103,13 @@ def test_every_shipped_limit_is_carried_from_its_row():
         assert m.get("ld50_qualifier") in (None, *toxicity.QUALIFIERS), m["slug"]
         seen += bool(m.get("ld50_qualifier"))
     assert seen >= 29          # 27 live pages, titanium dioxide and octinoxate on 2026-11-15
+    # titanium dioxide, the limit this rule was written for ("> 10,000 mg/kg"): whatever figure a weekly read gives, the
+    # page's one LD50 is its first row whole, its qualifier with it (PASTED-10, 2026-12-28: no figure is demanded)
     tio2 = json.loads((SNAP / "molecules" / "titanium-dioxide.json").read_text())
-    assert (tio2["ld50_mg_per_kg"], tio2["ld50_qualifier"], tio2["ld50_species"], tio2["ld50_route"]) == (
-        10000.0, ">", "rat", "oral")
+    if tio2.get("ld50_mg_per_kg") is not None:
+        lead = tio2["toxicity"][0]
+        assert (tio2["ld50_mg_per_kg"], tio2.get("ld50_qualifier"), tio2["ld50_species"], tio2["ld50_route"]) == (
+            lead["value_num"], lead.get("qualifier"), lead["species"], lead["route"])
 
 
 # ── decisions 4 and 5 ────────────────────────────────────────────────────────────────────────────────────────────

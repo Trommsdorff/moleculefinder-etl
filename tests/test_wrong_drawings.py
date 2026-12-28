@@ -23,6 +23,7 @@ from rdkit import Chem
 from moleculefinder_etl.config import SEEDS_DIR
 from moleculefinder_etl.transform import assemble, claims, drawings, structures
 from moleculefinder_etl.transform import drawing_guard as DG
+from tests.fixtures import built_names
 
 SNAP = Path(__file__).resolve().parents[1] / "data" / "snapshots"
 CLAIM_WORDS = re.compile(r"\b(only|first|most|leading|largest|world's|never|always)\b", re.IGNORECASE)
@@ -81,18 +82,30 @@ def test_silicon_carbide_loses_its_3d_model_of_the_false_molecule():
 
 
 def test_also_called_keeps_the_everyday_names_and_never_the_false_molecules():
-    # The display lines as they stand: everyday, mineral and compositional names only. Tungsten carbide's two
-    # "methanidylidyne" names (the WC molecule that does not exist) are in drop_names; its line is empty anyway.
-    assert _rec("calcium-oxide")["display_synonyms"] == ["caustic lime", "quicklime", "calx", "calcium monoxide"]
-    # 2026-12-07: Wikidata's aliases for magnesium oxide (Q214769) changed on 2026-11-25 ("MgO" gone, "Magmitt" lower
-    # case); the 7-day rule held that on 2026-11-30 and shipped it on 2026-12-07 (wikidata_held.json at fd9180c)
-    assert _rec("magnesium-oxide")["display_synonyms"] == ["magnesia", "magmitt", "Animag", "Anscor P"]
-    assert _rec("silicon-carbide")["display_synonyms"] == ["carbon silicide", "Carborundum", "silicon monocarbide",
-                                                          "SiC"]
-    wc = _rec("tungsten-carbide")
-    assert wc["display_synonyms"] == [] and "methanidylidynetungstenylium" in wc["synonyms"]
-    assert assemble.structure_none_dropped_names("tungsten-carbide") == {
-        "methanidylidynetungsten(1+)", "methanidylidynetungstenylium"}
+    # Everyday, mineral and compositional names only. PASTED-10 (2026-12-28): the names the sources gave when the rule was
+    # written are this test's own input (Wikidata's had already moved once, on 2026-12-07: "MgO" gone from magnesium oxide).
+    for title, wikidata, pubchem, line in [
+            ("Calcium oxide", ["caustic lime", "quicklime", "calx", "calcium monoxide"], ["Airlock"],
+             ["caustic lime", "quicklime", "calx", "calcium monoxide"]),
+            ("Magnesium oxide", ["magnesia", "magmitt"], ["Animag", "Anscor P"], ["magnesia", "magmitt"]),
+            ("Silicon carbide", ["carbon silicide", "Carborundum", "silicon monocarbide", "SiC"], ["Betarundum"],
+             ["carbon silicide", "Carborundum", "silicon monocarbide", "SiC"])]:
+        formula, smiles, _, _ = LATTICES[title.lower().replace(" ", "-")]
+        built = built_names(title, wikidata, pubchem, {"SMILES": smiles, "MolecularFormula": formula})
+        assert built["also_called"] == line, title
+    # Tungsten carbide's two "methanidylidyne" names (the WC molecule that does not exist) are in drop_names: off the
+    # line, still in search.
+    dropped = {"methanidylidynetungsten(1+)", "methanidylidynetungstenylium"}
+    assert assemble.structure_none_dropped_names("tungsten-carbide") == dropped
+    wc = built_names("Tungsten carbide", ["methanidylidynetungstenylium"], sorted(dropped),
+                     props={"SMILES": "[C-]#[W+]", "MolecularFormula": "CW"})
+    assert wc["display_synonyms"] == wc["wikidata_names"] == wc["also_called"] == []
+    assert dropped <= set(wc["synonyms"])
+    for slug in LATTICES:                                  # and on the committed snapshot, whatever the week gave
+        r = _rec(slug)
+        for key in ("display_synonyms", "wikidata_names", "also_called"):
+            assert not dropped & {n.casefold() for n in r[key]}, (slug, key)
+        assert not [n for n in r["also_called"] if "ylidyne" in n.casefold() or "ylium" in n.casefold()], slug
 
 
 def test_none_of_the_four_or_simeticone_is_in_a_pair_a_door_or_a_week():
@@ -333,9 +346,15 @@ def test_ferrocyanide_says_whose_charge_the_4_minus_is():
 
 
 def test_simeticones_line_drops_the_reference_standard_label():
-    r = _rec("simeticone")
-    assert r["display_synonyms"] == ["Mylanta Gas Relief", "Mylicon Infant's Drops", "Sentry Simethicone"]
+    # PASTED-10 (2026-12-28): PubChem's names of 2026-11-26 are this test's own input. The live lists moved on 2026-12-28
+    # ("Aligest Plus" came, and the USP label fell out of the twelve names kept), which stopped that refresh.
+    r = built_names("Simeticone", pubchem=["Simethicon - USP CRS", "Mylanta Gas Relief", "Mylicon Infant's Drops",
+                                          "Sentry Simethicone", "Simethicone"])
+    assert r["display_synonyms"] == r["also_called"] == ["Mylanta Gas Relief", "Mylicon Infant's Drops", "Sentry Simethicone"]
     assert "Simethicon - USP CRS" in r["synonyms"]            # the search keeps it
+    # and on the committed snapshot: no reference-standard or pharmacopoeia label on the printed line
+    label = re.compile(r"\b(usp|crs|bp|ep|nf|reference standard)\b", re.IGNORECASE)
+    assert not [n for n in _rec("simeticone")["also_called"] if label.search(n)]
 
 
 def test_tungsten_carbides_alloy_sentence_left_with_the_freeze():

@@ -14,6 +14,7 @@ import yaml
 from moleculefinder_etl.config import SEEDS_DIR
 from moleculefinder_etl.transform import assemble
 from moleculefinder_etl.transform import drawing_guard as DG
+from tests.fixtures import built_names
 
 SNAP = Path(__file__).resolve().parents[1] / "data" / "snapshots"
 SOLIDS = {"silicon-dioxide": ("O2Si", "O=[Si]=O", 24261), "zinc-oxide": ("OZn", "O=[Zn]", 14806)}
@@ -139,12 +140,24 @@ def test_the_counts_ignore_order():
 
 def test_also_called_drops_the_name_of_the_molecule_that_does_not_exist():
     # "Dioxosilane" names the single SiO2 molecule; silicon dioxide is a network. Everyday names stay, and the
-    # record's `synonyms` (the search index) still hold it. Zinc oxide and titanium dioxide carry no such name.
-    si = _rec("silicon-dioxide")
-    assert "Dioxosilane" not in (si["display_synonyms"] or []) and "Dioxosilane" in si["synonyms"]
-    assert si["display_synonyms"] == ["Acticel", "Carplex", "Diatomaceous silica"]
-    assert _rec("zinc-oxide")["display_synonyms"] == ["ZnO", "calamine", "philosopher's wool", "Chinese white"]
-    assert _rec("titanium-dioxide")["display_synonyms"] == ["titania", "Hombitan", "Tiofine", "Tioxide"]
+    # record's `synonyms` (the search index) still hold it. "Diatomaceous silica" and "calamine" are mixtures (TRUST-8C).
+    # PASTED-10 (2026-12-28): the names PubChem and Wikidata gave when the rule was written are this test's own input; the
+    # live lists move with the weekly read ("Carplex" left silicon dioxide's on 2026-12-28 and stopped that refresh).
+    si = built_names("Silicon dioxide", pubchem=["Acticel", "Carplex", "Diatomaceous silica", "Dioxosilane", "Silica"],
+                     props={"SMILES": "O=[Si]=O", "MolecularFormula": "O2Si"})
+    assert "Dioxosilane" not in si["display_synonyms"] and "Dioxosilane" in si["synonyms"]     # search keeps it
+    assert si["also_called"] == ["Acticel", "Carplex"]
+    zn = built_names("Zinc oxide", ["ZnO", "calamine", "philosopher's wool", "Chinese white"],
+                     props={"SMILES": "O=[Zn]", "MolecularFormula": "OZn"})
+    assert zn["also_called"] == ["ZnO", "philosopher's wool", "Chinese white"]
+    ti = built_names("Titanium dioxide", ["titania"], ["Hombitan", "Tiofine", "Tioxide"],
+                     props={"SMILES": "O=[Ti]=O", "MolecularFormula": "O2Ti"})
+    assert ti["also_called"] == ["titania"]
+    # and on the committed snapshot, whatever the week gave: none of them is on the printed line
+    never = {"silicon-dioxide": {"dioxosilane", "diatomaceous silica"}, "zinc-oxide": {"calamine"}}
+    for slug, names in never.items():
+        assert not names & {n.casefold() for n in _rec(slug)["also_called"]}, slug
+    assert "dioxosilane" not in {n.casefold() for n in _rec("silicon-dioxide")["display_synonyms"]}
     seed = yaml.safe_load((SEEDS_DIR / "structure_none.yaml").read_text())["molecules"]
     # tungsten carbide's two "methanidylidyne" names joined in the wrong-drawings pass (tests/test_wrong_drawings.py)
     assert {s for s, e in seed.items() if e.get("drop_names")} == {"silicon-dioxide", "tungsten-carbide"}
