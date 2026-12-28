@@ -59,6 +59,13 @@ def run(tmp_path, monkeypatch):
     for module in (pipeline, snapshot_export):
         monkeypatch.setattr(module, "SNAPSHOTS", snapshots)
     monkeypatch.setattr(pipeline, "MOLECULES", tmp_path / "molecules.json")
+    # No staged products (brief PASTED-10, 2026-12-28). A build leaves them in data/seed (gitignored), and with them there the
+    # export also read this machine's labels and, by its age, the saved FDA table: so one test here failed in the working
+    # folder from the sixth day and never in the runner's fresh clone, where nothing is staged and nothing was read. That is
+    # why PASTED-7's guard, which sees only the reads a test makes, missed it. Not ``pinned_inputs``: a pinned run also
+    # demands that the folder's inputs be main's, which a working folder's are not after a refresh until ``sync-inputs``.
+    for name in ("PRODUCTS_STAGED", "PRODUCT_PAIRS_STAGED"):
+        monkeypatch.setattr(pipeline, name, tmp_path / f"{name.lower()}.json")
     _plant(snapshots, _record(SHIPPED))
     _live(monkeypatch)
     for stage in ("stage_seed", "stage_fetch", "stage_transform"):
