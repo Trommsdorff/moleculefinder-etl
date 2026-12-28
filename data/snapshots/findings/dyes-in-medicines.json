@@ -514,8 +514,8 @@
    "class": "prescription",
    "labeler": "Takeda Pharmaceuticals America, Inc.",
    "setid": "d2ddc491-88a9-4063-9150-443b4fa4330c",
-   "version": 20,
-   "effective": "20250328",
+   "version": 21,
+   "effective": "20261215",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2ddc491-88a9-4063-9150-443b4fa4330c",
    "routes": [
     "ORAL"
@@ -1275,8 +1275,8 @@
    "class": "prescription",
    "labeler": "Waylis Therapeutics LLC",
    "setid": "960797b3-09b1-4d6a-8ece-8b5d918e93e4",
-   "version": 5,
-   "effective": "20261030",
+   "version": 6,
+   "effective": "20241231",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=960797b3-09b1-4d6a-8ece-8b5d918e93e4",
    "routes": [
     "ORAL"
@@ -2195,8 +2195,8 @@
    "class": "prescription",
    "labeler": "Waylis Therapeutics LLC",
    "setid": "07c619c6-4a0c-445e-94fa-664a54f68a39",
-   "version": 3,
-   "effective": "20260731",
+   "version": 4,
+   "effective": "20260630",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=07c619c6-4a0c-445e-94fa-664a54f68a39",
    "routes": [
     "ORAL"
@@ -2294,8 +2294,8 @@
    "class": "prescription",
    "labeler": "Eisai Inc.",
    "setid": "7074cb65-77b3-45d2-8e8d-da8dc0f70bfd",
-   "version": 39,
-   "effective": "20250224",
+   "version": 40,
+   "effective": "20250225",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7074cb65-77b3-45d2-8e8d-da8dc0f70bfd",
    "routes": [
     "ORAL"
@@ -4624,8 +4624,8 @@
    "class": "prescription",
    "labeler": "Apotex Corp.",
    "setid": "a69631d0-1263-769e-b232-4ab9160e0fa3",
-   "version": 3,
-   "effective": "20260914",
+   "version": 4,
+   "effective": "20261216",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a69631d0-1263-769e-b232-4ab9160e0fa3",
    "routes": [
     "ORAL"
@@ -5193,8 +5193,8 @@
    "class": "prescription",
    "labeler": "Apotex Corp",
    "setid": "0391f182-1958-9fef-a944-53b229ce99e7",
-   "version": 5,
-   "effective": "20260916",
+   "version": 6,
+   "effective": "20261216",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0391f182-1958-9fef-a944-53b229ce99e7",
    "routes": [
     "ORAL"
@@ -5761,8 +5761,8 @@
    "class": "prescription",
    "labeler": "H2-Pharma, LLC",
    "setid": "8ae62aaf-f8c5-417f-baac-0098369ca322",
-   "version": 53,
-   "effective": "20260410",
+   "version": 54,
+   "effective": "20261203",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8ae62aaf-f8c5-417f-baac-0098369ca322",
    "routes": [
     "ORAL"
@@ -5969,8 +5969,8 @@
    "class": "otc",
    "labeler": "Kenvue Brands LLC",
    "setid": "c05d7e27-6821-468f-b27d-9c0b02a07b0f",
-   "version": 7,
-   "effective": "20241108",
+   "version": 8,
+   "effective": "20261222",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c05d7e27-6821-468f-b27d-9c0b02a07b0f",
    "routes": [
     "ORAL"
@@ -6670,8 +6670,8 @@
    "class": "prescription",
    "labeler": "Waylis Therapeutics LLC",
    "setid": "260e2041-2bb3-482f-850e-b5d47a7bdbe6",
-   "version": 12,
-   "effective": "20261006",
+   "version": 13,
+   "effective": "20261215",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=260e2041-2bb3-482f-850e-b5d47a7bdbe6",
    "routes": [
     "ORAL"
@@ -6793,8 +6793,8 @@
    "class": "prescription",
    "labeler": "Gilead Sciences, Inc.",
    "setid": "c0978fa8-53ff-4ca2-82a7-567fd3e958ca",
-   "version": 24,
-   "effective": "20260729",
+   "version": 25,
+   "effective": "20261216",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c0978fa8-53ff-4ca2-82a7-567fd3e958ca",
    "routes": [
     "INTRAVENOUS"
@@ -7026,10 +7026,10 @@
    "slug": "victoza",
    "name": "Victoza",
    "class": "prescription",
-   "labeler": "Novo Nordisk",
+   "labeler": "Novo Nordisk Pharmaceutical Industries, LP",
    "setid": "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
-   "version": 31,
-   "effective": "20251014",
+   "version": 32,
+   "effective": "20261223",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
    "routes": [
     "SUBCUTANEOUS"
@@ -7518,8 +7518,8 @@
    "class": "prescription",
    "labeler": "Eli Lilly and Company",
    "setid": "487cd7e7-434c-4925-99fa-aa80b1cc776b",
-   "version": 43,
-   "effective": "20261209",
+   "version": 44,
+   "effective": "20261217",
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b",
    "routes": [
     "SUBCUTANEOUS"

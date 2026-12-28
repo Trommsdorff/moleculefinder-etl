@@ -1,224 +1,236 @@
 [
  {
-  "slug": "11-cis-retinal",
-  "cid": 5280490,
-  "qid": "Q17002962",
+  "slug": "budesonide",
+  "cid": 5281004,
+  "qid": "Q422212",
   "field": "aliases",
   "shipped": [
-   "(11Z)-retinal",
-   "11-cis-retinal",
-   "11-cis-retinaldehyde",
-   "retinaldehyde",
-   "(2E,4Z,6E,8E)-3,7-dimethyl-9-(2,6,6-trimethylcyclohex-1-en-1-yl)nona-2,4,6,8-tetraenal"
+   "(11beta,16alpha)-16,17-[butylidenebis(oxy)]-11,21-dihydroxypregna-1,4-diene-3,20-dione"
   ],
   "held": [
-   "(11Z)-retinal",
-   "11-cis-retinaldehyde",
-   "retinaldehyde",
-   "(2E,4Z,6E,8E)-3,7-dimethyl-9-(2,6,6-trimethylcyclohex-1-en-1-yl)nona-2,4,6,8-tetraenal"
+   "(11beta,16alpha)-16,17-[butylidenebis(oxy)]-11,21-dihydroxypregna-1,4-diene-3,20-dione",
+   "Budecort",
+   "Rhinocort",
+   "Entocort"
   ],
-  "modified": "2026-12-16T11:49:20Z"
+  "modified": "2026-12-21T18:37:46Z"
  },
  {
-  "slug": "11-cis-retinal",
-  "cid": 5280490,
-  "qid": "Q17002962",
-  "field": "label",
-  "shipped": "11-cis retinal",
-  "held": "11-cis-retinal",
-  "modified": "2026-12-16T11:49:20Z"
- },
- {
-  "slug": "androstenedione",
-  "cid": 6128,
-  "qid": "Q411064",
+  "slug": "chlorpheniramine",
+  "cid": 2725,
+  "qid": "Q420133",
   "field": "aliases",
   "shipped": [
-   "androst-4-ene-3,17-dione",
-   "delta(4)-androstene-3,17-dione",
-   "delta(4)-androsten-3,17-dione",
-   "4-androsten-3,17-dione",
-   "androstendione",
-   "(1S,2R,10R,11S,15S)-2,15-dimethyltetracyclo[8.7.0.0^{2,7}.0^{11,15}]heptadec-6-ene-5,14-dione",
-   "d4-androstene-3,17-dione",
-   "17-ketotestosterone",
-   "4-androstenedione",
-   "3,17-dioxoandrost-4-ene",
-   "delta4-androstenedione",
-   "(4)-androsten-3,17-dione",
-   "4-androstene-3,17-dione"
+   "Phenetron®",
+   "Teldrin®",
+   "chlorophenylpyridamine",
+   "gamma-(4-chlorophenyl)-gamma-(2-pyridyl)propyldimethylamine",
+   "3-(p-chlorophenyl)-3-(2-pyridyl)-N,N-dimethylpropylamine",
+   "1-(p-chlorophenyl)-1-(2-pyridyl)-3-N,N-dimethylpropylamine",
+   "1-(p-chlorophenyl)-1-(2-pyridyl)-3-dimethylaminopropane",
+   "gamma-(4-chlorophenyl)-N,N-dimethyl-2-pyridinepropanamine",
+   "chlorphenamine",
+   "Chlorpheniramine、chlorphenamine",
+   "Chlorpheniramine",
+   "Clorfeniramina",
+   "γ-(4-chlorophenyl)-γ-(2-pyridyl)propyldimethylamine",
+   "Chlorpheniramine polistirex",
+   "2-[p-chloro-α-[2-(dimethylamino)ethyl]benzyl]pyridine",
+   "Chlorphenamine",
+   "Chlorphenamin",
+   "Chlorophenylpyridamine",
+   "Chlorphenaminum",
+   "Chlorpheniraminum",
+   "Clorfenamina",
+   "γ-(4-chlorophenyl)-N,N-dimethyl-2-pyridinepropanamine"
   ],
   "held": [
-   "androst-4-ene-3,17-dione",
-   "delta(4)-androstene-3,17-dione",
-   "delta(4)-androsten-3,17-dione",
-   "4-androsten-3,17-dione",
-   "androstendione",
-   "(1S,2R,10R,11S,15S)-2,15-dimethyltetracyclo[8.7.0.0^{2,7}.0^{11,15}]heptadec-6-ene-5,14-dione",
-   "d4-androstene-3,17-dione",
-   "17-ketotestosterone",
-   "4-androstenedione",
-   "3,17-dioxoandrost-4-ene",
-   "delta4-androstenedione",
-   "(4)-androsten-3,17-dione",
-   "4-androstene-3,17-dione",
-   "A4"
+   "Phenetron®",
+   "Teldrin®",
+   "chlorophenylpyridamine",
+   "gamma-(4-chlorophenyl)-gamma-(2-pyridyl)propyldimethylamine",
+   "3-(p-chlorophenyl)-3-(2-pyridyl)-N,N-dimethylpropylamine",
+   "1-(p-chlorophenyl)-1-(2-pyridyl)-3-N,N-dimethylpropylamine",
+   "1-(p-chlorophenyl)-1-(2-pyridyl)-3-dimethylaminopropane",
+   "gamma-(4-chlorophenyl)-N,N-dimethyl-2-pyridinepropanamine",
+   "chlorphenamine",
+   "Chlorpheniramine、chlorphenamine",
+   "Chlorpheniramine",
+   "Clorfeniramina",
+   "γ-(4-chlorophenyl)-γ-(2-pyridyl)propyldimethylamine",
+   "Chlorpheniramine polistirex",
+   "2-[p-chloro-α-[2-(dimethylamino)ethyl]benzyl]pyridine",
+   "Chlorphenamine",
+   "Chlorphenamin",
+   "Chlorophenylpyridamine",
+   "Chlorphenaminum",
+   "Chlorpheniraminum",
+   "Clorfenamina",
+   "γ-(4-chlorophenyl)-N,N-dimethyl-2-pyridinepropanamine",
+   "CP",
+   "CPM"
   ],
-  "modified": "2026-12-17T15:08:11Z"
+  "modified": "2026-12-26T13:49:35Z"
  },
  {
-  "slug": "androstenedione",
-  "cid": 6128,
-  "qid": "Q411064",
-  "field": "description",
-  "shipped": "chemical compound",
-  "held": "weak androgen and steroid precursor of testosterone and estrone",
-  "modified": "2026-12-17T15:08:11Z"
- },
- {
-  "slug": "avobenzone",
-  "cid": 51040,
-  "qid": "Q2775914",
+  "slug": "cyclosporine",
+  "cid": 5284373,
+  "qid": "Q367700",
   "field": "aliases",
   "shipped": [
-   "Butyl Methoxydibenzoylmethane",
-   "Parsol 1789",
-   "Avobenzone"
+   "cyclosporine A",
+   "1,11-cyclo[L-alanyl-D-alanyl-N-methyl-L-leucyl-N-methyl-L-leucyl-N-methyl-L-valyl-(E)-(2S,3R,4R)-2-amino-3-hydroxy-N,4-dimethyloct-6-enoyl-L-2-aminobutanoyl-N-methylglycyl-N-methyl-L-leucyl-L-valyl-N-methyl-L-leucine]",
+   "30-ethyl-33-[(4E)-1-hydroxy-2-methylhex-4-en-1-yl]-6,9,18,24-tetraisobutyl-3,21-diisopropyl-1,4,7,10,12,15,19,25,28-nonamethyl-1,4,7,10,13,16,19,22,25,28,31-undecaazacyclotritriacontane-2,5,8,11,14,17,20,23,26,29,32-undecone",
+   "antibiotic S 7481F1",
+   "cyclo{L-alanyl-D-alanyl-N-methyl-L-leucyl-N-methyl-L-leucyl-N-methyl-L-valyl-[(3R,4R,6E)-6,7-didehydro-3-hydroxy-N,4-dimethyl-L-2-aminooctanoyl]-L-2-aminobutanoyl-N-methylglycyl-N-methyl-L-leucyl-L-valyl-N-methylleucyl}",
+   "(R-[R*,R*-(E)])-cyclic(L-alanyl-D-alanyl-N-methyl-L-leucyl-N-methyl-L-leucyl-N-methyl-L-valyl-3-hydroxy-N,4-dimethyl-L-2-amino-6-octenoyl-L-alpha-aminobutyryl-N-methylglycyl-N-methyl-L-leucyl-L-valyl-N-methyl-L-leucyl)"
   ],
   "held": [
-   "Butyl Methoxydibenzoylmethane",
-   "Parsol 1789",
-   "avobenzone"
+   "cyclosporine A",
+   "1,11-cyclo[L-alanyl-D-alanyl-N-methyl-L-leucyl-N-methyl-L-leucyl-N-methyl-L-valyl-(E)-(2S,3R,4R)-2-amino-3-hydroxy-N,4-dimethyloct-6-enoyl-L-2-aminobutanoyl-N-methylglycyl-N-methyl-L-leucyl-L-valyl-N-methyl-L-leucine]",
+   "30-ethyl-33-[(4E)-1-hydroxy-2-methylhex-4-en-1-yl]-6,9,18,24-tetraisobutyl-3,21-diisopropyl-1,4,7,10,12,15,19,25,28-nonamethyl-1,4,7,10,13,16,19,22,25,28,31-undecaazacyclotritriacontane-2,5,8,11,14,17,20,23,26,29,32-undecone",
+   "antibiotic S 7481F1",
+   "cyclo{L-alanyl-D-alanyl-N-methyl-L-leucyl-N-methyl-L-leucyl-N-methyl-L-valyl-[(3R,4R,6E)-6,7-didehydro-3-hydroxy-N,4-dimethyl-L-2-aminooctanoyl]-L-2-aminobutanoyl-N-methylglycyl-N-methyl-L-leucyl-L-valyl-N-methylleucyl}",
+   "(R-[R*,R*-(E)])-cyclic(L-alanyl-D-alanyl-N-methyl-L-leucyl-N-methyl-L-leucyl-N-methyl-L-valyl-3-hydroxy-N,4-dimethyl-L-2-amino-6-octenoyl-L-alpha-aminobutyryl-N-methylglycyl-N-methyl-L-leucyl-L-valyl-N-methyl-L-leucyl)",
+   "cyclosporin",
+   "Ciclosporin",
+   "Sandimmune"
   ],
-  "modified": "2026-12-15T13:47:11Z"
+  "modified": "2026-12-26T18:54:59Z"
  },
  {
-  "slug": "chloramphenicol",
-  "cid": 5959,
-  "qid": "Q274515",
+  "slug": "disulfiram",
+  "cid": 3117,
+  "qid": "Q409665",
   "field": "aliases",
   "shipped": [
-   "Tevcocin",
-   "Mychel",
-   "Amphicol",
-   "Chloromycetin",
-   "Kernispray",
-   "Ophthochlor",
-   "Econochlor",
-   "Chlorofair",
-   "Chloroptic",
-   "Chlorbiotic",
-   "Chloroptic S.O.P.",
-   "Chlorocol",
-   "Chloramphenicolum",
-   "Chlorocid",
-   "Halomycetin",
-   "Chlornitromycin",
-   "Oleomycetin",
-   "Cloramfenicol",
-   "Globenicol",
-   "Sificetina",
-   "Chloramex",
-   "D-(-)-2,2-Dichloro-N-(beta-hydroxy-alpha-(hydroxymethyl)-P-nitrophenylethyl)acetamide",
-   "D-(-)-threo-1-P-Nitrophenyl-2-dichloroacetylamino-1,3-propanediol",
-   "Levomycetin",
-   "Fenicol",
-   "Optomycin",
-   "Chloramphenicol",
-   "Laevomycetinum",
-   "Levomicetina",
-   "SPE119"
+   "N,N,N',N'-tetraethylthiuram disulfide",
+   "tetraethylthioperoxydicarbonic diamide",
+   "tetraethylthiuram disulphide",
+   "tetraethylthiuram disulfide",
+   "bis(diethylthiocarbamoyl) disulfide",
+   "1,1'-dithiobis(N,N-diethylthioformamide)"
   ],
   "held": [
-   "chloromycetin",
-   "D-(-)-2,2-dichloro-N-(beta-hydroxy-alpha-(hydroxymethyl)-p-nitrophenylethyl)acetamide",
-   "D-(-)-threo-1-p-nitrophenyl-2-dichloroacetylamino-1,3-propanediol",
-   "Chloromycetin",
-   "Abeed"
+   "N,N,N',N'-tetraethylthiuram disulfide",
+   "tetraethylthioperoxydicarbonic diamide",
+   "tetraethylthiuram disulphide",
+   "tetraethylthiuram disulfide",
+   "bis(diethylthiocarbamoyl) disulfide",
+   "1,1'-dithiobis(N,N-diethylthioformamide)",
+   "Antabuse",
+   "Antabus"
   ],
-  "modified": "2026-12-19T17:21:34Z"
+  "modified": "2026-12-26T09:39:24Z"
  },
  {
-  "slug": "dehydroepiandrosterone",
-  "cid": 5881,
-  "qid": "Q408376",
-  "field": "description",
-  "shipped": "chemical compound",
-  "held": "steroid hormone produced mainly by the adrenal cortex as a precursor to sex hormones",
-  "modified": "2026-12-17T15:08:53Z"
- },
- {
-  "slug": "dihydrotestosterone",
-  "cid": 10635,
-  "qid": "Q411054",
+  "slug": "dutasteride",
+  "cid": 6918296,
+  "qid": "Q424760",
   "field": "aliases",
   "shipped": [
-   "5alpha-dihydrotestosterone",
-   "17beta-hydroxy-5alpha-androstan-3-one",
-   "androstanolone",
-   "stanolone",
-   "17β-hydroxy-5α-androstan-3-one",
-   "17beta-hydroxyandrostan-3-one",
-   "17beta-hydroxy-5alpha-androstane-3-one",
-   "17β-hydroxy-3-oxo-5α-androstanone",
-   "dihydrotestostérone",
-   "dihydrotestosteron",
-   "4-dihydrotestosterone"
+   "alpha,alpha,alpha,alpha',alpha',alpha'-hexafluoro-3-oxo-4-aza-5alpha-androst-1-ene-17beta-carboxy-2',5'-xylidide",
+   "(5alpha,17beta)-N-[2,5-bis(trifluoromethyl)phenyl]-3-oxo-4-azaandrost-1-ene-17-carboxamide"
   ],
   "held": [
-   "5alpha-dihydrotestosterone",
-   "17beta-hydroxy-5alpha-androstan-3-one",
-   "androstanolone",
-   "stanolone",
-   "17β-hydroxy-5α-androstan-3-one",
-   "17beta-hydroxyandrostan-3-one",
-   "17beta-hydroxy-5alpha-androstane-3-one",
-   "17β-hydroxy-3-oxo-5α-androstanone",
-   "dihydrotestostérone",
-   "dihydrotestosteron",
-   "4-dihydrotestosterone",
-   "DHT",
-   "5α-dihydrotestosterone"
+   "alpha,alpha,alpha,alpha',alpha',alpha'-hexafluoro-3-oxo-4-aza-5alpha-androst-1-ene-17beta-carboxy-2',5'-xylidide",
+   "(5alpha,17beta)-N-[2,5-bis(trifluoromethyl)phenyl]-3-oxo-4-azaandrost-1-ene-17-carboxamide",
+   "Avodart"
   ],
-  "modified": "2026-12-17T22:26:58Z"
+  "modified": "2026-12-21T22:39:35Z"
  },
  {
-  "slug": "dihydrotestosterone",
-  "cid": 10635,
-  "qid": "Q411054",
-  "field": "description",
-  "shipped": "chemical compound",
-  "held": "potent androgen formed from testosterone by 5-alpha-reductase",
-  "modified": "2026-12-17T22:26:58Z"
+  "slug": "eszopiclone",
+  "cid": 969472,
+  "qid": "Q413184",
+  "field": "aliases",
+  "shipped": [
+   "(S)-zopiclone",
+   "Lunesta®",
+   "(+)-(5S)-6-(5-Chloropyridin-2-yl)-7-oxo-6,7-dihydro-5H-pyrrolo(3,4-b)pyrazin-5-yl 4-methylpiperazine-1-carboxylate",
+   "(+)-Zopiclone",
+   "Esopiclone",
+   "1-Piperazinecarobxylic acid,4-methyl-,(5S)-6-(5-chloro-2-pyridinyl)-6,7-dihydro-7-oxo-5H-pyrrolo[3,4-b]pyrazin-5-yl ester",
+   "Eszopiclone",
+   "(+)-(5S)-6-(5-chloropyridin-2-yl)-7-oxo-6,7-dihydro-5H-pyrrolo[3,4-b]pyrazin-5-yl-4-methylpiperazine-1-carboxylate",
+   "Estorra",
+   "(S)-6-(5-Chloro-2-pyridinyl)- 7-oxo- 6,7-dihydro- 5H-pyrrolo[3,4-b]pyrazin-5-yl- 4-methyl- 1-piperazinecarboxylate",
+   "(S)-Zopiclone"
+  ],
+  "held": [
+   "(S)-zopiclone",
+   "Lunesta®",
+   "(+)-(5S)-6-(5-Chloropyridin-2-yl)-7-oxo-6,7-dihydro-5H-pyrrolo(3,4-b)pyrazin-5-yl 4-methylpiperazine-1-carboxylate",
+   "(+)-Zopiclone",
+   "Esopiclone",
+   "1-Piperazinecarobxylic acid,4-methyl-,(5S)-6-(5-chloro-2-pyridinyl)-6,7-dihydro-7-oxo-5H-pyrrolo[3,4-b]pyrazin-5-yl ester",
+   "Eszopiclone",
+   "(+)-(5S)-6-(5-chloropyridin-2-yl)-7-oxo-6,7-dihydro-5H-pyrrolo[3,4-b]pyrazin-5-yl-4-methylpiperazine-1-carboxylate",
+   "Estorra",
+   "(S)-6-(5-Chloro-2-pyridinyl)- 7-oxo- 6,7-dihydro- 5H-pyrrolo[3,4-b]pyrazin-5-yl- 4-methyl- 1-piperazinecarboxylate",
+   "(S)-Zopiclone",
+   "Eszop"
+  ],
+  "modified": "2026-12-26T11:54:43Z"
  },
  {
-  "slug": "estradiol",
-  "cid": 5757,
-  "qid": "Q422416",
-  "field": "description",
-  "shipped": "primary female sex hormone",
-  "held": "major estrogen involved in sexual development, menstrual cycles and bone health",
-  "modified": "2026-12-17T15:02:41Z"
+  "slug": "fluticasone-propionate",
+  "cid": 444036,
+  "qid": "Q8564098",
+  "field": "aliases",
+  "shipped": [
+   "CCI-18781"
+  ],
+  "held": [],
+  "modified": "2026-12-27T01:00:07Z"
  },
  {
-  "slug": "estrone",
-  "cid": 5870,
-  "qid": "Q414986",
+  "slug": "glucagon",
+  "cid": 16186314,
+  "qid": "Q170617",
+  "field": "aliases",
+  "shipped": [
+   "GCG(53-81)",
+   "glucagone",
+   "glucagon recombinant"
+  ],
+  "held": [
+   "GCG(53-81)",
+   "glucagone",
+   "glucagon recombinant",
+   "GLP1",
+   "GRPP",
+   "GLP-1",
+   "GLP2"
+  ],
+  "modified": "2026-12-28T06:35:42Z"
+ },
+ {
+  "slug": "hyaluronic-acid",
+  "cid": 24759,
+  "qid": "Q337231",
   "field": "description",
-  "shipped": "chemical compound",
-  "held": "estrogen formed mainly from androstenedione and predominant after menopause",
-  "modified": "2026-12-17T22:37:19Z"
+  "shipped": "naturally occurring polysaccharide used in skincare for moisture retention and skin hydration",
+  "held": "Naturally occurring polysaccharide used in skincare for moisture retention and skin hydration. Also used for fake advertisements for joints pain relief.",
+  "modified": "2026-12-28T07:14:34Z"
+ },
+ {
+  "slug": "hydroxocobalamin",
+  "cid": 163191904,
+  "qid": "Q73972",
+  "field": "description",
+  "shipped": "pharmaceutical drug",
+  "held": "manufactured (synthetic) form of vitamin B12",
+  "modified": "2026-12-21T16:30:35Z"
  },
  {
   "slug": "lemborexant",
   "cid": 56944144,
   "qid": "Q20707990",
-  "field": "aliases",
-  "shipped": [],
-  "held": [
-   "Dayvigo"
-  ],
-  "modified": "2026-12-16T01:17:36Z"
+  "field": "description",
+  "shipped": "chemical compound",
+  "held": "dual orexin receptor antagonist used to treat insomnia",
+  "modified": "2026-12-22T00:24:48Z"
  },
  {
   "slug": "meprobamate",
@@ -233,115 +245,57 @@
   "modified": "2026-12-21T09:02:21Z"
  },
  {
-  "slug": "prazosin",
-  "cid": 4893,
-  "qid": "Q425296",
+  "slug": "prochlorperazine",
+  "cid": 4917,
+  "qid": "Q2359690",
   "field": "aliases",
   "shipped": [
-   "CP-12299-1",
-   "prazosine",
-   "1-(4-Amino-6,7-dimethoxy-2-quinazolinyl)-4-(2-furanylcarbonyl)piperazine",
-   "2-[4-(2-furoyl)piperazin-1-yl]-4-amino-6,7-dimethoxyquinazoline"
+   "N-(gamma-(4'-methylpiperazinyl-1')propyl)-3-chlorophenothiazine",
+   "3-chloro-10-[3-(4-methyl-1-piperazinyl)propyl]phenothiazine",
+   "3-chloro-10-[3-(1-methyl-4-piperazinyl)propyl]phenothiazine",
+   "2-chloro-10-[3-(4-methyl-1-piperazinyl)propyl]phenothiazine",
+   "2-chloro-10-[3-(1-methyl-4-piperazinyl)propyl]-phenothiazine",
+   "chloro-3-(N-methylpiperazinyl-3-propyl)-10-phenothiazine"
   ],
   "held": [
-   "CP-12299-1",
-   "prazosine",
-   "1-(4-Amino-6,7-dimethoxy-2-quinazolinyl)-4-(2-furanylcarbonyl)piperazine",
-   "2-[4-(2-furoyl)piperazin-1-yl]-4-amino-6,7-dimethoxyquinazoline",
-   "Prazosin Hydrochloride",
-   "Minipress"
+   "N-(gamma-(4'-methylpiperazinyl-1')propyl)-3-chlorophenothiazine",
+   "3-chloro-10-[3-(4-methyl-1-piperazinyl)propyl]phenothiazine",
+   "3-chloro-10-[3-(1-methyl-4-piperazinyl)propyl]phenothiazine",
+   "2-chloro-10-[3-(4-methyl-1-piperazinyl)propyl]phenothiazine",
+   "2-chloro-10-[3-(1-methyl-4-piperazinyl)propyl]-phenothiazine",
+   "chloro-3-(N-methylpiperazinyl-3-propyl)-10-phenothiazine",
+   "Compazine",
+   "Stemetil"
   ],
-  "modified": "2026-12-19T18:44:47Z"
+  "modified": "2026-12-27T06:48:29Z"
  },
  {
-  "slug": "prazosin",
-  "cid": 4893,
-  "qid": "Q425296",
-  "field": "description",
-  "shipped": "Antihypertensive medication",
-  "held": "antihypertensive medication",
-  "modified": "2026-12-19T18:44:47Z"
- },
- {
-  "slug": "progesterone",
-  "cid": 5994,
-  "qid": "Q26963",
-  "field": "description",
-  "shipped": "sex hormone",
-  "held": "steroid hormone involved in implantation and maintenance of pregnancy",
-  "modified": "2026-12-17T15:02:01Z"
- },
- {
-  "slug": "retinal",
-  "cid": 1070,
-  "qid": "Q422001",
-  "field": "description",
-  "shipped": "chemical compound",
-  "held": "group of stereoisomers",
-  "modified": "2026-12-20T19:23:36Z"
- },
- {
-  "slug": "testosterone",
-  "cid": 6013,
-  "qid": "Q1318776",
-  "field": "description",
-  "shipped": "primary male sex hormone",
-  "held": "major androgen involved in male sexual development, muscle growth and libido",
-  "modified": "2026-12-17T14:59:58Z"
- },
- {
-  "slug": "valacyclovir",
-  "cid": 135398742,
-  "qid": "Q418594",
+  "slug": "sirolimus",
+  "cid": 5284616,
+  "qid": "Q32089",
   "field": "aliases",
   "shipped": [
-   "256U87 HCl",
-   "valacyclovir hydrochloride (monohydrate)",
-   "Valtrex®",
-   "Zelitrex®",
-   "L-Valine, 2-((2-amino-1,6-dihydro-6-oxo-9H-purin-9-yl)methoxy)ethyl ester",
-   "L-Valine ester with 9-((2-hydroxyethoxy)methyl)guanine",
-   "Valaciclovirum",
-   "Valacyclovir",
-   "Valaciclovir"
+   "rapamycin",
+   "WY-090217",
+   "AY-22989",
+   "(-)-rapamycin"
   ],
   "held": [
-   "L-valine 2-[(2-amino-1,6-dihydro-6-oxo-9H-purin-9-yl)methoxy]ethyl ester",
-   "L-valine ester with 9-[(2-hydroxyethoxy)methyl]guanine",
-   "valaciclovir",
-   "Valtrex"
+   "rapamycin",
+   "WY-090217",
+   "AY-22989",
+   "(-)-rapamycin",
+   "Rapamune"
   ],
-  "modified": "2026-12-16T01:57:40Z"
+  "modified": "2026-12-26T10:04:10Z"
  },
  {
-  "slug": "valacyclovir",
-  "cid": 135398742,
-  "qid": "Q418594",
+  "slug": "sirolimus",
+  "cid": 5284616,
+  "qid": "Q32089",
   "field": "description",
-  "shipped": "chemical compound",
-  "held": "antiviral drug and prodrug of acyclovir",
-  "modified": "2026-12-16T01:57:40Z"
- },
- {
-  "slug": "valsartan",
-  "cid": 60846,
-  "qid": "Q155472",
-  "field": "aliases",
-  "shipped": [
-   "VAL489",
-   "CGP-48933",
-   "N-pentanoyl-N-{[2'-(1H-tetrazol-5-yl)biphenyl-4-yl]methyl}-L-valine",
-   "N-(p-(o-1H-tetrazol-5-ylphenyl)benzyl)-N-valeryl-L-valine",
-   "(S)-N-valeryl-N-{[2'-(1H-tetrazol-5-yl)biphenyl-4-yl]-methyl}-valine"
-  ],
-  "held": [
-   "VAL489",
-   "CGP-48933",
-   "N-pentanoyl-N-{[2'-(1H-tetrazol-5-yl)biphenyl-4-yl]methyl}-L-valine",
-   "N-(p-(o-1H-tetrazol-5-ylphenyl)benzyl)-N-valeryl-L-valine",
-   "(S)-N-valeryl-N-{[2'-(1H-tetrazol-5-yl)biphenyl-4-yl]-methyl}-valine",
-   "Diovan"
-  ],
-  "modified": "2026-12-19T18:59:18Z"
+  "shipped": "Immunosuppressive medicine used to prevent rejection of transplanted organs",
+  "held": "immunosuppressive medicine used to prevent rejection of transplanted organs",
+  "modified": "2026-12-26T10:04:10Z"
  }
 ]
