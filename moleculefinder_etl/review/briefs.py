@@ -338,8 +338,9 @@ def take_files(briefs: Path, header: dict) -> list[dict]:
             if total > MAX_FILES_BYTES:
                 raise FilesError([*bad, f"more than {MAX_FILES_BYTES // 1024 ** 2} MB in all (reached at {rel})"])
             repo, path = publish.split_repo(rel)
-            try:
-                out.append({"repo": repo, "path": path, "data": p.read_bytes()})
+            try:                                  # never through a link or waiting on a pipe, whatever changed since the look
+                with open(os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as fh:
+                    out.append({"repo": repo, "path": path, "data": fh.read()})
             except OSError as e:
                 unread(e)
     if not count and not bad:
