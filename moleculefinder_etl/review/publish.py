@@ -1034,13 +1034,18 @@ def repair_limits(repo: str, files: list[dict], header: dict, stop: dict) -> lis
     return out
 
 
+#: The home page's news row (the web's components/home/NewsRow.tsx): each build fetches the live feed for it.
+NEWS_ROW = re.compile(r'<section\b[^>]*\bid="in-the-news"[^>]*>.*?</section>', re.DOTALL)
+
+
 def page_prints(app: Path) -> dict[str, str]:
     """What each built page shows, as one fingerprint a page: its words, as the reader walk reads them, and its drawings.
-    (Not the file: a build's script names move with any code change.)"""
+    (Not the file: a build's script names move with any code change. Not the news row: the feed may move, or not answer,
+    between main's build and the merge's, and that is no change of the brief's.)"""
     from .walk import html_probe
     out = {}
     for f in sorted(app.rglob("*.html")) if app.is_dir() else []:
-        raw = f.read_text(errors="replace")
+        raw = NEWS_ROW.sub("", f.read_text(errors="replace"))
         shown = [[b["text"] for b in html_probe(raw, openable=True)["blocks"]], re.findall(r"<svg\b.*?</svg>", raw, re.DOTALL)]
         out[spelling_check.page_of(app, f)] = hashlib.sha256(json.dumps(shown).encode()).hexdigest()
     return out

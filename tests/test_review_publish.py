@@ -1369,6 +1369,23 @@ def test_a_repair_s_build_may_differ_in_its_script_names_alone(m):
     assert r["verdict"] == "DEPLOYED", r["reasons"]
 
 
+def test_the_live_news_row_moving_between_the_two_builds_is_not_the_repair_s_change(m):
+    """Each build fetches the news feed (the web's scripts/build-news-data.mjs): the row's names, dates or presence may differ."""
+    def home(row):
+        return BUILT["index.html"].replace("</main>", f"{row}<p>More ways in.</p></main>")
+    row = ('<section class="sec" id="in-the-news" aria-label="In the news this week"><div class="news-row">'
+           '<b>In the news this week</b><a href="/m/caffeine">Caffeine</a></div></section>')
+    m.ops.built_main["index.html"], m.ops.built["index.html"] = home(row), home("")
+    r = m.gate(m.fix())
+    assert r["verdict"] == "DEPLOYED", r["reasons"]
+    app = m.tmp / "prints"
+    seen = []
+    for html in (home(row), home(""), home(row.replace("Caffeine", "Melatonin")), home(row).replace("More ways in", "Other ways in")):
+        write(app, {"index.html": html})
+        seen.append(publish.page_prints(app))
+    assert seen[0] == seen[1] == seen[2] != seen[3]                          # what stands beside the row still counts
+
+
 def test_a_repair_that_changes_a_title_is_held_though_its_changes_file_explains_it(m):
     m.ops.frozen_branch = {**FROZEN, "m/caffeine": {**FROZEN["m/caffeine"], "title": "Caffeine, the stimulant"}}
     c = m.fix(titles_limit=5)

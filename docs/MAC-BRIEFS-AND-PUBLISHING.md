@@ -257,7 +257,7 @@ differs from the ETL's: the refresh has already put this week's data on the ETL'
 |---|---|
 | Quiet (6) | Two reasons are set aside: "Sunday 23:00 until Monday's refresh has succeeded" and that one alarm issue (by its number). Any other open alarm, `STOP`, the news slots, a running refresh, the reviews, a working session, the three a day and the rest still hold it. |
 | What it may change | The failing test files, and the files its header lists as above. Anything else, `HISTORY.md` and `data/` included, is HELD. |
-| Pages | Every page is built from main and from the merge; one whose words or drawings differ is HELD, and so is any title or description, whatever `CHANGES.md` says. |
+| Pages | Every page is built from main and from the merge; one whose words or drawings differ is HELD, and so is any title or description, whatever `CHANGES.md` says. Not compared: the home page's "In the news this week" row, which every build fetches live. |
 | Tests | Each test that ran on main must run and pass on the merge, by name and as many times. One deleted, skipped, renamed or shut out by `.only` is HELD, and no approval opens it. |
 | Two snapshots | The website's CI sequence runs on main's snapshot and again on the stopped data branch's, put in the gate's clone and never committed. Both must pass, or it is BLOCKED. That snapshot must also equal the ETL's (this takes the place of rule 1's last check). |
 
