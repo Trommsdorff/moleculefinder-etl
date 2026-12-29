@@ -2,6 +2,17 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief brief-files-2026-12: a brief can carry files, and two records here never clash (2026-12-29; branch `brief-brief-files-2026-12`)
+An unattended brief session. The brief, `CHANGES.md` and `REPORT.md` are in the brief's folder.
+- **Why:** the box has no network and its session may not copy a file, so a brief could not bring a picture (the page /hold needs 24).
+- **`files: true`:** `briefs/files/<name>/`, laid out by where each file goes, is read once with the brief (`briefs.take_files`),
+  written into the clones and committed on the brief's branch after main's baseline and before the box proof (`place_files`). The
+  gate is unchanged and reads the files as the brief's own changes; which paths are open is asked of its functions.
+- **BLOCKED, naming the file**, for anything that is not a plain file in an open place, and past 300 files, 2 MB each or 20 MB in
+  all. The folder ends in `briefs/files/done/<name>/`. Runbook: section 2a of `docs/MAC-BRIEFS-AND-PUBLISHING.md`.
+- **`.gitattributes`:** `HISTORY.md merge=union`, that file alone. Finished branches were BLOCKED on 2026-12-26 and 2026-12-29 only
+  because two records sat at the top of this file. git reads the line from main, so it works for merges after this one.
+
 ## Brief refresh-repair-2026-12: a failed Monday refresh can be repaired in the background (2026-12-28; branch `brief-refresh-repair-2026-12`)
 An unattended brief session. The brief, `CHANGES.md` and `REPORT.md` are in the brief's folder.
 - **The knot:** on 2026-12-28 the gate waited for the refresh and the refresh waited for a fix. A header key,
