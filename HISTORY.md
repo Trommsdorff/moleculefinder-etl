@@ -2,6 +2,20 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief refresh-repair-2026-12: a failed Monday refresh can be repaired in the background (2026-12-28; branch `brief-refresh-repair-2026-12`)
+An unattended brief session. The brief, `CHANGES.md` and `REPORT.md` are in the brief's folder.
+- **The knot:** on 2026-12-28 the gate waited for the refresh and the refresh waited for a fix. A header key,
+  `repairs_refresh: true`, valid only while the week's state says `stopped` on a failed check and the `refresh-failure` issue is
+  open, else BLOCKED (`publish.refresh_repair`; asked again up to the push).
+- **For such a brief only**, the gate sets aside the Monday rule and that one issue, by number; every other reason holds. It goes
+  first, and starts on a red main when its header lists every failing test file.
+- **In exchange it may change less:** the failing tests and the listed files, each `why` naming the check; no page (words and drawings
+  compared on both builds), title or data; every test that ran on main must run and pass, by name.
+- **Two snapshots:** the website's CI sequence on main's and on the stopped data branch's, never committed. The ETL's main already holds the
+  new data then, so the "web equals ETL" check is made on the data branch's.
+- **The session gets** `REFRESH-CHECK.txt` and `REFRESH-DATA/`. Not changed: the refresh script. Runbook: section 4b of
+  `docs/MAC-BRIEFS-AND-PUBLISHING.md`. Each of 32 rules was taken out of a copy in turn, and a test failed each time.
+
 ## Brief PASTED-10, part A: no test demands a list a weekly read moves (2026-12-28; branch `refresh-fix-2026-12`)
 Brief `PASTED-10-REFRESH-FIX-PROMPT.md` (Cowork), run by hand. Report `../PASTED-10-REPORT.md` (every changed test, by line).
 - **The refresh of 2026-12-28 stopped on tests, not on data.** PubChem took "Carplex" from silicon dioxide and gave simeticone

@@ -45,6 +45,16 @@ started) and any failure outside the website's check are retried as before. To s
 stopped week: `scripts/mac/weekly-refresh.sh --stop-check <state file> "etl=<sha> web=<sha>"` prints the stop while
 the code is unchanged, and nothing once it moved.
 
+**Repairing a stopped week in the background (since brief refresh-repair-2026-12).** The fix can be a brief whose header says
+`repairs_refresh: true` (`MAC-BRIEFS-AND-PUBLISHING.md` section 4b, with an example). It is valid only while the week's state file ends in
+`stopped ... check ...` and the `refresh-failure` issue is open. For it alone the publish gate does not wait for this
+refresh or for that issue; it may change only the failing tests and the files its header lists for them, and it must
+pass the website's checks on main's data and on the stopped data branch's. **Leave the data pull request open and
+unmerged**: the brief reads its snapshot. Nothing here changed: the gate never merges that pull request and never starts this job. When
+the fix reaches main the code has moved, so the next scheduled start runs the refresh again and its green run closes the
+issue. The gate and this job keep out of each other's way: the gate waits while the refresh runs, and a start that falls
+while the gate's own dry run holds this job's lock steps aside, as for any dry run.
+
 **If the Mac is off.** Nothing runs, so nothing on the Mac can complain. The GitHub watchdog (`watchdog.yml`, daily
 13:00 UTC, on GitHub's machines) sees no new refresh commit and opens an issue (and emails) once MoleculeFinder is 8
 days past its last good refresh: in practice on the Wednesday after a missed Monday, if the Tuesday and Wednesday

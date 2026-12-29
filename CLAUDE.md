@@ -24,9 +24,9 @@ Public ETL: PubChem, Wikidata, DailyMed and hand seeds to **a static JSON snapsh
   docs 11). **Cowork reads only `trust-reports/COWORK-TODAY.md`** (docs 12).
 - **AUTOMATION-1:** `review/briefs.py` (10:07, 14:07, 20:07 ET) runs up to three briefs a day from
   `../briefs/inbox/` in the fix agent's box, then the gate. Runbook `docs/MAC-BRIEFS-AND-PUBLISHING.md`.
-  Main's suite first (red: `main-suite-<date>.txt`); `--resubmit`;
-  a test on real inputs: `pinned_inputs`; `test_moved_clock.py`: set the time asserted. Name lists move
-  weekly: no test demands one whole (`built_names`; `test_moving_names.py`).
+  Main's suite first (red: `main-suite-<date>.txt`); `--resubmit`; a stopped refresh: `repairs_refresh` (4b).
+  Tests: real inputs `pinned_inputs`; set the time asserted (`test_moved_clock.py`); no name
+  list whole (`built_names`).
 - **Names ledger:** `seeds/names_ledger.yaml`. Group patterns `transform/categories.py`; conventional formulas from ONE
   seed (`seeds/conventional_formulas.yaml`). **Deferred:** monthly tranches; the ~10k bulk canon (`/dashboard`).
 - **American spelling:** copy is American; British names stay as names ("Also called"). ONE word list,
