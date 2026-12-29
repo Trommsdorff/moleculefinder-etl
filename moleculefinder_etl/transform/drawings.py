@@ -916,8 +916,12 @@ NOT_DRAWN = ("hubs",)
 
 
 def repeat_key(slug: str, spec: dict) -> str:
+    """A unit's reuse key. It names the address the record first shipped under (seeds/slug_renames.yaml), so a page that
+    moves address keeps its unit and its key byte for byte: a rename is never a redraw (brief us-addresses-2026-12,
+    simethicone). The unit's own seed words and SMILES still move the key as before."""
+    from . import renames
     drawn = {k: v for k, v in spec.items() if k not in NOT_DRAWN}
-    return _sha(REPEAT_RECIPE, slug, json.dumps(drawn, sort_keys=True, ensure_ascii=False))
+    return _sha(REPEAT_RECIPE, renames.old_slug(slug) or slug, json.dumps(drawn, sort_keys=True, ensure_ascii=False))
 
 
 def attach_repeat_units(records: list[dict], prior: dict[int, dict] | None = None,

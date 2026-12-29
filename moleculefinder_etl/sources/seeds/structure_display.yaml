@@ -193,7 +193,7 @@ metal_bonds:
     basis: >-
       Chromium(III) picolinate is Cr(pic)3: chromium(III) chelated by three picolinate anions, each through its
       pyridine nitrogen and one carboxylate oxygen, six bonds in all and three five-membered chelate rings.
-  thiomersal:
+  thimerosal:
     smiles: "CC[Hg]SC1=CC=CC=C1C(=O)[O-].[Na+]"
     metal: Hg
     cid: 16684434

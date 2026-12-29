@@ -205,7 +205,7 @@ def test_nothing_to_hold_when_nothing_shipped_or_the_value_stays():
 
 def test_the_held_file_lists_only_holds_and_is_stable(tmp_path):
     _, held = _decide(True, "2026-11-23", None)
-    _, released = ld50_hold.decide(CID + 1, [], {**_shipped(), "slug": "norethisterone", "cid": CID + 1},
+    _, released = ld50_hold.decide(CID + 1, [], {**_shipped(), "slug": "norethindrone", "cid": CID + 1},
                                    live=True, fetched_at="2026-11-30T00:00:00Z",
                                    previous={"since": "2026-11-23"})
     path = ld50_hold.write_held([released, held], tmp_path / "held.json")

@@ -183,7 +183,7 @@ SURVEY: dict[str, dict] = {
     }.items()},
     # ── (d) unclear or another kind of problem ──
     "stannous-fluoride": row(g="d", why="SnF2 is a molecule in the gas; the solid is built of Sn4F8 rings; in toothpaste it is dissolved. F-Sn-F is the usual formula drawing.", rec="Keep."),
-    "simeticone": row(g="d", why="A mixture, polydimethylsiloxane with 4 to 7% silica. PubChem draws a short siloxane plus the same O=[Si]=O molecule silicon dioxide had.",
+    "simethicone": row(g="d", why="A mixture, polydimethylsiloxane with 4 to 7% silica. PubChem draws a short siloxane plus the same O=[Si]=O molecule silicon dioxide had.",
                        rec="The panel, with the oxides (a mixture has no single structure).",
                        line="a mixture of polydimethylsiloxane, a silicone oil, and finely divided silica, with no single molecule."),
     "povidone-iodine": row(g="d", why="Iodine held by a polymer (povidone); PubChem draws one vinylpyrrolidone unit and I2.", rec="Keep for now; a polymer, not a lattice (a repeat unit would be the later fix)."),
@@ -197,7 +197,7 @@ SURVEY: dict[str, dict] = {
         "methylcobalamin": "A discrete molecule, Co bonded to a methyl in the corrin ring; drawn with Co3+ and CH3- apart.",
         "vitamin-b12": "A discrete molecule (cyanocobalamin); drawn with Co3+ and the cyanide apart.",
         "chromium-iii-picolinate": "A discrete complex, Cr bonded to three picolinates; drawn as Cr3+ and three loose picolinate ions.",
-        "thiomersal": "A discrete molecule with an Hg to S bond; drawn as ethylmercury, thiosalicylate and Na+ apart.",
+        "thimerosal": "A discrete molecule with an Hg to S bond; drawn as ethylmercury, thiosalicylate and Na+ apart.",
     }.items()},
 }
 GROUPS = {"a": "Extended solids (a lattice or network, no discrete molecule)",

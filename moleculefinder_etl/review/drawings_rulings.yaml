@@ -288,7 +288,7 @@ survey:
   povidone-iodine: {group: d, why: "Iodine held by a polymer (povidone); PubChem draws one vinylpyrrolidone unit and I2."}
   silicon-carbide: {group: a, kind: "false", why: "A covalent network like diamond's, each silicon bonded to four carbons and each carbon to four silicons. Drawn as a charged Si triple-bond C molecule ([C-]#[Si+])."}
   silicon-dioxide: {group: a, kind: "built", why: "A network of SiO4 tetrahedra sharing every corner (quartz, and the glassy and amorphous silicas). PubChem's O=[Si]=O drew a molecule with two Si=O double bonds and a 3D model of it."}
-  simeticone: {group: d, why: "A mixture, polydimethylsiloxane with 4 to 7% silica. PubChem draws a short siloxane plus the same O=[Si]=O molecule silicon dioxide had."}
+  simethicone: {group: d, why: "A mixture, polydimethylsiloxane with 4 to 7% silica. PubChem draws a short siloxane plus the same O=[Si]=O molecule silicon dioxide had."}
   sodium-acetate: {group: b, why: "Acetate and Na+."}
   sodium-benzoate: {group: b, why: "The benzoate anion and Na+ (the brief's own example)."}
   sodium-bicarbonate: {group: a, kind: "anion", why: "Na+ and hydrogen carbonate; drawn as the ions (it has a part layer)."}
@@ -313,7 +313,7 @@ survey:
   sulfuric-acid: {group: c, why: "H2SO4, a molecule."}
   sunset-yellow-fcf: {group: b, why: "A sulfonated azo dye anion and Na+."}
   tartrazine: {group: b, why: "A sulfonated pyrazolone azo dye anion and Na+."}
-  thiomersal: {group: d, why: "A discrete molecule with an Hg to S bond; drawn as ethylmercury, thiosalicylate and Na+ apart."}
+  thimerosal: {group: d, why: "A discrete molecule with an Hg to S bond; drawn as ethylmercury, thiosalicylate and Na+ apart."}
   titanium-dioxide: {group: a, kind: "done", why: "Rutile and anatase: a lattice of TiO6 octahedra. Drawn with nothing since 2026-11-15 (your ruling)."}
   tricalcium-phosphate: {group: a, kind: "anion", why: "Ca2+ and phosphate; drawn as three Ca2+ and two PO4 3-."}
   trisodium-citrate: {group: b, why: "Citrate and Na+."}

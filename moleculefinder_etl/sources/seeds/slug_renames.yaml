@@ -25,6 +25,18 @@ molecules:
   chlorphenamine: chlorpheniramine
   ciclosporin: cyclosporine
   pethidine: meperidine
+  # Ten medicine pages to their US addresses (brief us-addresses-2026-12, line 1; the same ruling of 2026-12-19). Each
+  # pair is one substance under its international and its US name (Cowork's check).
+  indometacin: indomethacin
+  cefalexin: cephalexin
+  clomifene: clomiphene
+  dicycloverine: dicyclomine
+  rifampicin: rifampin
+  norethisterone: norethindrone
+  ursodeoxycholic-acid: ursodiol
+  l-dopa: levodopa
+  simeticone: simethicone
+  thiomersal: thimerosal
 hubs:
   anaesthetic: anesthetic
   element-aluminium: element-aluminum

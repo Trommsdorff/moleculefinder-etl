@@ -140,8 +140,8 @@ def test_an_unknown_slug_or_a_non_medicine_fails_the_build(tmp_path, monkeypatch
 
 
 def test_combination_is_a_boolean_on_the_record(tmp_path, monkeypatch):
-    _write(tmp_path, monkeypatch, {"simeticone": {**GOOD, "combination": True, "product": "Imodium"}})
-    recs = [{"slug": "simeticone", "scope_bucket": "otc-medicine"}]
+    _write(tmp_path, monkeypatch, {"simethicone": {**GOOD, "combination": True, "product": "Imodium"}})
+    recs = [{"slug": "simethicone", "scope_bucket": "otc-medicine"}]
     relationships.attach_licences(recs)
     assert recs[0]["approval"]["combination"] is True and recs[0]["approval"]["product"] == "Imodium"
 

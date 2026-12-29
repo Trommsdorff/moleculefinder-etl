@@ -779,10 +779,6 @@
   "title": "Catechin",
   "title_synonym": null
  },
- "cefalexin": {
-  "title": "Cephalexin",
-  "title_synonym": null
- },
  "cefdinir": {
   "title": "Cefdinir",
   "title_synonym": null
@@ -805,6 +801,10 @@
  },
  "cellulose": {
   "title": "Cellulose",
+  "title_synonym": null
+ },
+ "cephalexin": {
+  "title": "Cephalexin",
   "title_synonym": null
  },
  "cesium": {
@@ -939,7 +939,7 @@
   "title": "Clobetasol propionate",
   "title_synonym": "Clobex"
  },
- "clomifene": {
+ "clomiphene": {
   "title": "Clomiphene",
   "title_synonym": null
  },
@@ -1159,7 +1159,7 @@
   "title": "Diclofenac",
   "title_synonym": null
  },
- "dicycloverine": {
+ "dicyclomine": {
   "title": "Dicyclomine",
   "title_synonym": "dicycloverine"
  },
@@ -1771,7 +1771,7 @@
   "title": "Indole",
   "title_synonym": null
  },
- "indometacin": {
+ "indomethacin": {
   "title": "Indomethacin",
   "title_synonym": null
  },
@@ -1871,10 +1871,6 @@
   "title": "Krypton",
   "title_synonym": null
  },
- "l-dopa": {
-  "title": "L-DOPA",
-  "title_synonym": "levodopa"
- },
  "lactic-acid": {
   "title": "Lactic acid",
   "title_synonym": null
@@ -1934,6 +1930,10 @@
  "levocetirizine": {
   "title": "Levocetirizine",
   "title_synonym": null
+ },
+ "levodopa": {
+  "title": "L-DOPA",
+  "title_synonym": "levodopa"
  },
  "levofloxacin": {
   "title": "Levofloxacin",
@@ -2451,7 +2451,7 @@
   "title": "Norepinephrine",
   "title_synonym": "noradrenaline"
  },
- "norethisterone": {
+ "norethindrone": {
   "title": "Norethisterone",
   "title_synonym": "Norethindrone"
  },
@@ -2947,7 +2947,7 @@
   "title": "Ribose",
   "title_synonym": "D-ribopyranose"
  },
- "rifampicin": {
+ "rifampin": {
   "title": "Rifampin",
   "title_synonym": null
  },
@@ -3075,7 +3075,7 @@
   "title": "Silver",
   "title_synonym": null
  },
- "simeticone": {
+ "simethicone": {
   "title": "Simeticone",
   "title_synonym": null
  },
@@ -3391,7 +3391,7 @@
   "title": "Thiamine",
   "title_synonym": null
  },
- "thiomersal": {
+ "thimerosal": {
   "title": "Thiomersal",
   "title_synonym": null
  },
@@ -3579,7 +3579,7 @@
   "title": "Urolithin A",
   "title_synonym": null
  },
- "ursodeoxycholic-acid": {
+ "ursodiol": {
   "title": "Ursodeoxycholic acid",
   "title_synonym": "ursodiol"
  },

@@ -40,7 +40,7 @@ def families(slug: str) -> set[str]:
 AMINES_OUT = ("acetazolamide", "agaritine", "celecoxib", "chlorhexidine", "cimetidine", "clonidine", "creatine",
               "cyclamate", "famotidine", "guanfacine", "hydralazine", "lenacapavir", "lugduname", "meldonium",
               "metformin", "oxymetazoline", "phosphocreatine", "rilmenidine", "tizanidine", "topiramate")
-AMINES_STAY = ("sumatriptan", "naratriptan", "rifampicin")
+AMINES_STAY = ("sumatriptan", "naratriptan", "rifampin")
 AMINES_IN = ("amitriptyline", "fentanyl", "codeine", "diphenhydramine", "cetirizine", "trimethylamine", "lidocaine")
 PHENOLS_OUT = ("creatinine", "ethyl-maltol", "kojic-acid", "maltol", "pyridoxal-phosphate", "pyridoxine")
 HALOGENATED_OUT = ("sodium-chloride", "potassium-iodide", "sodium-fluoride", "calcium-chloride", "fluorine",

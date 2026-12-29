@@ -161,6 +161,7 @@ aldosterone:
     why: 'foreign-language form (CHECK): Elektrocortin is the German spelling of electrocortin.'
     search: keep
   Aldocortene: kept, 2026-11-30 audit
+  electrocortin: kept, 2026-12-22 chemistry read
 allantoin:
   Psoralon: kept, 2026-11-30 audit
   Alloxantin:
@@ -269,6 +270,11 @@ amoxicillin:
   Amoxi-Tabs: kept, 2026-11-30 audit
   Larotid: kept, 2026-11-30 audit
   Robamox: kept, 2026-11-30 audit
+  p-hydroxyampicillin: kept, 2026-12-22 chemistry read
+  AX:
+    dropped: 2026-12-22 chemistry read
+    why: 'a two-letter abbreviation, ambiguous and no use to a reader'
+    search: keep
 amphetamine:
   α-methylphenethylamine: kept, 2026-11-30 audit
   β-aminopropylbenzene: kept, 2026-11-30 audit
@@ -421,6 +427,9 @@ azithromycin:
     why: 'misspelling (CHECK): Sunamed looks like a misspelling of the azithromycin brand Sumamed.'
     search: keep
   ZMax: kept, 2026-11-30 audit
+  Azasite: kept, 2026-12-22 chemistry read
+  Azenil: kept, 2026-12-22 chemistry read
+  Azitrocin: kept, 2026-12-22 chemistry read
 azodicarbonamide:
   ADCA: kept, 2026-11-30 audit
 baclofen:
@@ -795,7 +804,7 @@ catechin:
     search: keep
   cianidol: kept, 2026-11-30 audit
   cianidanol: kept, 2026-11-30 audit
-cefalexin:
+cephalexin:
   Cefalexin: kept, by hand (brief queue-text-b-2026-12 item 8, the international name of the medicine)
   CEX: kept, 2026-11-30 audit
   Ceporexin: kept, 2026-11-30 audit
@@ -964,7 +973,7 @@ clindamycin:
 clobetasol-propionate:
   Clobex: kept, 2026-11-30 audit
   clobetasol propanoate: kept, 2026-11-30 audit
-clomifene:
+clomiphene:
   Clomifene: kept, by hand (brief queue-text-b-2026-12 item 8, the international name of the medicine)
   Chlomaphene: kept, 2026-11-30 audit
   Chloramifene: kept, 2026-11-30 audit
@@ -1054,6 +1063,10 @@ cortisone:
     dropped: 2026-11-30 audit
     why: 'different substance (CHECK): Stie-Cort is a hydrocortisone (cortisol) cream, not cortisone.'
     search: 'no'
+  Adrenalex: kept, 2026-12-22 chemistry read
+  Cortivite: kept, 2026-12-22 chemistry read
+  Kendall's compound E: kept, 2026-12-22 chemistry read
+  Reichstein's substance FA: kept, 2026-12-22 chemistry read
 coumarin:
   Benzo-alpha-pyrone: kept, 2026-11-30 audit
   O-Hydroxyzimtsaure-lacton:
@@ -1197,7 +1210,7 @@ dichloromethane:
 diclofenac:
   Allvoran: kept, 2026-11-30 audit
   Zorvolex: kept, 2026-11-30 audit
-dicycloverine:
+dicyclomine:
   Dicycloverine: kept, by hand (brief queue-text-b-2026-12 item 8, the international name of the medicine)
   dicyclomine: kept, 2026-11-30 audit
 digoxin:
@@ -1225,6 +1238,7 @@ diltiazem:
 dimenhydrinate:
   Dramamine: kept, 2026-11-30 audit
   Diphenhydramine theoclate: kept, 2026-11-30 audit
+  Gravol: kept, 2026-12-22 chemistry read
 dimethyl-disulfide:
   Methyldithiomethane: kept, 2026-11-30 audit
   Methyldisulfanylmethane: kept, 2026-11-30 audit
@@ -1272,6 +1286,9 @@ disodium-phosphate:
   disodium acid phosphate: kept, 2026-11-30 audit
 disulfiram:
   Antabuse: kept, 2026-11-30 audit
+  Abstinyl: kept, 2026-12-22 chemistry read
+  Alcophobin: kept, 2026-12-22 chemistry read
+  Antabus: kept, 2026-12-22 chemistry read
 docosahexaenoic-acid:
   DHA: kept, 2026-11-30 audit
   all-cis-DHA: kept, 2026-11-30 audit
@@ -1412,6 +1429,8 @@ ethyl-acetate:
   acetic ester: kept, 2026-11-30 audit
   acetic ether: kept, 2026-11-30 audit
   ethyl acetic ester: kept, 2026-11-30 audit
+  acetoxyethane: kept, 2026-12-22 chemistry read
+  vinegar naphtha: kept, 2026-12-22 chemistry read
 ethyl-maltol:
   Ethyl Hydroxypyrone: kept, 2026-11-30 audit
   Maltol-ethyl: kept, 2026-11-30 audit
@@ -1629,6 +1648,7 @@ glutamine:
   Q: kept, 2026-11-30 audit
   Levoglutamide: kept, 2026-11-30 audit
   Glutamic acid amide: kept, 2026-11-30 audit
+  L-glutamic acid γ-amide: kept, 2026-12-22 chemistry read
 glutathione:
   Copren: kept, 2026-11-30 audit
   Deltathione: kept, 2026-11-30 audit
@@ -1823,7 +1843,7 @@ indigo-carmine:
 indole:
   Benzopyrrole: kept, 2026-11-30 audit
   Ketole: kept, 2026-11-30 audit
-indometacin:
+indomethacin:
   Indometacin: kept, by hand (brief queue-text-b-2026-12 item 8, the international name of the medicine)
   Aconip: kept, 2026-11-30 audit
   Artracin: kept, 2026-12-15 chemistry read
@@ -1845,6 +1865,15 @@ ipratropium-bromide:
   ipratropii bromidum:
     dropped: 2026-11-30 audit
     why: 'foreign-language form (SURE): Ipratropii bromidum is the Latin pharmacopoeia name.'
+    search: keep
+  Itrop: kept, 2026-12-22 chemistry read
+  Bromure d'ipratropium:
+    dropped: 2026-12-22 chemistry read
+    why: 'the French form of ipratropium bromide'
+    search: keep
+  Bromuro de ipratropio:
+    dropped: 2026-12-22 chemistry read
+    why: 'the Spanish form of ipratropium bromide'
     search: keep
 iron-ii-sulfate:
   ferrous sulfate: kept, 2026-11-30 audit
@@ -1905,7 +1934,7 @@ ketotifen:
   Ketotiphene: kept, 2026-11-30 audit
 kojic-acid:
   5-hydroxy-2-(hydroxymethyl)-4-pyrone: kept, by hand (TRUST-8B finding 8)
-l-dopa:
+levodopa:
   levodopa: kept, 2026-11-30 audit
   Levodopum:
     dropped: 2026-11-30 audit
@@ -2519,7 +2548,7 @@ norepinephrine:
   Levonor: kept, 2026-11-30 audit
   L-Arterenol: kept, 2026-11-30 audit
   Norepirenamine: kept, 2026-11-30 audit
-norethisterone:
+norethindrone:
   Norethindrone: kept, 2026-11-30 audit
   Primolut-N: kept, 2026-11-30 audit
   Micronor: kept, 2026-11-30 audit
@@ -3042,7 +3071,7 @@ riboflavin:
     search: keep
 ribose:
   D-ribopyranose: kept, 2026-11-30 audit
-rifampicin:
+rifampin:
   Rifampicin: kept, by hand (brief queue-text-b-2026-12 item 8, the international name of the medicine)
   RFP: kept, 2026-11-30 audit
 rifaximin:
@@ -3168,7 +3197,7 @@ silicon-dioxide:
     dropped: 2026-11-30 audit
     why: 'mixture (CHECK): Diatomaceous silica (diatomaceous earth) is a natural material that is mostly silica, not pure silicon dioxide.'
     search: 'no'
-simeticone:
+simethicone:
   Mylanta Gas Relief: kept, 2026-11-30 audit
   Mylicon Infant's Drops: kept, 2026-11-30 audit
   Sentry Simethicone: kept, 2026-11-30 audit
@@ -3499,7 +3528,7 @@ thiamine:
   VIB: kept, 2026-11-30 audit
   Benerva: kept, 2026-11-30 audit
   Bequin: kept, 2026-11-30 audit
-thiomersal:
+thimerosal:
   mercurothiolate: kept, 2026-11-30 audit
   sodium merthiolate: kept, 2026-11-30 audit
 threonine:
@@ -3683,7 +3712,7 @@ uric-acid:
   urate: kept, 2026-11-30 audit
 urolithin-a:
   Uro-A: kept, 2026-11-30 audit
-ursodeoxycholic-acid:
+ursodiol:
   ursodiol: kept, 2026-11-30 audit
   UDCA: kept, 2026-11-30 audit
 valacyclovir:

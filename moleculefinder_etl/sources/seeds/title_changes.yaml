@@ -15,9 +15,9 @@ valacyclovir: {title: "Valacyclovir", title_synonym: null, ruled: "Garrett, 2026
 chlorpheniramine: {title: "Chlorpheniramine", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
 cyclosporine: {title: "Cyclosporine", title_synonym: null, ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
 meperidine: {title: "Meperidine", title_synonym: "Pethidine", ruled: "Garrett, 2026-12-15 (brief spelling-us-2026-12, line 6): the US name of a medicine sold in the US"}
-indometacin: {title: "Indomethacin", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
-cefalexin: {title: "Cephalexin", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
-clomifene: {title: "Clomiphene", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
-dicycloverine: {title: "Dicyclomine", title_synonym: "Dicycloverine", ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
-rifampicin: {title: "Rifampin", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
+indomethacin: {title: "Indomethacin", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
+cephalexin: {title: "Cephalexin", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
+clomiphene: {title: "Clomiphene", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
+dicyclomine: {title: "Dicyclomine", title_synonym: "Dicycloverine", ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
+rifampin: {title: "Rifampin", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
 mometasone: {title: "Mometasone furoate", title_synonym: "Elocon", ruled: "Cowork, 2026-12-13 (release A, section 3; the chemistry read of 2026-12-08, finding 2): the record and its drawing are mometasone furoate"}
