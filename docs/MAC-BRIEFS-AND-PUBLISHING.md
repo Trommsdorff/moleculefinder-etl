@@ -24,6 +24,7 @@ Tests: `tests/test_review_publish.py` (every HELD and BLOCKED reason, each prove
 | `inbox/` | Cowork writes brief files here (Markdown, one brief a file, with the header below). **Nothing else starts a brief.** |
 | `running/` | the brief while its session runs (a file left here by a runner that died is finished as BLOCKED, never resumed) |
 | `done/` | `<name>.md` (the brief), `<name>-REPORT.md`, `<name>-CHANGES.md`, `<name>-GATE.md` and `.json` (the gate's record), `<name>-box-proof.json`; for a held or blocked branch `<name>-etl.bundle`/`-web.bundle` and `<name>-ACCEPT.md` |
+| `files/` | `<name>/`: the files that come with the brief of that name (section 2a); `done/<name>/`: those of a brief that ended |
 | `STOP` | while it exists: the runner starts nothing, the gate publishes nothing, the fix agent's branches fall back to the paste. The weekly refresh and the reviews are unaffected. The gate writes it itself after a revert. **A person removes it.** |
 | `publish-ledger.json` | every unattended publish (briefs and fixes together), written BEFORE the push: the three-a-day count |
 | `runner-state.json` | the briefs the runner started, each with its cap and what it spent (three starts and $60 a day) |
@@ -53,6 +54,7 @@ Tests: `tests/test_review_publish.py` (every HELD and BLOCKED reason, each prove
         words: "Yes, do it"              # his own words, quoted
     repairs_main: true                   # optional: this brief may start while main's suite is red (section 3, step 4)
     repairs_refresh: true                # optional: this brief repairs this week's stopped refresh (section 4b)
+    files: true                          # optional: files come with this brief, in briefs/files/<name>/ (section 2a)
     ---
     # Brief: <title>                     (the first "# " line is the brief's title in the emails)
 
@@ -73,6 +75,27 @@ NOT VALID: an unknown key, a `protected:` line with no why, a path that is not o
 Check one before it goes in: `./.venv/bin/python3 -m moleculefinder_etl.review.briefs --check-header <file>` (prints
 the header read, `WARNING:` for a declared file whose approval is missing, or `NOT VALID:` and every problem). An invalid header is BLOCKED at once, with an ACTION email, and
 costs nothing. **The session's changes file cites the brief's line numbers**, so a brief is written as numbered items.
+
+### 2a. Files with a brief (`files: true`, brief brief-files-2026-12, 2026-12-29)
+
+The box has no network and its session may not copy a file, so pictures, data files and finished code come this way.
+
+- **Where:** `briefs/files/<the brief's name>/`, laid out by where each file goes: `moleculefinder-web/public/hold/chili.webp`
+  goes to `public/hold/chili.webp` in the web clone; the same with `moleculefinder-etl/`. **Put the folder there before the brief:**
+  the runner reads it once, with the brief, and nothing done to it afterwards counts.
+- **What the runner does:** after main's own build and frozen strings are made, and before the box is proved, it writes the files
+  into the clones and commits them on the brief's branch, as Trommsdorff: "Files that came with brief <name> (Cowork)". To the gate
+  they are the brief's own changes, held to every rule of section 4. `MANIFEST.md` lists each for the session (its place, size,
+  sha256, and new or replacing main's), which may edit them as any other file it may change.
+- **BLOCKED, naming the file:** the folder missing or empty, or there without `files: true`; a file outside the two repository
+  folders; a symbolic link, or a place that goes through one; anything that is not a plain file; a key or `.env` file, or a
+  protected file the header does not open (section 5: the gate's own functions); a place `.gitignore` leaves out, a folder where
+  the file goes, or a name main has in other letters; more than 300 files, a file over 2 MB, or more than 20 MB in all. What the
+  folder alone shows is found before the wait and uses none of the day's starts; what needs main's clone, before the session.
+- **Not an error:** `.DS_Store` is skipped; an executable file is written without the bit (0644) unless main's own file has it.
+- **Afterwards:** when the brief ends, whatever its verdict, the folder moves to `briefs/files/done/<name>/`; while the brief
+  stays in the inbox, the folder stays. The report names the count. A held brief is resubmitted from its bundles, which hold the files.
+- `--check-header <file>` (above) also checks the folder and prints what would go where.
 
 ## 3. The runner, step by step
 
@@ -150,7 +173,9 @@ costs nothing. **The session's changes file cites the brief's line numbers**, so
 
 It works in its own folder (`gate-work/`): fresh clones of GitHub's `main`, the candidate's branches fetched beside
 them, each merged `--no-ff` onto `main`. **It checks the merge, which is exactly what it would push.** A branch that does
-not merge cleanly is BLOCKED.
+not merge cleanly is BLOCKED. One file cannot clash: `.gitattributes` has git keep both records when two sit at the top of the
+ETL's `HISTORY.md` (`merge=union`, 2026-12-29; `tests/test_history_merge.py`). It reads main's copy of that line, and no other
+file may get it.
 
 | # | Rule | Fails as |
 |---|---|---|
@@ -363,7 +388,7 @@ state nor what Cowork reads.
 
 - **The box has no network.** A brief that needs a new input from upstream (a DailyMed label not in main's inputs, a
   new molecule's PubChem record, a Wikidata read) cannot be done unattended; the session reports NEEDS A RULING and a
-  person runs that part (the ACCEPT file's way).
+  person runs that part (the ACCEPT file's way). A file Cowork already has comes with the brief (section 2a).
 - It cannot change a protected file its header does not open (section 5), nor any key or `.env*` file.
 - It never pushes a branch other than `main` through the gate's merge, never runs a migration (a change that works only once
   its migration has run is a person's session), never publishes the dataset, never touches a key.
