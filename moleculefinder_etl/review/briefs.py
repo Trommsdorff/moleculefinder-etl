@@ -29,6 +29,7 @@ THE HEADER (YAML between two ``---`` lines at the very top of the file; ``parse_
         date: 2026-12-27
         words: "Yes, redraw it"
     repairs_main: true                   # optional: may start while main's suite is red, before every other brief
+    repairs_refresh: true                # optional: repairs this week's stopped refresh (A REFRESH REPAIR, below)
     ---
 
 THE SESSION writes ``REPORT.md`` (first line ``STATUS: READY``, ``STATUS: NEEDS A RULING`` or ``STATUS: BLOCKED``) and
@@ -49,6 +50,14 @@ PROTECTED WORK (PASTED-9): the header's ``protected:`` and ``approvals:`` (publi
 name, to the session's box and to the gate. ``repairs_main: true`` lets a brief start on a red main, ahead of every other
 brief, with the failing tests' output in its folder. A file whose header is only ``name:`` and ``resubmit:`` sends a
 finished brief to the gate again, with no session.
+
+A REFRESH REPAIR (brief refresh-repair-2026-12, Garrett 2026-12-28): ``repairs_refresh: true`` is valid only while this
+week's refresh is recorded as stopped on a failed check and its alarm issue is open (``publish.refresh_repair``); else the
+brief is BLOCKED before anything starts. It goes before every other brief (a runner already waiting for quiet with another
+one gives way to it), does not wait for Monday's refresh or for that one issue, and starts on a red main when the header lists
+every failing test file there (the same failure). Its ``protected:`` lists every file it changes besides the failing tests,
+protected or not, each with a ``why`` that names the failed check. The session, which has no network, finds the check's
+saved output (``REFRESH-CHECK.txt``) and the stopped data branch's snapshot (``REFRESH-DATA/``) in its folder.
 
 MAIN FIRST (HOUSEKEEPING-1 line 4, 2026-12-17): before a session starts, the job runs the ETL suite on a fresh clone of
 GitHub's ``main`` (``main_suite``). Red (or not checkable): no session, the failing tests' full output is kept in
@@ -116,7 +125,7 @@ JOB_STARTED = dt.datetime.now(dt.UTC)
 MODELS = ("opus", "sonnet", "haiku", "fable")
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 HEADER_KEYS = {"name", "model", "effort", "titles_descriptions_limit", "pages", "spend_cap_usd", "protected", "approvals",
-               "repairs_main"}
+               "repairs_main", "repairs_refresh"}
 BRANCH = "brief-{name}"
 STATUSES = ("READY", "NEEDS A RULING", "BLOCKED")
 
@@ -199,15 +208,25 @@ def parse_header(text: str, today: dt.date | None = None) -> dict:
             continue
         clean.append({("add" if p.get("add") else "remove"): path, "ruling": rd.isoformat()})
     more: dict = {}                                 # the optional lines, only when the header has them (PASTED-9)
-    for key, check in (("protected", publish.header_protected), ("approvals", lambda x: publish.header_approvals(x, today))):
+    for key in ("repairs_main", "repairs_refresh"):
+        if key in h:
+            if not isinstance(h[key], bool):
+                errs.append(f"{key}: true or false")
+            elif h[key]:
+                more[key] = True
+    repair = bool(more.get("repairs_refresh"))
+    for key, check in (("protected", lambda x: publish.header_protected(x, repair)),
+                       ("approvals", lambda x: publish.header_approvals(x, today))):
         if key in h:
             more[key], bad = check(h[key])
             errs += bad
-    if "repairs_main" in h:
-        if not isinstance(h["repairs_main"], bool):
-            errs.append("repairs_main: true or false")
-        elif h["repairs_main"]:
-            more["repairs_main"] = True
+    if repair:                                      # what a refresh repair may never change is not something it can ask for
+        if lim:
+            errs.append("repairs_refresh: such a brief changes no title or description (titles_descriptions_limit: 0)")
+        if pages:
+            errs.append("repairs_refresh: such a brief adds and removes no page")
+        if any(a["kind"] == "drawing" for a in more.get("approvals") or []):
+            errs.append("repairs_refresh: such a brief changes no drawing")
     if errs:
         raise HeaderError("; ".join(errs))
     return {"name": name, "model": model, "effort": str(effort) if effort else None, "titles_limit": lim,
@@ -226,16 +245,33 @@ def ensure(briefs: Path) -> None:
 
 
 def oldest(briefs: Path) -> Path | None:
-    """The next brief: one that repairs main before every other (PASTED-9 line 8), else the oldest."""
+    """The next brief: one that repairs the stopped refresh before every other, then one that repairs main (PASTED-9 line
+    8), else the oldest."""
     files = [f for f in (briefs / "inbox").iterdir() if f.is_file() and not f.name.startswith(".")]
-    return min(files, key=lambda f: (not repairs_main(f), f.stat().st_mtime, f.name)) if files else None
+    return min(files, key=lambda f: (not repairs(f, "repairs_refresh"), not repairs(f, "repairs_main"), f.stat().st_mtime,
+                                     f.name)) if files else None
 
 
-def repairs_main(f: Path) -> bool:
+def repairs(f: Path, key: str) -> bool:
     try:
-        return bool(parse_header(f.read_text(errors="replace")).get("repairs_main"))
+        return bool(parse_header(f.read_text(errors="replace")).get(key))
     except (HeaderError, OSError):
         return False
+
+
+def repair_arrived(briefs: Path, f: Path, day: dt.date) -> bool:
+    """While the runner waits for quiet with ``f`` (on a Monday, for the very refresh that is stopped), a refresh repair
+    that may start today has come into the inbox: it goes first."""
+    nxt = oldest(briefs)
+    return bool(nxt and nxt != f and repairs(nxt, "repairs_refresh")
+                and day_full(briefs, day, parse_header(nxt.read_text(errors="replace"), day))[0] is None)
+
+
+def other_red(suite: dict, header: dict) -> list[str]:
+    """A red main and a refresh repair: the failing test files on main that the header does not list. None: it is the same
+    failure, and the repair may start (the gate still needs the whole suite green on the merge)."""
+    listed = {d["path"] for d in header.get("protected") or [] if d["repo"] == "etl"}
+    return sorted({t.split("::")[0] for t in suite.get("failed") or []} - listed)
 
 
 def runner_state(briefs: Path) -> dict:
@@ -603,7 +639,29 @@ def manifest(work: Path, name: str, header: dict, info: dict, deadline: dt.datet
         "What Garrett approved: "
         + ("; ".join(f"{a['kind']}: {', '.join(a['what'])}" for a in header.get("approvals") or []) or "nothing beyond the brief") + ".",
         *(["This brief repairs main: `MAIN-SUITE.txt` is the failing tests' full output on GitHub's main."]
-          if header.get("repairs_main") else []), ""])
+          if header.get("repairs_main") else []),
+        *(repair_words(info["repair"]) if info.get("repair") else []), ""])
+
+
+def repair_words(stop: dict) -> list[str]:
+    """What a refresh repair's session is told, in its MANIFEST.md."""
+    ref = publish.REPAIR_REF
+    return ["", "## This brief repairs the stopped weekly refresh", "",
+            (f"- The failed check: {stop['check']}. `REFRESH-CHECK.txt` is what the refresh kept of it. If `MAIN-SUITE.txt` is "
+             "here, GitHub's main is red for the same failure, and that is its tests' output."),
+            (f"- `REFRESH-DATA/data/snapshots/` is the snapshot the refresh stopped with (the data branch {stop['data']['branch']}), "
+             "to read."),
+            "- To run the website's checks on it, in `moleculefinder-web/`: `git restore --source=" + ref + " --staged --worktree "
+            "-- data/snapshots`, then `npm run verify-snapshot`, `npm run typecheck`, `npm test`; then ALWAYS put main's back "
+            "before you commit: `git restore --source=HEAD --staged --worktree -- data/snapshots`. The fix must pass on both "
+            "snapshots: the gate runs the whole sequence on each.",
+            "- You may change ONLY the failing test files (" + (", ".join(stop["files"]) or "none is named")
+            + ") and the files the header lists above. Anything else, a record such as HISTORY.md included, is HELD. No data, page, "
+            "title, description or drawing may change, and every test must still run under its own name: none deleted, "
+            "skipped or renamed.",
+            ("- `./checks.sh all` will say that the web's data/snapshots differs from the ETL's (and so that the reviews were not "
+             "run). Here that is right, since the fix goes out before its data. Do not run `npm run sync-data`. If those are the only "
+             "lines it fails on, write READY and say so in REPORT.md; any other failure counts as it always does.")]
 
 
 def prepare(work: Path, name: str, header: dict, brief_text: str, venv: Path, etl_url: str, web_url: str,
@@ -652,6 +710,22 @@ def prepare(work: Path, name: str, header: dict, brief_text: str, venv: Path, et
     return info
 
 
+def refresh_files(work: Path, stop: dict, data: dict | None, web_url: str) -> dict:
+    """The box has no network, so what a refresh repair needs is put in the work folder first: the failed check's saved
+    output and the stopped data branch's snapshot, as files, and that branch as a ref of the web clone (so the session can
+    try its fix on it). Returns the stop with its data branch, for the manifest."""
+    if not stop["output"]:
+        raise fix.PrepError(f"the failed check's saved output could not be read ({stop['log'] or 'the week names no log'})")
+    if not data:
+        raise fix.PrepError(f"the stopped refresh has no open data pull request ({publish.DATA_BRANCH}...)")
+    (work / "REFRESH-CHECK.txt").write_text(f"The website's check that stopped the refresh of {stop['week']} ({stop['time']}): "
+                                            f"{stop['check']}\n\n{stop['output']}")
+    web = work / "moleculefinder-web"
+    publish.fetch_data(web, web_url, data)
+    publish.unpack_data(web, work / "REFRESH-DATA")
+    return {**stop, "data": data}
+
+
 # ═══ THE RUN ════════════════════════════════════════════════════════════════════════════════════════════════════════
 class Hooks:
     """The heavy and outside parts, replaceable in the tests: preparing, the proof, the session, the gate."""
@@ -663,6 +737,13 @@ class Hooks:
 
     def prepare(self, work: Path, name: str, header: dict, text: str) -> dict:
         return prepare(work, name, header, text, self.state_dir / "brief-venv", self.etl_url, self.web_url, self.log)
+
+    def refresh_files(self, work: Path, stop: dict) -> dict:
+        try:
+            data = publish.Ops(self.state_dir, self.log_dir, self.log).data_branch()
+        except (RuntimeError, ValueError) as e:
+            raise fix.PrepError(f"the stopped refresh's data pull request could not be read: {_short(e, 200)}") from e
+        return refresh_files(work, stop, data, self.web_url)
 
     def main_suite(self, dest: Path) -> dict:
         return main_suite(dest, self.etl_url, self.state_dir / "brief-venv", self.log)
@@ -721,13 +802,14 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
         hooks: Hooks | None = None, env: dict | None = None, wait: bool = True, no_push: bool = False,
         mail_now: bool = True, send=None, now_fn=_now, sleep=time.sleep, last_start: dt.time = LAST_START,
         time_limit: float = TIME_LIMIT_S, quiet_fn=None, work_root: Path | None = None, cowork_refresh: bool = True,
-        log=print) -> dict:
+        repair_fn=None, log=print) -> dict:
     """One firing of the job. Returns what it did (also in the heartbeat ``trust-reports/briefs-last-run.json``)."""
     ensure(briefs)
     env = env or {}
     now = now_fn()
     day = now.date()
-    quiet_fn = quiet_fn or (lambda t: start_reasons(t, state_dir, briefs) + [r for r in [fix_turn_reason(out, t)] if r])
+    quiet_fn = quiet_fn or (lambda t, **kw: start_reasons(t, state_dir, briefs, **kw) + [r for r in [fix_turn_reason(out, t)] if r])
+    repair_fn = repair_fn or (lambda t: publish.refresh_repair(state_dir, t))
 
     def stop(state: str, verdict: str, rc: int = 0, extra: dict | None = None) -> dict:
         heartbeat(out, state, verdict, rc, extra)
@@ -763,15 +845,19 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
         if full:
             return stop("waiting", f"VERDICT: nothing started: {full}; {f.name} waits for tomorrow", extra={"next": f.name})
         text = f.read_text(errors="replace")
+
+        def refuse(name: str, why: str) -> dict:
+            """BLOCKED before anything started: the brief moved aside, its report, the ACTION email."""
+            shutil.move(str(f), str(briefs / "done" / f"{name}.md"))
+            finalize(briefs, name, "BLOCKED", [why], None)
+            subj, body = emails_for("BLOCKED", name, day, reasons=[why])
+            send_email(subj, body, env, send, log, briefs / "done" / f"{name}-EMAILS.txt", mail_now)
+            return stop("blocked", f"VERDICT: BLOCKED {name}: {why}")
+
         try:
             header = parse_header(text, day)
         except HeaderError as e:
-            name = re.sub(r"[^a-z0-9-]+", "-", f.stem.lower()).strip("-")[:60] or "unnamed"
-            shutil.move(str(f), str(briefs / "done" / f"{name}.md"))
-            finalize(briefs, name, "BLOCKED", [f"the header is not valid: {e}"], None)
-            subj, body = emails_for("BLOCKED", name, day, reasons=[f"the header is not valid: {e}"])
-            send_email(subj, body, env, send, log, briefs / "done" / f"{name}-EMAILS.txt", mail_now)
-            return stop("blocked", f"VERDICT: BLOCKED {name}: the header is not valid: {e}")
+            return refuse(re.sub(r"[^a-z0-9-]+", "-", f.stem.lower()).strip("-")[:60] or "unnamed", f"the header is not valid: {e}")
         name = header["name"]
         if (briefs / "done" / f"{name}-REPORT.md").exists():
             shutil.move(str(f), str(briefs / "done" / f"{name}-{now:%H%M%S}-duplicate.md"))
@@ -784,9 +870,22 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
                         extra={"next": f.name, "name": name, "day_spend": {"spent_usd": spent_on(briefs, day), "cap_usd": DAY_CAP_USD}})
         # rule 6 at the start; wait (spending nothing) until LAST_START
         said = None
+        repair = None                                    # a refresh repair's stopped refresh, asked again at every look
         while True:
             t = now_fn()
-            why = quiet_fn(t)
+            if header.get("repairs_refresh"):
+                repair = repair_fn(t)
+                if repair["problem"]:
+                    return refuse(name, f"not a refresh repair now: {repair['problem']}")
+                unnamed = publish.repair_unnamed(header, repair["stop"])
+                if unnamed:
+                    return refuse(name, (f"the header lists {', '.join(unnamed)} with a why that does not name the failed check "
+                                         f"({' or '.join(repair['stop']['names']) or repair['stop']['check']})"))
+                why = quiet_fn(t, repair=repair) + ([repair["unread"]] if repair["unread"] else [])
+            else:
+                why = quiet_fn(t)
+                if why and wait and repair_arrived(briefs, f, day):
+                    return stop("gave way", f"VERDICT: nothing started: {f.name} gives way to a brief that repairs the refresh")
             if not why:
                 waiting.unlink(missing_ok=True)          # at work from here: the fix agent now waits for this lock,
                 if not (wait and fix.chem_pid_alive(state_dir / "trust-fix.lock" / "pid")):
@@ -822,11 +921,14 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
             return resubmit_file(f, name, header["resubmit"], briefs, out, day, now_fn(), hooks, no_push, mail_now, env, send,
                                  log, stop)
         # main first (HOUSEKEEPING-1 line 4): a red main starts nothing and does not use one of the day's starts, unless the
-        # brief is the one that repairs it (PASTED-9 line 8: a suite that ran and has failing tests, nothing less)
+        # brief is the one that repairs it (PASTED-9 line 8: a suite that ran and has failing tests, nothing less), or
+        # repairs the stopped refresh and main is red for that same failure
         suite = hooks.main_suite(root / f"{day.isoformat()}-main-suite")
         saved = None if suite.get("passed") else save_main_output(suite, out, now_fn())
-        if not suite.get("passed") and not (header.get("repairs_main") and suite.get("failed")):
-            why = main_red_words(suite) + (f"; the full output: {saved}" if saved else "")
+        other = other_red(suite, header) if repair else []
+        if not suite.get("passed") and not (suite.get("failed") and (header.get("repairs_main") or (repair and not other))):
+            why = main_red_words(suite) + (f"; not listed in the header of this refresh repair: {', '.join(other)}" if other else "")
+            why += f"; the full output: {saved}" if saved else ""
             sent = main_red_email(briefs, name, day, suite, why, env, send, log, mail_now)
             return stop("did not start", f"VERDICT: BLOCKED {name}, nothing started: {why}; {f.name} stays in the inbox "
                                          "and none of today's starts is used", 3,
@@ -848,7 +950,9 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
         cost: float | None = 0.0                          # None: a session ended without a figure (it counts at its cap)
         try:
             info = hooks.prepare(work, name, header, text)
-            if header.get("repairs_main") and not suite.get("passed"):
+            if repair:
+                info["repair"] = hooks.refresh_files(work, repair["stop"])
+            if not suite.get("passed"):                   # it started on a red main: it is the one that repairs it
                 (work / "MAIN-SUITE.txt").write_text(main_output_text(suite, now_fn()))
                 extra["main"] = {**{k: suite.get(k) for k in ("sha", "failed", "summary")}, "output_file": saved}
             proof = hooks.prove(root / f"{day.isoformat()}-{name}-box-proof", header, stamp)
@@ -1029,7 +1133,7 @@ def main(argv: list[str] | None = None) -> int:
     hooks = Hooks(claude, env, a.state_dir, a.log_dir, a.etl_url, a.web_url)
     d = run(briefs=a.briefs, out=a.out, state_dir=a.state_dir, log_dir=a.log_dir, hooks=hooks, env=env, wait=not a.no_wait,
             no_push=a.no_push, mail_now=not a.no_mail, time_limit=a.time_limit, cowork_refresh=not a.no_cowork)
-    if d.get("state") in ("ran", "blocked") and not a.no_wait and more_waiting(a.briefs, _now()):
+    if d.get("state") in ("ran", "blocked", "gave way") and not a.no_wait and more_waiting(a.briefs, _now()):
         print("another brief waits: started again at once, on GitHub's main as it is now")
         return AGAIN
     return {"did not start": 3, "could not run": 2}.get(d.get("state"), 0)

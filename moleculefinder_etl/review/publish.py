@@ -68,6 +68,17 @@ both addresses (rule 4).
 A CHANGED LAUNCHD FILE (``scripts/mac/*.plist``) is installed and reloaded after a green publish, only for labels
 ``com.137finder.moleculefinder.*``; a reload that fails puts the old file back (review/launchd.py).
 
+A REFRESH REPAIR (a brief whose header says ``repairs_refresh: true``; brief refresh-repair-2026-12, Garrett 2026-12-28): the
+one kind that may publish before Monday's refresh has succeeded, because it is what lets the refresh succeed. It is BLOCKED
+unless this week's refresh is recorded as stopped on a failed check and its alarm issue is open (``refresh_repair``, asked
+at the start and again before the push). For it alone the gate sets aside exactly two of rule 6's reasons, "Sunday 23:00
+until Monday's refresh" and that one issue; everything else holds it as ever. In exchange it may change less
+(``repair_limits``): the failing test files and the files its header lists with a ``why`` that names the failed check, never
+data, a page, a title, a description or a drawing (``repair_pages``), and every test that runs on main must still run and
+pass (``tests_lost``). And because it goes out before the data it is for, the web's CI sequence runs twice: on main's
+snapshot, and on the stopped data branch's, put in the clone and never committed. The gate never merges the data pull
+request and never starts the refresh: the refresh's own next start does both.
+
 RESUBMITTING A FINISHED BRIEF (``--resubmit <name>``, HOUSEKEEPING-1 line 10, 2026-12-17): a brief the runner finished
 HELD or BLOCKED whose bundles are in ``briefs/done/`` goes through this same gate again, by a person's command or by an
 inbox file that names it (``resubmit:``, PASTED-9), once what stopped it is fixed on ``main``: the brief, its header and its changes file as they were
@@ -80,6 +91,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -283,8 +295,10 @@ def _inside(text: str, globs) -> bool:
     return _match(text, globs)
 
 
-def header_protected(items) -> tuple[list[dict], list[str]]:
-    """The header's ``protected:`` lines, checked: ([{"repo", "path", "why"}], what is wrong)."""
+def header_protected(items, repair: bool = False) -> tuple[list[dict], list[str]]:
+    """The header's ``protected:`` lines, checked: ([{"repo", "path", "why"}], what is wrong). ``repair``: a refresh
+    repair's lines, which name EVERY file it changes besides the failing tests, protected or not: each a whole path (no
+    wildcard), begun with its repository's folder where the lists do not say which one, and never the data."""
     if not isinstance(items, list):
         return [], ["protected: a list of '- path: <a path or glob>' with 'why: <why>'"]
     out, errs = [], []
@@ -301,6 +315,17 @@ def header_protected(items) -> tuple[list[dict], list[str]]:
             errs.append(f"protected: {text}: no why")
         named, rel = split_repo(text)
         repos = [r for r in ([named] if named else ("etl", "web")) if _inside(rel, PROTECTED[r]) or _inside(rel, LISTED_FREELY[r])]
+        if repair and re.search(r"[*?]", rel):
+            errs.append(f"protected: {text}: a refresh repair names each file, never a wildcard")
+            continue
+        if repair and rel.startswith(REPAIR_DATA):
+            errs.append(f"protected: {text}: a refresh repair changes no data (the refresh builds it)")
+            continue
+        if repair and not repos:
+            if not named:
+                errs.append(f"protected: {text}: begin it with moleculefinder-etl/ or moleculefinder-web/")
+                continue
+            repos = [named]
         if not repos:
             errs.append(f"protected: {text} is not on the protected list, so there is nothing to declare")
         elif len(repos) > 1:
@@ -680,12 +705,12 @@ def fits_before_slot(now: dt.datetime, need_s: float) -> bool:
     return now + dt.timedelta(seconds=need_s) <= fix.next_slot(now) - dt.timedelta(seconds=SLOT_CLEAR_S)
 
 
-def dry_run_reasons(now: dt.datetime, state_dir: Path) -> list[str]:
+def dry_run_reasons(now: dt.datetime, state_dir: Path, repair: bool = False) -> list[str]:
     """The weekly dry run holds the weekly lock for about 40 minutes (the news job steps aside while it is held), so
-    it starts only when it ends before the next news slot, never from Sunday 23:00 to Monday's publish, and never while
-    the weekly refresh or the news job runs."""
+    it starts only when it ends before the next news slot, never from Sunday 23:00 to Monday's publish (a refresh repair
+    alone excepted: the same rule its quiet sets aside), and never while the weekly refresh or the news job runs."""
     out = [] if fits_before_slot(now, DRY_RUN_NEED_S) else [f"the dry run needs {DRY_RUN_NEED_S // 60} min clear of a news slot"]
-    w = weekly_reason(state_dir, now)
+    w = None if repair else weekly_reason(state_dir, now)
     out += [w] if w else []
     for lock, what in (("running.lock", "the weekly refresh"), ("news.lock", "the news job")):
         if fix.chem_pid_alive(state_dir / lock / "pid"):
@@ -895,15 +920,194 @@ def parse_session_reason(text: str) -> dict | None:
     return {"folder": m.group("folder"), "pid": int(m.group("pid")), "why": m.group("why")} if m else None
 
 
-def issue_reasons(gh_json=None) -> list[str]:
-    """An open alarm issue: a "FAILED" issue opened by github-actions on either repository."""
+def open_issues(repo: str, gh_json=None) -> list[dict]:
+    raw = gh_json(repo) if gh_json else subprocess.run(
+        [GH, "issue", "list", "--repo", repo, "--state", "open", "--limit", "50", "--json", "number,title,author,labels"],
+        capture_output=True, text=True, timeout=60, check=True, env=fix.job_env({"GH_PROMPT_DISABLED": "1"})).stdout
+    return json.loads(raw or "[]")
+
+
+# ── a refresh repair (brief refresh-repair-2026-12, Garrett 2026-12-28): is there a stopped refresh to repair? ─────────
+#: The weekly refresh's own alarm (scripts/mac/weekly-refresh.sh ``alarm``, filed by mac-alarm.yml).
+REFRESH_ALARM_LABEL, REFRESH_ALARM_TITLE = "refresh-failure", "MoleculeFinder ETL FAILED"
+#: What the refresh writes into its week's state when the website's own check rejects the data or the code.
+STOPPED_LINE = re.compile(r"^stopped (?P<time>\S+) check (?P<etl>etl=\S+) (?P<web>web=\S+) ?(?P<check>.*)$")
+#: vitest's FAIL line in the log the refresh kept (``ci_failure_detail``) and in the state's ``stopped`` line.
+FAILING_FILE = re.compile(r"^\s*(?:FAIL\s+)?(?:\|[^|]*\|\s*)?(\S+\.test\.(?:ts|tsx|mjs|js))(?=\s|$)")
+#: The check's steps that name no test file: a ``why`` then names the step.
+CHECK_STEPS = ("verify-snapshot", "typecheck", "npm test")
+#: Where the stopped data branch is fetched to in a clone, and what every data pull request's branch begins with.
+REPAIR_REF, DATA_BRANCH = "refs/repair/data", "data/snapshot-"
+#: Never in a refresh repair, listed or not: the refresh builds the data.
+REPAIR_DATA = "data/"
+
+
+class NotRepairing(Exception):
+    """A refresh repair with no stopped refresh to repair (or none any more): BLOCKED, with why."""
+
+
+def saved_check(log: Path) -> str:
+    """What the refresh's log kept of the website's failed check: the run, the failed step, the failing tests and the last
+    lines of the step ("" when the log or that part of it cannot be read)."""
+    try:
+        lines = log.read_text(errors="replace").splitlines()
+    except OSError:
+        return ""
+    at = [i for i, ln in enumerate(lines) if ln.endswith("what broke on the website's check:")]
+    if not at:
+        return ""
+    end = next((i for i in range(at[-1], len(lines)) if "] a FAILED CHECK (" in lines[i]), len(lines))
+    return "\n".join(lines[at[-1] + 1:end]).strip() + "\n"
+
+
+def refresh_stop(state_dir: Path, now: dt.datetime) -> tuple[dict | None, str | None]:
+    """(what stopped this week's refresh, None), or (None, why there is nothing to repair). The week is the refresh's own
+    (ISO, UTC). A try the running refresh has just written down does not hide the stop: the refresh takes its line back
+    when it steps aside, and while it runs its lock holds the gate."""
+    week = now.astimezone(dt.UTC).strftime("%G-W%V")
+    try:
+        lines = (state_dir / f"week-{week}").read_text().splitlines()
+    except OSError:
+        return None, f"this week's refresh ({week}) has not run, so it is not stopped on a failed check"
+    if any(ln.startswith("success") for ln in lines):
+        return None, f"this week's refresh ({week}) has succeeded"
+    tries = [ln for ln in lines if ln.startswith(("attempt", "stopped"))]
+    if tries and tries[-1].startswith("attempt") and fix.chem_pid_alive(state_dir / "running.lock" / "pid"):
+        tries.pop()
+    m = STOPPED_LINE.match(tries[-1]) if tries else None
+    if not m:
+        return None, (f"this week's refresh ({week}) is not recorded as stopped on a failed check "
+                      f"(its last line: {_short(tries[-1], 120) if tries else 'none'})")
+    log = next((ln.split(None, 2)[2] for ln in reversed(tries[:-1]) if ln.startswith("attempt") and len(ln.split(None, 2)) == 3), "")
+    output = saved_check(Path(log)) if log else ""
+    found = [FAILING_FILE.match(ln) for ln in [m["check"], *(x for x in output.splitlines() if re.match(r"\s*FAIL\s", x))]]
+    files = list(dict.fromkeys(f.group(1) for f in found if f))
+    return {"week": week, "time": m["time"], "check": m["check"].strip(), "log": log, "output": output, "files": files,
+            "names": [n for f in files for n in (f, Path(f).name)] or [s for s in CHECK_STEPS if s in m["check"]]}, None
+
+
+def refresh_repair(state_dir: Path, now: dt.datetime, gh_json=None) -> dict:
+    """What a refresh repair stands on, now: {"stop", "issue", "problem", "unread"}. ``problem``: why it is not valid (it is
+    BLOCKED). ``unread``: GitHub did not answer, so nothing is set aside yet and the caller waits. ``issue``: the ONE issue
+    that is set aside, the newest open one with the refresh's own label and title (the one mac-alarm.yml comments on)."""
+    stop, why = refresh_stop(state_dir, now)
+    r = {"stop": stop, "issue": None, "problem": why, "unread": None}
+    if why:
+        return r
+    try:
+        mine = [i["number"] for i in open_issues(ETL_GH, gh_json) if i.get("title") == REFRESH_ALARM_TITLE
+                and any(x.get("name") == REFRESH_ALARM_LABEL for x in i.get("labels") or [])]
+    except Exception as e:                                   # noqa: BLE001 (unread is neither open nor closed)
+        r["unread"] = f"the refresh's alarm issue could not be read ({type(e).__name__})"
+        return r
+    if mine:
+        r["issue"] = max(mine)
+    else:
+        r["problem"] = f"the refresh's alarm issue ({REFRESH_ALARM_LABEL}) is not open on {ETL_GH}"
+    return r
+
+
+def names_check(why: str, stop: dict) -> bool:
+    """A header line's ``why`` names the failed check: a failing test's file, or the failed step when no test is named."""
+    return any(n in why for n in stop["names"])
+
+
+def repair_listed(header: dict, stop: dict) -> set[tuple[str, str]]:
+    """The files the header opens to a repair, by their exact paths."""
+    return {(d["repo"], d["path"]) for d in header.get("protected") or [] if names_check(d["why"], stop)}
+
+
+def repair_unnamed(header: dict, stop: dict) -> list[str]:
+    """Each file the header lists with a ``why`` that does not name the failed check."""
+    return [f"moleculefinder-{d['repo']}/{d['path']}" for d in header.get("protected") or [] if not names_check(d["why"], stop)]
+
+
+def repair_limits(repo: str, files: list[dict], header: dict, stop: dict) -> list[str]:
+    """A repair changes only what the failed check needs: a failing test file, or one the header lists for it."""
+    listed, out = repair_listed(header, stop), []
+    for f in files:
+        for p in (f["path"], f.get("old_path")):
+            if p and (p.startswith(REPAIR_DATA) or not ((repo == "web" and p in stop["files"]) or (repo, p) in listed)):
+                out.append(f"a refresh repair changes only what the failed check needs: {repo} {p} is neither a failing test "
+                           "file nor listed in the header with a why that names the check")
+                break
+    return out
+
+
+def page_prints(app: Path) -> dict[str, str]:
+    """What each built page shows, as one fingerprint a page: its words, as the reader walk reads them, and its drawings.
+    (Not the file: a build's script names move with any code change.)"""
+    from .walk import html_probe
+    out = {}
+    for f in sorted(app.rglob("*.html")) if app.is_dir() else []:
+        raw = f.read_text(errors="replace")
+        shown = [[b["text"] for b in html_probe(raw, openable=True)["blocks"]], re.findall(r"<svg\b.*?</svg>", raw, re.DOTALL)]
+        out[spelling_check.page_of(app, f)] = hashlib.sha256(json.dumps(shown).encode()).hexdigest()
+    return out
+
+
+def repair_pages(main: dict[str, str], tip: dict[str, str], frozen: list[dict], shown: int = 10) -> list[str]:
+    """A repair changes no page, title, description or drawing: every page both builds hold must show the same."""
+    moved = sorted({p for p in set(main) & set(tip) if main[p] != tip[p]} | {d["page"] for d in frozen})
+    return [f"a refresh repair changes no page: {p} does not read as on main" for p in moved[:shown]] + (
+        [f"a refresh repair changes no page: {len(moved) - shown} more changed"] if len(moved) > shown else [])
+
+
+def tests_lost(repo: str, main: dict[str, list], tip: dict[str, list], shown: int = 10) -> list[str]:
+    """A repair deletes and skips no test: each test that ran on main (passed or failed) ran and passed on the branch, as
+    many times. A test renamed reads as one lost: a person looks."""
+    lost = [t for t, (passed, failed, _) in sorted(main.items()) if tip.get(t, [0, 0, 0])[0] < passed + failed]
+    return [f"a refresh repair deletes or skips no test ({repo}): {_short(t, 200)} ran on main and did not run and pass here"
+            for t in lost[:shown]] + ([f"a refresh repair deletes or skips no test ({repo}): {len(lost) - shown} more"]
+                                      if len(lost) > shown else [])
+
+
+def read_vitest(report: Path, web: Path) -> dict[str, list]:
+    """vitest's JSON report as {file > test: [passed, failed, skipped]}."""
+    out: dict[str, list] = {}
+    for f in json.loads(report.read_text())["testResults"]:
+        rel = os.path.relpath(os.path.realpath(f["name"]), os.path.realpath(web))
+        for a in f["assertionResults"]:
+            n = out.setdefault(f"{rel} > {a['fullName']}", [0, 0, 0])
+            n[{"passed": 0, "failed": 1}.get(a["status"], 2)] += 1
+    return out
+
+
+def read_junit(report: Path) -> dict[str, list]:
+    """pytest's JUnit report as {module::test: [passed, failed, skipped]}."""
+    import xml.etree.ElementTree as ET_
+    out: dict[str, list] = {}
+    for c in ET_.parse(report).getroot().iter("testcase"):
+        n = out.setdefault(f"{c.get('classname')}::{c.get('name')}", [0, 0, 0])
+        kinds = {k.tag for k in c}
+        n[1 if kinds & {"failure", "error"} else 2 if "skipped" in kinds else 0] += 1
+    return out
+
+
+def fetch_data(web: Path, url: str, data: dict) -> None:
+    """The stopped data branch, read only, into a clone's own ``REPAIR_REF`` (never a branch, never pushed)."""
+    _g(web, "fetch", "--quiet", "--no-tags", url, f"+refs/heads/{data['branch']}:{REPAIR_REF}", timeout=900)
+    if _g(web, "rev-parse", REPAIR_REF) != data["sha"]:
+        raise GateError(f"the data branch {data['branch']} moved while it was read")
+
+
+def unpack_data(web: Path, dest: Path) -> None:
+    """The data branch's ``data/snapshots``, as files under ``dest``."""
+    shutil.rmtree(dest / "data" / "snapshots", ignore_errors=True)
+    arc = subprocess.run(["git", "archive", REPAIR_REF, "data/snapshots"], cwd=str(web), capture_output=True, check=True, timeout=300)
+    dest.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["tar", "-x", "-C", str(dest)], input=arc.stdout, check=True, timeout=300)
+
+
+def issue_reasons(gh_json=None, aside: int | None = None) -> list[str]:
+    """An open alarm issue: a "FAILED" issue opened by github-actions on either repository. ``aside``: the number of the
+    one issue on the ETL's repository a refresh repair sets aside."""
     out = []
     for repo in (ETL_GH, WEB_GH):
         try:
-            raw = gh_json(repo) if gh_json else subprocess.run(
-                [GH, "issue", "list", "--repo", repo, "--state", "open", "--limit", "50", "--json", "number,title,author"],
-                capture_output=True, text=True, timeout=60, check=True, env=fix.job_env({"GH_PROMPT_DISABLED": "1"})).stdout
-            for i in json.loads(raw or "[]"):
+            for i in open_issues(repo, gh_json):
+                if aside is not None and repo == ETL_GH and i.get("number") == aside:
+                    continue
                 if "github-actions" in str((i.get("author") or {}).get("login")) and "FAILED" in str(i.get("title")):
                     out.append(f"an alarm issue is open: {repo} #{i.get('number')} \"{_short(i.get('title'), 80)}\"")
         except Exception as e:                               # noqa: BLE001 (unread is not quiet)
@@ -926,8 +1130,10 @@ def level_reasons(levels=None) -> list[str]:
 
 
 def quiet_reasons(now: dt.datetime, state_dir: Path, briefs: Path, own_locks: tuple[str, ...] = (), *,
-                  issues=None, levels=None, sessions=None) -> list[str]:
-    """Rule 6 and 7 together: every reason the gate may not publish now (an empty list: it may)."""
+                  issues=None, levels=None, sessions=None, repair: dict | None = None) -> list[str]:
+    """Rule 6 and 7 together: every reason the gate may not publish now (an empty list: it may). ``repair``: a refresh
+    repair's ``refresh_repair``; only when it is valid are exactly two reasons set aside, the Monday rule and its issue."""
+    aside = repair["issue"] if repair and not repair["problem"] and not repair["unread"] else None
     out = []
     s = stop_reason(briefs)
     if s:
@@ -939,11 +1145,11 @@ def quiet_reasons(now: dt.datetime, state_dir: Path, briefs: Path, own_locks: tu
     if r:
         out.append(r)
     r = weekly_reason(state_dir, now)
-    if r:
+    if r and aside is None:
         out.append(r)
     out += lock_reasons(state_dir, own_locks)
     out += sessions if sessions is not None else session_reasons(now=now)      # PASTED-1 line 6: idle is not a reason
-    out += issue_reasons(issues)
+    out += issue_reasons(issues, aside)
     out += level_reasons(levels)
     return out
 
@@ -964,8 +1170,39 @@ class Ops:
     def sleep(self, s: float) -> None:
         time.sleep(s)
 
-    def quiet(self, now: dt.datetime, briefs: Path, own: tuple[str, ...]) -> list[str]:
-        return quiet_reasons(now, self.state_dir, briefs, own)
+    def quiet(self, now: dt.datetime, briefs: Path, own: tuple[str, ...], repair: dict | None = None) -> list[str]:
+        return quiet_reasons(now, self.state_dir, briefs, own, repair=repair)
+
+    # ── a refresh repair ──
+    def repair(self, now: dt.datetime) -> dict:
+        return refresh_repair(self.state_dir, now)
+
+    def data_branch(self) -> dict | None:
+        """The stopped refresh's data pull request, found as the refresh finds it (the lowest open ``data/snapshot-*``)."""
+        prs = json.loads(_gh(["pr", "list", "--repo", WEB_GH, "--state", "open", "--limit", "50", "--json",
+                              "number,headRefName,headRefOid"]) or "[]")
+        prs = sorted((p for p in prs if p["headRefName"].startswith(DATA_BRANCH)), key=lambda p: p["number"])
+        return {"number": prs[0]["number"], "branch": prs[0]["headRefName"], "sha": prs[0]["headRefOid"]} if prs else None
+
+    def web_data_checks(self, web: Path, tools: Path) -> dict:
+        """The CI sequence again, on the clone as it stands: the stopped data branch's snapshot is in it."""
+        return web_build(web, tools, "data", ci=True, log=self.log)
+
+    def tests_ran(self, repo: str, clone: Path, tools: Path, label: str) -> dict[str, list]:
+        """Every test of the clone as it stands, by name: {test: [passed, failed, skipped]}. A red suite is ``rule 1``'s."""
+        report = tools / f"tests-{repo}-{label}"
+        self.log(f"── the {repo}'s tests by name ({label})")
+        if repo == "web":
+            s = _sh(["npm", "test", "--", "--reporter=json", f"--outputFile={report}"], clone, 3600)
+        else:
+            s = _sh([str(clone / ".venv" / "bin" / "python3"), "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                     f"--junitxml={report}"], clone, 3600)
+        if not report.exists():
+            raise GateError(f"the {repo}'s tests could not be listed ({label}): {_short(s['tail'], 200)}")
+        ran = read_vitest(report, clone) if repo == "web" else read_junit(report)
+        if not ran:
+            raise GateError(f"the {repo}'s tests could not be listed ({label}): none ran")
+        return ran
 
     # ── the checks (rule 1) ──
     def etl_checks(self, etl: Path, base: str) -> dict:
@@ -1339,6 +1576,9 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
         log(msg)
 
     permits = Permits(cand)
+    header = cand.get("header") or {}
+    repairs = cand["kind"] == "brief" and bool(header.get("repairs_refresh"))
+    stop: dict = {}                            # a refresh repair's: what stopped the refresh (``refresh_stop``)
 
     def finish(verdict: str) -> dict:
         res["verdict"] = verdict
@@ -1379,6 +1619,12 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
         tools = work / "tools"
         tools.mkdir()
         res["work"] = str(work)
+        if repairs:
+            now_ = repairing(ops)
+            stop = now_["stop"]
+            res["repair"] = {**{k: stop[k] for k in ("week", "time", "check", "files")}, "issue": now_["issue"]}
+            say(f"a refresh repair: {stop['week']} stopped on {stop['check']}; the alarm issue it sets aside: "
+                f"#{now_['issue'] or '(not read yet)'}")
         say("── the clones of GitHub's main, the candidate's branches fetched and merged --no-ff")
         repos = prepare(work, cand, urls, log)
         res["repos"] = {r: {k: (str(v) if isinstance(v, Path) else v) for k, v in i.items() if k != "path"}
@@ -1395,7 +1641,10 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
         # ── the static rules (5, and the commits' authorship) ──
         identity = fix.git_identity()
         for r, i in repos.items():
-            res["held"] += protected_changes(r, i["files"], permits) + tests_deleted(r, i["files"], permits)
+            # (no approval lets a refresh repair delete a test)
+            res["held"] += protected_changes(r, i["files"], permits) + tests_deleted(r, i["files"], None if repairs else permits)
+            if repairs:
+                res["held"] += repair_limits(r, i["files"], header, stop)
             res["blocked"] += audit_commits(r, i, identity)
         if repos["etl"]["changed"] and any(f["path"] == HOLDS_PATH for f in repos["etl"]["files"]):
             base_t = _g(etl, "show", f"{repos['etl']['base']}:{HOLDS_PATH}", check=False)
@@ -1417,20 +1666,35 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
             uncovered = [b for b in bad if not permits.drawing_covered(b)]
             res["held"] += [f"a drawing would change: {b}" for b in uncovered]
             say(f"the drawing guard against main: {len(bad)} listed" + (f", {len(bad) - len(uncovered)} of them approved" if bad else ""))
+            if repairs and e.get("passed"):
+                tip_ran = ops.tests_ran("etl", etl, tools, "branch")
+                _g(etl, "checkout", "--quiet", "--force", "--detach", repos["etl"]["base"])
+                main_ran = ops.tests_ran("etl", etl, tools, "main")
+                _g(etl, "checkout", "--quiet", "--force", "gate")
+                res["held"] += tests_lost("etl", main_ran, tip_ran)
         else:
             res["etl"] = {"passed": True, "note": "the ETL is unchanged (main)"}
-        ok, diff = _snapshot_equal(etl, web)
-        res["snapshot_equal"] = ok
-        if not ok:
-            res["blocked"].append(f"the web's snapshot differs from the ETL's (sync-data was not committed): {diff}")
+        # (a refresh repair goes out before its data: main's web holds last week's snapshot and the ETL this week's, so the
+        # snapshot held to the ETL's is the stopped data branch's, below, and the web's own may not change: repair_limits)
+        if not repairs:
+            ok, diff = _snapshot_equal(etl, web)
+            res["snapshot_equal"] = ok
+            if not ok:
+                res["blocked"].append(f"the web's snapshot differs from the ETL's (sync-data was not committed): {diff}")
         # ── the web (rule 1, 3 and 4) ──
-        if repos["web"]["changed"]:
+        if repos["web"]["changed"] or repairs:
+            shows, ran, app = {}, {}, web / ".next" / "server" / "app"
             ops.web_prepare(web, repos["web"]["base"], tools)
             _g(web, "checkout", "--quiet", "--detach", repos["web"]["base"])
             m = ops.web_main(web, tools)
+            if repairs and m.get("passed"):
+                shows["main"], ran["main"] = page_prints(app), ops.tests_ran("web", web, tools, "main")
             _g(web, "checkout", "--quiet", "--force", "gate")
             w = ops.web_checks(web, tools) if m.get("passed") else {"passed": False, "failed": ["not run: main's build failed"]}
             res["web"] = {"main": m, "branch": w}
+            if repairs and w.get("passed"):
+                shows["branch"], ran["branch"] = page_prints(app), ops.tests_ran("web", web, tools, "branch")
+                res["held"] += tests_lost("web", ran["main"], ran["branch"])
             if not m.get("passed"):
                 res["blocked"].append("main's web build failed: " + "; ".join(m.get("failed") or [])[:300])
             res["blocked"] += w.get("failed") or []
@@ -1441,6 +1705,8 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
                 res["frozen"] = diffs
                 res["held"] += frozen_problems(diffs, cand.get("changes"), cand.get("brief"),
                                                int((cand.get("header") or {}).get("titles_limit") or 0))
+                if repairs:
+                    res["held"] += repair_pages(shows["main"], shows["branch"], diffs)
                 prod = ops.production_sitemap()
                 if prod is None:
                     res["blocked"].append("production's sitemap could not be read")
@@ -1458,6 +1724,12 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
                 res["held"] += spelling_check.held_reasons(found)
                 say(f"the spelling check: {len(found)} British form(s) on "
                     f"{len({f['page'] for f in found})} of {n_read} built pages")
+                if repairs:
+                    d = on_stopped_data(ops, etl, web, tools, urls["web"], res)
+                    res["web"]["data"] = d
+                    res["blocked"] += [f"on the stopped data branch's snapshot: {x}" for x in d.get("failed") or []]
+                    say("the web checks on the stopped data branch's snapshot: " + (
+                        "passed" if d.get("passed") else "FAILED: " + "; ".join(d.get("failed") or ["(no reason recorded)"])))
             say("the web checks: " + ("passed" if w.get("passed") else "FAILED: " + "; ".join(w.get("failed") or ["(no reason recorded)"])))
         else:
             res["web"] = {"note": "the web is unchanged (main)"}
@@ -1465,7 +1737,7 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
         if repos["etl"]["changed"] and not res["blocked"]:
             cap = _cap(ops, DRY_RUN_MAX_WAIT_S, hard_end, DRY_RUN_NEED_S + PUBLISH_NEED_S)
             # a real wait even in a rehearsal: the dry run holds the weekly lock, and the news job steps aside for it
-            waited = _wait(ops, lambda now: dry_run_reasons(now, state_dir), cap, False, say)
+            waited = _wait(ops, lambda now: dry_run_reasons(now, state_dir, repairs), cap, False, say)
             if waited:
                 res["held"].append("the weekly dry run found no quiet window in "
                                    f"{DRY_RUN_MAX_WAIT_S // 3600} h: " + "; ".join(waited))
@@ -1487,6 +1759,9 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
         # ── every check holds: quiet (rule 6), the ledger (rule 7), then publish ──
         return publish(res, repos, cand, ops, briefs, state_dir, no_push, _cap(ops, max_wait_s, hard_end, PUBLISH_NEED_S),
                        own_locks + (LOCK,), say, finish)
+    except NotRepairing as e:
+        res["blocked"].append(str(e))
+        return finish("BLOCKED")
     except (GateError, fix.PrepError, subprocess.SubprocessError, OSError, RuntimeError) as e:
         res["blocked"].append(f"the gate could not finish: {type(e).__name__}: {_short(e, 300)}")
         return finish("BLOCKED")
@@ -1495,6 +1770,33 @@ def run(cand: dict, *, ops: Ops | None = None, out: Path, briefs: Path = BRIEFS,
             shutil.rmtree(lock, ignore_errors=True)
         if not keep_work:
             tidy(work)
+
+
+def repairing(ops: Ops) -> dict:
+    """The stopped refresh this repair is for, as it stands now; ``NotRepairing`` (BLOCKED) when there is none any more."""
+    r = ops.repair(ops.now())
+    if r["problem"]:
+        raise NotRepairing(f"not a refresh repair now: {r['problem']}")
+    return r
+
+
+def on_stopped_data(ops: Ops, etl: Path, web: Path, tools: Path, url: str, res: dict) -> dict:
+    """The web's CI sequence on the merge with the stopped data branch's snapshot in place of main's, then main's put back:
+    nothing is committed. That snapshot must be the one the ETL holds, or it is not what the refresh will ship."""
+    data = ops.data_branch()
+    if not data:
+        return {"passed": False, "failed": [f"no open data pull request ({DATA_BRANCH}...) to read it from"]}
+    res["repair"]["data"] = data
+    fetch_data(web, url, data)
+    try:
+        unpack_data(web, web)
+        same, diff = _snapshot_equal(etl, web)
+        if not same:
+            return {"passed": False, "failed": [f"{data['branch']} does not hold the ETL's snapshot: {diff}"]}
+        return ops.web_data_checks(web, tools)
+    finally:
+        shutil.rmtree(web / "data" / "snapshots", ignore_errors=True)
+        _g(web, "checkout", "--quiet", "HEAD", "--", "data/snapshots")
 
 
 def migration_notes(res: dict) -> list[str]:
@@ -1557,12 +1859,24 @@ def _wait(ops: Ops, reasons_fn, max_wait_s: float, no_push: bool, say) -> list[s
 
 def publish(res: dict, repos: dict, cand: dict, ops: Ops, briefs: Path, state_dir: Path, no_push: bool,
             max_wait_s: float, own: tuple[str, ...], say, finish) -> dict:
-    why = _wait(ops, lambda now: ops.quiet(now, briefs, own) + (
+    def quiet(now: dt.datetime) -> list[str]:
+        if "repair" not in res:
+            return ops.quiet(now, briefs, own)
+        r = repairing(ops)                                   # asked again at every look: no repair once the stop is over
+        if r["stop"]["time"] != res["repair"]["time"]:
+            raise NotRepairing(f"not a refresh repair now: the refresh has stopped again ({r['stop']['time']}, "
+                               f"{r['stop']['check']}) since these checks began")
+        res["repair"]["issue"] = r["issue"]
+        return ops.quiet(now, briefs, own, repair=r) + ([r["unread"]] if r["unread"] else [])
+
+    why = _wait(ops, lambda now: quiet(now) + (
         ["the job's own time limit leaves no room to publish and watch the smoke"] if max_wait_s < 0 else []),
         max(max_wait_s, 0), no_push, say)
     if why:
         res["held"].append(f"not quiet after waiting {max(max_wait_s, 0) / 3600:.1f} h: " + "; ".join(why))
         return finish("HELD")
+    if "repair" in res:
+        say(f"set aside for this refresh repair, and nothing else: the Monday rule and the alarm issue #{res['repair']['issue']}")
     pushed = {r: i for r, i in repos.items() if i["changed"]}
     entry = {"id": f"{ops.now():%Y%m%d-%H%M%S}-{cand['name']}", "day": ops.now().date().isoformat(),
              "time": ops.now().isoformat(timespec="seconds"), "kind": cand["kind"], "name": cand["name"],
@@ -1709,6 +2023,8 @@ def render_md(res: dict) -> str:
     L = [f"GATE: {res['verdict']}", "", f"# The publish gate: {res['kind']} {res['name']}", "",
          f"Started {res.get('started')}, finished {res.get('finished')}." + (" A rehearsal: --no-push." if res.get("no_push") else ""),
          ""]
+    if res.get("repair"):
+        L += [f"A refresh repair: {res['repair']['week']} stopped on {res['repair']['check']} (alarm issue #{res['repair']['issue']}).", ""]
     if res.get("reasons"):
         L += ["## Why", ""] + [f"- {x}" for x in res["reasons"]] + [""]
     if res.get("notes"):
@@ -1720,7 +2036,7 @@ def render_md(res: dict) -> str:
     for part in ("etl",):
         for s in (res.get(part) or {}).get("steps") or []:
             L.append(f"- the ETL: {s['step']}: {'ok' if s.get('ok') else 'FAILED'} {_short(s.get('summary'), 200)}")
-    for part in ("main", "branch"):
+    for part in ("main", "branch", "data"):
         for s in ((res.get("web") or {}).get(part) or {}).get("steps") or []:
             L.append(f"- the web ({part}): {s['step']}: {'ok' if s.get('ok') else 'FAILED'} {_short(s.get('summary'), 200)}")
     if res.get("dry_run"):

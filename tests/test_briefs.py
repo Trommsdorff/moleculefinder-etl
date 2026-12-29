@@ -579,6 +579,232 @@ def test_the_start_waits_for_rule_6_but_not_for_the_publish_ledger(tmp_path):
     assert any("news slot" in x for x in briefs.start_reasons(t.replace(minute=0), tmp_path / "state", b, **kw))
 
 
+# ═══ A REFRESH REPAIR (brief refresh-repair-2026-12) ════════════════════════════════════════════════════════════════
+MONDAY = dt.datetime(2026, 12, 21, 14, 7, tzinfo=ET)        # the refresh stopped on a failed check that morning
+FAILING = "lib/a.test.ts"
+REFRESH = HEADER.replace("wording-test", "repair-refresh").replace("spend_cap_usd: 5", f"""spend_cap_usd: 5
+repairs_refresh: true
+protected:
+  - path: moleculefinder-web/lib/dose.ts
+    why: "{FAILING} reads its table from here"
+  - path: moleculefinder-etl/tests/test_dose.py
+    why: "holds the same table as {FAILING}"
+""".rstrip())
+STOP = {"week": "2026-W52", "time": "2026-12-21T08:10:00Z", "check": f"{FAILING} > the dose table", "log": "/x/refresh.log",
+        "output": f"FAIL  {FAILING} > the dose table\nexpected 3 to be 2\n", "files": [FAILING], "names": [FAILING, "a.test.ts"]}
+REPAIRING = {"stop": STOP, "issue": 41, "problem": None, "unread": None}
+MAIN_RED = {"passed": False, "sha": "abc1234", "summary": "1 failed", "error": None, "output": "=== FAILURES ===\nassert 3 == 2\n",
+            "failed": ["tests/test_dose.py::test_rows"]}
+
+
+class RepairHooks(Hooks):
+    """Also: the web's origin has a data branch, and the real ``refresh_files`` reads it."""
+
+    def __init__(self, tmp: Path, **kw):
+        kw.setdefault("commit", {"web": {FAILING: "repaired\n"}})
+        super().__init__(tmp, **kw)
+        seed = tmp / "seed-web"
+        _git(seed, "checkout", "-q", "-b", "data/snapshot-2026-12-21")
+        (seed / "data" / "snapshots").mkdir(parents=True)
+        (seed / "data" / "snapshots" / "index.json").write_text('["this week"]\n')
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-qm", "data")
+        _git(seed, "push", "-q", str(self.urls["web"]), "HEAD:refs/heads/data/snapshot-2026-12-21")
+        self.data = {"number": 12, "branch": "data/snapshot-2026-12-21", "sha": _git(seed, "rev-parse", "HEAD")}
+        self.info = None
+
+    def refresh_files(self, work, stop):
+        self.calls.append("refresh_files")
+        return briefs.refresh_files(work, stop, self.data, str(self.urls["web"]))
+
+    def session(self, work, info, header, limit_s, slog):
+        self.info, self.files = info, sorted(p.name for p in work.iterdir())
+        self.manifest = briefs.manifest(work, header["name"], header, info, MONDAY)
+        return super().session(work, info, header, limit_s, slog)
+
+
+@pytest.fixture
+def r(w):
+    """The runner on that Monday: ``r.go(hooks, repair=...)``; ``r.quiets`` is what its quiet function was asked."""
+    w.quiets = []
+
+    def go(hooks, repair=REPAIRING, why=lambda t, rep: [], **kw):
+        def quiet(t, **k):
+            w.quiets.append(k)
+            return why(t, k.get("repair"))
+        kw.setdefault("now_fn", lambda: MONDAY)
+        return w.run(hooks, quiet=quiet, repair_fn=repair if callable(repair) else lambda t: repair, **kw)
+    w.go = go
+    w.put("repair.md", REFRESH)
+    return w
+
+
+@pytest.mark.parametrize("find,put,words", [
+    ("repairs_refresh: true", "repairs_refresh: maybe", "repairs_refresh: true or false"),
+    ("titles_descriptions_limit: 0", "titles_descriptions_limit: 1", "changes no title or description"),
+    ("pages: []", "pages:\n  - add: /in/x\n    ruling: 2026-12-01", "adds and removes no page"),
+    ("spend_cap_usd: 5", ("spend_cap_usd: 5\napprovals:\n  - kind: drawing\n    what: [caffeine]\n    date: 2026-12-01\n"
+                          "    words: \"yes\""), "changes no drawing"),
+    ("moleculefinder-web/lib/dose.ts", "moleculefinder-web/lib/*.ts", "never a wildcard"),
+    ("moleculefinder-web/lib/dose.ts", "moleculefinder-web/data/snapshots/index.json", "no data"),
+])
+def test_a_refresh_repair_s_header_and_what_it_may_not_ask_for(find, put, words):
+    h = briefs.parse_header(REFRESH, MONDAY.date())
+    assert h["repairs_refresh"] is True and [d["repo"] for d in h["protected"]] == ["web", "etl"]
+    assert "repairs_refresh" not in briefs.parse_header(REFRESH.replace("repairs_refresh: true", "repairs_refresh: false").replace(
+        "moleculefinder-web/lib/dose.ts", "vercel.json").replace("moleculefinder-etl/tests/test_dose.py", "tests/test_briefs.py"), MONDAY.date())
+    with pytest.raises(briefs.HeaderError, match=re.escape(words)):
+        briefs.parse_header(REFRESH.replace(find, put), MONDAY.date())
+
+
+def test_a_refresh_repair_starts_with_the_check_s_output_and_the_data_branch_s_snapshot(r):
+    h = RepairHooks(r.tmp)
+    d = r.go(h)
+    assert d["verdict"].startswith("VERDICT: DEPLOYED repair-refresh"), d
+    assert h.calls == ["main_suite", "prepare", "refresh_files", "prove", "session", "gate"]
+    assert r.quiets == [{"repair": REPAIRING}] and h.cands[0]["header"]["repairs_refresh"] is True
+    work = r.tmp / "brief-work" / f"{MONDAY.date()}-repair-refresh"
+    assert "expected 3 to be 2" in (work / "REFRESH-CHECK.txt").read_text() and "2026-W52" in (work / "REFRESH-CHECK.txt").read_text()
+    assert (work / "REFRESH-DATA" / "data" / "snapshots" / "index.json").read_text() == '["this week"]\n'
+    assert {"REFRESH-CHECK.txt", "REFRESH-DATA"} <= set(h.files) and "MAIN-SUITE.txt" not in h.files
+    for words in ("REFRESH-CHECK.txt", "REFRESH-DATA/data/snapshots/", FAILING, "moleculefinder-web/lib/dose.ts", publish.REPAIR_REF,
+                  "none deleted, skipped or renamed", "differs from the ETL's"):
+        assert words in h.manifest, words
+
+
+def test_the_manifest_s_two_commands_put_the_data_in_and_take_it_out_again(r):
+    h = RepairHooks(r.tmp)
+    r.go(h)
+    web = r.tmp / "brief-work" / f"{MONDAY.date()}-repair-refresh" / "moleculefinder-web"
+    cmds = re.findall(r"`git (restore [^`]+)`", h.manifest)
+    assert len(cmds) == 2
+    (web / "data" / "snapshots").mkdir(parents=True)
+    (web / "data" / "snapshots" / "index.json").write_text('["last week"]\n')
+    _git(web, "add", "-A")
+    _git(web, "commit", "-qm", "main's own snapshot")
+    _git(web, *cmds[0].split())
+    assert (web / "data" / "snapshots" / "index.json").read_text() == '["this week"]\n'
+    _git(web, *cmds[1].split())
+    assert (web / "data" / "snapshots" / "index.json").read_text() == '["last week"]\n' and _git(web, "status", "--porcelain") == ""
+
+
+@pytest.mark.parametrize("lost,words", [("output", "saved output could not be read"), ("data", "no open data pull request")])
+def test_a_refresh_repair_without_its_two_files_starts_no_session(r, lost, words):
+    h = RepairHooks(r.tmp)
+    if lost == "data":
+        h.data = None
+    d = r.go(h, repair={**REPAIRING, "stop": {**STOP, "output": ""}} if lost == "output" else REPAIRING)
+    assert d["verdict"].startswith("VERDICT: BLOCKED") and words in (r.b / "done" / "repair-refresh-REPORT.md").read_text()
+    assert "session" not in h.calls and "gate" not in h.calls
+
+
+def test_github_failing_while_the_files_are_gathered_is_a_reason_not_a_crash(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish, "_gh", lambda args: (_ for _ in ()).throw(RuntimeError("HTTP 502")))
+    with pytest.raises(fix.PrepError, match="could not be read: HTTP 502"):
+        briefs.Hooks(None, {}, tmp_path, tmp_path, log=lambda *a: None).refresh_files(tmp_path, STOP)
+
+
+def test_a_repair_with_nothing_to_repair_is_blocked_with_the_reason_and_uses_no_start(r):
+    why = "this week's refresh (2026-W52) has succeeded"
+    h = RepairHooks(r.tmp)
+    d = r.go(h, repair={"stop": None, "issue": None, "problem": why, "unread": None})
+    assert d["state"] == "blocked" and why in d["verdict"] and h.calls == []
+    assert why in (r.b / "done" / "repair-refresh-REPORT.md").read_text() and why in r.sent[-1]["text"]
+    assert briefs.started_today(r.b, MONDAY.date()) is None and not list((r.b / "inbox").iterdir())
+
+
+def test_the_runner_itself_reads_the_week_s_state_when_it_is_given_no_stand_in(r):
+    d = r.run(RepairHooks(r.tmp), quiet=lambda t, **k: [], now_fn=lambda: MONDAY)
+    assert d["state"] == "blocked" and "this week's refresh (2026-W52) has not run" in d["verdict"]
+
+
+def test_a_repair_whose_why_does_not_name_the_failed_check_is_blocked_at_the_start(r):
+    r.put("repair.md", REFRESH.replace(f"{FAILING} reads its table from here", "a tidier table"))
+    h = RepairHooks(r.tmp)
+    d = r.go(h)
+    assert d["state"] == "blocked" and "moleculefinder-web/lib/dose.ts" in d["verdict"] and FAILING in d["verdict"] and h.calls == []
+    assert "test_dose.py" not in d["verdict"]
+
+
+def test_a_repair_waits_while_the_alarm_issue_cannot_be_read(r):
+    asked = []
+
+    def repair(t):
+        asked.append(t)
+        return REPAIRING if len(asked) > 2 else {**REPAIRING, "issue": None, "unread": "the refresh's alarm issue could not be read"}
+    d = r.go(RepairHooks(r.tmp), repair=repair)
+    assert len(asked) == 3 and d["verdict"].startswith("VERDICT: DEPLOYED")
+
+
+def test_a_repair_still_waits_for_every_other_reason_and_an_ordinary_brief_is_asked_as_before(r):
+    d = r.go(RepairHooks(r.tmp), why=lambda t, rep: ["the news job is running"],
+             now_fn=iter([MONDAY, MONDAY, *(MONDAY.replace(hour=22, minute=n) for n in range(1, 9))]).__next__)
+    assert d["state"] == "did not start" and "the news job is running" in d["verdict"]
+    assert (r.b / "inbox" / "repair.md").exists()
+    (r.b / "inbox" / "repair.md").unlink()
+    r.put()
+    r.quiets.clear()
+    (r.tmp / "o").mkdir()
+    r.go(Hooks(r.tmp / "o"), repair=lambda t: pytest.fail("an ordinary brief asked about the refresh"))
+    assert r.quiets == [{}]
+
+
+def test_a_refresh_repair_goes_before_a_repair_of_main_and_every_older_brief(r):
+    r.put("a-old.md")
+    r.put("b-main.md", HEADER.replace("wording-test", "repair-main").replace("spend_cap_usd: 5", "spend_cap_usd: 5\nrepairs_main: true"))
+    for n, name in enumerate(("a-old.md", "b-main.md", "repair.md")):
+        os.utime(r.b / "inbox" / name, (1_900_000_000 + n, 1_900_000_000 + n))
+    assert briefs.oldest(r.b).name == "repair.md"
+    (r.b / "inbox" / "repair.md").unlink()
+    assert briefs.oldest(r.b).name == "b-main.md"
+
+
+def test_a_red_main_starts_a_refresh_repair_only_when_it_is_the_same_failure(r):
+    h = RepairHooks(r.tmp)
+    h.suite = {**MAIN_RED, "failed": [*MAIN_RED["failed"], "tests/test_other.py::test_b"]}
+    d = r.go(h)
+    assert d["state"] == "did not start" and h.calls == ["main_suite"]
+    assert "not listed in the header of this refresh repair: tests/test_other.py" in d["verdict"] and "test_dose.py;" not in d["verdict"]
+    assert (r.b / "inbox" / "repair.md").exists() and briefs.started_today(r.b, MONDAY.date()) is None
+    # a main that could not be checked is no failure of the refresh's
+    h.suite, h.calls = {**MAIN_RED, "failed": [], "error": "main could not be checked: no network"}, []
+    assert r.go(h)["state"] == "did not start" and h.calls == ["main_suite"]
+    # the same failure: it starts, with main's failing output in its folder too
+    h.suite, h.calls = dict(MAIN_RED), []
+    assert r.go(h)["verdict"].startswith("VERDICT: DEPLOYED repair-refresh")
+    assert "MAIN-SUITE.txt" in h.files and "REFRESH-CHECK.txt" in h.files
+
+
+def test_a_runner_waiting_with_another_brief_gives_way_to_a_refresh_repair(r):
+    """On a stopped Monday an ordinary brief waits for the refresh all day: the repair must not wait behind it."""
+    (r.b / "inbox" / "repair.md").unlink()
+    r.put()
+
+    def why(t, rep):
+        r.put("repair.md", REFRESH)
+        return ["Monday's weekly refresh has not succeeded"]
+    h = RepairHooks(r.tmp)
+    d = r.go(h, why=why, now_fn=iter([MONDAY.replace(hour=21, minute=n) for n in range(50, 60)]
+                                     + [MONDAY.replace(hour=22, minute=n) for n in range(1, 9)]).__next__)
+    assert d["state"] == "gave way" and h.calls == [] and (r.b / "inbox" / "wording.md").exists()
+    assert briefs.more_waiting(r.b, MONDAY) and briefs.oldest(r.b).name == "repair.md"
+    # not when the day has no room for it
+    for n in range(briefs.BRIEFS_A_DAY - 1):
+        briefs.record_start(r.b, MONDAY.date(), f"x{n}", MONDAY, 1.0)
+    assert briefs.repair_arrived(r.b, r.b / "inbox" / "wording.md", MONDAY.date())
+    briefs.record_start(r.b, MONDAY.date(), "last", MONDAY, 1.0)
+    assert not briefs.repair_arrived(r.b, r.b / "inbox" / "wording.md", MONDAY.date())
+
+
+def test_a_runner_that_gave_way_is_started_again_at_once(r, monkeypatch):
+    monkeypatch.setattr(briefs, "run", lambda **kw: {"state": "gave way"})
+    monkeypatch.setattr(briefs, "_now", lambda: MONDAY)
+    monkeypatch.setattr(briefs.chem, "find_claude", lambda p: "claude")
+    monkeypatch.setattr(briefs.chem, "read_env", lambda f: {})
+    args = ["--briefs", str(r.b), "--out", str(r.out), "--state-dir", str(r.tmp / "state"), "--log-dir", str(r.tmp / "logs")]
+    assert briefs.main(args) == briefs.AGAIN
+
+
 # ═══ the box, the job, the instructions ═════════════════════════════════════════════════════════════════════════════
 def test_the_brief_session_runs_in_the_fix_agent_s_box_with_its_spend_cap_and_the_gate_s_protected_files(tmp_path):
     work, venv = tmp_path / "w", tmp_path / "v"
