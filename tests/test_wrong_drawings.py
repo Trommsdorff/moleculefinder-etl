@@ -35,7 +35,7 @@ LATTICES = {  # slug: (PubChem's formula, PubChem's SMILES, CID, the conventiona
 }
 METALS = {  # slug: (metal, PubChem CID of the record)
     "cisplatin": ("Pt", 5460033), "sodium-ferrocyanide": ("Fe", 26129), "chromium-iii-picolinate": ("Cr", 151932),
-    "thiomersal": ("Hg", 5908), "chlorophyll-a": ("Mg", 12085802),
+    "thimerosal": ("Hg", 5908), "chlorophyll-a": ("Mg", 12085802),
 }
 COBALAMINS = ("cyanocobalamin", "vitamin-b12", "hydroxocobalamin", "methylcobalamin")
 
@@ -109,7 +109,7 @@ def test_also_called_keeps_the_everyday_names_and_never_the_false_molecules():
 
 
 def test_none_of_the_four_or_simeticone_is_in_a_pair_a_door_or_a_week():
-    slugs = set(LATTICES) | {"simeticone"}
+    slugs = set(LATTICES) | {"simethicone"}
     comparisons = json.loads((SNAP / "comparisons.json").read_text())
     pairs = json.loads((SNAP / "compare_drawings.json").read_text())["pairs"]
     for slug in slugs:
@@ -122,7 +122,7 @@ def test_none_of_the_four_or_simeticone_is_in_a_pair_a_door_or_a_week():
 
 # ── B. simeticone ────────────────────────────────────────────────────────────────────────────────────────────────
 def test_simeticone_is_drawn_as_its_repeat_unit_in_place_of_pubchems_drawing():
-    r = _rec("simeticone")
+    r = _rec("simethicone")
     u = r["structure_repeat_unit"]
     assert r["structure_svg"] is None and r["cid"] == 6433516 and r["macromolecule"] is True
     assert u["label"] == "Two units of the chain" and u["linkage"] == "siloxane" and u["units"] == 2
@@ -136,7 +136,7 @@ def test_simeticone_is_drawn_as_its_repeat_unit_in_place_of_pubchems_drawing():
 
 
 def test_the_unit_is_a_fragment_of_polydimethylsiloxane():
-    spec = drawings.load_repeat_seed()["simeticone"]
+    spec = drawings.load_repeat_seed()["simethicone"]
     mol = Chem.MolFromSmiles(spec["smiles"])
     assert len(mol.GetSubstructMatches(Chem.MolFromSmarts(spec["linkage_smarts"]))) == spec["linkages"] == 1
     # the ends closed: join the two chain ends (each * to the atom across from it), giving a ring
@@ -163,7 +163,7 @@ def test_the_unit_is_a_fragment_of_polydimethylsiloxane():
 
 def test_the_silica_share_is_not_given_as_a_figure():
     # No source the licence rule allows states it (the USP monograph's 4.0 to 7.0 percent is not one).
-    assert not re.search(r"\d", drawings.load_repeat_seed()["simeticone"]["line"])
+    assert not re.search(r"\d", drawings.load_repeat_seed()["simethicone"]["line"])
 
 
 # ── C. metal bonds ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -205,8 +205,8 @@ def test_a_missing_bond_or_a_wrong_atom_fails():
     # a chloride moved to the nitrogen: the formula holds, the pieces do not
     assert structures.metal_bonds_problems("Cl[NH2]->[Pt](<-[NH3])Cl.[H]", cis, "Pt", e["cisplatin"]["bonded"], [])
     # a charge change the entry does not list
-    th = _rec("thiomersal")["isomeric_smiles"]
-    assert structures.metal_bonds_problems(e["thiomersal"]["smiles"], th, "Hg", e["thiomersal"]["bonded"], [])
+    th = _rec("thimerosal")["isomeric_smiles"]
+    assert structures.metal_bonds_problems(e["thimerosal"]["smiles"], th, "Hg", e["thimerosal"]["bonded"], [])
     # a stereocentre turned the other way
     chl = _rec("chlorophyll-a")["isomeric_smiles"]
     flipped = e["chlorophyll-a"]["smiles"].replace("[C@@H]", "[C@H]", 1)
@@ -275,14 +275,14 @@ def test_the_guard_lists_exactly_the_passs_changes(tmp_path):
     shipped = tmp_path / "snapshots"
     shutil.copytree(SNAP / "molecules", shipped / "molecules")
     shutil.copy(SNAP / "compare_drawings.json", shipped / "compare_drawings.json")
-    for slug in [*LATTICES, *METALS, "simeticone"]:
+    for slug in [*LATTICES, *METALS, "simethicone"]:
         p = shipped / "molecules" / f"{slug}.json"
         r = json.loads(p.read_text())
         r["structure_svg"], r["structure_svg_key"] = "<svg/>", "shipped-key"
         r.pop("structure_display", None)
         if r.get("structure_parts"):
             r["structure_parts"] = {**r["structure_parts"], "key": "shipped-parts-key"}
-        if slug == "simeticone":
+        if slug == "simethicone":
             r["isomeric_smiles"] = "CO[Si](C)(C)O[Si](C)(C)C.O=[Si]=O"
             r["structure_repeat_unit"] = None
         p.write_text(json.dumps(r))
@@ -300,10 +300,10 @@ def test_the_guard_lists_exactly_the_passs_changes(tmp_path):
                 f"(structure_display.yaml metal_bonds: drawn with the {metal} bonds), its drawing changed")
 
     want = {f"{s} (structure drawing): {removed}" for s in LATTICES}
-    want |= {("simeticone (structure drawing): removed, replaced by its repeat unit (repeat_units.yaml `replaces`), "
-              "a deliberate remake"), "simeticone (repeat unit): new, added in repeat_units.yaml"}
+    want |= {("simethicone (structure drawing): removed, replaced by its repeat unit (repeat_units.yaml `replaces`), "
+              "a deliberate remake"), "simethicone (repeat unit): new, added in repeat_units.yaml"}
     want |= {redrawn(s, m) for s, (m, _) in METALS.items()}
-    want |= {parts(s, METALS[s][0]) for s in ("thiomersal", "chlorophyll-a", "chromium-iii-picolinate")}
+    want |= {parts(s, METALS[s][0]) for s in ("thimerosal", "chlorophyll-a", "chromium-iii-picolinate")}
     assert set(v.made) == want and len(v.made) == len(want) == 14
 
 
@@ -349,12 +349,12 @@ def test_simeticones_line_drops_the_reference_standard_label():
     # PASTED-10 (2026-12-28): PubChem's names of 2026-11-26 are this test's own input. The live lists moved on 2026-12-28
     # ("Aligest Plus" came, and the USP label fell out of the twelve names kept), which stopped that refresh.
     r = built_names("Simeticone", pubchem=["Simethicon - USP CRS", "Mylanta Gas Relief", "Mylicon Infant's Drops",
-                                          "Sentry Simethicone", "Simethicone"])
+                                          "Sentry Simethicone", "Simethicone"], slug="simethicone")
     assert r["display_synonyms"] == r["also_called"] == ["Mylanta Gas Relief", "Mylicon Infant's Drops", "Sentry Simethicone"]
     assert "Simethicon - USP CRS" in r["synonyms"]            # the search keeps it
     # and on the committed snapshot: no reference-standard or pharmacopoeia label on the printed line
     label = re.compile(r"\b(usp|crs|bp|ep|nf|reference standard)\b", re.IGNORECASE)
-    assert not [n for n in _rec("simeticone")["also_called"] if label.search(n)]
+    assert not [n for n in _rec("simethicone")["also_called"] if label.search(n)]
 
 
 def test_tungsten_carbides_alloy_sentence_left_with_the_freeze():

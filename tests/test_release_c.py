@@ -213,7 +213,7 @@ def test_line_6_the_amine_family():
 
 # Brief line 7: a carboxylate salt filed under "other" is a salt of an organic acid; a carbonate is not a carboxylate;
 # the lone propionate anion stays.
-SALTS_FROM_OTHER = ("chromium-iii-picolinate", "lithium-orotate", "magnesium-glycinate", "tartrazine", "thiomersal")
+SALTS_FROM_OTHER = ("chromium-iii-picolinate", "lithium-orotate", "magnesium-glycinate", "tartrazine", "thimerosal")
 CARBONATES_STAY = ("calcium-carbonate", "magnesium-carbonate", "sodium-bicarbonate", "potassium-bicarbonate",
                    "ammonium-bicarbonate", "ammonium-carbonate")
 

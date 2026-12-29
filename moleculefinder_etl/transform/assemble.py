@@ -1945,7 +1945,9 @@ def assemble_record(row: dict, fetched: dict, taken: set, prior: dict | None = N
         used.add("wikidata")
     if rec["pageviews_monthly"]:
         used.add("wikimedia_pageviews")
-    if curated:
+    # An overlay that only sets the address (``cid`` and ``slug``; brief us-addresses-2026-12) gives the page no curated
+    # value, so it cites none: the record is the one that shipped under the old address.
+    if set(curated) - {"cid", "slug"}:
         used.add("curated")
     rec["sources"] = sorted(_src(k) for k in used)
 

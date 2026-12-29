@@ -219,7 +219,7 @@
    "item": "077c0f39-a3a2-4b2b-a184-09131889dcfb",
    "reason": "the label lists 3 ingredient(s); 2 are MoleculeFinder molecules, fewer than 3",
    "matched": [
-    "l-dopa",
+    "levodopa",
     "sodium-chloride"
    ]
   },

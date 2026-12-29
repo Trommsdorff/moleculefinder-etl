@@ -55,7 +55,7 @@ why_it_matters:
     why: "\"Only a few laboratories\" (Oak Ridge and Dimitrovgrad) ranks nothing."}
   casein: {words: ["most"], basis: science, line: "b8612e32411e",
     why: "Casein is about 80 percent of cow's milk protein (standard food chemistry)."}
-  cefalexin: {words: ["first"], basis: ordinary, line: "88b12ec08c5d",
+  cephalexin: {words: ["first"], basis: ordinary, line: "88b12ec08c5d",
     why: "\"First-generation\" is the cephalosporin class name; it ranks nothing."}
   cellulose: {words: ["most"], basis: science, line: "4617b8be3886",
     why: "Cellulose is the most abundant organic polymer on earth (standard biochemistry)."}
@@ -165,7 +165,7 @@ why_it_matters:
     why: "Naratriptan's onset is slower and its half-life (about 6 h) longer than most triptans' (standard pharmacology)."}
   nebivolol: {words: ["most"], basis: science, line: "8826e6081e4d",
     why: "Nebivolol, unlike most beta blockers, releases nitric oxide (standard pharmacology)."}
-  norethisterone: {words: ["first"], basis: history, line: "fe4ff295d4b2",
+  norethindrone: {words: ["first"], basis: history, line: "fe4ff295d4b2",
     why: "Djerassi, Miramontes and Rosenkranz, 1951: one of the first progestins. Datable history."}
   oleic-acid: {words: ["most"], basis: science, line: "a8a4dc852d53",
     why: "Oleic acid is 55 to 83 percent of olive oil's fatty acids (Codex standard for olive oils)."}

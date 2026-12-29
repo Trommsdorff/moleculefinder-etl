@@ -39,11 +39,21 @@ def rec(slug: str) -> dict:
     return json.loads((MOL / f"{slug}.json").read_text())
 
 
+# Added since: brief us-addresses-2026-12 (tests/test_us_addresses.py). The list never shrinks, and nothing joins it
+# that no brief named.
+LATER = {
+    "indometacin": "indomethacin", "cefalexin": "cephalexin", "clomifene": "clomiphene",
+    "dicycloverine": "dicyclomine", "rifampicin": "rifampin", "norethisterone": "norethindrone",
+    "ursodeoxycholic-acid": "ursodiol", "l-dopa": "levodopa", "simeticone": "simethicone", "thiomersal": "thimerosal",
+}
+LISTED = {**BRIEF, "molecules": {**BRIEF["molecules"], **LATER}}
+
+
 # ── Part A, line 1: the list is the brief's twelve, and the build carries only the new addresses ─────────────────────
 def test_the_rename_list_is_the_briefs_twelve():
-    assert renames.load() == BRIEF
+    assert renames.load() == LISTED
     assert json.loads((SNAP / renames.SNAPSHOT_FILE).read_text()) == {**renames.snapshot()}
-    assert {k: v for k, v in renames.snapshot().items() if k != "ruled"} == BRIEF
+    assert {k: v for k, v in renames.snapshot().items() if k != "ruled"} == LISTED
 
 
 def test_the_snapshot_has_every_new_address_and_no_old_one():

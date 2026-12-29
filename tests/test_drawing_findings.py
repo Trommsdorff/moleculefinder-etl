@@ -382,8 +382,8 @@ def test_a_second_joint_must_match_its_count_and_not_overlap_the_first():
 
 def test_the_four_existing_units_did_not_move():
     """The new fields and the shared marking code change nothing for starch, cellulose, carboxymethyl cellulose and
-    simeticone: their keys, drawings and layers are what shipped, and their marks are the same atoms today."""
-    for slug in ("starch", "cellulose", "carboxymethyl-cellulose", "simeticone"):
+    simethicone: their keys, drawings and layers are what shipped, and their marks are the same atoms today."""
+    for slug in ("starch", "cellulose", "carboxymethyl-cellulose", "simethicone"):
         spec, u = _seed(slug), _rec(slug)["structure_repeat_unit"]
         assert u["key"] == drawings.repeat_key(slug, spec)
         _, _, marks = drawings.repeat_unit_marks(spec, Chem.MolFromSmiles(spec["smiles"]))
@@ -477,9 +477,9 @@ def test_ruling_1_each_units_hubs_are_matched_on_the_unit(slug):
 
 
 def test_ruling_1_the_older_units_and_a_bad_entry():
-    """Carboxymethyl cellulose and simeticone keep the hubs they shipped with (none from their unit); `hubs` takes one
+    """Carboxymethyl cellulose and simethicone keep the hubs they shipped with (none from their unit); `hubs` takes one
     value, on a unit that replaces its drawing; it is no input of the drawing's key."""
-    for slug in ("carboxymethyl-cellulose", "simeticone"):
+    for slug in ("carboxymethyl-cellulose", "simethicone"):
         assert "hubs" not in _seed(slug) and assemble.unit_hub_categories(slug) == []
     spec = dict(_seed("chitin"))
     assert drawings.repeat_key("chitin", spec) == drawings.repeat_key("chitin", {k: v for k, v in spec.items()

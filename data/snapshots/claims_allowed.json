@@ -913,21 +913,21 @@
   },
   {
    "kind": "why_it_matters",
-   "key": "cefalexin",
-   "words": [
-    "first"
-   ],
-   "basis": "ordinary",
-   "text": "A first-generation cephalosporin antibiotic sold as Keflex, used for skin, bone, ear and urinary infections."
-  },
-  {
-   "kind": "why_it_matters",
    "key": "cellulose",
    "words": [
     "most"
    ],
    "basis": "science",
    "text": "The most abundant organic polymer on earth: long chains of glucose that build every plant cell wall. Cotton is nearly pure cellulose."
+  },
+  {
+   "kind": "why_it_matters",
+   "key": "cephalexin",
+   "words": [
+    "first"
+   ],
+   "basis": "ordinary",
+   "text": "A first-generation cephalosporin antibiotic sold as Keflex, used for skin, bone, ear and urinary infections."
   },
   {
    "kind": "why_it_matters",
@@ -1418,7 +1418,7 @@
   },
   {
    "kind": "why_it_matters",
-   "key": "norethisterone",
+   "key": "norethindrone",
    "words": [
     "first"
    ],

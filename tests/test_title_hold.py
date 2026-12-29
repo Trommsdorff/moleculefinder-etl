@@ -25,7 +25,7 @@ def _go(records, shipped, changes=None, dropped=(), skip=frozenset()):
 
 
 SHIPPED = {"cannabidiol": {"title": "Cannabidiol", "title_synonym": "CBD"},
-           "norethisterone": {"title": "Norethisterone", "title_synonym": "Norethindrone"}}
+           "norethindrone": {"title": "Norethisterone", "title_synonym": "Norethindrone"}}
 
 
 def test_an_upstream_loss_of_the_parenthetical_is_held_with_the_published_title():
@@ -44,7 +44,7 @@ def test_a_changed_title_itself_is_held_too():
 
 
 def test_a_case_change_the_page_prints_the_same_is_not_a_change():
-    recs = [{"slug": "norethisterone", "title": "Norethisterone", "title_synonym": "norethindrone"}]
+    recs = [{"slug": "norethindrone", "title": "Norethisterone", "title_synonym": "norethindrone"}]
     held, _ = _go(recs, SHIPPED)
     assert held == [] and recs[0]["title_synonym"] == "norethindrone"
 

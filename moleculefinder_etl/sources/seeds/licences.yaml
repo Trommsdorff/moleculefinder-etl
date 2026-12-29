@@ -475,15 +475,6 @@ carvedilol:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020297
-cefalexin:
-  application: ANDA 062702
-  authorised: '1987-02-13'
-  basis: Marketed today (prescription) under ANDA 062702 in the Drugs@FDA data files.
-  holder: Teva
-  read: '2026-10-21'
-  register: Drugs@FDA
-  regulator: US Food and Drug Administration
-  source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=062702
 cefdinir:
   application: ANDA 065264
   authorised: '2006-05-19'
@@ -529,6 +520,15 @@ celecoxib:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020998
+cephalexin:
+  application: ANDA 062702
+  authorised: '1987-02-13'
+  basis: Marketed today (prescription) under ANDA 062702 in the Drugs@FDA data files.
+  holder: Teva
+  read: '2026-10-21'
+  register: Drugs@FDA
+  regulator: US Food and Drug Administration
+  source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=062702
 cetirizine:
   application: NDA 019835
   authorised: '1995-12-08'
@@ -647,7 +647,7 @@ clobetasol-propionate:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021535
-clomifene:
+clomiphene:
   application: ANDA 072196
   authorised: '1988-12-20'
   basis: Marketed today (prescription) under ANDA 072196 in the Drugs@FDA data files.
@@ -901,7 +901,7 @@ diclofenac:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022122
-dicycloverine:
+dicyclomine:
   application: ANDA 084285
   authorised: '1974-09-30'
   basis: Marketed today (prescription) under ANDA 084285 in the Drugs@FDA data files.
@@ -1407,7 +1407,7 @@ imipramine:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=083745
-indometacin:
+indomethacin:
   application: NDA 018829
   authorised: '1984-08-06'
   basis: Marketed today (prescription) under NDA 018829 in the Drugs@FDA data files.
@@ -1475,16 +1475,6 @@ ketotifen:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021996
-l-dopa:
-  application: NDA 209184
-  authorised: '2018-12-21'
-  basis: Marketed today (prescription) under NDA 209184 in the Drugs@FDA data files.
-  holder: Merz
-  product: Inbrija
-  read: '2026-10-21'
-  register: Drugs@FDA
-  regulator: US Food and Drug Administration
-  source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=209184
 lactulose:
   application: ANDA 074623
   authorised: '1996-07-30'
@@ -1551,6 +1541,16 @@ levocetirizine:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=209089
+levodopa:
+  application: NDA 209184
+  authorised: '2018-12-21'
+  basis: Marketed today (prescription) under NDA 209184 in the Drugs@FDA data files.
+  holder: Merz
+  product: Inbrija
+  read: '2026-10-21'
+  register: Drugs@FDA
+  regulator: US Food and Drug Administration
+  source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=209184
 levofloxacin:
   application: ANDA 077700
   authorised: '2010-12-20'
@@ -2067,7 +2067,7 @@ nitrofurantoin:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009175
-norethisterone:
+norethindrone:
   application: NDA 017060
   authorised: '1973-01-02'
   basis: Marketed today (prescription) under NDA 017060 in the Drugs@FDA data files.
@@ -2431,7 +2431,7 @@ remdesivir:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=214787
-rifampicin:
+rifampin:
   application: NDA 050429
   authorised: '1971-05-21'
   basis: Marketed today (prescription) under NDA 050429 in the Drugs@FDA data files.
@@ -2556,7 +2556,7 @@ sildenafil:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020895
-simeticone:
+simethicone:
   application: NDA 021140
   authorised: '2000-11-30'
   basis: Marketed today (over-the-counter) under NDA 021140 in the Drugs@FDA data files.
@@ -2866,7 +2866,7 @@ triazolam:
   register: Drugs@FDA
   regulator: US Food and Drug Administration
   source: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017892
-ursodeoxycholic-acid:
+ursodiol:
   application: NDA 019594
   authorised: '1987-12-31'
   basis: Marketed today (prescription) under NDA 019594 in the Drugs@FDA data files.

@@ -30,9 +30,9 @@ OUT = WEB / "docs" / "design" / f"{NAME}.html"
 SHOTS_OUT = WEB / "docs" / "design" / NAME
 
 LATTICES = ["calcium-oxide", "magnesium-oxide", "silicon-carbide", "tungsten-carbide"]
-METALS = ["cisplatin", "sodium-ferrocyanide", "chromium-iii-picolinate", "thiomersal", "chlorophyll-a"]
+METALS = ["cisplatin", "sodium-ferrocyanide", "chromium-iii-picolinate", "thimerosal", "chlorophyll-a"]
 COBALAMINS = ["cyanocobalamin", "vitamin-b12", "hydroxocobalamin", "methylcobalamin"]
-ALL = [*LATTICES, "simeticone", *METALS, *COBALAMINS]
+ALL = [*LATTICES, "simethicone", *METALS, *COBALAMINS]
 
 
 def e(s) -> str:
@@ -147,7 +147,7 @@ pre { white-space:pre-wrap; font:13px/1.5 ui-monospace,Menlo,monospace; backgrou
         a, b = was[s], now[s]
         if s in LATTICES:
             after = "the panel"
-        elif s == "simeticone":
+        elif s == "simethicone":
             after = "two units of the chain"
         elif s in METALS:
             after = f"drawn with the {metal_seed[s]['metal']} bonds"
@@ -196,7 +196,7 @@ pre { white-space:pre-wrap; font:13px/1.5 ui-monospace,Menlo,monospace; backgrou
               f"{fig(shots, f'after-{s}-{width}', f'{title[s]}, after', top)}</div>")
 
     # ── B ──
-    u = now["simeticone"]["structure_repeat_unit"]
+    u = now["simethicone"]["structure_repeat_unit"]
     w("<h2>B. Simeticone: a repeat unit in place of PubChem's drawing</h2>")
     w(f"<p>PubChem's record (CID 6433516) is a short three-silicon siloxane plus a lone O=Si=O molecule, which describes "
       f"neither the polymer nor the mixture. As with carboxymethyl cellulose, the page now shows two units of the chain, "

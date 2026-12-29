@@ -92,7 +92,7 @@ def test_a_ruling_that_is_not_the_records_own_unit_stops_the_build():
 # ── item 7: the twelve names of the 2026-12-15 chemistry read ─────────────────────────────────────────────────────────
 READ = "2026-12-15 chemistry read"
 KEPT = {"androstenedione": ["Androtex"], "ascorbic-acid": ["L-ascorbic acid", "ascorbic acid"], "calcitriol": ["Calcijex"],
-        "indometacin": ["Artracin", "Idomethine", "Imbrilon", "Indocid"],
+        "indomethacin": ["Artracin", "Idomethine", "Imbrilon", "Indocid"],
         "tretinoin": ["beta-retinoic acid", "all-trans-retinoic acid"]}
 DROPPED = {"butylated-hydroxyanisole": "Butylhydroxyanisole CRS", "tretinoin": "retionic acid"}
 
@@ -114,10 +114,10 @@ def test_a_dropped_name_is_not_shown():
         assert n not in rec(slug)["also_called"], slug
 
 
-# ── item 8: five medicines by their US names, at their old addresses ──────────────────────────────────────────────────
-FIVE = {"indometacin": ("Indometacin", "Indomethacin"), "cefalexin": ("Cefalexin", "Cephalexin"),
-        "clomifene": ("Clomifene", "Clomiphene"), "dicycloverine": ("Dicycloverine", "Dicyclomine"),
-        "rifampicin": ("Rifampicin", "Rifampin")}
+# ── item 8: five medicines by their US names (their addresses followed with brief us-addresses-2026-12) ───────────────
+FIVE = {"indomethacin": ("Indometacin", "Indomethacin"), "cephalexin": ("Cefalexin", "Cephalexin"),
+        "clomiphene": ("Clomifene", "Clomiphene"), "dicyclomine": ("Dicycloverine", "Dicyclomine"),
+        "rifampin": ("Rifampicin", "Rifampin")}
 
 
 def test_the_five_titles_are_curated_ruled_and_the_old_name_is_kept_by_hand():
@@ -159,8 +159,8 @@ def test_no_page_text_prints_an_old_title_as_the_title():
         found += walk(json.loads(p.read_text()), p.stem)
     assert not found, found[:20]
     lines = {s: t for s, t in relationships.load_why_it_matters().items() if any(o in t.casefold() for o in old)}
-    assert set(lines) == {"dicycloverine"}
-    assert lines["dicycloverine"].endswith("It is known as dicycloverine outside the United States.")
+    assert set(lines) == {"dicyclomine"}
+    assert lines["dicyclomine"].endswith("It is known as dicycloverine outside the United States.")
 
 
 # ── item 9: every medicine title beside the FDA's preferred name ──────────────────────────────────────────────────────
@@ -172,13 +172,13 @@ def test_the_comparison_sets_case_and_salts_aside_and_nothing_else():
     assert fda_names.same_name("5-Fluorouracil", "5 FLUOROURACIL")
     assert not fda_names.same_name("Indometacin", "INDOMETHACIN")
     assert not fda_names.same_name("Thyroxine", "LEVOTHYROXINE")
-    uniis = {"AAAAAAAAAA": {"slug": "indometacin", "how": "cid", "name": "INDOMETHACIN"},
-             "BBBBBBBBBB": {"slug": "indometacin", "how": "parent", "name": "INDOMETACIN SODIUM"},
+    uniis = {"AAAAAAAAAA": {"slug": "indomethacin", "how": "cid", "name": "INDOMETHACIN"},
+             "BBBBBBBBBB": {"slug": "indomethacin", "how": "parent", "name": "INDOMETACIN SODIUM"},
              "CCCCCCCCCC": {"slug": "f", "how": "cid", "name": "SOMETHING ELSE"}}
-    page = {"slug": "indometacin", "title": "Indometacin", "scope_bucket": "prescription-medicine"}
+    page = {"slug": "indomethacin", "title": "Indometacin", "scope_bucket": "prescription-medicine"}
     food = {"slug": "f", "title": "F", "scope_bucket": "food"}
     lone = {**page, "slug": "lone"}
-    assert fda_names.compare([page, food, lone], uniis) == ({"indometacin": ["Indometacin", ["INDOMETHACIN"]]}, ["lone"])
+    assert fda_names.compare([page, food, lone], uniis) == ({"indomethacin": ["Indometacin", ["INDOMETHACIN"]]}, ["lone"])
     assert fda_names.compare([{**page, "title": "Indomethacin"}], uniis) == ({}, [])
     assert fda_names.is_medicine({**food, "products": [{"slug": "p", "role": "active"}]}) and not fda_names.is_medicine(food)
 

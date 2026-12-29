@@ -62,7 +62,7 @@ units:
   # two oxygens and silicon and oxygen alternate, as in polydimethylsiloxane (tests/test_wrong_drawings.py). The silica
   # is not drawn. The silica share (the USP monograph's 4.0 to 7.0 percent) is left out of the line: no source the
   # licence rule allows (registry.py) states it.
-  simeticone:
+  simethicone:
     smiles: "*[Si](C)(C)O[Si](C)(C)O*"
     linkage: siloxane
     linkage_smarts: "[Si]-[O]-[Si]"

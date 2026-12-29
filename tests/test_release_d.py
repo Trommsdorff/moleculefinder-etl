@@ -130,7 +130,7 @@ CARBOXYLATES = {
     "calcium-gluconate", "calcium-oxalate", "chromium-iii-picolinate", "lithium-orotate", "magnesium-citrate",
     "magnesium-glycinate", "magnesium-l-threonate", "magnesium-stearate", "monosodium-glutamate",
     "potassium-bitartrate", "potassium-citrate", "potassium-sodium-tartrate", "potassium-sorbate", "sodium-acetate",
-    "sodium-benzoate", "tartrazine", "thiomersal", "trisodium-citrate",
+    "sodium-benzoate", "tartrazine", "thimerosal", "trisodium-citrate",
 }
 # Line 8: a carboxylate group whose positive charge is on the same molecule (a zwitterion), no separate ion: not a
 # carboxylate salt. Listed with the groups each has, unchanged by this release (the brief: leave its groups as they are).

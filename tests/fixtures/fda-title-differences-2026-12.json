@@ -7,11 +7,11 @@
   "ethanol": ["Ethanol", ["ALCOHOL", "ALCOHOL 95%"]],
   "glycerol": ["Glycerol", ["GLYCERIN"]],
   "hyoscine-butylbromide": ["Hyoscine butylbromide", ["BUTYLSCOPOLAMINE BROMIDE"]],
-  "l-dopa": ["L-DOPA", ["LEVODOPA"]],
+  "levodopa": ["L-DOPA", ["LEVODOPA"]],
   "levomethamphetamine": ["Levomethamphetamine", ["LEVMETAMFETAMINE"]],
   "menthol": ["Menthol", ["LEVOMENTHOL", "RACEMENTHOL"]],
-  "norethisterone": ["Norethisterone", ["NORETHINDRONE"]],
-  "ursodeoxycholic-acid": ["Ursodeoxycholic acid", ["URSODIOL"]],
+  "norethindrone": ["Norethisterone", ["NORETHINDRONE"]],
+  "ursodiol": ["Ursodeoxycholic acid", ["URSODIOL"]],
   "valproate": ["Valproate", ["VALPROIC ACID"]]
  },
  "no_row_read_by_hand": {
@@ -19,9 +19,9 @@
   "ketoconazole": "KETOCONAZOLE",
   "lumateperone": "LUMATEPERONE",
   "nystatin": "NYSTATIN",
-  "rifampicin": "RIFAMPIN",
+  "rifampin": "RIFAMPIN",
   "scopolamine": "SCOPOLAMINE",
-  "simeticone": null,
+  "simethicone": null,
   "varenicline": "VARENICLINE"
  }
 }

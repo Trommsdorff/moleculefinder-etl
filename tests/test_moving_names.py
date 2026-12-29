@@ -152,7 +152,7 @@ def _all():
 
 def test_the_guard_catches_the_tests_that_stopped_the_refresh_and_their_kin():
     for line in ('assert _rec("silicon-dioxide")["display_synonyms"] == ["Acticel", "Carplex", "Diatomaceous silica"]',
-                 'r = _rec("simeticone"); assert r["display_synonyms"] == ["Mylanta Gas Relief"]',
+                 'r = _rec("simethicone"); assert r["display_synonyms"] == ["Mylanta Gas Relief"]',
                  'r = _rec("x"); assert ["a"] == r["synonyms"]',
                  'r = _rec("x"); assert set(r.get("wikidata_names") or []) == {"a"}',
                  'r = _rec("x"); assert sorted(r["also_called"]) == ["a", "b"]',
