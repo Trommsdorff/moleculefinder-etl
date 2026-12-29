@@ -1020,6 +1020,477 @@ def test_the_resubmit_command_is_in_the_gate_s_cli():
     assert "--resubmit" in out and "--no-push" in out
 
 
+# ═══ A REFRESH REPAIR (brief refresh-repair-2026-12) ════════════════════════════════════════════════════════════════
+MONDAY = dt.datetime(2026, 12, 21, 15, 0, tzinfo=ET)        # the refresh failed that morning; clear of every news slot
+FAILING = "lib/a.test.ts"
+STOPPED = "stopped 2026-12-21T08:10:00Z check etl=aaa1111 web=bbb2222 lib/a.test.ts > the dose table"
+KEPT = f"""[08:09:58] what broke on the website's check:
+  Failed step: ci / verify / Run npm test
+  FAIL  {FAILING} > the dose table > has a row for every molecule
+  AssertionError: expected 3 to be 2
+[08:10:00] a FAILED CHECK (lib/a.test.ts): no retry this week until a fix reaches main
+[08:10:01] cleaning up
+"""
+REFRESH_ISSUE = {"number": 41, "title": publish.REFRESH_ALARM_TITLE, "author": {"login": "app/github-actions"},
+                 "labels": [{"name": publish.REFRESH_ALARM_LABEL}]}
+NEW_SNAPSHOT = snapshot({**MOL, "summary": "A stimulant, as of this week."})
+LISTED = [{"path": "moleculefinder-web/lib/dose.ts", "why": f"{FAILING} reads its table from here"}]
+FIX = {FAILING: "test, repaired\n", "lib/dose.ts": "export const ROWS = 3;\n"}
+RAN = {"etl": {"tests.test_a::test_a": [1, 0, 0]}, "web": {f"{FAILING} > the dose table": [1, 0, 0]}}
+
+
+def stopped_week(state: Path, *lines: str, kept: str = KEPT) -> Path:
+    """This week's state as weekly-refresh.sh leaves it after a failed check, and the log it kept."""
+    state.mkdir(parents=True, exist_ok=True)
+    log = state / "refresh.log"
+    log.write_text(kept)
+    f = state / "week-2026-W52"
+    f.write_text("\n".join(lines or (f"attempt 2026-12-21T07:10:00Z {log}", STOPPED)) + "\n")
+    return f
+
+
+class RepairStand(Stand):
+    """A Monday whose refresh stopped on a failed check: GitHub's ETL main and the web's data branch hold this week's
+    snapshot, the web's main last week's. Every rule of the gate reads the real state file and these issues."""
+
+    def __init__(self, tmp: Path):
+        super().__init__(tmp)
+        self.t = MONDAY
+        self.issues = {publish.ETL_GH: [REFRESH_ISSUE], publish.WEB_GH: []}
+        self.data = None
+        self.data_failed: list[str] = []
+        self.on_data: list[str] = []                 # the snapshot each data run found in the clone
+        self.on_main: list[str] = []                 # and the one the branch's own run found
+        self.ran = {(r, at): json.loads(json.dumps(t)) for r, t in RAN.items() for at in ("main", "branch")}
+        self.built_main = dict(BUILT)
+
+    def _issues(self, repo):
+        return json.dumps(self.issues[repo])
+
+    def repair(self, now):
+        return publish.refresh_repair(self.state_dir, now, self._issues)
+
+    def quiet(self, now, briefs, own, repair=None):
+        extra = self.extra_quiet(now) if self.extra_quiet else []
+        return extra + publish.quiet_reasons(now, self.state_dir, briefs, own, issues=self._issues, levels=[], sessions=[],
+                                             repair=repair)
+
+    def data_branch(self):
+        return self.data
+
+    def web_main(self, web, tools):
+        app = web / ".next" / "server" / "app"
+        for rel, html in self.built_main.items():
+            (app / rel).parent.mkdir(parents=True, exist_ok=True)
+            (app / rel).write_text(html)
+        return super().web_main(web, tools)
+
+    def web_checks(self, web, tools):
+        self.on_main.append((web / "data/snapshots/molecules/caffeine.json").read_text())
+        return super().web_checks(web, tools)
+
+    def web_data_checks(self, web, tools):
+        self.calls.append("web_data_checks")
+        self.on_data.append((web / "data/snapshots/molecules/caffeine.json").read_text())
+        return {"passed": not self.data_failed, "failed": self.data_failed, "steps": []}
+
+    def tests_ran(self, repo, clone, tools, label):
+        self.calls.append(f"tests_ran {repo} {label}")
+        return self.ran[(repo, label)]
+
+
+def _push(tmp: Path, url: Path, branch: str, files: dict) -> str:
+    seed = tmp / f"push-{url.stem}-{branch.replace('/', '-')}"
+    subprocess.run(["git", "clone", "-q", str(url), str(seed)], check=True)
+    git(seed, "checkout", "-q", "-B", branch)
+    write(seed, files)
+    git(seed, "add", "-A")
+    git(seed, "commit", "-q", "-m", "data: this week's snapshot")
+    git(seed, "push", "-q", "origin", f"{branch}:{branch}")
+    return git(seed, "rev-parse", "HEAD")
+
+
+@pytest.fixture
+def m(g, tmp_path):
+    """The gate world on a Monday with a stopped refresh, and ``m.fix``: a repair's finished branch."""
+    g.ops = RepairStand(tmp_path)
+    ops, urls = g.ops, g.urls
+    stopped_week(ops.state_dir)
+    _push(tmp_path, urls["etl"], "main", NEW_SNAPSHOT)
+    ops.data = {"number": 12, "branch": "data/snapshot-2026-12-21",
+                "sha": _push(tmp_path, urls["web"], "data/snapshot-2026-12-21", NEW_SNAPSHOT)}
+    g.gate = lambda cand, **kw: publish.run(
+        cand, ops=ops, out=tmp_path / "out", briefs=tmp_path / "briefs", state_dir=ops.state_dir,
+        urls={k: str(v) for k, v in urls.items()}, work_root=tmp_path / "gate-work", log=lambda *_: None,
+        **{"max_wait_s": 600, **kw})
+
+    def fixed(web=None, etl=None, protected=LISTED, repairs=True, **header):
+        listed, errs = publish.header_protected(protected, True)
+        assert not errs, errs
+        return g.cand(web=FIX if web is None else web, etl=etl, name="the-repair",
+                      header={"titles_limit": 0, "pages": [], "protected": listed,
+                              **({"repairs_refresh": True} if repairs else {}), **header})
+    g.fix = fixed
+    g.before = _before(g)
+    return g
+
+
+def _kept(w, r, verdict: str, *words: str) -> None:
+    """The verdict, every one of the words in its reasons, and nothing on the stand-in GitHub."""
+    assert r["verdict"] == verdict, r
+    for x in words:
+        assert any(x in y for y in r["reasons"]), (x, r["reasons"])
+    assert _before(w) == w.before and not publish.ledger_counted(w.tmp / "briefs", w.ops.t.date())
+
+
+def test_a_refresh_repair_publishes_on_the_monday_whose_refresh_stopped_and_leaves_the_refresh_to_itself(m):
+    data_before = subprocess.run(["git", "--git-dir", str(m.urls["web"]), "for-each-ref"], capture_output=True, text=True,
+                                 check=True).stdout.splitlines()
+    state = (m.ops.state_dir / "week-2026-W52").read_text()
+    r = m.gate(m.fix())
+    assert r["verdict"] == "DEPLOYED", r["reasons"] + r["held"] + r["blocked"]
+    assert m.main("web") == r["repos"]["web"]["tip"] and m.main("etl") == m.before["etl"]
+    # both snapshots were tried, each in its place, and main's is the one that was pushed
+    assert json.loads(m.ops.on_main[0]) == MOL and m.ops.on_data == [NEW_SNAPSHOT["data/snapshots/molecules/caffeine.json"]]
+    shown = subprocess.run(["git", "--git-dir", str(m.urls["web"]), "show", "main:data/snapshots/molecules/caffeine.json"],
+                           capture_output=True, text=True, check=True).stdout
+    assert json.loads(shown) == MOL
+    # the data pull request's branch is as it was, nothing new was pushed beside main, the week's state is untouched
+    after = subprocess.run(["git", "--git-dir", str(m.urls["web"]), "for-each-ref"], capture_output=True, text=True,
+                           check=True).stdout.splitlines()
+    assert [x for x in after if "/main" not in x] == [x for x in data_before if "/main" not in x]
+    assert (m.ops.state_dir / "week-2026-W52").read_text() == state
+    said = (m.tmp / "out" / "the-repair-GATE.md").read_text()
+    assert "A refresh repair: 2026-W52 stopped on lib/a.test.ts > the dose table (alarm issue #41)." in said
+    assert "set aside for this refresh repair, and nothing else: the Monday rule and the alarm issue #41" in said
+
+
+def test_the_gate_has_no_command_that_merges_a_pull_request_or_starts_the_refresh():
+    text = (ROOT / "moleculefinder_etl" / "review" / "publish.py").read_text()
+    for never in ('"pr", "merge"', '"issue", "close"', "kickstart"):
+        assert never not in text, never
+    # the refresh script is called for its dry run alone, and the one workflow it starts is the alarm's
+    assert text.count('weekly-refresh.sh")') == text.count('weekly-refresh.sh"), "--dry-run"') == text.count('weekly-refresh.sh"') == 1
+    assert text.count('"workflow", "run"') == text.count('"workflow", "run", "mac-alarm.yml"') == 1
+
+
+def test_a_repair_s_failed_smoke_is_undone_like_every_other(m):
+    m.ops.plan = ["fail", "pass"]
+    r = m.gate(m.fix())
+    assert r["verdict"] == "REVERTED" and (m.tmp / "briefs" / "STOP").exists() and len(m.ops.alarms) == 1
+    tree = [subprocess.run(["git", "--git-dir", str(m.urls["web"]), "rev-parse", f"{c}^{{tree}}"], capture_output=True, text=True,
+                           check=True).stdout for c in (m.main("web"), m.before["web"])]
+    assert tree[0] == tree[1]
+
+
+# ── item 1: valid only while the refresh is stopped on a failed check and its alarm is open ──
+@pytest.mark.parametrize("lines,words", [
+    (("attempt 2026-12-21T07:10:00Z /x/log",), "is not recorded as stopped on a failed check"),
+    ((STOPPED, "attempt 2026-12-21T09:10:00Z /x/log"), "is not recorded as stopped on a failed check"),
+    ((STOPPED, "success 2026-12-21T10:00:00Z"), "has succeeded"),
+    (None, "has not run"),
+])
+def test_a_repair_with_no_stopped_refresh_is_blocked_before_anything_is_built(m, lines, words):
+    f = m.ops.state_dir / "week-2026-W52"
+    f.write_text("\n".join(lines) + "\n") if lines else f.unlink()
+    r = m.gate(m.fix())
+    _kept(m, r, "BLOCKED", "not a refresh repair now", words)
+    assert not m.ops.calls
+
+
+def test_a_repair_whose_alarm_issue_is_closed_is_blocked(m):
+    m.ops.issues[publish.ETL_GH] = []
+    r = m.gate(m.fix())
+    _kept(m, r, "BLOCKED", "the refresh's alarm issue (refresh-failure) is not open")
+    # an open issue with that title but not the refresh's label, or the label on another title, is not the alarm
+    for other in ({**REFRESH_ISSUE, "labels": []}, {**REFRESH_ISSUE, "title": "something else FAILED"}):
+        m.ops.issues[publish.ETL_GH] = [other]
+        assert publish.refresh_repair(m.ops.state_dir, MONDAY, m.ops._issues)["problem"]
+
+
+def test_the_stop_is_asked_again_before_the_push(m):
+    """The refresh succeeds (or its alarm closes) while the gate waits for quiet: nothing is pushed."""
+    def done(now):
+        (m.ops.state_dir / "week-2026-W52").write_text("success 2026-12-21T20:05:00Z\n")
+        return ["wait a minute"]
+    m.ops.extra_quiet = done
+    r = m.gate(m.fix())
+    _kept(m, r, "BLOCKED", "has succeeded")
+    assert "web_data_checks" in m.ops.calls
+
+
+def test_a_refresh_that_stopped_again_during_the_checks_blocks_the_push(m):
+    def again(now):
+        stopped_week(m.ops.state_dir, STOPPED, STOPPED.replace("08:10:00Z", "20:10:00Z"))
+        return ["wait a minute"]
+    m.ops.extra_quiet = again
+    _kept(m, m.gate(m.fix()), "BLOCKED", "has stopped again (2026-12-21T20:10:00Z")
+
+
+def test_a_try_the_running_refresh_has_just_begun_does_not_hide_the_stop(tmp_path):
+    f = stopped_week(tmp_path)
+    f.write_text(f.read_text() + "attempt 2026-12-21T19:10:00Z /x/log\n")
+    assert publish.refresh_stop(tmp_path, MONDAY)[0] is None
+    (tmp_path / "running.lock").mkdir()
+    (tmp_path / "running.lock" / "pid").write_text(str(os.getpid()))
+    stop, why = publish.refresh_stop(tmp_path, MONDAY)
+    assert why is None and stop["time"] == "2026-12-21T08:10:00Z"
+
+
+def test_what_the_refresh_kept_of_its_failed_check_is_read_from_its_log(tmp_path):
+    stopped_week(tmp_path)
+    stop, _ = publish.refresh_stop(tmp_path, MONDAY)
+    assert stop["files"] == [FAILING] and stop["check"] == "lib/a.test.ts > the dose table"
+    assert stop["output"].startswith("  Failed step: ci / verify".strip()) and "expected 3 to be 2" in stop["output"]
+    assert "a FAILED CHECK" not in stop["output"] and "cleaning up" not in stop["output"]
+    # last week's stop is not this week's
+    assert publish.refresh_stop(tmp_path, MONDAY + dt.timedelta(days=7))[0] is None
+    # a step that names no test file: the why names the step
+    stopped_week(tmp_path, STOPPED.replace("lib/a.test.ts > the dose table", "ci / verify / Run npm run typecheck"), kept="")
+    stop, _ = publish.refresh_stop(tmp_path, MONDAY)
+    assert stop["names"] == ["typecheck"] and stop["output"] == "" and publish.names_check("the typecheck reads it", stop)
+
+
+# ── item 2: exactly two reasons are set aside, for such a brief only ──
+def test_an_ordinary_brief_still_waits_for_the_refresh_and_its_alarm(m):
+    _push(m.tmp, m.urls["web"], "main", NEW_SNAPSHOT)          # (else the snapshots alone would block it)
+    m.before = _before(m)
+    r = m.gate(m.cand(web=WORDING))
+    _kept(m, r, "HELD", "Monday's weekly refresh has not succeeded", "MoleculeFinder ETL FAILED")
+
+
+def test_a_repair_sets_aside_the_monday_rule_and_that_one_issue_and_nothing_else(tmp_path):
+    state, briefs = tmp_path / "state", tmp_path / "briefs"
+    briefs.mkdir()
+    stopped_week(state)
+    issues = {publish.ETL_GH: [REFRESH_ISSUE], publish.WEB_GH: []}
+    gh = lambda repo: json.dumps(issues[repo])
+
+    def q(now=MONDAY, repair=True, **kw):
+        rep = publish.refresh_repair(state, now, gh) if repair is True else repair
+        return publish.quiet_reasons(now, state, briefs, repair=rep, **{"issues": gh, "levels": [], "sessions": [], **kw})
+    assert q() == [] and len(q(repair=None)) == 2
+    # nothing is set aside when the repair is not valid, or GitHub could not be read
+    ok = publish.refresh_repair(state, MONDAY, gh)
+    assert len(q(repair={**ok, "problem": "no"})) == 2 and len(q(repair={**ok, "unread": "no"})) == 2
+    # every other alarm holds: another one on the ETL, a second of the refresh's own, one on the web with the same number
+    smoke = {"number": 40, "title": "MoleculeFinder deploy smoke FAILED", "author": {"login": "app/github-actions"}, "labels": []}
+    for repo, extra in ((publish.ETL_GH, smoke), (publish.ETL_GH, {**REFRESH_ISSUE, "number": 39}),
+                        (publish.WEB_GH, {**REFRESH_ISSUE})):
+        issues[repo].append(extra)
+        got = q()
+        assert len(got) == 1 and f"{repo} #{extra['number']}" in got[0], got
+        issues[repo].remove(extra)
+    # and so does every other rule
+    assert any("news slot" in x for x in q(MONDAY.replace(hour=19, minute=45)))
+    for lock in ("running.lock", "news.lock", "trust-checker.lock", "trust-fix.lock", "brief-runner.lock", publish.LOCK):
+        (state / lock).mkdir()
+        (state / lock / "pid").write_text(str(os.getpid()))
+        assert len(q()) == 1, lock
+        (state / lock / "pid").unlink()
+        (state / lock).rmdir()
+    assert q(sessions=["a session is working"]) == ["a session is working"]
+    assert q(levels=[{"state": "ahead", "text": "web main: 1 commit"}])
+    for n in range(publish.PUBLISHES_A_DAY):
+        publish.ledger_write(briefs, {"id": str(n), "day": MONDAY.date().isoformat(), "state": "deployed", "kind": "brief", "name": str(n)})
+    assert len(q()) == 1 and publish.LEDGER_FULL in q()[0]
+    (briefs / "STOP").write_text("x\n")
+    assert any("briefs/STOP" in x for x in q())
+
+
+def test_a_repair_waits_while_github_cannot_be_read_and_is_not_blocked(m):
+    real, asked = m.ops._issues, []
+
+    def flaky(repo):
+        asked.append(repo)
+        if len(asked) < 4:
+            raise RuntimeError("no network")
+        return real(repo)
+    m.ops._issues = flaky
+    r = m.gate(m.fix())
+    assert r["verdict"] == "DEPLOYED" and any("alarm issue could not be read" in s["msg"] for s in r["steps"])
+
+
+def test_a_repair_of_the_etl_runs_its_dry_run_that_monday_and_an_ordinary_brief_s_waits(m):
+    why = f"{FAILING} fails on what this module writes"
+    etl = {"moleculefinder_etl/export.py": "Y = 2\n"}
+    r = m.gate(m.fix(etl=etl, protected=[*LISTED, {"path": "moleculefinder-etl/moleculefinder_etl/export.py", "why": why}]))
+    assert r["verdict"] == "DEPLOYED", r["reasons"] + r["held"] + r["blocked"]
+    assert m.ops.calls.count("dry_run") == 1 and {"tests_ran etl main", "tests_ran etl branch"} <= set(m.ops.calls)
+    assert publish.dry_run_reasons(MONDAY, m.ops.state_dir, True) == [] and publish.dry_run_reasons(MONDAY, m.ops.state_dir)
+
+
+# ── item 4: only what the failed check needs ──
+def test_a_repair_that_changes_a_file_it_did_not_list_is_held(m):
+    r = m.gate(m.fix(web={**FIX, "app/page.tsx": "hello, reader\n"}))
+    _kept(m, r, "HELD", "web app/page.tsx is neither a failing test file nor listed")
+    assert not any("lib/dose.ts" in x or FAILING in x for x in r["held"])
+
+
+def test_a_listed_file_whose_why_does_not_name_the_failed_check_is_held(m):
+    r = m.gate(m.fix(protected=[{"path": LISTED[0]["path"], "why": "a tidier table"}]))
+    _kept(m, r, "HELD", "web lib/dose.ts is neither a failing test file nor listed")
+
+
+def test_a_passing_test_file_and_the_records_are_not_free_for_a_repair():
+    stop = {"files": [FAILING], "names": [FAILING, "a.test.ts"]}
+    hdr = {"protected": publish.header_protected(LISTED, True)[0]}
+    ok = lambda repo, p, **kw: not publish.repair_limits(repo, [{"path": p, "status": "M", **kw}], hdr, stop)
+    assert ok("web", FAILING) and ok("web", "lib/dose.ts")
+    assert not ok("web", "lib/b.test.ts") and not ok("etl", "HISTORY.md") and not ok("etl", "lib/dose.ts")
+    assert not ok("web", FAILING, old_path="lib/b.test.ts")
+    hdr = {"protected": [{"repo": "web", "path": "data/snapshots/index.json", "why": FAILING}]}
+    assert not ok("web", "data/snapshots/index.json")
+
+
+def test_a_repair_s_header_names_whole_files_of_either_kind_and_never_data():
+    lines, errs = publish.header_protected([{"path": "moleculefinder-web/lib/dose.ts", "why": "x"}, {"path": "vercel.json", "why": "x"}], True)
+    assert not errs and lines == [{"repo": "web", "path": "lib/dose.ts", "why": "x"}, {"repo": "web", "path": "vercel.json", "why": "x"}]
+    for path, words in (("moleculefinder-web/lib/*.ts", "never a wildcard"), ("moleculefinder-web/data/snapshots/index.json", "no data"),
+                        ("lib/dose.ts", "begin it with"), ("moleculefinder-web/.env", "a key or an environment file")):
+        assert words in publish.header_protected([{"path": path, "why": "x"}], True)[1][0], path
+    # an ordinary header still lists protected files alone
+    assert "nothing to declare" in publish.header_protected([{"path": "moleculefinder-web/lib/dose.ts", "why": "x"}])[1][0]
+
+
+@pytest.mark.parametrize("page,html", [
+    ("m/caffeine.html", BUILT["m/caffeine.html"].replace("flavor and all", "and a flavor")),                # its words
+    ("m/caffeine.html", BUILT["m/caffeine.html"].replace("</main>", "<svg><path d='M0 0'/></svg></main>")),  # a drawing
+])
+def test_a_repair_that_changes_a_page_is_held(m, page, html):
+    m.ops.built[page] = html
+    r = m.gate(m.fix())
+    _kept(m, r, "HELD", "a refresh repair changes no page: ", "/m/caffeine")
+
+
+def test_a_repair_s_build_may_differ_in_its_script_names_alone(m):
+    m.ops.built = {k: v.replace("</body>", "<script src='/_next/static/chunk-9f.js'></script></body>") for k, v in BUILT.items()}
+    r = m.gate(m.fix())
+    assert r["verdict"] == "DEPLOYED", r["reasons"]
+
+
+def test_the_live_news_row_moving_between_the_two_builds_is_not_the_repair_s_change(m):
+    """Each build fetches the news feed (the web's scripts/build-news-data.mjs): the row's names, dates or presence may differ."""
+    def home(row):
+        return BUILT["index.html"].replace("</main>", f"{row}<p>More ways in.</p></main>")
+    row = ('<section class="sec" id="in-the-news" aria-label="In the news this week"><div class="news-row">'
+           '<b>In the news this week</b><a href="/m/caffeine">Caffeine</a></div></section>')
+    m.ops.built_main["index.html"], m.ops.built["index.html"] = home(row), home("")
+    r = m.gate(m.fix())
+    assert r["verdict"] == "DEPLOYED", r["reasons"]
+    app = m.tmp / "prints"
+    seen = []
+    for html in (home(row), home(""), home(row.replace("Caffeine", "Melatonin")), home(row).replace("More ways in", "Other ways in")):
+        write(app, {"index.html": html})
+        seen.append(publish.page_prints(app))
+    assert seen[0] == seen[1] == seen[2] != seen[3]                          # what stands beside the row still counts
+
+
+def test_a_repair_that_changes_a_title_is_held_though_its_changes_file_explains_it(m):
+    m.ops.frozen_branch = {**FROZEN, "m/caffeine": {**FROZEN["m/caffeine"], "title": "Caffeine, the stimulant"}}
+    c = m.fix(titles_limit=5)
+    c["changes"] = '- /m/caffeine title (brief line 1): "Caffeine" -> "Caffeine, the stimulant"\n'
+    _kept(m, m.gate(c), "HELD", "a refresh repair changes no page: ")
+
+
+@pytest.mark.parametrize("branch", [
+    {},                                                                    # gone (deleted, renamed, or shut out by .only)
+    {f"{FAILING} > the dose table": [0, 0, 1]},                            # skipped
+])
+def test_a_repair_that_deletes_or_skips_a_test_is_held(m, branch):
+    m.ops.ran[("web", "main")] = {f"{FAILING} > the dose table": [0, 1, 0]}         # it fails on main; it must run and pass here
+    m.ops.ran[("web", "branch")] = {"lib/b.test.ts > another": [1, 0, 0], **branch}
+    _kept(m, m.gate(m.fix()), "HELD", f"a refresh repair deletes or skips no test (web): {FAILING} > the dose table")
+
+
+def test_a_deleted_test_file_is_held_even_when_the_header_lists_and_approves_it(m):
+    c = m.fix(web={"lib/a.test.ts": None}, protected=[{"path": f"moleculefinder-web/{FAILING}", "why": f"{FAILING} is wrong"}],
+              approvals=[{"kind": "safety", "what": [f"moleculefinder-web/{FAILING}"], "date": "2026-12-01", "words": "yes"}])
+    r = m.gate(c)
+    assert r["verdict"] == "HELD" and any(FAILING in x and "delet" in x for x in r["held"]), r["held"]
+    assert _before(m) == m.before
+
+
+def test_a_test_of_a_table_that_lost_a_row_counts_as_lost():
+    main = {"lib/a.test.ts > row": [3, 0, 0], "lib/a.test.ts > skipped before": [0, 0, 1]}
+    assert publish.tests_lost("web", main, {"lib/a.test.ts > row": [2, 0, 0]}) and not publish.tests_lost("web", main, dict(main))
+    many = {f"t{i:02}": [1, 0, 0] for i in range(12)}
+    assert publish.tests_lost("web", many, {})[-1].endswith("2 more")
+
+
+def test_the_test_runners_reports_are_read_by_test_name(tmp_path):
+    web = tmp_path / "web"
+    (web / "lib").mkdir(parents=True)
+    rep = tmp_path / "v.json"
+    rep.write_text(json.dumps({"testResults": [{"name": str(web / FAILING), "assertionResults": [
+        {"fullName": "a", "status": "passed"}, {"fullName": "a", "status": "failed"}, {"fullName": "b", "status": "pending"},
+        {"fullName": "c", "status": "todo"}]}]}))
+    assert publish.read_vitest(rep, web) == {f"{FAILING} > a": [1, 1, 0], f"{FAILING} > b": [0, 0, 1], f"{FAILING} > c": [0, 0, 1]}
+    t = tmp_path / "test_x.py"
+    t.write_text("import pytest\n\n\ndef test_ok():\n    pass\n\n\ndef test_bad():\n    assert 0\n\n\n@pytest.mark.skip\ndef test_no():\n    pass\n")
+    x = tmp_path / "j.xml"
+    subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--rootdir", str(tmp_path), f"--junitxml={x}", str(t)],
+                   cwd=tmp_path, capture_output=True, check=False)
+    assert publish.read_junit(x) == {"test_x::test_ok": [1, 0, 0], "test_x::test_bad": [0, 1, 0], "test_x::test_no": [0, 0, 1]}
+
+
+# ── item 5: the CI sequence on main's snapshot and on the stopped data branch's ──
+def test_a_repair_red_on_the_stopped_data_is_blocked_though_main_s_snapshot_is_green(m):
+    m.ops.data_failed = [f"npm test: {FAILING}"]
+    r = m.gate(m.fix())
+    _kept(m, r, "BLOCKED", f"on the stopped data branch's snapshot: npm test: {FAILING}")
+
+
+def test_a_repair_red_on_main_s_snapshot_is_blocked(m):
+    m.ops.web_failed = [f"npm test: {FAILING}"]
+    _kept(m, m.gate(m.fix()), "BLOCKED", f"npm test: {FAILING}")
+
+
+def test_a_repair_with_no_open_data_pull_request_is_blocked(m):
+    m.ops.data = None
+    _kept(m, m.gate(m.fix()), "BLOCKED", "no open data pull request")
+
+
+def test_a_data_branch_that_does_not_hold_the_etl_s_snapshot_is_blocked(m):
+    m.ops.data["sha"] = _push(m.tmp, m.urls["web"], "data/snapshot-2026-12-21b", snapshot({**MOL, "summary": "Older."}))
+    m.ops.data["branch"] = "data/snapshot-2026-12-21b"
+    r = m.gate(m.fix())
+    _kept(m, r, "BLOCKED", "does not hold the ETL's snapshot")
+    assert "web_data_checks" not in m.ops.calls
+
+
+def test_a_data_branch_that_moved_while_it_was_read_is_blocked(m):
+    m.ops.data["sha"] = "0" * 40
+    _kept(m, m.gate(m.fix()), "BLOCKED", "moved while it was read")
+
+
+def test_the_data_run_leaves_main_s_snapshot_and_an_unchanged_clone_behind(m, tmp_path):
+    web, etl = tmp_path / "clone-web", tmp_path / "clone-etl"
+    for repo, dest in (("web", web), ("etl", etl)):
+        subprocess.run(["git", "clone", "-q", str(m.urls[repo]), str(dest)], check=True)
+    d = publish.on_stopped_data(m.ops, etl, web, tmp_path, str(m.urls["web"]), {"repair": {}})
+    assert d["passed"] and git(web, "status", "--porcelain") == ""
+    assert json.loads((web / "data/snapshots/molecules/caffeine.json").read_text()) == MOL
+
+
+def test_an_etl_only_repair_still_runs_the_website_s_checks_on_both_snapshots(m):
+    why = f"{FAILING} fails on what this module writes"
+    m.gate(m.fix(web={}, etl={"moleculefinder_etl/export.py": "Y = 2\n"},
+                 protected=[{"path": "moleculefinder-etl/moleculefinder_etl/export.py", "why": why}]))
+    assert {"web_checks", "web_data_checks"} <= set(m.ops.calls)
+
+
+def test_the_data_pull_request_is_the_lowest_open_one_as_the_refresh_finds_it(tmp_path, monkeypatch):
+    prs = [{"number": 9, "headRefName": "data/snapshot-2026-12-21", "headRefOid": "b"}, {"number": 3, "headRefName": "brief-x", "headRefOid": "a"},
+           {"number": 7, "headRefName": "data/snapshot-2026-12-20", "headRefOid": "c"}]
+    asked = []
+    monkeypatch.setattr(publish, "_gh", lambda args: asked.append(args) or json.dumps(prs))
+    ops = publish.Ops(tmp_path, tmp_path)
+    assert ops.data_branch() == {"number": 7, "branch": "data/snapshot-2026-12-20", "sha": "c"} and asked[0][:2] == ["pr", "list"]
+    prs.clear()
+    assert ops.data_branch() is None
+
+
 def test_mains_frozen_text_runs_from_the_gates_own_copy(tmp_path):
     """The gate copies main's extract out of the web repository and runs it there. On 2026-12-22 the copy lacked a file the
     extract imports, so every web publish was BLOCKED. The real web repo's main, the real copy, the real driver."""

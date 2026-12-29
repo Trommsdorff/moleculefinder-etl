@@ -52,6 +52,7 @@ Tests: `tests/test_review_publish.py` (every HELD and BLOCKED reason, each prove
         date: 2026-12-27                 # the day he said it, not in the future
         words: "Yes, do it"              # his own words, quoted
     repairs_main: true                   # optional: this brief may start while main's suite is red (section 3, step 4)
+    repairs_refresh: true                # optional: this brief repairs this week's stopped refresh (section 4b)
     ---
     # Brief: <title>                     (the first "# " line is the brief's title in the emails)
 
@@ -80,7 +81,7 @@ costs nothing. **The session's changes file cites the brief's line numbers**, so
    another site's jobs, which run beside it on the same Claude login, Garrett 2026-12-24). An empty inbox ends there (seconds, no cost). `briefs/STOP` ends there.
    It runs from its own clone, `briefs-checkout` (a review starting meanwhile replaces the shared `trust-checkout`).
 2. **Up to three a day, one at a time** (`BRIEFS_A_DAY`, Eastern), the oldest file first, a brief with `repairs_main` before
-   every other. When a brief ends and another waits, the job starts again by itself (exit 4: the script runs itself again,
+   every other, and one with `repairs_refresh` (section 4b) before that. When a brief ends and another waits, the job starts again by itself (exit 4: the script runs itself again,
    on GitHub's main as it is then) while it is before 22:00. A start that falls while a run is going is skipped by launchd
    and is not lost: that run takes the waiting brief. **$60 a day** (`DAY_CAP_USD`, API-equivalent, the harness's own
    figure; a session that left no figure counts at its cap): a session gets at most what is left; with less than $10 left
@@ -157,8 +158,8 @@ not merge cleanly is BLOCKED.
 | 2 | The drawing guard against main lists nothing (`fix_checks.drawing_changes` on the merge's committed snapshot): a new, changed or removed drawing, part layer, pair drawing or repeat unit, a molecule added or removed. **An approval of the kind `drawing` lets through the molecules it names** (a pair: the pair, or both molecules). **A renamed molecule** (`seeds/slug_renames.yaml`, new on this branch) is compared with itself under its old address (PASTED-9 line 10). | HELD |
 | 3 | Every frozen string (main's own `extract` from `scripts/frozen-text.mjs`, run on main's build and the merge's) that differs is in `CHANGES.md` as `- <page> <kind> (brief line N)`, N a non-blank line of the brief; the titles and descriptions changed (a title counts its og:title once; a description its OpenGraph and Twitter copies) are at most the header's limit. A fix's limit is 0. A renamed page is compared with the page it was. | HELD |
 | 4 | The pages added and removed (the merge's built sitemap against production's live one) are exactly the header's, each with a ruling date not in the future. A declared page the build does not add or remove is HELD too. A rename still declares both addresses (`add:` the new, `remove:` the old, with its ruling); the record then says "moved". | HELD |
-| 5 | No protected file changed (`publish.PROTECTED`, section 5) that the brief's header does not declare and, where its class asks, approve; no hold removed or shortened in `fix_holds.yaml` (one added or extended is allowed) and no test deleted without a `safety` approval that names it. The fix agent has no header. Every commit by the global identity with no co-author trailer (else BLOCKED). | HELD |
-| 6 | **Quiet:** no weekly refresh, news job, review, checker, fix agent, brief runner or other gate running; no Claude Code session **working** in `~/137/moleculefinder` (section 4a: an open session that is idle and finished is not a reason); not within 15 minutes of a news slot (01:50, 07:50, 13:50, 19:50); not from Sunday 23:00 until Monday's refresh has succeeded; no open "FAILED" alarm issue by github-actions on either repository; both of the Mac's mains level with GitHub. **It waits, never forces** (up to 8 hours for a brief, to 19:30 for a fix); still not quiet: HELD with why. The dry run (it holds the weekly lock for ~40 min, and the news job steps aside for that lock) waits for a window that ends before the next slot. | waits, then HELD |
+| 5 | (A refresh repair is held to more: section 4b.) No protected file changed (`publish.PROTECTED`, section 5) that the brief's header does not declare and, where its class asks, approve; no hold removed or shortened in `fix_holds.yaml` (one added or extended is allowed) and no test deleted without a `safety` approval that names it. The fix agent has no header. Every commit by the global identity with no co-author trailer (else BLOCKED). | HELD |
+| 6 | **Quiet:** no weekly refresh, news job, review, checker, fix agent, brief runner or other gate running; no Claude Code session **working** in `~/137/moleculefinder` (section 4a: an open session that is idle and finished is not a reason); not within 15 minutes of a news slot (01:50, 07:50, 13:50, 19:50); not from Sunday 23:00 until Monday's refresh has succeeded; no open "FAILED" alarm issue by github-actions on either repository (a refresh repair alone sets aside the Monday rule and the refresh's one issue: section 4b); both of the Mac's mains level with GitHub. **It waits, never forces** (up to 8 hours for a brief, to 19:30 for a fix); still not quiet: HELD with why. The dry run (it holds the weekly lock for ~40 min, and the news job steps aside for that lock) waits for a window that ends before the next slot. | waits, then HELD |
 | 7 | **Three unattended publishes per calendar day (Eastern; `PUBLISHES_A_DAY`), briefs and fixes together, never two at once** (`publish-ledger.json`, written before the push), each with its own checks, smoke and rollback. A fourth waits for tomorrow (a wait that crosses midnight publishes after it). A REVERTED publish ends the day. `briefs/STOP` halts it. | waits, then HELD |
 | 8 | **American spelling on every built page** (brief PASTED-1 line 8, 2026-12-20): every page of the merge's web build (`.next/server/app/**/*.html`) is read the way the reader walk reads a page (`walk.html_probe`, plus the text a reader opens by hand), and a British form of the one word list (`moleculefinder_etl/spelling.py`, which `tests/test_american_spelling.py` reads) outside the keep rules (`review/spelling.py`: quoted and label words, the "Also called" and "Also sold as" lines, the snapshot's names and brands, the registry's source titles, a Wikidata description) holds the publish. The reason reads `a British spelling on a built page (brief PASTED-1 line 8): <page>: "<word>", ... (in "<the words around it>")`, one per page for ten pages, then `a British spelling on N more built page(s)`; every finding is in the gate's JSON (`spelling`). No built page read: BLOCKED. By hand: `./.venv/bin/python3 -m moleculefinder_etl.review.spelling --app <web>/.next/server/app --snapshot <web>/data/snapshots`. | HELD |
 
@@ -215,6 +216,58 @@ The gate commits as the global identity (Trommsdorff), never with a co-author tr
 holds no database key (every step's keys are blank). **A brief with a migration is published only when the site works
 without it**; the report and the email then say "A MIGRATION IS STILL TO RUN", and a session runs it from this Mac. `--no-push` (a rehearsal) runs every check and says each publishing
 step it would take; it pushes, writes and counts nothing.
+
+### 4b. A refresh repair (`repairs_refresh: true`, brief refresh-repair-2026-12, 2026-12-28)
+
+On 2026-12-28 the weekly refresh stopped on a failed website check and the fix could not go out in the background: the gate
+waited for the refresh, and the refresh waited for the fix. A brief with this key may repair it.
+
+**When it is valid** (`publish.refresh_repair`): this week's state file (`week-<ISO week>`, `MAC-WEEKLY-REFRESH.md`) says the
+refresh is `stopped` on a failed check, with no `success` and no later failed try, **and** the issue "MoleculeFinder ETL
+FAILED" with the label `refresh-failure` is open. Otherwise the brief is **BLOCKED** with the reason: at the runner's start (no
+session, none of the day's starts used), when the gate begins, and at every look for quiet up to the push. A refresh that
+stopped again meanwhile blocks it too, since the checks were for the earlier stop. If GitHub cannot be read, it waits.
+
+**The header.** `titles_descriptions_limit: 0`, `pages: []`, no `drawing` approval. Under `protected:` it lists **every file it
+changes besides the failing test files**, protected or not: the whole path (no wildcard), begun with
+`moleculefinder-etl/` or `moleculefinder-web/`, with a `why` that **names the failed check**: the failing test file as the
+alarm issue prints it, or the step (`typecheck`, `verify-snapshot`, `npm test`) when no test is named. Section 5's approvals are needed as ever.
+
+    repairs_refresh: true
+    protected:
+      - path: moleculefinder-web/lib/dose.ts
+        why: "lib/dose.test.ts fails on the table this file builds"
+
+**What the runner does differently.** It goes before every other brief, and a runner already waiting for quiet with another
+brief gives way to it (that brief stays in the inbox). It waits for the same quiet as the gate, below. On a red main it
+starts only when it is the same failure: **every failing ETL test file is listed in its header** (otherwise main red, as in section
+3, step 4, naming the files that are not). A main that could not be checked starts nothing. The box has no network, so before the session starts its folder gets:
+
+- `REFRESH-CHECK.txt`: what the refresh's log kept of the failed check (the step, the failing tests, the last lines);
+- `REFRESH-DATA/data/snapshots/`: the snapshot of the stopped data branch (the lowest open `data/snapshot-*` pull request),
+  also a ref in the web clone, with the two commands that put it in and take it out in `MANIFEST.md`;
+- `MAIN-SUITE.txt`, if main is red.
+
+If either of the first two cannot be had, it is BLOCKED and no session starts. The session's own `checks.sh all` reports that the web's snapshot
+differs from the ETL's: the refresh has already put this week's data on the ETL's main. `MANIFEST.md` tells the session that this one line is expected.
+
+**What the gate does differently**, and nothing else:
+
+| Rule | For a refresh repair |
+|---|---|
+| Quiet (6) | Two reasons are set aside: "Sunday 23:00 until Monday's refresh has succeeded" and that one alarm issue (by its number). Any other open alarm, `STOP`, the news slots, a running refresh, the reviews, a working session, the three a day and the rest still hold it. |
+| What it may change | The failing test files, and the files its header lists as above. Anything else, `HISTORY.md` and `data/` included, is HELD. |
+| Pages | Every page is built from main and from the merge; one whose words or drawings differ is HELD, and so is any title or description, whatever `CHANGES.md` says. Not compared: the home page's "In the news this week" row, which every build fetches live. |
+| Tests | Each test that ran on main must run and pass on the merge, by name and as many times. One deleted, skipped, renamed or shut out by `.only` is HELD, and no approval opens it. |
+| Two snapshots | The website's CI sequence runs on main's snapshot and again on the stopped data branch's, put in the gate's clone and never committed. Both must pass, or it is BLOCKED. That snapshot must also equal the ETL's (this takes the place of rule 1's last check). |
+
+The ETL suite, the double build, the dry run, the spelling, the smoke, the rollback and `briefs/STOP` are as for every publish.
+**The gate never merges the data pull request and never starts the refresh:** once the fix is on main, the refresh's own next
+start (`MAC-WEEKLY-REFRESH.md`) runs again, publishes the data and closes the issue.
+
+**What it cannot repair:** a fix that only changes what the ETL's next build writes. The data branch still holds the old
+build, so the second run stays red and it is BLOCKED: that is a person's. Resubmitting a repair from the inbox waits for the ordinary
+quiet; by hand, `publish --resubmit <name>` (section 7) judges it as a repair.
 
 ## 5. The protected files (`publish.PROTECTED`; a change is HELD unless the header opens it)
 
