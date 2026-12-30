@@ -26,7 +26,7 @@ from .config import (Settings, SEED_DIR, RAW_CACHE, CURATED_DIR, PUBCHEM_BATCH, 
                      SYNONYMS_CACHE_TTL_DAYS, UNII_CACHE_TTL_DAYS, summary_path, weekly_run)
 from .transform import canon as canon_stage
 from .transform import toxicity, ghs, assemble, leaderboards, relationships, featured, products, products_hold, findings
-from .transform import presence, claims, doors, drawings, drawing_guard
+from .transform import presence, claims, doors, drawings, drawing_guard, hold_shapes
 from .transform import wikidata_age, ld50_hold, medicine_status, names_ledger, title_hold, renames
 from .sources import cache, fda_unii, pubchem
 from .load import supabase_loader, snapshot_export, snapshot_guard
@@ -828,6 +828,8 @@ def stage_export(settings: Settings) -> Path:
         in_findings = {lb.get("slug") for lb in ((found or {}).get(findings.DYES_FINDING) or {}).get("labels") or []
                        if isinstance(lb, dict)}
         _report_labels_ending(staged, in_findings)
+    # The 3D shapes of the web's /hold page: only a missing file is made, a published one is carried as it is.
+    hold_shapes.write_missing(molecules, SNAPSHOTS / hold_shapes.FOLDER)
     inputs.after_export()                       # last: the record is taken after the run's last read or write of the cache
     return path
 
@@ -865,6 +867,16 @@ def stage_featured(settings: Settings) -> Path:
     log.info("featured: rebuilt from %d exported molecules for refreshed %s", len(molecules), refreshed)
     _log_featured()
     return out
+
+
+def stage_hold_shapes(settings: Settings) -> Path:
+    """Make any missing 3D shape of the web's /hold page from the snapshot already on disk, offline, and nothing else.
+    To redo one (its record's structure changed), delete its file first (transform/hold_shapes.py)."""
+    files = [SNAPSHOTS / "molecules" / f"{slug}.json" for slug in hold_shapes.SLUGS]
+    molecules = [json.loads(p.read_text()) for p in files if p.exists()]
+    made = hold_shapes.write_missing(molecules, SNAPSHOTS / hold_shapes.FOLDER)
+    log.info("hold shapes: %d made (%s)", len(made), ", ".join(made) or "none missing")
+    return SNAPSHOTS / hold_shapes.FOLDER
 
 
 def run_all(settings: Settings) -> None:
