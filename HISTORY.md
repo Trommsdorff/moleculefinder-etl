@@ -2,6 +2,12 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief embed-credit-us-names-b-2026-12: five medicines titled by their US names (2026-12-30)
+Norethindrone, Ursodiol, Levodopa, Simethicone, Thimerosal (curated `display_name`, `title_changes.yaml`); each old name
+stays first on "Also called" (names ledger, by hand, and `other_names.yaml`). Norethindrone's parenthetical is now
+"(Norethisterone)"; levodopa's and ursodiol's are gone (the computed rule). Two curated lines turned round; the /vs texts
+say levodopa; simethicone's chain sentence says "Simethicone" (Garrett's yes; picture unchanged).
+
 ## Brief brief-files-2026-12: a brief can carry files, and two records here never clash (2026-12-29; branch `brief-brief-files-2026-12`)
 An unattended brief session. The brief, `CHANGES.md` and `REPORT.md` are in the brief's folder.
 - **Why:** the box has no network and its session may not copy a file, so a brief could not bring a picture (the page /hold needs 24).
