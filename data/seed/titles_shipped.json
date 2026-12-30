@@ -1932,8 +1932,8 @@
   "title_synonym": null
  },
  "levodopa": {
-  "title": "L-DOPA",
-  "title_synonym": "levodopa"
+  "title": "Levodopa",
+  "title_synonym": null
  },
  "levofloxacin": {
   "title": "Levofloxacin",
@@ -2452,8 +2452,8 @@
   "title_synonym": "noradrenaline"
  },
  "norethindrone": {
-  "title": "Norethisterone",
-  "title_synonym": "Norethindrone"
+  "title": "Norethindrone",
+  "title_synonym": "norethisterone"
  },
  "nortriptyline": {
   "title": "Nortriptyline",
@@ -3076,7 +3076,7 @@
   "title_synonym": null
  },
  "simethicone": {
-  "title": "Simeticone",
+  "title": "Simethicone",
   "title_synonym": null
  },
  "simvastatin": {
@@ -3392,7 +3392,7 @@
   "title_synonym": null
  },
  "thimerosal": {
-  "title": "Thiomersal",
+  "title": "Thimerosal",
   "title_synonym": null
  },
  "thorium": {
@@ -3580,8 +3580,8 @@
   "title_synonym": null
  },
  "ursodiol": {
-  "title": "Ursodeoxycholic acid",
-  "title_synonym": "ursodiol"
+  "title": "Ursodiol",
+  "title_synonym": null
  },
  "valacyclovir": {
   "title": "Valacyclovir",

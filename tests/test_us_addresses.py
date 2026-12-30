@@ -26,14 +26,15 @@ TEN = {
     "clomifene": ("clomiphene", 2800, "Clomiphene", None),
     "dicycloverine": ("dicyclomine", 3042, "Dicyclomine", "dicycloverine"),
     "rifampicin": ("rifampin", 5381226, "Rifampin", None),
-    "norethisterone": ("norethindrone", 6230, "Norethisterone", "norethindrone"),
-    "ursodeoxycholic-acid": ("ursodiol", 31401, "Ursodeoxycholic acid", "ursodiol"),
-    "l-dopa": ("levodopa", 6047, "L-DOPA", "levodopa"),
-    "simeticone": ("simethicone", 6433516, "Simeticone", None),
-    "thiomersal": ("thimerosal", 5908, "Thiomersal", None),
+    # titled by the US name since brief embed-credit-us-names-b-2026-12 item 6
+    "norethisterone": ("norethindrone", 6230, "Norethindrone", "norethisterone"),
+    "ursodeoxycholic-acid": ("ursodiol", 31401, "Ursodiol", None),
+    "l-dopa": ("levodopa", 6047, "Levodopa", None),
+    "simeticone": ("simethicone", 6433516, "Simethicone", None),
+    "thiomersal": ("thimerosal", 5908, "Thimerosal", None),
 }
 NEW = {v[0] for v in TEN.values()}
-ADDRESS_ONLY = ("norethindrone", "ursodiol", "levodopa", "simethicone", "thimerosal")   # no curated value before
+ADDRESS_ONLY = ("norethindrone", "ursodiol", "levodopa", "simethicone", "thimerosal")   # no curated value but the title
 
 
 def rec(slug: str) -> dict:
@@ -92,8 +93,10 @@ def test_each_curated_file_is_named_and_keyed_by_the_new_address():
 
 @pytest.mark.parametrize("slug", ADDRESS_ONLY)
 def test_an_address_only_overlay_adds_nothing_to_the_record(slug):
-    assert set(yaml.safe_load((CURATED_DIR / f"{slug}.yaml").read_text())) == {"cid", "slug"}
-    assert "curated" not in rec(slug)["sources"]
+    # Since brief embed-credit-us-names-b-2026-12 item 6 the overlay also gives the US title, and nothing else.
+    overlay = yaml.safe_load((CURATED_DIR / f"{slug}.yaml").read_text())
+    assert set(overlay) == {"cid", "slug", "display_name"}
+    assert rec(slug)["title"] == overlay["display_name"]
 
 
 def test_a_unit_that_moves_address_keeps_its_key_and_a_changed_one_does_not():

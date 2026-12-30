@@ -70,7 +70,7 @@ units:
     units: 2
     label: Two units of the chain
     line: >-
-      Simeticone is polydimethylsiloxane, a silicone chain of alternating silicon and oxygen with two methyl groups
+      Simethicone is polydimethylsiloxane, a silicone chain of alternating silicon and oxygen with two methyl groups
       on each silicon, mixed with a small share of finely divided silica.
     replaces: >-
       PubChem's record of it, CID 6433516, is a short siloxane and a lone O=Si=O molecule, not the polymer.

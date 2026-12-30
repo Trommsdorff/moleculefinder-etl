@@ -127,7 +127,7 @@ def test_simeticone_is_drawn_as_its_repeat_unit_in_place_of_pubchems_drawing():
     assert r["structure_svg"] is None and r["cid"] == 6433516 and r["macromolecule"] is True
     assert u["label"] == "Two units of the chain" and u["linkage"] == "siloxane" and u["units"] == 2
     assert u["smiles"] == "*[Si](C)(C)O[Si](C)(C)O*" and "CID 6433516" in u["replaces"]
-    assert u["line"] == ("Simeticone is polydimethylsiloxane, a silicone chain of alternating silicon and oxygen with "
+    assert u["line"] == ("Simethicone is polydimethylsiloxane, a silicone chain of alternating silicon and oxygen with "
                          "two methyl groups on each silicon, mixed with a small share of finely divided silica.")
     # everything PubChem derived from its record's structure goes, as for carboxymethyl cellulose
     for k in ("molecular_formula", "molecular_weight", "isomeric_smiles", "canonical_smiles", "inchi", "inchikey"):

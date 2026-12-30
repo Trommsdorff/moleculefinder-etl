@@ -7,11 +7,8 @@
   "ethanol": ["Ethanol", ["ALCOHOL", "ALCOHOL 95%"]],
   "glycerol": ["Glycerol", ["GLYCERIN"]],
   "hyoscine-butylbromide": ["Hyoscine butylbromide", ["BUTYLSCOPOLAMINE BROMIDE"]],
-  "levodopa": ["L-DOPA", ["LEVODOPA"]],
   "levomethamphetamine": ["Levomethamphetamine", ["LEVMETAMFETAMINE"]],
   "menthol": ["Menthol", ["LEVOMENTHOL", "RACEMENTHOL"]],
-  "norethindrone": ["Norethisterone", ["NORETHINDRONE"]],
-  "ursodiol": ["Ursodeoxycholic acid", ["URSODIOL"]],
   "valproate": ["Valproate", ["VALPROIC ACID"]]
  },
  "no_row_read_by_hand": {

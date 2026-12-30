@@ -20,4 +20,9 @@ cephalexin: {title: "Cephalexin", title_synonym: null, ruled: "Garrett, 2026-12-
 clomiphene: {title: "Clomiphene", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
 dicyclomine: {title: "Dicyclomine", title_synonym: "Dicycloverine", ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
 rifampin: {title: "Rifampin", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief queue-text-b-2026-12, item 8): the US name of a medicine sold in the US"}
+norethindrone: {title: "Norethindrone", title_synonym: "Norethisterone", ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief embed-credit-us-names-b-2026-12, item 6): the US name of a medicine sold in the US"}
+ursodiol: {title: "Ursodiol", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief embed-credit-us-names-b-2026-12, item 6): the US name of a medicine sold in the US"}
+levodopa: {title: "Levodopa", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief embed-credit-us-names-b-2026-12, item 6): the US name of a medicine sold in the US"}
+simethicone: {title: "Simethicone", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief embed-credit-us-names-b-2026-12, item 6): the US name of a medicine sold in the US"}
+thimerosal: {title: "Thimerosal", title_synonym: null, ruled: "Garrett, 2026-12-15 and 2026-12-19 (brief embed-credit-us-names-b-2026-12, item 6): the US name of a medicine sold in the US"}
 mometasone: {title: "Mometasone furoate", title_synonym: "Elocon", ruled: "Cowork, 2026-12-13 (release A, section 3; the chemistry read of 2026-12-08, finding 2): the record and its drawing are mometasone furoate"}

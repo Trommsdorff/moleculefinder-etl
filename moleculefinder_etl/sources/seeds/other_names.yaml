@@ -73,6 +73,23 @@ dicyclomine:
 rifampin:
   names: [Rifampicin, RFP]
   why: brief queue-text-b-2026-12 item 8; the title is now Rifampin
+# Brief embed-credit-us-names-b-2026-12 item 6 (the same rule for five more): the US name is the title, and the old one
+# stands first on the line.
+norethindrone:
+  names: [Norethisterone]
+  why: brief embed-credit-us-names-b-2026-12 item 6; the title is now Norethindrone
+ursodiol:
+  names: [Ursodeoxycholic acid, UDCA]
+  why: brief embed-credit-us-names-b-2026-12 item 6; the title is now Ursodiol
+levodopa:
+  names: [L-DOPA, Dihydroxy-L-phenylalanine]
+  why: brief embed-credit-us-names-b-2026-12 item 6; the title is now Levodopa
+simethicone:
+  names: [Simeticone, Mylanta Gas Relief, Mylicon Infant's Drops, Sentry Simethicone]
+  why: brief embed-credit-us-names-b-2026-12 item 6; the title is now Simethicone
+thimerosal:
+  names: [Thiomersal, mercurothiolate, sodium merthiolate]
+  why: brief embed-credit-us-names-b-2026-12 item 6; the title is now Thimerosal
 calcitonin:
   names: [human calcitonin, CT]
   why: >-
