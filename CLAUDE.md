@@ -84,6 +84,9 @@ Fresh setup: `uv sync --frozen --extra dev --extra walk` (no pip). After a run, 
 - `pipeline._preflight` (boards, comparisons, doors, drawing guard, data claims), then `stage_load` → Supabase upserts
   (**skips with no creds**), then `stage_export` → `data/snapshots/` (per-molecule JSON, index, boards, `featured.json`,
   `products.json`, `products_published.json`, `doors.json`, `compare_drawings.json`, `sources.json`, `meta.json`).
+- `mfetl hold-shapes` (offline; also at the end of the export) makes a MISSING 3D shape in `data/snapshots/hold/` for the
+  web's /hold page and never moves a published one; a record's structure change fails `tests/test_hold_shapes.py` until the
+  file is deleted and rebuilt (`transform/hold_shapes.py`).
 - `mfetl featured` (offline) rebuilds only `featured.json` to preview a seed edit; never moves meta.json.
 
 ## Deploying and the weekly loop

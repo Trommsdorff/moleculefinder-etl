@@ -2,6 +2,16 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief hold-dots-2026-12: the twelve 3D shapes behind /hold (2026-12-30; branch `brief-hold-dots-2026-12`)
+/hold, "Hold a Molecule", is the web's new page: tap an everyday thing, its dot drawing becomes the molecule, turn it in 3D.
+- **Here:** `transform/hold_shapes.py` makes one SDF per molecule in `data/snapshots/hold/` (RDKit, from the record's
+  isomeric SMILES), at the end of the export and by `mfetl hold-shapes` (offline). Only a missing file is made: a published
+  shape never moves. `tests/test_hold_shapes.py` fails when a record's structure changes: delete the file and rebuild.
+- **The page's parts, in the web:** lines `lib/hold-things.json`; rules `lib/hold.ts`; dots `components/hold/dots.ts` and
+  `public/hold/`; photographs and licenses `assets/hold/SOURCES.md`; camera `lib/hold-view.ts`; page `components/hold/`;
+  preview `node scripts/hold-preview.mjs`. The web HISTORY.md has its record.
+- The pinned build made no new or changed shape file. It replaces the held branch `brief-hold-a-molecule-2026-12`.
+
 ## Brief embed-credit-us-names-b-2026-12: five medicines titled by their US names (2026-12-30)
 Norethindrone, Ursodiol, Levodopa, Simethicone, Thimerosal (curated `display_name`, `title_changes.yaml`); each old name
 stays first on "Also called" (names ledger, by hand, and `other_names.yaml`). Norethindrone's parenthetical is now

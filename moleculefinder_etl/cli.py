@@ -29,6 +29,8 @@ STAGES = {
     "all": pipeline.run_all,
     # Offline: rebuild featured.json (molecule of the week) from the snapshot on disk.
     "featured": pipeline.stage_featured,
+    # Offline: make any missing 3D shape of the web's /hold page from the snapshot on disk (transform/hold_shapes.py).
+    "hold-shapes": pipeline.stage_hold_shapes,
 }
 
 
