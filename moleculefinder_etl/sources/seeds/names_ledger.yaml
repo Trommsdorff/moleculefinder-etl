@@ -1935,6 +1935,7 @@ ketotifen:
 kojic-acid:
   5-hydroxy-2-(hydroxymethyl)-4-pyrone: kept, by hand (TRUST-8B finding 8)
 levodopa:
+  L-DOPA: kept, by hand (brief embed-credit-us-names-b-2026-12 item 6, the older name of the medicine)
   levodopa: kept, 2026-11-30 audit
   Levodopum:
     dropped: 2026-11-30 audit
@@ -2549,6 +2550,7 @@ norepinephrine:
   L-Arterenol: kept, 2026-11-30 audit
   Norepirenamine: kept, 2026-11-30 audit
 norethindrone:
+  Norethisterone: kept, by hand (brief embed-credit-us-names-b-2026-12 item 6, the international name of the medicine)
   Norethindrone: kept, 2026-11-30 audit
   Primolut-N: kept, 2026-11-30 audit
   Micronor: kept, 2026-11-30 audit
@@ -3198,6 +3200,7 @@ silicon-dioxide:
     why: 'mixture (CHECK): Diatomaceous silica (diatomaceous earth) is a natural material that is mostly silica, not pure silicon dioxide.'
     search: 'no'
 simethicone:
+  Simeticone: kept, by hand (brief embed-credit-us-names-b-2026-12 item 6, the international name of the medicine)
   Mylanta Gas Relief: kept, 2026-11-30 audit
   Mylicon Infant's Drops: kept, 2026-11-30 audit
   Sentry Simethicone: kept, 2026-11-30 audit
@@ -3529,6 +3532,7 @@ thiamine:
   Benerva: kept, 2026-11-30 audit
   Bequin: kept, 2026-11-30 audit
 thimerosal:
+  Thiomersal: kept, by hand (brief embed-credit-us-names-b-2026-12 item 6, the international name of the medicine)
   mercurothiolate: kept, 2026-11-30 audit
   sodium merthiolate: kept, 2026-11-30 audit
 threonine:
@@ -3713,6 +3717,7 @@ uric-acid:
 urolithin-a:
   Uro-A: kept, 2026-11-30 audit
 ursodiol:
+  Ursodeoxycholic acid: kept, by hand (brief embed-credit-us-names-b-2026-12 item 6, the international name of the medicine)
   ursodiol: kept, 2026-11-30 audit
   UDCA: kept, 2026-11-30 audit
 valacyclovir:

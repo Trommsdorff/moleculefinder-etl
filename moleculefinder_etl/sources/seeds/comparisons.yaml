@@ -631,7 +631,7 @@ dopamine/norepinephrine:
   answer: "Norepinephrine is made from dopamine by adding one hydroxyl group; dopamine dominates reward and movement, norepinephrine arousal and attention."
   text: >
     This pair is a molecule and its immediate product, C8H11NO2 against C8H11NO3, and a single
-    enzyme makes the change. The body runs the chain tyrosine to L-dopa to dopamine to
+    enzyme makes the change. The body runs the chain tyrosine to levodopa to dopamine to
     norepinephrine to adrenaline, and each step is one small modification. Functionally they
     diverge: dopamine dominates in reward, motivation and movement circuits, and
     norepinephrine drives arousal, attention and the fight-or-flight response, and acts as a
@@ -1692,7 +1692,7 @@ tamoxifen/letrozole:
 ropinirole/pramipexole:
   answer: "Ropinirole is an indolone processed by the liver, while pramipexole carries a sulfur in an aminothiazole ring and leaves largely unchanged through the kidneys."
   text: >
-    Ropinirole and pramipexole are dopamine agonists used for Parkinson's disease and restless legs syndrome, and both act on the D2 and D3 dopamine receptors directly rather than being turned into dopamine like L-DOPA. They are not built alike: ropinirole,
+    Ropinirole and pramipexole are dopamine agonists used for Parkinson's disease and restless legs syndrome, and both act on the D2 and D3 dopamine receptors directly rather than being turned into dopamine like levodopa. They are not built alike: ropinirole,
     C16H24N2O at 260.4, is an indolone, while pramipexole, C10H17N3S at 211.3, carries a
     sulfur in an aminothiazole ring. Ropinirole is processed by the liver, while pramipexole
     leaves the body largely unchanged through the kidneys. Both labels list the same
