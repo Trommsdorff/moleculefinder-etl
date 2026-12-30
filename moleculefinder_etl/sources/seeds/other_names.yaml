@@ -76,7 +76,7 @@ rifampin:
 # Brief embed-credit-us-names-b-2026-12 item 6 (the same rule for five more): the US name is the title, and the old one
 # stands first on the line.
 norethindrone:
-  names: [Norethisterone]
+  names: [norethisterone]
   why: brief embed-credit-us-names-b-2026-12 item 6; the title is now Norethindrone
 ursodiol:
   names: [Ursodeoxycholic acid, UDCA]
