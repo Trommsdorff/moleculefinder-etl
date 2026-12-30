@@ -27,7 +27,7 @@ from .config import (Settings, SEED_DIR, RAW_CACHE, CURATED_DIR, PUBCHEM_BATCH, 
 from .transform import canon as canon_stage
 from .transform import toxicity, ghs, assemble, leaderboards, relationships, featured, products, products_hold, findings
 from .transform import presence, claims, doors, drawings, drawing_guard, hold_shapes
-from .transform import wikidata_age, ld50_hold, medicine_status, names_ledger, title_hold, renames
+from .transform import wikidata_age, ld50_hold, medicine_status, names_ledger, title_hold, renames, name_hold
 from .sources import cache, fda_unii, pubchem
 from .load import supabase_loader, snapshot_export, snapshot_guard
 from . import freshness, inputs
@@ -282,6 +282,30 @@ def _report_titles_held(held: list[dict], shipped: dict) -> None:
             if not lines:
                 f.write("- none\n")
             f.write("\n")
+
+
+def _report_names_held(seed: str, held: list[dict]) -> None:
+    """Names chosen by hand that the source no longer gives, kept on their pages (``transform/name_hold.py``): one line
+    each in the log, the committed ``data/seed/names_held.json`` with the date each was first missed, and on the weekly
+    run a notice each and a section of its summary, "none" included. Never a stop."""
+    today = inputs.refreshed_date(SNAPSHOTS / snapshot_export.META) or datetime.now(UTC).date().isoformat()
+    lines = [name_hold.report_line(h) for h in name_hold.record(seed, held, today)]
+    log.info("  names: %d name(s) chosen by hand in %s held", len(lines), seed)
+    for line in lines:
+        log.info("  names held: %s", line)
+    if weekly_run():
+        for line in lines:
+            print(f"::notice title=Name held::{line}", flush=True)
+        summary = summary_path()
+        if summary:
+            with open(summary, "a", encoding="utf-8") as f:
+                f.write(f"### {name_hold.HEADINGS[seed]} ({len(lines)})\n\n"
+                        f"A name chosen by hand ({seed}) that the source stops giving stays on the page it was already "
+                        "on. Nothing to do for the site; a person may choose another name. Never a stop.\n\n")
+                f.writelines(f"- {line}\n" for line in lines)
+                if not lines:
+                    f.write("- none\n")
+                f.write("\n")
 
 
 def _report_names(n: dict, records: list[dict]) -> None:
@@ -613,7 +637,12 @@ def stage_transform(settings: Settings) -> list[dict]:
     # Brief queue-text-b-2026-12 item 2: the nine amino acids the body cannot make say so.
     log.info("  essential amino acids: %s", ", ".join(assemble.attach_essential_amino_acids(kept)) or "none")
     # The chemistry findings (2026-11-30): four "Also called" lines chosen by hand from the record's own names.
-    log.info("  names: other names chosen by hand for %s", ", ".join(assemble.attach_other_names(kept)) or "none")
+    # A name the source dropped that the page showed last week stays, held (transform/name_hold.py).
+    names_held: list[dict] = []
+    shipped_by_slug = {r["slug"]: r for r in prior_by_cid.values() if r.get("slug")}
+    log.info("  names: other names chosen by hand for %s",
+             ", ".join(assemble.attach_other_names(kept, shipped_by_slug, names_held)) or "none")
+    _report_names_held(name_hold.OTHER_NAMES, names_held)
     # The title's parenthetical: the Wikidata label where it differs from the title, else a
     # name on the synonym line that the description itself uses. After the description.
     labels = {int(r["cid"]): r.get("wikidata_label") for r in canon}
@@ -783,6 +812,8 @@ def stage_export(settings: Settings) -> Path:
     boards, comparisons, queue, door_data, compare = _preflight(molecules, guard=False)
     # A pinned build exports only from the inputs main was built from, and keeps its date.
     inputs.before_export()
+    # The /vs title names held because the source dropped them (the preflight let them through).
+    _report_names_held(name_hold.PAIR_NAMES, relationships.held_pair_names(molecules))
     # The featured builder runs inside export, for the date meta.json gets.
     builder = partial(featured.build_featured, queue, molecules) if queue is not None else None
     # Products staged by transform, the other half of every record's `products` field. Records

@@ -26,14 +26,16 @@ shipping a dangling reference (spec §9 acceptance criteria).
 """
 from __future__ import annotations
 import csv
+import json
 import logging
 import re
 from pathlib import Path
 
 import yaml
 
-from ..config import SEEDS_DIR
+from ..config import SEEDS_DIR, SNAPSHOTS
 from ..sources import registry
+from . import renames
 from .confidence import FROM_SOURCE, COMPUTED, INFERRED, label_for
 
 log = logging.getLogger("mfetl")
@@ -200,7 +202,7 @@ def label_cite_errors(c: dict, rec: dict, table) -> list[str]:
     return []
 
 
-def build_comparisons(molecules: list[dict]) -> dict[str, dict]:
+def build_comparisons(molecules: list[dict], shipped: dict | None = None) -> dict[str, dict]:
     """Compile comparisons.yaml into the snapshot, keyed by the URL slug ``a-vs-b``.
 
     Validates the way every other curated file here is validated, and for the same
@@ -209,10 +211,14 @@ def build_comparisons(molecules: list[dict]) -> dict[str, dict]:
     direction, and the text must obey the house rules it is written under (no
     em-dash, no dosing, no "which should I take"). Every pair carries its answer line,
     held to its own rules (``_answer_errors``).
+
+    ``shipped`` is ``comparisons.json`` as last published (read from the snapshot when not given): a ``names`` entry
+    the source no longer gives but that page showed is held, not refused (``held_pair_names``).
     """
     curated = load_comparisons()
     if not curated:
         return {}
+    shipped = _read_shipped_comparisons() if shipped is None else shipped
     by_slug = {m["slug"]: m for m in molecules}
     errors: list[str] = []
     seen: dict[frozenset[str], str] = {}
@@ -240,7 +246,8 @@ def build_comparisons(molecules: list[dict]) -> dict[str, dict]:
         errors.extend(f"{key}: {e}" for e in _ld50_token_errors(text, by_slug[a], by_slug[b]))
         errors.extend(f"{key}: {e}" for e in _answer_errors(answer, by_slug[a], by_slug[b]))
         names = entry.get("names") or {}
-        errors.extend(f"{key}: {e}" for e in _names_errors(names, answer, by_slug[a], by_slug[b]))
+        errors.extend(f"{key}: {e}" for e in _names_errors(names, answer, by_slug[a], by_slug[b],
+                                                           _shipped_names(shipped, a, b)))
         out[f"{a}-vs-{b}"] = {
             "pair": key, "a": a, "b": b, "answer": answer, "text": text,
             "confidence": FROM_SOURCE, "source": "MoleculeFinder curated",
@@ -355,7 +362,54 @@ def _record_names(m: dict) -> set[str]:
     return {_name_key(n) for n in names if n}
 
 
-def _names_errors(names: dict, answer: str, a: dict, b: dict) -> list[str]:
+def _name_carried(m: dict, name: str) -> bool:
+    """False only for a name that is neither the title nor any name the record answers to."""
+    return _name_key(name) == _name_key(m.get("title") or "") or _name_key(name) in _record_names(m)
+
+
+def _shipped_names(shipped: dict, a: str, b: str) -> dict[str, str]:
+    """{slug: the name its title carried} on the pair's page as last published (a renamed molecule's under its new
+    address too, seeds/slug_renames.yaml)."""
+    old_a, old_b = renames.old_slug(a) or a, renames.old_slug(b) or b
+    entry = shipped.get(f"{a}-vs-{b}") or shipped.get(f"{old_a}-vs-{old_b}") or {}
+    names = entry.get("names") or {}
+    out = {}
+    for new, old in ((a, old_a), (b, old_b)):
+        if names.get(new) or names.get(old):
+            out[new] = names.get(new) or names.get(old)
+    return out
+
+
+def _read_shipped_comparisons() -> dict:
+    """``comparisons.json`` as last published; empty when there is none."""
+    try:
+        data = json.loads((SNAPSHOTS / "comparisons.json").read_text())
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def held_pair_names(molecules: list[dict], shipped: dict | None = None) -> list[dict]:
+    """The /vs title names chosen by hand that the source no longer gives but the page showed last week: each stays,
+    and is reported (transform/name_hold.py). ``[{"page", "slug", "name"}]``; ``build_comparisons`` lets these through."""
+    shipped = _read_shipped_comparisons() if shipped is None else shipped
+    by_slug = {m["slug"]: m for m in molecules}
+    held = []
+    for key, entry in sorted(load_comparisons().items()):
+        parts = key.split("/")
+        if len(parts) != 2 or parts[0] not in by_slug or parts[1] not in by_slug:
+            continue
+        a, b = parts
+        showed = _shipped_names(shipped, a, b)
+        for slug, name in sorted((entry.get("names") or {}).items()):
+            if slug in parts and not _name_carried(by_slug[slug], name) and _name_key(showed.get(slug) or "") == _name_key(name):
+                held.append({"page": f"/vs/{a}-vs-{b}", "slug": slug, "name": name})
+    return held
+
+
+def _names_errors(names: dict, answer: str, a: dict, b: dict, showed: dict | None = None) -> list[str]:
+    """``showed``: {slug: name} the pair's published title carries (``_shipped_names``). A name the record no longer
+    carries is not an error when it is that one: it is held (``held_pair_names``)."""
     errors = []
     for slug, name in (names or {}).items():
         m = a if slug == a.get("slug") else b if slug == b.get("slug") else None
@@ -369,8 +423,9 @@ def _names_errors(names: dict, answer: str, a: dict, b: dict) -> list[str]:
             errors.append(f"names: em-dash or en-dash in {name!r} (house rule)")
         if _name_key(name) == _name_key(m.get("title") or ""):
             errors.append(f"names: {name!r} is {slug}'s title itself")
-        elif _name_key(name) not in _record_names(m):
-            errors.append(f"names: {name!r} is not a brand, Wikidata name, synonym, title synonym or the slug of {slug}")
+        elif _name_key(name) not in _record_names(m) and _name_key((showed or {}).get(slug) or "") != _name_key(name):
+            errors.append(f"names: {name!r} is not a brand, Wikidata name, synonym, title synonym or the slug of {slug}, "
+                          "and the page has not shown it before")
         if _name_key(name) not in _name_key(answer):
             errors.append(f"names: the answer line does not use {name!r} (the page's own words must)")
     return errors

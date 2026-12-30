@@ -13,7 +13,13 @@ from pathlib import Path
 import pytest
 import yaml
 
-from moleculefinder_etl.transform import assemble, canon, drawing_guard, structures
+from moleculefinder_etl.transform import (
+    assemble,
+    canon,
+    drawing_guard,
+    name_hold,
+    structures,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAP = ROOT / "data" / "snapshots" / "molecules"
@@ -94,7 +100,9 @@ def test_the_bad_names_are_off_every_line_and_the_hand_line_ships(slug):
         assert (r.get("title_synonym") or "").casefold() != name.casefold()
     assert r["other_names"] == LINES[slug]
     carried = {n.casefold() for n in r["synonyms"] + (r.get("wikidata_names") or [])}
-    assert all(n.casefold() in carried for n in LINES[slug])
+    # a hand name the source dropped since it shipped stays on the line, on record (brief hand-names-hold-2026-12)
+    held = {h["name"].casefold() for h in name_hold.read() if h["slug"] == slug}
+    assert all(n.casefold() in carried | held for n in LINES[slug])
 
 
 def test_a_hand_name_the_record_does_not_carry_stops_the_build(monkeypatch, tmp_path):

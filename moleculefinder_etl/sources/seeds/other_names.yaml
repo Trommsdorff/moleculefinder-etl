@@ -4,7 +4,8 @@
 # (assemble.display_synonyms), filtered by synonym_do_not_use.yaml. Where the weekly chemistry read found a name on it
 # that is not a name of the molecule, the bad name went on the do-not-use list and the line below is the one the read
 # proposed, names only. Each name must be one the record itself carries (its PubChem synonyms, its Wikidata label or
-# aliases), compared without case; otherwise the build stops (assemble.attach_other_names). The web prints these names
+# aliases), compared without case; otherwise the build stops (assemble.attach_other_names), except for a name the page
+# already showed, which is held and reported (transform/name_hold.py). The web prints these names
 # in this order in place of the built line (lib/molecule-page.ts alsoCalled). The search list is untouched.
 ethylene:
   names: [ethene, olefiant gas]
