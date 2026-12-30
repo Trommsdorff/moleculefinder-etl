@@ -104,6 +104,7 @@ as on GitHub.
 | 6c | the gate hold (`products_hold.py`) | A live product page vanishing because a refresh lost it | Same; held pages in the summary and `data/seed/products_held.json`; a held page under 3 molecules stops the run. |
 | 6c2 | the LD50 hold (`ld50_hold.py`, since 2026-11-21; part of `mfetl all`, so on both) | An LD50 leaving a page the first week PubChem stops reporting it, or the run stopping because it did | Same; held 7 days, then released; the summary's "LD50 values held" section and `data/seed/ld50_held.json` (section 10). |
 | 6c3 | the labels ending (`products.ending_labels`, since 2026-11-28; words only, never a stop) | A live label's packages ending with nobody told until a review saw it (Xanax, Jantoven and Lyrica, in the findings, ending 2026-12-31) | Every Monday the summary's **Labels ending (N)** section names each live /whats-in/ label whose every package has a marketing end date, with the last date ("None." when none), from the label's marketing reading; a reading older than the end dates is read again once by the weekly run (`MFETL_WEEKLY=1`), never by a pinned build. Find the successor label before the last date (`docs/MAC-TRUST-REVIEWS.md` section 7). |
+| 6c4 | the hand-name hold (`name_hold.py`, since brief hand-names-hold-2026-12) | PubChem or Wikidata dropping a name we chose by hand, and the run stopping because it did | The name stays on the page it was already on; the summary's **Also called names held (N)** and **Compare title names held (N)** sections and `data/seed/names_held.json` (section 12). A chosen name that never shipped still stops the run. |
 | 6d | `_preflight` before the load: data claims, comparisons, the featured compiler, the doors (`requires:` and pins), compare drawings, **the drawing guard**, the snapshot guard | Anything the export would refuse reaching the database; a door saying something no longer true; a drawing changing with nothing to explain it; a cached value walking a shipped one backwards | Same. The release valves (`MFETL_DRAWING_SEEDS_CHANGED`, `MFETL_ALLOW_REGRESSION`, `MFETL_ALLOW_STALE_WIKIDATA`) are never set and are actively cleared (a test holds it). Proved: doors, the drawing guard, the snapshot guard and the featured compiler each stop the Mac job (section 3). |
 | 6e | the Supabase load: retries only the idempotent DELETE (3 tries); the four inserts never | A dropped connection half-loading the database | Same code. A dry run blanks the keys, so the load logs that it skipped. |
 | 6f | export: the licence gate, the snapshot guard, descriptions checks, the pinned-inputs refusal (pinned builds only) | A value from a source that may not be shown; a regression; a duplicate or short description | Same. Proved: the licence gate stops the Mac job (section 3). Note: it runs after the load, on GitHub too (review page). The pinned-inputs refusal does not apply to the refresh, as on GitHub; it still guards every interactive build. |
@@ -450,4 +451,26 @@ lists it. The held name also goes back first on the two name lines under the tit
 **What to do when a title is held.** Nothing for the site: it is unchanged. To let one move, add its line to
 `title_changes.yaml` with Garrett's ruling (titles are frozen through the redesign's Search Console read), commit, and
 the next run ships it and updates `titles_shipped.json`.
+
+## 12. A hand-chosen name held (brief hand-names-hold-2026-12)
+
+**Why.** Two seeds hold names we picked from what PubChem or Wikidata gave: the "Also called" line
+(`sources/seeds/other_names.yaml`) and the name in a /vs title (`comparisons.yaml`, `names:`). Each was checked against
+this week's answer, and a name no longer in it stopped the build, so an outside edit could stop a Monday refresh.
+
+**The rule** (`transform/name_hold.py`). A chosen name the source no longer gives, which that page showed last week, is
+HELD: the page keeps showing it, the summary names the molecule, the name and the date it was first missed, and
+`data/seed/names_held.json` lists it. It leaves the list when the source gives it again (a later drop gets a new date) or
+the seed stops choosing it. A chosen name that no source gives and that never shipped still stops the build: it is a
+typing mistake of ours. The do-not-use list, a dash and a missing ledger entry still stop, held or not. The search box
+still takes its names from the source, so a held name may no longer be found by search.
+
+**What to do when a name is held.** Nothing for the site: the page is unchanged. To drop the name, remove it from its
+seed (a /vs title is frozen text, so that one needs Garrett's ruling).
+
+**The other hand seeds checked against outside values still stop**, because each guards a fact, a drawing or a licence:
+an LD50 a /vs text names (`{ld50:...}`) once it is released; a door's `requires:`; a claim that rests on our data
+(`claims_allowed.yaml`); an over-the-counter list entry with no basis (`otc_uses.yaml`, `status_bases.yaml`); a label
+code the FDA's UNII table does not know (`unii_aliases.yaml`, the cites); and the structure seeds against PubChem's
+record (`repeat_units.yaml`, `structure_display.yaml`, the conventional formulas, the element symbols).
 

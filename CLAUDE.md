@@ -121,6 +121,9 @@ Fresh setup: `uv sync --frozen --extra dev --extra walk` (no pip). After a run, 
 - **Titles are held** (`transform/title_hold.py`, 2026-12-08): a title or its parenthetical changes only by a seed
   decision (do-not-use, a ledger drop) or `title_changes.yaml`; else the published one (`data/seed/titles_shipped.json`)
   stands ("Titles held"). **A failed web check is not retried:** the week stops until a fix reaches main.
+- **A hand-chosen name the source drops is held** (`transform/name_hold.py`, brief hand-names-hold-2026-12): an
+  `other_names.yaml` or /vs `names:` entry the page already showed stays on it, listed in `data/seed/names_held.json` and
+  the summary; one that never shipped stops the run. Runbook section 12.
 - **Product pages are held, not dropped** (`transform/products_hold.py`, gate hold): a product the SHIPPED snapshot has,
   whose row is still in `products.yaml`, and which this run would drop, is published again from what shipped (the run
   summary, `data/seed/products_held.json`). A product leaves ONLY by removing its row from

@@ -17,7 +17,7 @@ import yaml
 
 from .weights import description_places, format_weight
 from .confidence import label_for
-from . import names, slugs, categories, hooks, structures, similarity, families, buckets, toxicity
+from . import names, slugs, categories, hooks, structures, similarity, families, buckets, toxicity, renames
 from . import ghs as ghs_wording
 from ..config import SEEDS_DIR
 from ..sources import registry
@@ -358,11 +358,15 @@ def attach_essential_amino_acids(records: list[dict]) -> list[str]:
 OTHER_NAMES = SEEDS_DIR / "other_names.yaml"
 
 
-def attach_other_names(records: list[dict]) -> list[str]:
+def attach_other_names(records: list[dict], shipped: dict | None = None, held: list | None = None) -> list[str]:
     """``rec['other_names']``, the "Also called" line chosen by hand (seeds/other_names.yaml; the chemistry findings,
     2026-11-30). Every name must be one the record carries (its PubChem synonyms, its Wikidata names, its built
     line, or its Wikipedia title, the name the record is listed under there), compared without case, and none may be
     on the do-not-use list; otherwise the build stops. Returns the slugs.
+
+    A name the record no longer carries but its page showed last week (``shipped``: {slug: the shipped record}, its
+    hand line or its "Also called" line) is not a stop: it stays on the line and is appended to ``held`` for the run's
+    report (transform/name_hold.py). A name that did not ship is a typing mistake of ours and still stops.
 
     The Wikipedia title counts since the American-spelling brief (spelling-us-2026-12, lines 4 and 6): a page that
     takes its American or US name as its title keeps the name it was titled by on "Also called", and for aluminium
@@ -386,9 +390,15 @@ def attach_other_names(records: list[dict]) -> list[str]:
                    for n in (rec.get(key) or []) if n}
         if rec.get("wikipedia_title"):
             carried.add(str(rec["wikipedia_title"]).casefold())
+        prior = (shipped or {}).get(slug) or (shipped or {}).get(renames.old_slug(slug)) or {}
+        showed = {str(n).casefold() for key in ("other_names", "also_called") for n in (prior.get(key) or [])}
         for n in names:
             if n.casefold() not in carried:
-                problems.append(f"{slug}: {n!r} is not a name the record carries")
+                if n.casefold() in showed:
+                    if held is not None:
+                        held.append({"page": f"/m/{slug}", "slug": slug, "name": n})
+                else:
+                    problems.append(f"{slug}: {n!r} is not a name the record carries, and it has not shipped before")
             if n.casefold() in skip:
                 problems.append(f"{slug}: {n!r} is on the do-not-use list")
             if any(d in n for d in ("\u2014", "\u2013")):

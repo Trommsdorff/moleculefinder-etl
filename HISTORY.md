@@ -2,6 +2,16 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief hand-names-hold-2026-12: a hand-chosen name the source drops no longer stops the run (2026-12-30; branch `brief-hand-names-hold-2026-12`)
+`assemble.attach_other_names` stopped the build when PubChem or Wikidata no longer gave a name we chose by hand, so an
+outside edit could stop a Monday refresh (PASTED-10).
+- **Here:** `transform/name_hold.py`. An `other_names.yaml` name, or a /vs `names:` title name (the same case,
+  `relationships.build_comparisons`), that the page showed last week is held: it stays, and the summary and
+  `data/seed/names_held.json` (empty today) give the molecule, the name and the date first missed. One that never shipped
+  still stops. Every other seed checked against a live value guards a fact, a drawing or a license and still stops
+  (runbook section 12).
+- Tests `tests/test_name_hold.py`; `test_chemistry_findings` counts a held name as on record. No page changes.
+
 ## Brief hold-dots-2026-12: the twelve 3D shapes behind /hold (2026-12-30; branch `brief-hold-dots-2026-12`)
 /hold, "Hold a Molecule", is the web's new page: tap an everyday thing, its dot drawing becomes the molecule, turn it in 3D.
 - **Here:** `transform/hold_shapes.py` makes one SDF per molecule in `data/snapshots/hold/` (RDKit, from the record's
