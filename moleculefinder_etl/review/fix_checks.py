@@ -12,7 +12,9 @@ with ``python -I`` inside the sandbox, the job's environment and the agent's ali
     ./checks.sh reviews    the reviews of the eligible lines against the local build (served on localhost), compared
                            with the same reviews on main's build (made by the job before the session)
     ./checks.sh all        etl, web and reviews, in that order, on the branches' tips: the run the report rests on
-    ./checks.sh serve start|stop   the local build on http://127.0.0.1:<port> (the only server the agent may start)
+    ./checks.sh serve start|stop   the local build on http://127.0.0.1:<port> (the only server the agent may start).
+                           start refuses a port that is taken and a build that is not this clone's; stop says "stopped" only
+                           when the server is gone and the port is silent, else it names the pid and fails
     ./checks.sh baseline   the job's, before the session: main's build, its frozen text, the reviews on it
 
 A BRIEF SESSION (AUTOMATION-1, config ``"mode": "brief"``) runs the same checks with two differences: a frozen string
@@ -28,14 +30,17 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -432,38 +437,177 @@ def pidfile() -> Path:
     return work() / "tmp" / "serve.pid"
 
 
-def serve(action: str) -> int:
-    web, port = P("web"), int(CFG["port"])
-    if action == "stop":
+#: The local test copy is proved gone, and proved to be ours (brief test-server-stop-2026-12, Garrett 2026-12-30): on
+#: 2026-12-29 ``serve stop`` said "stopped" over a server that was still running, and ``serve start`` took any 200 on the port.
+STOP_WAIT_S = 10                   # after SIGTERM, then again after SIGKILL
+START_WAIT_S = 120
+SERVER: subprocess.Popen | None = None      # the server this process started (its own child, which it must also reap)
+
+
+def port_answers(port: int) -> bool:
+    """Something takes a connection on the port. Only a refused connection is silence: anything unclear counts as an answer."""
+    try:
+        socket.create_connection(("127.0.0.1", port), timeout=2).close()
+    except ConnectionRefusedError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def port_held(port: int) -> str | None:
+    """Why no server of ours can have the port (it answers, or another process holds it without answering), else None."""
+    if port_answers(port):
+        return "another process already has it"
+    with socket.socket() as s:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)      # a connection just closed does not hold it
         try:
-            pid = int(pidfile().read_text())
-            os.killpg(pid, signal.SIGTERM)
-            time.sleep(2)
-        except (OSError, ValueError):
-            pass
-        pidfile().unlink(missing_ok=True)
-        print("SERVE: stopped")
+            s.bind(("127.0.0.1", port))
+        except OSError as e:
+            return f"another process holds it ({e.strerror})"
+    return None
+
+
+def group_gone(pid: int) -> bool:
+    """No process of the server's group is left. "Not permitted" is not gone."""
+    if SERVER is not None and SERVER.pid == pid:
+        SERVER.poll()
+    try:
+        os.killpg(pid, 0)
+    except ProcessLookupError:
+        return True
+    except OSError:
+        return False
+    return False
+
+
+def get_local(path: str, timeout: float = 5) -> int:
+    """The status the local server gives a path; no proxy is ever asked."""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(f"http://127.0.0.1:{int(CFG['port'])}{path}", timeout=timeout) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+
+
+def server_problem() -> str | None:
+    """Why what answers on the port cannot be trusted to be this clone's build, else None: our own process must be alive, and
+    it must serve the file Next names after the build (``.next/BUILD_ID``), which a server of any other build does not have."""
+    if SERVER is None or SERVER.poll() is not None:
+        return "our own server is not running, so whatever answers on the port is not ours"
+    try:
+        build = (P("web") / ".next" / "BUILD_ID").read_text().strip()
+        status = get_local(f"/_next/static/{build}/_buildManifest.js", 30) if build else None
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        return f"the build it serves could not be read ({e})"
+    if status != 200:
+        return f"the build it serves is not this clone's ({build or 'no BUILD_ID'}: {status})"
+    return None if SERVER.poll() is None else "our own server ended"
+
+
+def serve_stop() -> int:
+    """0 only when the server's processes are gone and the port is silent; else the pid file stays and the words say why."""
+    port = int(CFG["port"])
+    try:
+        pid = int(pidfile().read_text())
+        if pid <= 1:                                        # a group number that would mean "every process" or our own
+            raise ValueError(pid)
+    except FileNotFoundError:
+        if port_answers(port):
+            print(f"SERVE: NOT STOPPED: port {port} still answers, and no pid file says the server is ours")
+            return 2
+        print("SERVE: stopped (none of ours was running)")
         return 0
+    except (OSError, ValueError) as e:
+        print(f"SERVE: NOT STOPPED: {pidfile()} does not name a process ({e})")
+        return 2
+    refused = None
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        if not group_gone(pid):
+            try:
+                os.killpg(pid, sig)
+            except ProcessLookupError:
+                pass
+            except OSError as e:
+                refused = e.strerror
+        end = time.monotonic() + STOP_WAIT_S
+        while True:
+            gone = group_gone(pid)
+            if gone and not port_answers(port):
+                pidfile().unlink(missing_ok=True)
+                print("SERVE: stopped")
+                return 0
+            if time.monotonic() >= end:
+                break
+            time.sleep(0.2)
+        if gone:                                            # nothing of ours is left to signal
+            break
+    if gone:
+        print(f"SERVE: NOT STOPPED: our server (pid {pid}) is gone, but something else answers on port {port}")
+    else:
+        print(f"SERVE: NOT STOPPED: the server (pid {pid}) is still running"
+              + (f"; the signal was refused ({refused})" if refused else "") + "; the job that started this session stops it")
+    return 2
+
+
+def serve_start() -> int:
+    global SERVER
+    web, port = P("web"), int(CFG["port"])
     if not (web / ".next" / "BUILD_ID").exists():
         print("SERVE: no build (run ./checks.sh web first)")
         return 2
-    serve("stop")
+    if pidfile().exists() and serve_stop() != 0:
+        print("SERVE: NOT STARTED: the earlier server could not be stopped")
+        return 2
+    held = port_held(port)
+    if held:
+        print(f"SERVE: NOT STARTED: port {port} is taken: {held}")
+        return 2
     with open(work() / "tmp" / "serve.log", "w") as log:
-        proc = subprocess.Popen([str(web / "node_modules" / ".bin" / "next"), "start", "-p", str(port), "-H", "127.0.0.1"],
-                                cwd=str(web), env=env(), stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-    pidfile().write_text(str(proc.pid))
-    url = f"http://127.0.0.1:{port}/"
-    for _ in range(120):
+        SERVER = subprocess.Popen([str(web / "node_modules" / ".bin" / "next"), "start", "-p", str(port), "-H", "127.0.0.1"],
+                                  cwd=str(web), env=env(), stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    pidfile().write_text(str(SERVER.pid))
+    wrong, end = f"the server did not answer in {START_WAIT_S} s", time.monotonic() + START_WAIT_S
+    while time.monotonic() < end:
+        if SERVER.poll() is not None:
+            wrong = f"our own server ended (exit {SERVER.returncode}; tmp/serve.log)"
+            break
         try:
-            with urllib.request.urlopen(url, timeout=5) as r:
-                if r.status == 200:
-                    print(f"SERVE: {url} (pid {proc.pid})")
-                    return 0
-        except Exception:                                   # noqa: BLE001
-            time.sleep(1)
-    print("SERVE: the server did not answer in 120 s")
-    serve("stop")
+            up = get_local("/") == 200
+        except (OSError, ValueError, http.client.HTTPException):
+            up = False
+        if up:
+            wrong = server_problem()
+            break
+        time.sleep(0.5)
+    if wrong is None:
+        print(f"SERVE: http://127.0.0.1:{port}/ (pid {SERVER.pid})")
+        return 0
+    print(f"SERVE: NOT STARTED: {wrong}")
+    serve_stop()
     return 2
+
+
+def serve(action: str) -> int:
+    if action not in ("start", "stop"):
+        print(f"SERVE: unknown: {action} (start or stop)")
+        return 2
+    return serve_stop() if action == "stop" else serve_start()
+
+
+def reviews_served(dest: Path, names: list[str]) -> tuple[dict | None, list[str]]:
+    """The reviews on the local build, with every reason they may not count (line 4 of the brief): the server never started
+    as ours, was not ours or not this build when they ended, or could not be stopped. (None, reasons) when none ran."""
+    if serve("start") != 0:
+        return None, ["the local build could not be served"]
+    try:
+        got = run_reviews(dest, names)
+        wrong = server_problem()
+    finally:
+        stopped = serve("stop")
+    return got, ([f"the reviews did not read this clone's build to the end: {wrong}"] if wrong else []) + (
+        ["the local server could not be stopped"] if stopped != 0 else [])
 
 
 def run_reviews(dest: Path, names: list[str]) -> dict:
@@ -493,12 +637,9 @@ def check_reviews() -> dict:
     if not built.exists() or built.read_text().strip() != tip(P("web")):
         return {"what": "reviews", "tips": tips(), "passed": False,
                 "failed": ["the local build is not of the web tip (run ./checks.sh web first)"], "reviews": {}}
-    if serve("start") != 0:
-        return {"what": "reviews", "tips": tips(), "passed": False, "failed": ["the local build could not be served"], "reviews": {}}
-    try:
-        after = run_reviews(work() / "checks" / f"reviews-{time.strftime('%Y%m%d-%H%M%S')}", names)
-    finally:
-        serve("stop")
+    after, failed = reviews_served(work() / "checks" / f"reviews-{time.strftime('%Y%m%d-%H%M%S')}", names)
+    if after is None:
+        return {"what": "reviews", "tips": tips(), "passed": False, "failed": failed, "reviews": {}}
     before = json.loads((work() / "baseline" / "reviews-before.json").read_text())
     for r in names:
         b, a = before.get(r) or {}, after[r]
@@ -530,12 +671,10 @@ def baseline() -> int:
     names = list(CFG.get("reviews") or [])
     before = {}
     if names:
-        if serve("start") != 0:
+        before, wrong = reviews_served(b / "reviews-before", names)
+        if wrong:
+            print(f"BASELINE: {'; '.join(wrong)}")
             return 2
-        try:
-            before = run_reviews(b / "reviews-before", names)
-        finally:
-            serve("stop")
     (b / "reviews-before.json").write_text(json.dumps(before, indent=1) + "\n")
     shutil.rmtree(web / ".next", ignore_errors=True)
     print("BASELINE: main's build, its frozen text" + (f", the reviews before ({', '.join(names)})" if names else ""))

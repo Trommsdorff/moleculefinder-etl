@@ -962,6 +962,9 @@ class Hooks:
                              self.log_dir / f"brief-proof-{stamp}.jsonl", header["model"],
                              protected=publish.PROTECTED, budget_usd=PROOF_CAP_USD, permits=publish.PROOF_PERMITS)
 
+    def clear_port(self, root: Path) -> dict:
+        return fix.clear_port(root, log=self.log)
+
     def session(self, work: Path, info: dict, header: dict, limit_s: float, slog: Path) -> dict:
         deadline = _now() + dt.timedelta(seconds=limit_s)
         (work / "MANIFEST.md").write_text(manifest(work, header["name"], header, info, deadline))
@@ -1153,6 +1156,11 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
                                          "and none of today's starts is used", 3,
                         {"name": name, "main": {**{k: suite.get(k) for k in ("sha", "failed", "summary", "error")}, "output_file": saved},
                          "emails": [sent], "reason": why})
+        # an earlier session's own server is stopped; any other process on its port is left alone and nothing starts
+        taken = hooks.clear_port(root)["problem"]
+        if taken:
+            return stop("did not start", f"VERDICT: nothing started: {taken}; {f.name} stays in the inbox and none of today's "
+                                         "starts is used", 3, {"name": name, "reason": taken})
         started = now_fn()
         header = {**header, "spend_cap_usd": min(header["spend_cap_usd"], budget)}
         record_start(briefs, day, name, started, header["spend_cap_usd"])
@@ -1186,7 +1194,12 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
                                     + "; ".join(extra["proof"]["failed"][:5]))
             slog = log_dir / f"brief-session-{stamp}.jsonl"
             cost = None
-            s = hooks.session(work, info, header, time_limit, slog)
+            try:
+                s = hooks.session(work, info, header, time_limit, slog)
+            finally:                                      # whatever its verdict: the box may have refused it the signal
+                left = fix.port_words(hooks.clear_port(root))
+                if left:
+                    extra["server"] = left
             if s.get("cost_usd") is not None or not s.get("started"):
                 cost = float(s.get("cost_usd") or 0) + float(proof.get("cost_usd") or 0)
             s_state, words = session_words(s, time_limit, header["spend_cap_usd"])
@@ -1250,6 +1263,9 @@ def run(briefs: Path = BRIEFS, out: Path = DEFAULT_OUT, state_dir: Path = DEFAUL
             with open(rep, "a") as fh:
                 fh.write("\n## What the harness refused the session (its own record)\n\n"
                          + "\n".join(f"- {x}" for x in extra["refused"]) + "\n")
+        if extra.get("server"):
+            with open(rep, "a") as fh:
+                fh.write("\n## The local test server\n\n" + "\n".join(f"- {x}" for x in extra["server"]) + "\n")
         shutil.move(str(running), str(briefs / "done" / f"{name}.md"))
         kept = files_done(briefs, name, now, log)
         if files:

@@ -168,6 +168,9 @@ The box has no network and its session may not copy a file, so pictures, data fi
 13. **Cleaning up** (HOUSEKEEPING-1): when a brief ends, whatever its verdict, every build output in its work folder
     (`.next`, `.lighthouseci`, and `out` beside a `next.config.*`) is deleted (`briefs.clear_build_output`; the heartbeat
     lists them under `build_output_deleted`), then the packages and the Python as before.
+    When the session ends, and again before a new one starts, the job stops a test copy of the site its own sessions left on
+    port 3100 (`fix.clear_port`; the fix agent does the same). If any other process holds that port it is left alone and
+    the brief does not start: it stays in the inbox, and the heartbeat and COWORK-TODAY name the process.
 
 ## 4. The publish gate: what it checks, and how it decides
 

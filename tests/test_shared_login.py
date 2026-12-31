@@ -119,6 +119,7 @@ def test_a_fix_session_the_usage_limit_stops_says_so_in_its_report_and_the_morni
 
     monkeypatch.setattr(fix.chem, "find_claude", lambda *_: "claude")
     monkeypatch.setattr(fix, "prepare", prepare)
+    monkeypatch.setattr(fix, "clear_port", lambda *a, **k: {"stopped": [], "problem": None})     # never the Mac's real port
     monkeypatch.setattr(fix, "prove_box", lambda *a, **k: {"holds": True, "checks": {}, "cost_usd": 0.05})
     monkeypatch.setattr(fix, "manifest", lambda *a, **k: "")
     monkeypatch.setattr(fix.chem, "run_session", lambda *a, **k: {"started": True, **LIMITS[0]})

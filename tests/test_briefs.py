@@ -77,11 +77,16 @@ class Hooks:
         self.s = session or {"started": True, "subtype": "success", "cost_usd": 3.2, "turns": 40, "denials": []}
         self.holds, self.author = holds, author
         self.calls, self.cands = [], []
+        self.ports, self.cleared = [], []            # what each look at port 3100 finds (nothing by default); when it looked
         self.suite = {"passed": True, "sha": "abc1234", "failed": [], "summary": "2600 passed in 140s", "error": None}
 
     def main_suite(self, dest):
         self.calls.append("main_suite")
         return self.suite
+
+    def clear_port(self, root):
+        self.cleared.append((root, self.calls[-1]))
+        return self.ports.pop(0) if self.ports else {"stopped": [], "problem": None}
 
     def prepare(self, work, name, header, text):
         self.calls.append("prepare")
@@ -229,6 +234,50 @@ def test_main_that_cannot_be_checked_starts_nothing_either(w):
     d = w.run(h)
     assert h.calls == ["main_suite"] and d["state"] == "did not start"
     assert "could not be checked" in d["verdict"] and (w.b / "inbox" / "wording.md").exists()
+
+
+def test_a_port_another_process_holds_starts_no_session_and_the_reason_names_it(w):
+    """Brief test-server-stop-2026-12 line 3: the brief stays in the inbox and none of the day's starts is used."""
+    w.put()
+    h = Hooks(w.tmp)
+    h.ports = [{"stopped": [], "problem": "port 3100 is taken by pid 77 (node server.js, working in /elsewhere)"}]
+    d = w.run(h)
+    assert h.calls == ["main_suite"] and d["state"] == "did not start" and not w.sent
+    assert (w.b / "inbox" / "wording.md").exists() and briefs.started_today(w.b, T0.date()) is None
+    hb = json.loads((w.out / "briefs-last-run.json").read_text())
+    assert hb["exit"] == 3 and "pid 77 (node server.js, working in /elsewhere)" in hb["reason"]
+    said = [x["what"] for x in cowork.brief_items(w.b, dt.date.fromisoformat(hb["time"][:10]), dt.datetime.fromisoformat(hb["time"]), w.out)]
+    assert any("pid 77" in x for x in said)                               # Cowork reads it the same day
+
+
+@pytest.mark.parametrize("report", ["STATUS: READY\n", "STATUS: BLOCKED\nWhy: x\n", None])
+def test_the_session_s_leftover_server_is_stopped_when_it_ends_whatever_its_verdict(w, report):
+    w.put()
+    h = Hooks(w.tmp, report=report)
+    h.ports = [{"stopped": [], "problem": None}, {"stopped": ["pid 88 in /work/web"], "problem": None}]
+    w.run(h)
+    root = w.tmp / "brief-work"
+    assert h.cleared == [(root, "main_suite"), (root, "session")]         # before anything is prepared, and as it ends
+    assert "leftover test server (pid 88 in /work/web)" in (w.b / "done" / "wording-test-REPORT.md").read_text()
+
+
+def test_the_leftover_server_is_stopped_when_the_session_itself_fails(w):
+    w.put()
+
+    class Broken(Hooks):
+        def session(self, *a):
+            self.calls.append("session")
+            raise OSError("the session could not be run")
+    h = Broken(w.tmp)
+    d = w.run(h)
+    assert h.cleared[-1][1] == "session" and d["verdict"].startswith("VERDICT: BLOCKED")
+
+
+def test_the_runner_s_own_look_is_the_fix_agent_s_on_its_own_work_folders(tmp_path, monkeypatch):
+    asked = []
+    monkeypatch.setattr(fix, "clear_port", lambda root, log: asked.append(root) or {"stopped": [], "problem": None})
+    briefs.Hooks("claude", {}, tmp_path, tmp_path, log=lambda *_: None).clear_port(tmp_path / "brief-work")
+    assert asked == [tmp_path / "brief-work"]
 
 
 def test_the_work_folder_loses_every_build_output_when_the_brief_ends(w):

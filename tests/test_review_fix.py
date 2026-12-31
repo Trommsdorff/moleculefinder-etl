@@ -10,12 +10,17 @@ import json
 import os
 import re
 import shutil
+import signal
+import socket
 import subprocess
+import sys
+import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from moleculefinder_etl.review import fix, mail, queue_clear
+from moleculefinder_etl.review import fix, fix_checks, mail, queue_clear
 
 ET = fix.ET
 DAY = dt.date(2026, 12, 2)
@@ -491,6 +496,261 @@ def test_an_allowance_main_already_carries_never_fails_a_later_branch(tmp_path):
     a, b = json.loads(Path(main).read_text()), json.loads(Path(moved).read_text())
     b["_allowed"] = {"EXPECTED": {}}
     assert [d["page"] for d in fix_checks.frozen_differences(a, b)] == ["/m/amylose"]
+
+
+# ── the local test copy of the site is proved gone, and proved ours (brief test-server-stop-2026-12) ─────────────────
+#: A stand-in for `next start`: it serves the build it finds in .next/BUILD_ID, and misbehaves as ``web/mode`` says.
+FAKE_NEXT = '''import http.server, os, pathlib, signal, sys
+mode = pathlib.Path("mode").read_text() if pathlib.Path("mode").exists() else ""
+if mode == "dies":
+    sys.exit(7)
+if mode == "stubborn":
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+build = "another-build" if mode == "other" else pathlib.Path(".next/BUILD_ID").read_text()
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200 if self.path in ("/", f"/_next/static/{build}/_buildManifest.js") else 404)
+        self.end_headers()
+    def log_message(self, *a): pass
+http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[sys.argv.index("-p") + 1])), H).serve_forever()
+'''
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def _until(what, seconds: float = 15) -> bool:
+    end = time.monotonic() + seconds
+    while not what():
+        if time.monotonic() > end:
+            return False
+        time.sleep(0.05)
+    return True
+
+
+@pytest.fixture
+def site(tmp_path, monkeypatch):
+    """A work folder with a stand-in site on a port of its own: never port 3100, never the network."""
+    web = tmp_path / "moleculefinder-web"
+    for d in (web / ".next", web / "node_modules" / ".bin", tmp_path / "tmp"):
+        d.mkdir(parents=True)
+    (web / ".next" / "BUILD_ID").write_text("build-one")
+    (tmp_path / "next.py").write_text(FAKE_NEXT)
+    nxt = web / "node_modules" / ".bin" / "next"
+    nxt.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{tmp_path}/next.py" "$@"\n')
+    nxt.chmod(0o755)
+    monkeypatch.setattr(fix_checks, "CFG", {"work": str(tmp_path), "etl": str(tmp_path), "web": str(web), "port": _free_port(),
+                                            "reviews": ["facts"]})
+    monkeypatch.setattr(fix_checks, "SERVER", None)
+    monkeypatch.setattr(fix_checks, "STOP_WAIT_S", 1)
+    monkeypatch.setattr(fix_checks, "START_WAIT_S", 20)
+    killpg, started = os.killpg, []
+    popen = subprocess.Popen
+    monkeypatch.setattr(fix_checks.subprocess, "Popen", lambda *a, **k: started.append(popen(*a, **k)) or started[-1])
+    yield SimpleNamespace(web=web, port=fix_checks.CFG["port"], pid=tmp_path / "tmp" / "serve.pid", started=started)
+    for p in started:
+        if p.poll() is None:
+            killpg(p.pid, signal.SIGKILL)
+            p.wait()
+
+
+@pytest.mark.parametrize("mode", ["", "stubborn"])
+def test_stop_says_stopped_only_when_the_server_is_gone_and_the_port_is_silent(site, capsys, mode):
+    (site.web / "mode").write_text(mode)
+    assert fix_checks.serve("start") == 0 and fix_checks.port_answers(site.port)
+    pid = int(site.pid.read_text())
+    assert fix_checks.serve("stop") == 0
+    assert "SERVE: stopped" in capsys.readouterr().out and not site.pid.exists()
+    assert fix_checks.group_gone(pid) and not fix_checks.port_answers(site.port)
+    assert site.started[0].returncode == -(signal.SIGKILL if mode else signal.SIGTERM)       # SIGKILL only when it must
+    assert fix_checks.STOP_WAIT_S == 1 and "STOP_WAIT_S = 10 " in Path(fix_checks.__file__).read_text()
+
+
+def test_a_refused_signal_is_said_with_the_pid_and_the_pid_file_stays(site, capsys, monkeypatch):
+    assert fix_checks.serve("start") == 0
+    pid = site.pid.read_text()
+
+    def refuse(*a):
+        raise PermissionError(1, "Operation not permitted")
+    with monkeypatch.context() as m:
+        m.setattr(fix_checks.os, "killpg", refuse)
+        capsys.readouterr()
+        assert fix_checks.serve("stop") == 2
+        said = capsys.readouterr().out
+        assert f"NOT STOPPED: the server (pid {pid}) is still running" in said and "Operation not permitted" in said
+        assert "SERVE: stopped" not in said and site.pid.read_text() == pid
+        assert fix_checks.serve("start") == 2 and len(site.started) == 1            # and nothing starts over it
+    assert fix_checks.serve("stop") == 0
+
+
+def test_stop_never_says_stopped_while_something_answers_on_the_port(site, capsys):
+    with socket.create_server(("127.0.0.1", site.port)):
+        assert fix_checks.serve("stop") == 2                                         # no pid file: not ours
+        gone = subprocess.run(["/bin/sh", "-c", "echo $$"], capture_output=True, text=True, check=True).stdout.strip()
+        site.pid.write_text(gone)
+        assert fix_checks.serve("stop") == 2 and site.pid.exists()                    # ours is gone, another one answers
+    out = capsys.readouterr().out
+    assert "SERVE: stopped" not in out and out.count("NOT STOPPED") == 2
+    assert fix_checks.serve("stop") == 0 and not site.pid.exists()
+
+
+@pytest.mark.parametrize("answers", [True, False])
+def test_start_refuses_a_port_that_answers_or_is_only_held(site, capsys, answers):
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", site.port))
+        if answers:
+            s.listen()
+        assert fix_checks.serve("start") == 2
+    assert f"NOT STARTED: port {site.port} is taken" in capsys.readouterr().out
+    assert not site.started and not site.pid.exists()
+
+
+@pytest.mark.parametrize("mode,words", [("dies", "our own server ended (exit 7"), ("other", "is not this clone's (build-one: 404)")])
+def test_start_takes_only_our_own_living_process_on_this_clone_s_build(site, capsys, mode, words):
+    (site.web / "mode").write_text(mode)
+    assert fix_checks.serve("start") == 2
+    assert words in capsys.readouterr().out
+    assert not fix_checks.port_answers(site.port) and not site.pid.exists()          # what it started is stopped again
+
+
+@pytest.mark.parametrize("during,words", [
+    ("nothing", None), ("a new build", "did not read this clone's build to the end"),
+    ("the server ends", "did not read this clone's build to the end"), ("a taken port", "could not be served")])
+def test_reviews_that_read_another_build_fail_and_so_does_the_baseline(site, monkeypatch, tmp_path, during, words):
+    """Line 4: never a pass on a server that is not ours or not this build, even when the reviews themselves found nothing."""
+    ran = []
+
+    def run_reviews(dest, names):
+        ran.append(names)
+        if during == "a new build":
+            (site.web / ".next" / "BUILD_ID").write_text("build-two")
+        if during == "the server ends":
+            site.started[-1].kill()
+            site.started[-1].wait()
+        return {n: {"ran": True, "classes": [], "verdict": "ok", "tail": ""} for n in names}
+    monkeypatch.setattr(fix_checks, "run_reviews", run_reviews)
+    monkeypatch.setattr(fix_checks, "tip", lambda repo: "abc")
+    (tmp_path / "checks").mkdir()
+    (tmp_path / "checks" / "web-built-tip").write_text("abc")
+    (tmp_path / "baseline").mkdir()
+    (tmp_path / "baseline" / "reviews-before.json").write_text("{}")
+    taken = socket.create_server(("127.0.0.1", site.port)) if during == "a taken port" else None
+    try:
+        d = fix_checks.check_reviews()
+        assert d["passed"] is (words is None) and (words is None or words in " ".join(d["failed"]))
+        assert bool(ran) is (during != "a taken port")
+        monkeypatch.setattr(fix_checks, "sh", lambda *a, **k: (site.web / ".next").mkdir(exist_ok=True) or (
+            site.web / ".next" / "BUILD_ID").write_text("main-build") and {"rc": 0, "tail": ""})
+        monkeypatch.setattr(fix_checks, "frozen", lambda *a: {"rc": 0, "tail": ""})
+        assert (fix_checks.baseline() == 0) is (words is None)
+    finally:
+        if taken:
+            taken.close()
+
+
+# the job's half, outside the box
+def _orphan(folder: Path, port: int, mode: str = "") -> int:
+    """A stand-in server nobody here is the parent of, as a session leaves one: its pid, once it answers."""
+    (folder / ".next").mkdir(parents=True, exist_ok=True)
+    (folder / ".next" / "BUILD_ID").write_text("b")
+    (folder / "mode").write_text(mode)
+    start = ("import subprocess, sys; print(subprocess.Popen([sys.executable, '-c', sys.argv[1], '-p', sys.argv[2]], cwd=sys.argv[3], "
+             "start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).pid)")
+    r = subprocess.run([sys.executable, "-c", start, FAKE_NEXT, str(port), str(folder)], capture_output=True, text=True, check=True)
+    assert _until(lambda: fix_checks.port_answers(port))
+    return int(r.stdout)
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+@pytest.fixture
+def orphans():
+    pids = []
+    yield lambda *a: pids.append(_orphan(*a)) or pids[-1]
+    for p in pids:
+        if _alive(p):
+            os.kill(p, signal.SIGKILL)
+
+
+@pytest.mark.parametrize("mode", ["", "stubborn"])
+def test_the_job_stops_its_own_leftover_by_its_folder_or_its_pid_file(tmp_path, orphans, mode):
+    root, port = tmp_path / "brief-work", _free_port()
+    listening = orphans(root / "2026-12-29-one" / "moleculefinder-web", port, mode)            # no pid file at all
+    elsewhere = orphans(root / "2026-12-30-two" / "moleculefinder-web", _free_port(), mode)    # only its pid file says so
+    f = root / "2026-12-30-two" / "tmp" / "serve.pid"
+    f.parent.mkdir()
+    f.write_text(str(elsewhere))
+    left = fix.clear_port(root, port, wait_s=1, log=lambda *_: None)
+    assert left["problem"] is None and len(left["stopped"]) == 2 and f"pid {listening} in " in " ".join(left["stopped"])
+    assert not _alive(listening) and not _alive(elsewhere) and not f.exists() and not fix_checks.port_answers(port)
+    assert fix.clear_port(root, port, log=lambda *_: None) == {"stopped": [], "problem": None}
+
+
+def test_the_job_leaves_every_other_process_alone_and_names_it(tmp_path, orphans):
+    root, port = tmp_path / "brief-work", _free_port()
+    other = orphans(tmp_path / "brief-work-of-another-project", port)                 # a name that only begins the same
+    recycled = orphans(tmp_path / "elsewhere", _free_port())                          # an old pid file, its number now another's
+    f = root / "2026-12-20-old" / "tmp" / "serve.pid"
+    f.parent.mkdir(parents=True)
+    f.write_text(str(recycled))
+    left = fix.clear_port(root, port, wait_s=1, log=lambda *_: None)
+    assert left["stopped"] == [] and _alive(other) and _alive(recycled)
+    assert f"pid {other} (" in left["problem"] and "brief-work-of-another-project" in left["problem"]
+
+
+def test_a_leftover_that_cannot_be_stopped_is_a_reason_and_keeps_its_pid_file(tmp_path, orphans, monkeypatch):
+    root, port = tmp_path / "brief-work", _free_port()
+    pid = orphans(root / "2026-12-30-two" / "moleculefinder-web", port)
+    f = root / "2026-12-30-two" / "tmp" / "serve.pid"
+    f.parent.mkdir()
+    f.write_text(str(pid))
+    monkeypatch.setattr(fix, "_end_process", lambda *a: False)
+    left = fix.clear_port(root, port, log=lambda *_: None)
+    assert "could not be stopped" in left["problem"] and f"pid {pid} in " in left["problem"] and f.exists()
+    # a port it cannot look into is never called free
+    monkeypatch.setattr(fix, "_ask", lambda *a: (_ for _ in ()).throw(OSError("no lsof")))
+    left = fix.clear_port(root, port, log=lambda *_: None)
+    assert "cannot see" in left["problem"] and "no lsof" in left["problem"]
+
+
+def _ready_fix_day(out, monkeypatch, looks: list, calls: list):
+    write_queue(out, qline("2026-11-30", "facts", FACTS_KEY))
+    report(out, "facts", "2026-12-01", {FACTS_KEY: {}})
+    info = {"branch": "trust-fix-x", "etl_base": "a" * 7, "web_base": "b" * 7, "identity": ("t", "t@example.invalid")}
+    monkeypatch.setattr(fix.chem, "find_claude", lambda *_: "claude")
+    monkeypatch.setattr(fix, "clear_port", lambda *a, **k: calls.append("port") or looks.pop(0))
+    monkeypatch.setattr(fix, "prepare", lambda work, *a, **k: calls.append("prepare") or work.mkdir(parents=True) or info)
+    monkeypatch.setattr(fix, "prove_box", lambda *a, **k: {"holds": True, "checks": {}, "cost_usd": 0})
+    monkeypatch.setattr(fix, "manifest", lambda *a, **k: "")
+    monkeypatch.setattr(fix.chem, "run_session", lambda *a, **k: calls.append("session") or {"started": True, "subtype": "success"})
+    monkeypatch.setattr(fix, "protected_globs", lambda *a, **k: [])
+    monkeypatch.setattr(fix, "branch_audit", lambda repo, base, *a: {"base": base, "tip": base, "commits": [], "problems": []})
+    return lambda: fix.run(out=out, day=DAY, state_dir=out / "state", log_dir=out / "logs", wait=False, log=lambda *_: None)
+
+
+def test_the_fix_agent_looks_at_the_port_before_it_prepares_and_when_its_session_ends(out, monkeypatch):
+    calls: list = []
+    clean = {"stopped": [], "problem": None}
+    run = _ready_fix_day(out, monkeypatch, [clean, {"stopped": ["pid 88 in /work/web"], "problem": None}], calls)
+    run()
+    assert calls == ["port", "prepare", "session", "port"]
+    assert "leftover test server (pid 88 in /work/web)" in (out / f"fix-{DAY.isoformat()}.md").read_text()
+
+
+def test_the_fix_agent_does_not_start_while_another_process_holds_the_port(out, monkeypatch):
+    calls: list = []
+    d = _ready_fix_day(out, monkeypatch, [{"stopped": [], "problem": "port 3100 is taken by pid 77 (node, working in /x)"}], calls)()
+    assert d["state"] == "did not run" and calls == ["port"]
+    assert "pid 77" in json.loads((out / "fix-last-run.json").read_text())["reason"]
 
 
 def test_every_test_the_box_leaves_out_exists_and_the_list_stays_short():
