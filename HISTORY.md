@@ -2,6 +2,17 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief test-server-stop-2026-12: the local test copy of the site is proved gone (2026-12-31; branch `brief-test-server-stop-2026-12`)
+On 2026-12-29 `./checks.sh serve stop` said "stopped" over a server that was still running, and `serve start` took any
+answer on port 3100 as its own server, so a review could have read an old build.
+- **`review/fix_checks.py`:** stop waits until the processes are gone and the port is silent (SIGKILL after 10 seconds), else it
+  names the pid, keeps the pid file and fails. Start refuses a port that is taken, and takes an answer only from its own living
+  process serving this clone's `.next/BUILD_ID`; the reviews and the baseline fail when that stops being true before they end.
+- **`review/fix.py` `clear_port`** (the fix agent and the brief runner): outside the box, the job stops its own leftover when a
+  session ends and before the next starts. Own means a working folder inside the job's work folders, also for a pid
+  a pid file names (the Mac reuses numbers). Anything else on the port is left alone, named, and nothing starts.
+- No check was loosened or removed. No page, data, title or drawing changes.
+
 ## Brief hand-names-hold-2026-12: a hand-chosen name the source drops no longer stops the run (2026-12-30; branch `brief-hand-names-hold-2026-12`)
 `assemble.attach_other_names` stopped the build when PubChem or Wikidata no longer gave a name we chose by hand, so an
 outside edit could stop a Monday refresh (PASTED-10).

@@ -60,6 +60,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -68,6 +69,7 @@ from zoneinfo import ZoneInfo
 
 from . import chemistry as chem
 from . import queue_clear, refresh_wait
+from .fix_checks import port_held
 
 NAME = "fix"
 ROOT = Path(__file__).resolve().parents[2]
@@ -1346,6 +1348,115 @@ def gate_fix(d: dict, info: dict, audits: dict, work: Path, out: Path, state_dir
     return res
 
 
+# ═══ A SESSION'S LEFTOVER SERVER (brief test-server-stop-2026-12, Garrett 2026-12-30) ═══════════════════════════════
+# The box may refuse a session the signal that stops its own test copy of the site (one started by an earlier command), so
+# the job, outside the box, stops it when the session ends and again before a new one starts. Only a process of this job's
+# own is ever signalled: one whose working folder is inside the job's work folders (``root``) and that a pid file there names
+# or that listens on the port. A pid file alone is not enough: the Mac gives an old number to a new process.
+def _ask(*cmd: str) -> str:
+    return subprocess.run(list(cmd), capture_output=True, text=True, check=False, timeout=30).stdout
+
+
+def _cwd_of(pid: int) -> str:
+    return next((ln[1:] for ln in _ask("lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn").splitlines() if ln.startswith("n")), "")
+
+
+def _listeners(port: int) -> list[int]:
+    return sorted({int(ln[1:]) for ln in _ask("lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-Fp").splitlines()
+                   if re.fullmatch(r"p\d+", ln)})
+
+
+def _command_of(pid: int) -> str:
+    try:
+        words = _ask("ps", "-o", "command=", "-p", str(pid))
+    except (OSError, subprocess.SubprocessError):            # its number and folder still name it
+        words = ""
+    return _short(words, 90) or "its command could not be read"
+
+
+def _inside(root: Path, pid: int) -> bool:
+    cwd = _cwd_of(pid)
+    return bool(cwd) and Path(cwd).resolve().is_relative_to(root.resolve())
+
+
+def _there(kill, pid: int) -> bool:
+    try:
+        kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        pass
+    return True
+
+
+def _end_process(root: Path, pid: int, wait_s: float) -> bool:
+    """SIGTERM, then SIGKILL after ``wait_s``; True once it is gone. Its whole group, when the group's leader is ours too."""
+    try:
+        group = os.getpgid(pid)
+    except ProcessLookupError:
+        return True
+    kill, target = (os.killpg, group) if group != os.getpgrp() and _inside(root, group) else (os.kill, pid)
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            kill(target, sig)
+        except OSError:
+            pass                                             # gone, or refused: the look below says which
+        end = time.monotonic() + wait_s
+        while _there(kill, target):
+            if time.monotonic() >= end:
+                break
+            time.sleep(0.2)
+        else:
+            return True
+    return False
+
+
+def clear_port(root: Path, port: int | None = None, wait_s: float = 10, log=print) -> dict:
+    """Stop this job's own leftover servers, then look at the port: {"stopped": [words], "problem": why no session may
+    start, naming the process, or None}. Anything that is not the job's own is left alone. Never raises."""
+    port = SERVE_PORT if port is None else port
+    stopped, stuck, named = [], [], []
+    try:
+        files = {}
+        for f in sorted(root.glob("*/tmp/serve.pid")):
+            try:
+                files[f] = int(f.read_text())
+            except (OSError, ValueError):
+                continue
+        for pid in sorted({p for p in files.values() if p > 1} | set(_listeners(port))):
+            if not _inside(root, pid):
+                continue
+            words = f"pid {pid} in {_cwd_of(pid)}"
+            (stopped if _end_process(root, pid, wait_s) else stuck).append(words)
+        for f, pid in files.items():
+            if not any(w.startswith(f"pid {pid} ") for w in stuck):
+                f.unlink(missing_ok=True)
+        named = [f"pid {p} ({_command_of(p)}, working in {_cwd_of(p) or 'a folder that could not be read'})"
+                 for p in _listeners(port)]
+        unread = None
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        unread = _short(e, 160)
+    held = port_held(port)
+    problem = None
+    if stuck:
+        problem = f"this job's own leftover server could not be stopped: {'; '.join(stuck)}"
+    elif held:
+        problem = (f"port {port}, where the local test copy of the site is served, is taken by "
+                   + ("; ".join(named) or "a process this job cannot see")
+                   + (f" (the look for it failed: {unread})" if unread else "") + "; it is not this job's, so it was left alone")
+    for w in stopped:
+        log(f"stopped this job's own leftover server: {w}")
+    if problem:
+        log(problem)
+    return {"stopped": stopped, "problem": problem}
+
+
+def port_words(left: dict) -> list[str]:
+    """What the job did about a leftover server when its session ended, for the report (nothing when there was none)."""
+    return [f"The job stopped the session's leftover test server ({w})." for w in left["stopped"]] + (
+        [f"After the session: {left['problem']}."] if left["problem"] else [])
+
+
 # ═══ THE RUN ════════════════════════════════════════════════════════════════════════════════════════════════════════
 def clear_old(base: Path, day: dt.date, keep: int = KEEP_DAYS) -> None:
     if not base.exists():
@@ -1460,6 +1571,9 @@ def run(out: Path = DEFAULT_OUT, day: dt.date | None = None, state_dir: Path = D
     started = _now()
     env = chem.read_env(env_file)
     root = work_root or (state_dir / "fix-work")
+    taken = clear_port(root, log=log)["problem"]
+    if taken:
+        return stop("did not run", f"VERDICT: DID NOT RUN: {taken}", 3, taken)
     clear_old(root, day)
     work = root / day.isoformat()
     venv = state_dir / "fix-venv"
@@ -1483,8 +1597,11 @@ def run(out: Path = DEFAULT_OUT, day: dt.date | None = None, state_dir: Path = D
               "Start with MANIFEST.md, then LINES.md.\n")
     slog = log_dir / f"fix-session-{stamp}.jsonl"
     log(f"── the session (limit {int(deadline_s // 60)} min, {max_turns} turns, model {model})")
-    s = chem.run_session(command(claude_bin, prompt, work, venv, model, max_turns), work,
-                         session_env(env, work, info["identity"]), slog, deadline_s)
+    try:
+        s = chem.run_session(command(claude_bin, prompt, work, venv, model, max_turns), work,
+                             session_env(env, work, info["identity"]), slog, deadline_s)
+    finally:
+        left = clear_port(root, log=log)
     s_state, words = chem.session_state(s, deadline_s)
     lines, rep_problems = read_agent_report(work, p["eligible"])
     globs = protected_globs(work)
@@ -1502,7 +1619,7 @@ def run(out: Path = DEFAULT_OUT, day: dt.date | None = None, state_dir: Path = D
          "branch": info["branch"], "work": str(work), "eligible": [{k: v for k, v in e.items() if k != "class"} for e in p["eligible"]],
          "lines": lines, "audits": audits, "checks": cdata, "checks_words": cwhy, "proof": proof, "session_state": s_state,
          "session_words": words, "session": {k: v for k, v in s.items() if k != "result_text"},
-         "session_result": s.get("result_text"), "cost": cost, "log": str(slog), "notes": rep_problems}
+         "session_result": s.get("result_text"), "cost": cost, "log": str(slog), "notes": rep_problems + port_words(left)}
     ready = c["FIXED"] > 0 and not breach
     if ready:
         made = bundles(work, out, d["date"], audits, info["branch"])
