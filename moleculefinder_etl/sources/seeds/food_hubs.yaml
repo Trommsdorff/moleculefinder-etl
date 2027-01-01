@@ -24,7 +24,8 @@
 # Every entry says, by hand, how its molecule comes to be in the food or drink: presence natural, added,
 # body, formed (with formed_when: roasted, baked, cooked, cured, aged or fermentation) or none (with a
 # written presence_note). presence_note is the one-line reason. transform/presence.py holds the closed
-# list; an entry with no mark, or a bad one, stops the build and fails pytest.
+# list; an entry with no mark, or a bad one, stops the build and fails pytest. `show_note: true` prints the
+# presence_note on the row itself, where the molecule listed is not quite what the food holds (folic acid in greens).
 
 coffee:
   name: Coffee
@@ -318,7 +319,7 @@ shellfish:
 leafy-greens:
   name: Leafy greens
   molecules:
-    - {slug: folic-acid, presence: none, presence_note: "Greens hold natural folates, the family folic acid belongs to; folic acid itself is the form added to fortified foods."}   # folate, named after foliage
+    - {slug: folic-acid, presence: none, show_note: true, presence_note: "Greens hold natural folates, the vitamin B9 family; folic acid, C19H19N7O6, is the form added to fortified foods."}   # folate, named after foliage
     - {slug: lutein, presence: natural, presence_note: "A pigment of the leaf."}
     - {slug: oxalic-acid, presence: natural, presence_note: "Made by the plant, notably spinach."}   # the chalky feel of spinach on the teeth
     - {slug: magnesium, presence: natural, presence_note: "The metal at the center of chlorophyll."}   # the metal at the centre of chlorophyll

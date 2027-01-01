@@ -629,6 +629,86 @@ def test_the_start_waits_for_rule_6_but_not_for_the_publish_ledger(tmp_path):
     assert any("news slot" in x for x in briefs.start_reasons(t.replace(minute=0), tmp_path / "state", b, **kw))
 
 
+# ═══ THE FIX AGENT'S TURN, ONLY WHEN IT COULD START (brief fact-fixes-runner-2026-12) ════════════════════════════════
+@pytest.fixture
+def turn(tmp_path):
+    """On 2026-12-14 a brief took the fix agent's turn; it is 10:07 on the 15th. ``turn.ask()`` is the runner's look, which
+    must leave every file as it was."""
+    from types import SimpleNamespace
+    out = tmp_path / "reports"
+    out.mkdir()
+    accept = tmp_path / "ACCEPT.md"
+    accept.write_text("# accept the fix agent's branch\n")
+    day = "2026-12-15"
+    (out / "fix-last-run.json").write_text(json.dumps({"time": "2026-12-14T15:30:00-05:00", "state": "did not run",
+                                                       "reason": "the briefs review (pid 5) still running after 180 min of waiting"}))
+
+    def queue(*keys):
+        (out / "QUEUE.md").write_text("# queue\n" + "".join(
+            f"- [ ] 2026-12-10 facts: **{k}**: 3 of 10. <!-- facts: {k} -->\n" for k in keys))
+        (out / f"facts-{day}.json").write_text(json.dumps({"classes": {k: {} for k in keys}}))
+
+    def branch(since, *keys, state="waiting"):
+        (out / fix.STATE_FILE).write_text(json.dumps({"date": since, "state": state, "accept": str(accept),
+                                                      "fixes": [{"id": fix.line_id("facts", k), "title": k} for k in keys]}))
+
+    def files():
+        return {str(p.relative_to(tmp_path)): (p.read_bytes(), p.stat().st_mtime_ns) for p in tmp_path.rglob("*") if p.is_file()}
+
+    def ask():
+        before = files()
+        said = briefs.fix_turn_reason(out, dt.datetime(2026, 12, 15, 10, 7, tzinfo=ET))
+        assert files() == before
+        assert said is None or "it goes first today" in said
+        return bool(said)
+    return SimpleNamespace(out=out, queue=queue, branch=branch, ask=ask)
+
+
+def test_the_fix_agent_gets_its_turn_when_a_line_is_eligible_and_no_branch_waits(turn):
+    turn.queue("a / class")
+    assert turn.ask()
+    turn.branch("2026-12-13", "a / class", state="published")
+    assert turn.ask()
+
+
+def test_a_waiting_fix_branch_gets_no_turn(turn):
+    turn.queue("a / class", "another / class")
+    for since in ("2026-12-14", "2026-12-12"):                       # a day, and the last day before it expires
+        turn.branch(since, "a / class")
+        assert not turn.ask()
+
+
+def test_a_queue_with_nothing_eligible_gets_no_turn(turn):
+    turn.queue()
+    assert not turn.ask()
+    held = "promise / hub page title against what the page shows / promises structure, the page shows none"
+    turn.queue(held)                                                 # a hold in force that day (fix_holds.yaml)
+    assert [x["verdict"] for x in fix.plan(turn.out, dt.date(2026, 12, 15))["lines"]] == ["HELD"]
+    assert not turn.ask()
+
+
+def test_a_fix_branch_that_expires_that_day_does_not_count_as_waiting_and_the_look_never_expires_it(turn):
+    turn.queue("a / class")
+    turn.branch("2026-12-11", "a / class")
+    assert turn.ask()
+    assert fix.branch_state(turn.out)["state"] == "waiting" and not (turn.out / fix.EXPIRED_FILE).exists()
+    # its second expiry makes its only line a ruling (the plan's own rule), so the agent would start nothing
+    (turn.out / fix.EXPIRED_FILE).write_text(json.dumps([{"date": "2026-12-05", "ids": [fix.line_id("facts", "a / class")]}]))
+    assert not turn.ask()
+    turn.queue("a / class", "another / class")
+    assert turn.ask()
+
+
+def test_a_queue_or_a_plan_that_cannot_be_read_gives_the_turn(turn, monkeypatch):
+    assert turn.ask()                                                # no QUEUE.md
+    (turn.out / "QUEUE.md").write_bytes(b"\xff\xfe\xff")
+    assert turn.ask()
+    turn.queue()
+    assert not turn.ask()
+    monkeypatch.setattr(fix, "load_holds", lambda *a: (_ for _ in ()).throw(ValueError("a bad hold")))
+    assert turn.ask()
+
+
 # ═══ A REFRESH REPAIR (brief refresh-repair-2026-12) ════════════════════════════════════════════════════════════════
 MONDAY = dt.datetime(2026, 12, 21, 14, 7, tzinfo=ET)        # the refresh stopped on a failed check that morning
 FAILING = "lib/a.test.ts"

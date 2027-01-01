@@ -113,7 +113,9 @@ The box has no network and its session may not copy a file, so pictures, data fi
    DID NOT START, the brief stays in the inbox, the heartbeat `trust-reports/briefs-last-run.json` says why.
    **The fix agent is never starved:** while the runner only waits, its lock carries a file `waiting` and the 12:30 fix agent
    goes ahead of it; if a brief at work cost the fix agent its turn, the next day no brief starts before the fix agent has
-   run or 16:50 has passed (`fix_turn_reason`). A Claude
+   run or 16:50 has passed (`fix_turn_reason`), **but only when the fix agent could start something that day**: its own plan has
+   an eligible line and no fix branch is waiting (one that expires that day does not count as waiting). A plan that cannot be
+   read gives the turn. The look writes nothing (`fix_could_start`, brief fact-fixes-runner-2026-12). A Claude
    Code session open in `~/137/moleculefinder` holds it only while that session is **working** (section 4a); an idle,
    finished one does not (brief PASTED-1 line 6, 2026-12-20). **When a working session is among the reasons at 22:00**
    (PASTED-1 line 7), an ACTION email "MoleculeFinder ACTION <date>: brief <name> did not start" names the session's

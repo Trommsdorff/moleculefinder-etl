@@ -1629,11 +1629,21 @@ def _notes_seed() -> dict:
     return (yaml.safe_load(STRUCTURE_NOTES.read_text()) or {}).get("molecules") or {}
 
 
+# The calculated values that add up piece by piece in a record of several molecules, each with the rounding one value may
+# carry (PubChem gives the surface area to a tenth).
+ONE_ISOMER_COUNTS = {"h_bond_donors": 0, "h_bond_acceptors": 0, "tpsa": 0.05, "rotatable_bonds": 0}
+
+
 def apply_one_isomer(rec: dict) -> None:
     """A record that is a defined two-isomer mixture prints the formula and weight of ONE isomer (release B, 2026-12-13;
     BHA: PubChem's mixture record printed C22H32O4, 361 g/mol). seeds/structure_notes.yaml ``one_isomer`` gives them;
     the SMILES must be one of the record's pieces, its formula the given one, the weight its average weight to 0.01.
-    The SMILES, the drawing and the identifiers stay the record's. A bad entry stops the build."""
+    The SMILES, the drawing and the identifiers stay the record's. A bad entry stops the build.
+
+    The other calculated values are one isomer's too (trust-fix qb6b87b, 2026-12-29: BHA printed 2 donors and 4
+    acceptors beside C11H16O2). ``counts`` gives each of ONE_ISOMER_COUNTS; every piece must hold the one formula, and
+    the pieces times the value must be PubChem's value for the record (the surface area to its rounding). XLogP and
+    complexity do not add up piece by piece, so the record carries neither."""
     e = (_notes_seed().get(rec["slug"]) or {}).get("one_isomer")
     if not e:
         return
@@ -1648,10 +1658,21 @@ def apply_one_isomer(rec: dict) -> None:
         problems.append(f"its SMILES holds {rdMolDescriptors.CalcMolFormula(iso)}, not {e['formula']}")
     elif abs(Descriptors.MolWt(iso) - float(e["weight"])) > 0.01:
         problems.append(f"its weight is {Descriptors.MolWt(iso):.3f}, not {e['weight']}")
+    counts, whole = e.get("counts") or {}, rec.get("descriptors") or {}
+    if set(counts) != set(ONE_ISOMER_COUNTS):
+        problems.append(f"counts must give {', '.join(ONE_ISOMER_COUNTS)}")
+    elif any(rdMolDescriptors.CalcMolFormula(Chem.MolFromSmiles(p)) != e["formula"] for p in pieces):
+        problems.append(f"the record's pieces do not all hold {e['formula']}, so its values are not one isomer's times over")
+    else:
+        for key, rounding in ONE_ISOMER_COUNTS.items():
+            n = len(pieces)
+            if whole.get(key) is None or abs(n * counts[key] - whole[key]) > n * rounding + 1e-6:
+                problems.append(f"{n} times {key} {counts[key]} is not the record's {whole.get(key)}")
     if problems:
         raise SystemExit(f"{STRUCTURE_NOTES.name}: {rec['slug']}: one_isomer: " + "; ".join(problems))
     rec["molecular_formula"] = e["formula"]
     rec["molecular_weight"] = float(e["weight"])
+    rec["descriptors"] = {**whole, **counts, "xlogp": None, "complexity": None}
 
 
 def structure_note_for(slug: str, has_drawing: bool, display: dict | None) -> dict | None:

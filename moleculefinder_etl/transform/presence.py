@@ -114,6 +114,9 @@ def parse(entry: dict, where: str, errors: list[str]) -> dict | None:
         bad.append(f"presence_note is {len(note)} characters, over {NOTE_MAX}")
     if "inferred" in note.lower():
         bad.append("presence_note says inferred")
+    show = entry.get("show_note")
+    if show is not None and (show is not True or not note):
+        bad.append("show_note takes only true, beside a presence_note")
     if bad:
         errors.extend(f"{where}: {b}" for b in bad)
         return None
@@ -122,9 +125,21 @@ def parse(entry: dict, where: str, errors: list[str]) -> dict | None:
         mark["formed_when"] = when
     if note:
         mark["note"] = note
+    if show:
+        mark["show_note"] = True
     mark["confidence"] = FROM_SOURCE
     mark["source"] = SOURCE
     return mark
+
+
+def _stamp(row: dict, mark: dict) -> None:
+    """Put a seed mark on a row. ``show_note`` (trust-fix qac7820, 2026-12-29) is a seed instruction, never exported: the
+    mark's note is also the row's own ``note``, which the /in list and the /whats-in page print beside the molecule. For
+    a row whose molecule is not quite what the food holds, so the reader sees why and not only the closed notes. An
+    amount the row already carries is kept."""
+    row["presence"] = {k: v for k, v in mark.items() if k != "show_note"}
+    if mark.get("show_note") and not row.get("note"):
+        row["note"] = mark["note"]
 
 
 def _entries(rows, where: str, errors: list[str]) -> list[tuple[str, dict]]:
@@ -202,7 +217,7 @@ def mark_categories(records: list[dict], marks: dict[str, dict] | None = None) -
             if mark is None:
                 missing.append(f"{c['kind']} {c['slug']}/{r['slug']}")
                 continue
-            c["presence"] = dict(mark)
+            _stamp(c, mark)
             n += 1
     if missing:
         raise PresenceError("presence: a curated entry has no mark:\n  " + "\n  ".join(sorted(missing)))
@@ -218,6 +233,13 @@ def mark_products(products: list[dict], marks: dict[str, dict] | None = None) ->
     missing: list[str] = []
     unmarked: list[dict] = []
     used: set[tuple] = set()
+
+    def put(m: dict, mark: dict | None) -> None:
+        if mark:
+            _stamp(m, mark)
+        else:
+            m["presence"] = None
+
     for p in products:
         for m in p.get("molecules") or []:
             role = m.get("role")
@@ -229,18 +251,18 @@ def mark_products(products: list[dict], marks: dict[str, dict] | None = None) ->
                 mark = marks["food"].get((m.get("hub"), m["slug"]))
                 if mark is None:
                     missing.append(f"product {p['slug']}: curated {m.get('hub')}/{m['slug']}")
-                m["presence"] = dict(mark) if mark else None
+                put(m, mark)
             elif role == "world":
                 world = (p.get("source") or {}).get("world") if (p.get("source") or {}).get("type") == "world" \
                     else next((s.get("world") for s in p.get("also") or [] if s.get("type") == "world"), None)
                 mark = marks["world"].get((world, m["slug"]))
                 if mark is None:
                     missing.append(f"product {p['slug']}: world {world}/{m['slug']}")
-                m["presence"] = dict(mark) if mark else None
+                put(m, mark)
             elif role == "part":
                 mark = marks["wikidata"].get((p["slug"], m["slug"]))
                 used.add((p["slug"], m["slug"]))
-                m["presence"] = dict(mark) if mark else None
+                put(m, mark)
                 if mark is None:
                     qid = next((s.get("qid") for s in [p.get("source") or {}, *(p.get("also") or [])]
                                 if s.get("type") == "wikidata"), None)
