@@ -120,8 +120,9 @@ CITATION_HOSTS = ("ecfr.gov", "fda.gov", "federalregister.gov", "regulations.gov
 BOT_PAGE = re.compile(r"<title>[^<]*Request Access[^<]*</title>", re.IGNORECASE)
 MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August",
                                       "September", "October", "November", "December"], 1)}
+DATE_WORDS = r"([A-Z][a-z]+ \d{1,2}, \d{4})"     # a date as a page writes it: "November 23, 2026"
 
-# check -> (the brief's number, heading, the recommended fix a queue item carries)
+# check ->(the brief's number, heading, the recommended fix a queue item carries)
 CHECKS = {
     "pitched": (8, "a pitched number moved",
                 ("Tell Cowork the same day: the number a reporter was given no longer stands. Say which labels moved and "
@@ -290,19 +291,19 @@ def n_(s: str) -> int:
 
 
 def iso_of(words_date: str) -> str | None:
-    """'23 November 2026' -> '2026-11-23'."""
-    m = re.fullmatch(r"(\d{1,2}) ([A-Z][a-z]+) (\d{4})", words_date.strip())
-    if not m or m.group(2) not in MONTHS:
+    """'November 23, 2026' -> '2026-11-23'."""
+    m = re.fullmatch(r"([A-Z][a-z]+) (\d{1,2}), (\d{4})", words_date.strip())
+    if not m or m.group(1) not in MONTHS:
         return None
-    return f"{m.group(3)}-{MONTHS[m.group(2)]:02d}-{int(m.group(1)):02d}"
+    return f"{m.group(3)}-{MONTHS[m.group(1)]:02d}-{int(m.group(2)):02d}"
 
 
 def full_date(iso: str | None) -> str:
-    """'2026-11-23' -> '23 November 2026' (the site's dates)."""
+    """'2026-11-23' -> 'November 23, 2026' (the site's dates, in American order)."""
     if not iso or not re.fullmatch(r"\d{4}-\d\d-\d\d", iso):
         return iso or ""
     y, m, d = iso.split("-")
-    return f"{int(d)} {list(MONTHS)[int(m) - 1]} {y}"
+    return f"{list(MONTHS)[int(m) - 1]} {int(d)}, {y}"
 
 
 def iso8(d: str | None) -> str:
@@ -1290,15 +1291,21 @@ def check_dates(rv: Review, pages: dict[str, FPage], D: dict | None, F: dict | N
         rv.eq("date", "the data's own date", "snapshot", path, stated, refreshed, "the JSON's snapshot date against meta.json",
               shape="the published data is not the snapshot main holds")
         text = all_text(pg.main)
-        found = re.findall(r"data refreshed (\d{1,2} [A-Z][a-z]+ \d{4})", text)
+        found = re.findall(rf"data refreshed {DATE_WORDS}", text)
         if not found:
             rv.unread("date", "data refreshed", "refreshed", path, "no 'data refreshed' date on the page")
         for w in found:
             rv.eq("date", "data refreshed", "refreshed", path, iso_of(w), stated, "the date the page states", shape="the page's date is not the data's")
         if data is D:
-            for w in re.findall(r"read on fda\.gov or in the Federal Register on (\d{1,2} [A-Z][a-z]+ \d{4})", text):
+            found = re.findall(rf"read on fda\.gov or in the Federal Register on {DATE_WORDS}", text)
+            if not found and path != NONE:          # the none page has no "What the FDA has said"
+                rv.unread("date", "the FDA pages read", "fda", path, "no FDA read date on the page")
+            for w in found:
                 rv.eq("date", "the FDA pages read", "fda", path, iso_of(w), str(D["fda"]["read"]), "the FDA read date", shape="the page's date is not the data's")
-        for w in re.findall(r"checked against the (?:FDA's )?registry on (\d{1,2} [A-Z][a-z]+ \d{4})", text):
+        found = re.findall(rf"checked against the (?:FDA's )?registry on {DATE_WORDS}", text)
+        if not found:
+            rv.unread("date", "the registry checked", "registry", path, "no registry date on the page")
+        for w in found:
             rv.eq("date", "the registry checked", "registry", path, iso_of(w), str(data["registry"]["checked"]), "the registry date", shape="the page's date is not the data's")
 
 

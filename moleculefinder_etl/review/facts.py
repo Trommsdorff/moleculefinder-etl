@@ -200,9 +200,14 @@ _SITE_COUNT = re.compile(r"\b(?:(?:all|search)\s+(?:the\s+)?(\d{1,3}(?:,\d{3})*)
                          re.IGNORECASE)
 _PRODUCT_COUNT = re.compile(r"\b(?:all|every)\s+(?:the\s+)?(\d{1,3}(?:,\d{3})*)\s+(?:product pages|products|labels|"
                             r"product labels)\b", re.IGNORECASE)
-_WEEK = re.compile(r"\bThis week\s+(\d{1,2})(?:\s+([A-Z][a-z]+))?\s+to\s+(\d{1,2})\s+([A-Z][a-z]+)(?:\s+(\d{4}))?")
+# "This week, November 9 to 15", "This week, October 26 to November 1" (American order, brief us-dates-b-2026-12). The
+# comma is optional: the home page sets the range in its own span, so its words read "This week November 9 to 15".
+# Groups: first month, first day, last month (absent inside one month), last day, year (when one is printed).
+_WEEK = re.compile(r"\bThis week,?\s+([A-Z][a-z]+)\s+(\d{1,2})\s+to\s+(?:([A-Z][a-z]+)\s+)?(\d{1,2})(?!\d)(?:,?\s+(\d{4}))?")
 MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August",
                                       "September", "October", "November", "December"], 1)}
+# The pages that print this week's range; one that prints none is a finding.
+WEEK_PAGES = ("/", "/molecule-of-the-week")
 
 
 # ── reading the live site ───────────────────────────────────────────────────────────────────────
@@ -1237,29 +1242,43 @@ def check_counts(rv: Review, page: Page) -> None:
 
 # ── fact 6: the data date ───────────────────────────────────────────────────────────────────────
 def check_dates(rv: Review, page: Page) -> None:
+    """The data date a page states against meta.json. A page that should state one and does not is a finding too."""
     t = rv.truth
+    refreshed_line = False
     for n in page.body.find_all(lambda n: n.tag == "time"):
         p = n.parent
         ctx = (p.text() if p is not None else "")
         if re.search(r"refreshed|updated|as of", ctx, re.IGNORECASE):
+            refreshed_line = True
             d = n.attrs.get("datetime") or n.attrs.get("dateTime") or n.text()
             rv.live_dates[d[:10]] += 1
             rv.check("data date", "data refreshed line", "meta.json", page.path, page.path,
                      None if d[:10] == t.refreshed else "two different values",
                      f"shows {d[:10]}, meta.json {t.refreshed}")
+    if page.family == "m" and not refreshed_line:            # every molecule page states it
+        rv.check("data date", "data refreshed line", "meta.json", page.path, page.path, "no date on the page",
+                 "no 'Data refreshed' date on a molecule page")
+    week_line = False
     for m in _WEEK.finditer(page.body.text()):
         rf = dt.date.fromisoformat(t.refreshed)
         year = int(m.group(5) or rf.year)
         try:
-            end = dt.date(year, MONTHS[m.group(4)], int(m.group(3)))
-            start = dt.date(year, MONTHS[m.group(2) or m.group(4)], int(m.group(1)))
+            end = dt.date(year, MONTHS[m.group(3) or m.group(1)], int(m.group(4)))
+            start = dt.date(year, MONTHS[m.group(1)], int(m.group(2)))
         except (KeyError, ValueError):
             continue
-        if start > end:
-            start = start.replace(year=year - 1)
+        if start > end:                                      # a week across a new year, no year printed
+            if not m.group(5) and rf.month == 12:
+                end = end.replace(year=year + 1)
+            else:
+                start = start.replace(year=year - 1)
+        week_line = True
         rv.check("data date", "molecule of the week, this week", "meta.json", page.path, page.path,
                  None if start <= rf <= end else "two different values",
                  f"shows {start} to {end}, meta.json {t.refreshed}")
+    if page.path in WEEK_PAGES and not week_line:
+        rv.check("data date", "molecule of the week, this week", "meta.json", page.path, page.path, "no date on the page",
+                 "no 'This week' range in American order")
 
 
 # ── facts 7 and 8: text about a missing fact; promises ──────────────────────────────────────────
@@ -1448,7 +1467,9 @@ def check_feed(rv: Review, body: str, path: str) -> None:
     t = rv.truth
     root = ET.fromstring(body)
     lb = root.find("./channel/lastBuildDate")
-    if lb is not None and lb.text:
+    if lb is None or not (lb.text or "").strip():
+        rv.check("data date", "RSS build date", "meta.json", path, path, "no date on the page", "the feed has no lastBuildDate")
+    else:
         try:
             d = dt.datetime.strptime(lb.text.strip(), "%a, %d %b %Y %H:%M:%S %Z").date().isoformat()
         except ValueError:
