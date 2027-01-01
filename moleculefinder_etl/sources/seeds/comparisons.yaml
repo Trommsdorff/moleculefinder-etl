@@ -124,8 +124,8 @@ acetaminophen/aspirin:
 aspirin/ibuprofen:
   answer: "Aspirin and ibuprofen are both NSAIDs, but aspirin disables the COX enzyme permanently while ibuprofen lets go, so its effect fades as it clears."
   text: >
-    Both carry a carboxylic acid on an aromatic ring, so they are far closer relatives than
-    either is to acetaminophen. The difference is reversibility. Aspirin acetylates the enzyme
+    Both carry a carboxylic acid and an aromatic ring, joined directly in aspirin and through
+    one carbon in ibuprofen, so they are far closer relatives than either is to acetaminophen. The difference is reversibility. Aspirin acetylates the enzyme
     permanently, so its effect on platelets outlives the molecule in the blood, which is the
     basis of its use in cardiology. Ibuprofen binds and lets go, so its effect fades as it
     clears, with a half-life near 2 hours. Ibuprofen is also the more potent anti-inflammatory

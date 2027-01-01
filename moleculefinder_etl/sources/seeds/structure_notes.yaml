@@ -24,16 +24,22 @@ molecules:
   butylated-hydroxyanisole:
     line: >-
       The drawing shows both of its isomers: commercial BHA is a mixture of two, with the tert-butyl group next to the
-      hydroxyl group in one and next to the methoxy group in the other. Its formula and weight are those of one isomer.
+      hydroxyl group in one and next to the methoxy group in the other. Its formula, weight and other calculated
+      values are those of one isomer.
     caption: Both isomers of commercial BHA are drawn; the formula and weight are those of one.
     # Release B (2026-12-13, section 1): PubChem's record is the two-isomer mixture, so it printed C22H32O4, 361 g/mol,
     # the two molecules added together. BHA's molecule is C11H16O2, 180.24 g/mol (each isomer). `one_isomer` gives the
     # formula and weight the page prints; the build checks the SMILES is one of the record's two pieces and holds that
     # formula, and that the weight is its average weight to 0.01. The drawing (both isomers) does not change.
+    # `counts` (trust-fix qb6b87b, 2026-12-29): PubChem's other calculated values were still the two isomers added
+    # together (2 donors, 4 acceptors, 58.9 A2, 4 rotatable bonds). These are one isomer's; the build checks that the
+    # record's pieces times each is PubChem's value for the record. Complexity does not add up piece by piece and no
+    # source here gives one isomer's, so the record carries none.
     one_isomer:
       smiles: "CC(C)(C)C1=C(C=CC(=C1)OC)O"
       formula: C11H16O2
       weight: 180.24
+      counts: {h_bond_donors: 1, h_bond_acceptors: 2, tpsa: 29.5, rotatable_bonds: 2}
     basis: >-
       PubChem's record (CID 24667) is the two isomers together, 2-tert-butyl-4-methoxyphenol and 3-tert-butyl-4-
       methoxyphenol, and its synonyms say so ("2(3)-tert-Butyl-4-methoxyphenol (Mixture of Isomers)"). The food

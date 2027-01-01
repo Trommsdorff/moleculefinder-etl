@@ -45,7 +45,7 @@ briefs start on one day, and when one ends and another waits before ``LAST_START
 trust-review.sh start it again at once, on GitHub's main as it is then. The day's sessions together may spend
 ``DAY_CAP_USD``; past it the next brief waits for tomorrow. While it only waits for quiet its lock carries ``waiting``,
 so the 12:30 fix agent goes first; and when the fix agent lost its turn to a brief, no brief starts the next day until
-it has had it (``fix_turn_reason``).
+it has had it (``fix_turn_reason``), if its own plan has anything it could start that day (``fix_could_start``).
 
 PROTECTED WORK (PASTED-9): the header's ``protected:`` and ``approvals:`` (publish.CLASSES) open exactly the files they
 name, to the session's box and to the gate. ``repairs_main: true`` lets a brief start on a red main, ahead of every other
@@ -98,6 +98,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -542,9 +543,33 @@ def more_waiting(briefs: Path, now: dt.datetime, last_start: dt.time = LAST_STAR
     return day_full(briefs, now.date(), header)[0] is None
 
 
+def fix_could_start(out: Path, day: dt.date) -> bool:
+    """Would the fix agent start a session on ``day``: its own plan has an ELIGIBLE line and no branch is waiting. A branch
+    that expires that day does not count as waiting; what the plan is after that, the agent's own code says, on a throwaway
+    copy, so the look changes nothing in ``out``. A plan that cannot be read: True (the turn is given)."""
+    try:
+        p = fix.plan(out, day)
+        if p.get("error"):
+            return True
+        if p["branch"].get("state") != "waiting":
+            return bool(p["eligible"])
+        with tempfile.TemporaryDirectory() as tmp:
+            look = Path(tmp)
+            for f in [out / "QUEUE.md", *out.glob("*.json")]:
+                if f.name not in (fix.STATE_FILE, fix.EXPIRED_FILE):
+                    (look / f.name).symlink_to(f.resolve())
+            # the two files an expiry writes are copies, and the copy names no ACCEPT file (an expiry marks that one too)
+            (look / fix.STATE_FILE).write_text(json.dumps({**p["branch"], "accept": None}))
+            (look / fix.EXPIRED_FILE).write_text(json.dumps(fix.expired_branches(out)))
+            return bool(fix.expire_branch(look, day) and fix.plan(look, day)["eligible"])
+    except Exception:  # noqa: BLE001 - whatever is wrong with the queue, the fix agent keeps its turn and says so itself
+        return True
+
+
 def fix_turn_reason(out: Path, now: dt.datetime) -> str | None:
     """The fix agent lost its 12:30 turn to a brief (its heartbeat says so) on an earlier day: today it goes first, so a
-    brief every morning can never hold it off for good. Until it has run today, or its own last start has passed."""
+    brief every morning can never hold it off for good. Until it has run today, or its own last start has passed. Only when
+    it has something to start (``fix_could_start``): on 2026-12-31 a brief waited two and a half hours for nothing."""
     hb = fix._read_json(out / "fix-last-run.json") or {}
     if hb.get("state") != "did not run" or not re.search(r"\bbrief", str(hb.get("reason") or "")):
         return None
@@ -553,6 +578,8 @@ def fix_turn_reason(out: Path, now: dt.datetime) -> str | None:
     except ValueError:
         return None
     if when >= now.date() or (now.date() - when).days > 3 or now.time() > fix.LAST_START:
+        return None
+    if not fix_could_start(out, now.date()):
         return None
     return f"the fix agent did not get its turn on {when.isoformat()} because of a brief: it goes first today (12:30)"
 

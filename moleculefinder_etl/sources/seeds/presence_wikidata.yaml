@@ -55,7 +55,7 @@ products:
     - {slug: phosphorus, presence: natural, presence_note: "A mineral of the leaf, as phosphate."}
     - {slug: potassium, presence: natural, presence_note: "A mineral of the leaf."}
     - {slug: water, presence: natural, presence_note: "Most of the leaf's weight."}
-    - {slug: folic-acid, presence: none, presence_note: "Lettuce holds natural folates, the family folic acid belongs to; folic acid itself is the form added to fortified foods."}
+    - {slug: folic-acid, presence: none, show_note: true, presence_note: "Lettuce holds natural folates, the vitamin B9 family; folic acid, C19H19N7O6, is the form added to fortified foods."}
   smarties:
     - {slug: shellac, presence: added, presence_note: "The glaze the maker adds."}
     - {slug: maltodextrin, presence: added, presence_note: "An ingredient the maker adds."}

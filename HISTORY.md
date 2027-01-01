@@ -2,6 +2,16 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief fact-fixes-runner-2026-12: four fact fixes, and no waiting for an idle fix agent (2027-01-01; branch `brief-fact-fixes-runner-2026-12`)
+The fix agent's branch of 2026-12-29 was held for `presence.py` alone; Garrett said yes on 2026-12-31.
+- **Leafy greens, romaine (`qac7820`):** `show_note: true` beside a `presence_note` prints it on the row: the greens hold
+  natural folates, folic acid is the form added to fortified foods.
+- **BHA (`qb6b87b`):** donors, acceptors, surface area and rotatable bonds are one isomer's (`one_isomer: counts`, checked
+  against PubChem's values for the two together); no complexity is shown.
+- **Aspirin and ibuprofen (`q7cb86e`):** the acid is on the ring in aspirin only. **Furaneol (`q8a9a72`)** is the web's.
+- **`review/briefs.py`:** the day after a brief took the fix agent's turn, the runner waits for it only when the agent's own plan
+  has an eligible line and no branch is waiting (`fix_could_start`). The look writes nothing. Every other wait is as it was.
+
 ## Brief us-dates-b-2026-12: dates in American order (2027-01-01; branch `brief-us-dates-b-2026-12`)
 The first run (`us-dates-2026-12`) was held on 2026-12-31 because two daily reviews read page dates day first; this run
 carries its work and changes the reviews in the same publish.
