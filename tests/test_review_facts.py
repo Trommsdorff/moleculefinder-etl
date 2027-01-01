@@ -89,7 +89,8 @@ def mol_page(name: str, f: str | None, w, extra: str = "", title: str = "") -> s
     top = (f'<div class="meet__facts"><span class="meet__formula"><span aria-hidden="true">{f}</span>'
            f'<span class="vh">{f}</span></span><span class="meet__mw">{w} g/mol</span></div>') if f else ""
     return (f"<title>{title or name + ' · MoleculeFinder'}</title><main><h1>{name}</h1>{top}"
-            f'<figure class="v3__2d"></figure>{extra}')
+            f'<figure class="v3__2d"></figure>{extra}'
+            '<p>Data refreshed <time dateTime="2026-11-23">2026-11-23</time></p>')
 
 
 # ── 1. name, formula, weight ────────────────────────────────────────────────────────────────────
@@ -273,11 +274,44 @@ def test_site_count_and_board_leader(snap):
 def test_data_date_found_and_not(snap):
     rv = review(snap)
     ok = run_page(rv, "/about", '<main><p>Data refreshed <time dateTime="2026-11-23">2026-11-23</time></p>'
-                               "<p>This week 23 to 29 November</p>")
+                               "<p>This week, November 23 to 29</p>")
     assert not [f for f in ok if f["fact"] == "data date"]
     bad = run_page(rv, "/about", '<main><p>Data refreshed <time dateTime="2026-11-16">2026-11-16</time></p>'
-                                "<p>This week 16 to 22 November</p>")
+                                "<p>This week, November 16 to 22</p>")
     assert len([f for f in bad if f["fact"] == "data date"]) == 2
+
+
+def _dates(snap, path: str, body: str, refreshed: str = "2026-11-23") -> list[str]:
+    (snap / "meta.json").write_text(json.dumps({"refreshed": refreshed}))
+    return [f["shape"] for f in run_page(review(snap), path, f"<main>{body}") if f["fact"] == "data date"]
+
+
+# Brief us-dates-b-2026-12: the week is read in American order; right, wrong and missing, on each page that prints it.
+@pytest.mark.parametrize("refreshed, words", [
+    ("2026-11-09", "This week, November 9 to 15"),
+    ("2026-10-26", "This week, October 26 to November 1"),
+    ("2026-12-28", "This week, December 28 to January 3"),
+    ("2027-01-01", "This week, December 28 to January 3"),
+    ("2026-12-28", "This week <span>December 28 to January 3</span>"),       # the home page's markup
+    ("2026-11-23", "This week</p><div><time>November 23 to 29</time></div><p>x"),   # /molecule-of-the-week's
+])
+@pytest.mark.parametrize("path", ["/", "/molecule-of-the-week"])
+def test_this_weeks_range_right_wrong_and_missing(snap, path, refreshed, words):
+    assert _dates(snap, path, f"<p>{words}</p>", refreshed) == []
+    assert _dates(snap, path, f"<p>{words}</p>", "2026-06-01") == ["two different values"]
+    assert _dates(snap, path, "<p>Molecule of the week</p>", refreshed) == ["no date on the page"]
+
+
+def test_a_week_written_day_first_is_not_a_week(snap):
+    assert _dates(snap, "/", "<p>This week 23 to 29 November</p>") == ["no date on the page"]
+    assert _dates(snap, "/", "<p>This week, November 31 to December 6</p>") == ["no date on the page"]
+
+
+def test_a_molecule_page_s_refreshed_line_right_wrong_and_missing(snap):
+    line = '<p>Data refreshed <time dateTime="{0}">{0}</time></p>'
+    assert _dates(snap, "/m/caffeine", line.format("2026-11-23")) == []
+    assert _dates(snap, "/m/caffeine", line.format("2026-11-16")) == ["two different values"]
+    assert _dates(snap, "/m/caffeine", "<p>Caffeine</p>") == ["no date on the page"]
 
 
 def _feed(build: str) -> str:
@@ -291,6 +325,9 @@ def test_the_feed_build_date_is_the_monday_of_the_data_s_week(snap):
     rv = review(snap)
     facts.check_feed(rv, _feed("Mon, 23 Nov 2026 00:00:00 GMT"), "/molecule-of-the-week/feed.xml")
     assert not rv.findings
+    facts.check_feed(rv, _feed(""), "/molecule-of-the-week/feed.xml")
+    assert [f["shape"] for f in rv.findings] == ["no date on the page"]
+    rv.findings.clear()
     facts.check_feed(rv, _feed("Mon, 16 Nov 2026 00:00:00 GMT"), "/molecule-of-the-week/feed.xml")
     assert [f["shape"] for f in rv.findings] == ["two different values"]
     (snap / "meta.json").write_text(json.dumps({"refreshed": "2026-11-23"}))         # a Monday, as usual

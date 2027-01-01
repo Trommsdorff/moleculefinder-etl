@@ -2,6 +2,17 @@
 
 Every run record that used to live in CLAUDE.md, moved here verbatim on 2026-11-14 because CLAUDE.md had grown past the size Claude Code loads (150,000 characters in total across instruction files). Below the line is the whole of CLAUDE.md as it stood on branch `molecule-page-2026-11` at `0f5b158`, unchanged. New records are added at the top of this file (above the line), newest first, never to CLAUDE.md.
 
+## Brief us-dates-b-2026-12: dates in American order (2027-01-01; branch `brief-us-dates-b-2026-12`)
+The first run (`us-dates-2026-12`) was held on 2026-12-31 because two daily reviews read page dates day first; this run
+carries its work and changes the reviews in the same publish.
+- **Seeds:** orforglipron's approval date is "April 1, 2026," (its description with it). `findings_dyes.yaml`: a comma after
+  the year in our own `says` sentences; no `quote` touched.
+- **`review/findings.py`:** reads and writes "November 23, 2026". A findings page with no FDA read date or no registry date
+  is now a finding (before, only a missing "data refreshed" was).
+- **`review/facts.py`:** reads "This week, November 9 to 15" (the comma optional, as the home page's markup has none). A
+  missing week on `/` or `/molecule-of-the-week`, a molecule page with no "Data refreshed" date and a feed with no build
+  date are findings. A week across a new year with data dated in December is no longer read as the year before.
+
 ## Brief test-server-stop-2026-12: the local test copy of the site is proved gone (2026-12-31; branch `brief-test-server-stop-2026-12`)
 On 2026-12-29 `./checks.sh serve stop` said "stopped" over a server that was still running, and `serve start` took any
 answer on port 3100 as its own server, so a review could have read an old build.

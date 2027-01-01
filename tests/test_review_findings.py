@@ -64,7 +64,7 @@ def setid(slug: str) -> str:
 
 def fdate(iso: str) -> str:
     y, m, d = iso.split("-")
-    return f"{int(d)} {MONTHS[int(m) - 1]} {y}"
+    return f"{MONTHS[int(m) - 1]} {int(d)}, {y}"
 
 
 def num(n: int) -> str:
@@ -623,13 +623,43 @@ def test_a_named_label_on_the_wrong_side_and_a_wrong_date_are_found(tmp_path, wo
     def mut(m, r):
         sub(m, rf.DYES, 'list none of the six: <span><a href="/whats-in/claritin">Claritin</a></span>',
             'list none of the six: <span><a href="/whats-in/zoloft">Zoloft</a></span>')
-        sub(m, f"{rf.DYES}/yellow-6", f"data refreshed {fdate(REFRESHED)}", "data refreshed 16 November 2026")
+        sub(m, f"{rf.DYES}/yellow-6", f"data refreshed {fdate(REFRESHED)}", "data refreshed November 16, 2026")
     w = copy.deepcopy(world)
     d = go(tmp_path, w, mut)
     s = shapes(d)
     assert ("named", "a named label does not have that status") in s
     assert ("named", "the sentence names other labels than the data") in s
     assert ("date", "the page's date is not the data's") in s
+
+
+# Brief us-dates-b-2026-12: each date is read in American order. A right one passes (the clean world above), a wrong
+# one is found, and a page with none, or with one written day first, is found too.
+def test_the_review_reads_and_writes_dates_in_american_order():
+    assert rf.full_date("2026-11-23") == "November 23, 2026" and rf.iso_of("November 23, 2026") == "2026-11-23"
+    assert rf.full_date("2027-01-03") == "January 3, 2027" and rf.iso_of("January 3, 2027") == "2027-01-03"
+    assert rf.iso_of("23 November 2026") is None
+
+
+DATES = {  # the date's surface: (page, the words before it, the right date)
+    "data refreshed": (f"{rf.DYES}/yellow-6", "data refreshed ", REFRESHED),
+    "the FDA pages read": (rf.DYES, "in the Federal Register on ", None),
+    "the registry checked": (rf.INACTIVE, "registry on ", None),
+}
+
+
+@pytest.mark.parametrize("surface", sorted(DATES))
+@pytest.mark.parametrize("how", ["wrong", "none", "day first"])
+def test_a_date_that_is_wrong_or_missing_is_found(tmp_path, world, surface, how):
+    path, lead, iso = DATES[surface]
+    iso = iso or str(world["D"]["fda"]["read"] if surface == "the FDA pages read" else world["F"]["registry"]["checked"])
+    right = f"{lead}{fdate(iso)}"
+    y, mo, d_ = iso.split("-")
+    new = {"wrong": f"{lead}January 2, 2020", "none": lead.split()[0] + " some day",
+           "day first": f"{lead}{int(d_)} {MONTHS[int(mo) - 1]} {y}"}[how]
+    d = go(tmp_path, world, lambda m, r: sub(m, path, right, new, count=-1))
+    mine = [c for c in d["classes"].values() if c["check"] == "date" and c["surface"] == surface]
+    want = "the page's date is not the data's" if how == "wrong" else "the sentence is not where the review reads it"
+    assert [c["shape"] for c in mine] == [want] and mine[0]["addresses"] == [path]
 
 
 # ── check 8: a pitched number moved ─────────────────────────────────────────────────────────────
